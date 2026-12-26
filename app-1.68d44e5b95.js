@@ -60004,6 +60004,12 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   Object.assign(TR_MSG, {
     "Save a copy": ["\u090f\u0915 \u0915\u0949\u092a\u0940 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0a8f\u0a95 \u0aa8\u0a95\u0ab2 \u0ab8\u0abe\u0a9a\u0ab5\u0acb"],
     "Save a copy of {k}": ["\u0907\u0938\u0915\u0940 \u0915\u0949\u092a\u0940 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902: {k}", "\u0a86\u0aa8\u0ac0 \u0aa8\u0a95\u0ab2 \u0ab8\u0abe\u0a9a\u0ab5\u0acb: {k}"],
+    "Put it back": ["\u0907\u0938\u0947 \u0935\u093e\u092a\u0938 \u0930\u0916\u0947\u0902", "\u0aa4\u0ac7\u0aa8\u0ac7 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0aae\u0ac2\u0a95\u0acb"],
+    "Put the recovered copy of {k} back": ["{k} \u0915\u0940 \u0930\u093f\u0915\u0935\u0930 \u0915\u0940 \u0917\u0908 \u0915\u0949\u092a\u0940 \u0935\u093e\u092a\u0938 \u0930\u0916\u0947\u0902", "{k} \u0aa8\u0ac0 \u0ab0\u0abf\u0a95\u0ab5\u0ab0 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aa8\u0a95\u0ab2 \u0aaa\u0abe\u0a9b\u0ac0 \u0aae\u0ac2\u0a95\u0acb"],
+    "That file does not say which store it came from. Nothing was changed.": ["\u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0932\u093f\u0916\u093e \u0915\u093f \u092f\u0939 \u0915\u093f\u0938 \u0938\u094d\u091f\u094b\u0930 \u0938\u0947 \u0906\u0908 \u0939\u0948\u0964 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u092c\u0926\u0932\u093e\u0964", "\u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab2\u0a96\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0 \u0a95\u0ac7 \u0aa4\u0ac7 \u0a95\u0aaf\u0abe \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a86\u0ab5\u0ac0 \u0a9b\u0ac7. \u0a95\u0a82\u0a88 \u0aac\u0aa6\u0ab2\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0."],
+    "That copy does not hold a store the app can read. Nothing was changed.": ["\u0907\u0938 \u0915\u0949\u092a\u0940 \u092e\u0947\u0902 \u0910\u0938\u093e \u0938\u094d\u091f\u094b\u0930 \u0928\u0939\u0940\u0902 \u091c\u094b \u0910\u092a \u092a\u0922\u093c \u0938\u0915\u0947\u0964 \u0915\u0941\u091b \u0928\u0939\u0940\u0902 \u092c\u0926\u0932\u093e\u0964", "\u0a86 \u0aa8\u0a95\u0ab2\u0aae\u0abe\u0a82 \u0a8f\u0ab5\u0acb \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0aa8\u0aa5\u0ac0 \u0a9c\u0ac7 \u0a8d\u0aaa \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0ac7. \u0a95\u0a82\u0a88 \u0aac\u0aa6\u0ab2\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0aa5\u0ac0."],
+    "Could not put that copy back - the device would not store it.": ["\u0935\u0939 \u0915\u0949\u092a\u0940 \u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0930\u0916\u0940 \u091c\u093e \u0938\u0915\u0940 - \u0921\u093f\u0935\u093e\u0907\u0938 \u0928\u0947 \u0909\u0938\u0947 \u0938\u0902\u0917\u094d\u0930\u0939\u0940\u0924 \u0928\u0939\u0940\u0902 \u0915\u093f\u092f\u093e\u0964", "\u0aa4\u0ac7 \u0aa8\u0a95\u0ab2 \u0aaa\u0abe\u0a9b\u0ac0 \u0aae\u0ac2\u0a95\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82 - \u0a89\u0aaa\u0a95\u0ab0\u0aa3\u0ac7 \u0aa4\u0ac7\u0aa8\u0ac7 \u0ab8\u0a82\u0a97\u0acd\u0ab0\u0ab9\u0ac0 \u0aa8\u0ab9\u0ac0\u0a82."],
+    "Recovered copy put back.": ["\u0930\u093f\u0915\u0935\u0930 \u0915\u0940 \u0917\u0908 \u0915\u0949\u092a\u0940 \u0935\u093e\u092a\u0938 \u0930\u0916 \u0926\u0940 \u0917\u0908\u0964", "\u0ab0\u0abf\u0a95\u0ab5\u0ab0 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aa8\u0a95\u0ab2 \u0aaa\u0abe\u0a9b\u0ac0 \u0aae\u0ac2\u0a95\u0ac0 \u0aa6\u0ac0\u0aa7\u0ac0."],
     "Recovered copy saved as a text file": ["\u0930\u093f\u0915\u0935\u0930 \u0915\u0940 \u0917\u0908 \u0915\u0949\u092a\u0940 \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0939\u094b \u0917\u0908.", "\u0ab0\u0abf\u0a95\u0ab5\u0ab0 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aa8\u0a95\u0ab2 \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0abe\u0a9a\u0ab5\u0abe\u0a88."],
     "Could not save that copy - the browser would not make the file.": ["\u0935\u0939 \u0915\u0949\u092a\u0940 \u0938\u0947\u0935 \u0928\u0939\u0940\u0902 \u0939\u094b \u0938\u0915\u0940 - \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u092b\u093c\u093e\u0907\u0932 \u0928\u0939\u0940\u0902 \u092c\u0928\u093e\u0908.", "\u0a8f \u0aa8\u0a95\u0ab2 \u0ab8\u0abe\u0a9a\u0ab5\u0ac0 \u0ab6\u0a95\u0abe\u0a88 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0aac\u0aa8\u0abe\u0ab5\u0ac0 \u0aa8\u0ab9\u0ac0\u0a82."]
   });
@@ -60242,13 +60248,65 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
             var rawN = ""; try { rawN = String(localStorage.getItem(it[0]) || ""); } catch (eRawN) { rawN = ""; }
             try {
               var aN = document.createElement("a");
-              aN.href = URL.createObjectURL(new Blob([rawN], { type: "text/plain" }));
+              var headN = "# video-player-recovered " + it[0].replace(/^vp-corrupt-/, "") + "\n";
+              /* Round 14684 (w16): the file says which store it is, so the way back can check it rather than trust a
+                 file name the person may have changed. */
+              aN.href = URL.createObjectURL(new Blob([headN + rawN], { type: "text/plain" }));
               aN.download = "video-player-recovered-" + it[0].replace(/^vp-corrupt-/, "").replace(/[^A-Za-z0-9._-]/g, "_") + ".txt";
               document.body.appendChild(aN); aN.click(); aN.remove();
               setTimeout(function () { URL.revokeObjectURL(aN.href); }, 4000);
               toast(T("Recovered copy saved as a text file"));
             } catch (eSaveN) { window.toastFail9064(T("Could not save that copy - the browser would not make the file.")); }
           });
+        }
+        if (it[0].indexOf("vp-corrupt-") === 0) {
+          /* Round 14684 (w16): "A copy was kept" is only true if the copy can come back. The downloaded file says which
+             store it is; this reads it, checks it, keeps whatever the store holds now under the same vp-corrupt- key,
+             writes the copy back and reloads so the readers start from it. */
+          var putN = document.createElement("button"); putN.type = "button"; putN.className = "chip";
+          putN.style.cssText = "align-self:start;margin-top:3px";
+          putN.textContent = T("Put it back");
+          putN.setAttribute("aria-label", T("Put the recovered copy of {k} back").replace("{k}", it[0]));
+          putN.addEventListener("click", function () {
+            var inpN = document.createElement("input"); inpN.type = "file"; inpN.accept = ".txt,text/plain";
+            inpN.setAttribute("data-vp-recovered-for", it[0]);
+            inpN.style.cssText = "position:absolute;left:-9999px";
+            document.body.appendChild(inpN);
+            inpN.addEventListener("change", function () {
+              var fN = inpN.files && inpN.files[0];
+              var sayN = window.toastFail9064 || window.toast;
+              if (!fN) { inpN.remove(); return; }
+              var rdN = new FileReader();
+              rdN.onload = function () {
+                var txtN = String(rdN.result || "");
+                var nlN = txtN.indexOf("\n");
+                var headN = (nlN < 0 ? txtN : txtN.slice(0, nlN)).replace(/\r$/, "");
+                var bodyN = nlN < 0 ? "" : txtN.slice(nlN + 1);
+                var mN = /^# video-player-recovered (vp-[A-Za-z0-9._-]+)$/.exec(headN);
+                if (!mN) { if (sayN) sayN(T("That file does not say which store it came from. Nothing was changed."), 7000); inpN.remove(); return; }
+                var targetN = mN[1];
+                /* Round 14684 (w16): the check is that this is a copy, not that the copy is healthy. The app sets aside bytes
+                   it could not read at all as well as bytes of the wrong shape, so refusing a body that is not a plain
+                   object would refuse exactly the copies that exist. A body that is empty, or over the size the copy
+                   path itself keeps, is not a copy the app made. What is written back is read at boot like any store, and
+                   one that is still damaged is set aside again with its own notice - no silent loss either way. */
+                if (!bodyN || bodyN.length > 102400) { if (sayN) sayN(T("That copy does not hold a store the app can read. Nothing was changed."), 7000); inpN.remove(); return; }
+                var copyKeyN = "vp-corrupt-" + targetN, prevN = null;
+                try { prevN = localStorage.getItem(targetN); } catch (eP2) { prevN = null; }
+                try {
+                  if (prevN) localStorage.setItem(copyKeyN, prevN); else localStorage.removeItem(copyKeyN);
+                  localStorage.setItem(targetN, bodyN);
+                } catch (eW) { if (sayN) sayN(T("Could not put that copy back - the device would not store it."), 7000); inpN.remove(); return; }
+                try { if (it[0] !== copyKeyN) localStorage.removeItem(it[0]); } catch (eR) {}
+                if (sayN) sayN(T("Recovered copy put back."), 4000);
+                setTimeout(function () { try { location.reload(); } catch (eL) {} }, 600);
+                inpN.remove();
+              };
+              rdN.readAsText(fN);
+            });
+            inpN.click();
+          });
+          top9465.appendChild(putN);
         }
         var cl = document.createElement("button"); cl.type = "button"; cl.className = "chip";
         // Round 9464 (w2): centring the chip in the row kept its column but not its height - a long key such as
