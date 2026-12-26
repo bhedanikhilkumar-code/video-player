@@ -267,3 +267,16 @@ Round 14658 is the same guard work done again with both checks, and 12410 runs g
 Costs are in `docs/guard-costs.json`; the rules a new guard has to pass are in `docs/guard-discipline.md`. The three
 `.test.cjs` guards above run in under a second each, so the copy-before-overwrite family is cheap to re-measure; the
 browser guards cost 20-50 s each on a one-core box.
+
+## A guard that cannot find playwright is not a red guard
+
+After the sandbox restarts, /tmp/np is gone, and every browser guard fails in a fraction of a second with
+`Error: Cannot find module 'playwright'` (MODULE_NOT_FOUND from tests/round538-harness.cjs). That is an environment red, not a
+regression, and it is cheap to tell apart: a browser guard that fails in under a second has not loaded a page at all.
+
+The modules live in /tmp/pw/node_modules, so a browser sweep runs with:
+
+    export NODE_PATH=/tmp/pw/node_modules
+
+With that set, the same guards pass. A sweep that records MODULE_NOT_FOUND as a guard failure poisons docs/sweeps/<date>.json for
+every reader of it, so the run is repeated with NODE_PATH before anything is recorded.
