@@ -243,7 +243,13 @@ function sayQueueLine12435(txt) {
          parses to anything but a plain object is damage for vp-tags.v1, vp-search-hist.v1 and
          vp-saved-searches.v1 too, and it goes down the same path: bytes copied, key dropped, an empty map in
          its place, one sentence from announce9388. */
-      if (!bad && (k === "vp-tags.v1" || k === "vp-search-hist.v1" || k === "vp-saved-searches.v1")
+      /* Round 14597 (w12): vp-saved-searches.v1 leaves this list. Its reader is the saved-search row, and it parses
+         an ARRAY of strings - JSON.parse(getItem(KEY) || "[]") then Array.isArray - so 14510's object-only rule called
+         every real store damage: at load the bytes went to vp-corrupt-..., the key was dropped and the person was told
+         their saved searches could not be read, when nothing was wrong with them. A saved search is something they
+         typed and kept, and it was gone on the next load. The cleaner leaves the key alone; the reader already treats
+         anything that is not an array of strings as no saved searches, which is the same answer without the lie. */
+      if (!bad && (k === "vp-tags.v1" || k === "vp-search-hist.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
       /* Round 14576 (w16): the library got this rule in 14370, the settings store in 14409, the player
          controls in 14434, the chapters store in 14477 and the tags, search-history and saved-search stores
