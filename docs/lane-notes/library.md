@@ -1344,3 +1344,11 @@ All 24 hash-picked recent browser guards, each alone on a tree at origin/main: 2
 clears the scratch pad - w22's app defect), 2 red beside another guard and green alone (round14672, round3341), 2 pass with a
 process that never exits (round14609, round13270-remembered). No blind guard in this slice; the five blemishes are the box and
 the harness, and the harness's missing exit is the remaining hole.
+
+## Round 14840 (lane w27): the scratch pad survives a reload
+
+The scratch box writes vp-scratch.v1 as JSON.stringify(text) - a plain string - but round 14595's damage
+rule lumped that store in with the plain-object ones, so the app's own note was called damage and the key
+was dropped at boot: measured, a typed note read back as null and the box was empty after a reload, and no
+settings or full backup export could carry it either. A string is that store's shape now; anything else
+that parses is still damage. The writer is untouched, so notes already saved as strings keep working.

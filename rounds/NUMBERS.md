@@ -2918,3 +2918,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14833 | w4 | 2026-12-27 | Round 14833 (w4): the queue row leaves no chip alone on the narrowest phones |
 | 14831 | w3-storage | 2026-12-27 | Round 14831 (w3-storage): the lane notes carry the table of which save answers its verdict and who reads it |
 | 14837 | w5 | 2026-12-27 | Round 14837 (w5): the translation walk stops treating a pattern token as a sentence |
+| 14840 | w22 | 2026-12-27 | Round 14840 (w22): the scratch pad keeps the note through a reload |
