@@ -8306,16 +8306,25 @@ var repl124144 = vpAddedSincePEND(snap415);
   });
   (function () { var r = document.querySelector('.lib-listtools[data-for="lhFavs"]'); if (r) r.appendChild(favSortBtn); })();
   /* Same title sort for Watch later and Recently watched. Newest first stays the default. */
+  function sortViewSave(key, value) {
+    try {
+      if (typeof vpSafeSet475 === "function") return vpSafeSet475(key, value) !== false;
+      localStorage.setItem(key, value); return true;
+    } catch (e) { return false; }
+  }
   function makeSortView(key) {
     var mode = "new";
     try { var sm = localStorage.getItem(key); mode = (sm === "az" || sm === "rate" || sm === "short" || sm === "long" || sm === "old" || sm === "mixed") ? sm : "new"; } catch (e) {}
     return {
       isAZ: function () { return mode === "az"; },
       mode: function () { return mode; },
-      set: function (m) { mode = (m === "az" || m === "rate" || m === "short" || m === "long" || m === "old" || m === "mixed") ? m : "new"; try { vpSafeSet475(key, mode); } catch (e) {} },
+      /* The writer's answer decides now: a refused store leaves the old mode in place, so the chip, its aria-label
+         and the saved order agree. vpSafeSet475 is not always on window for inline callers, so the fallback writes
+         through localStorage and reports its own failure. */
+      set: function (m) { var prevMode = mode; mode = (m === "az" || m === "rate" || m === "short" || m === "long" || m === "old" || m === "mixed") ? m : "new"; if (!sortViewSave(key, mode)) mode = prevMode; },
       // Round 8987: a mixed order is not one of the named orders, so the cycle leaves it for Newest and
       // walks the same six names it always walked.
-      toggle: function () { mode = mode === "new" ? "az" : (mode === "az" ? "rate" : (mode === "rate" ? "short" : (mode === "short" ? "long" : (mode === "long" ? "old" : "new")))); try { vpSafeSet475(key, mode); } catch (e) {} },
+      toggle: function () { var prevMode = mode; mode = mode === "new" ? "az" : (mode === "az" ? "rate" : (mode === "rate" ? "short" : (mode === "short" ? "long" : (mode === "long" ? "old" : "new")))); if (!sortViewSave(key, mode)) mode = prevMode; },
       view: function (items) {
         // Round 8987: a mixed list shows the order the mix left, and says so in the chip's own words.
         if (mode === "new" || mode === "mixed") return items;
