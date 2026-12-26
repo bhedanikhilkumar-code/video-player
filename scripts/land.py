@@ -2975,6 +2975,25 @@ def record_in_ledger(root, number, lane, title, write=True):
                 body = '\n'.join(_kept).rstrip('\n') + '\n'
     except Exception:
         pass
+    # Round 14766 (w13), from main and 14732's missing row: this writer adds this round's row and corrects a "?" lane, and it
+    # left every hole the record already had to the audit after the merge - which fails the landing on a merge that cannot be
+    # undone, so the lane reads an ABORT and tries again. Every hole is filled by the same write that adds this round's row,
+    # and each one is named in the output so the next hole does not stay quiet.
+    try:
+        _gap_log = subprocess.run(['git', 'log', 'origin/main', '--format=%ct %s', '-n', '600'], cwd=root,
+                                  capture_output=True, text=True, timeout=20)
+        if _gap_log.returncode == 0:
+            _filled = []
+            for _gap in gap_rows(_gap_log.stdout, body, lane_for=lambda n: lane_of_round(root, n)):
+                _gnum = _gap.split('|')[1].strip() if _gap.startswith('|') else ''
+                if not _gnum or _gnum == str(number):
+                    continue
+                body = body.rstrip('\n') + '\n' + _gap + '\n'
+                _filled.append(_gnum)
+            for _gnum in _filled:
+                print('land: the ledger had no row for %s and this landing wrote it' % _gnum, flush=True)
+    except Exception:
+        pass
     if line in body:
         return False
     # Round 12945 (w4): a row is the record of a NUMBER, not of a line of text. One landing writes the row twice because its
