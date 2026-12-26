@@ -39411,6 +39411,7 @@ docPending = true;
     "Undo last import": ["पिछला इम्पोर्ट वापस लें", "છેલ્લું ઇમ્પોર્ટ પાછું લો"],
     "Put back what the last import changed and keep what was saved since": ["पिछले इम्पोर्ट ने जो बदला वही वापस लाएं और उसके बाद जो सेव हुआ वह रखें", "છેલ્લા ઇમ્પોર્ટે જે બદલ્યું તે પાછું લાવો અને પછી જે સેવ થયું તે રાખો"],
     "Import undone, but what was saved after it was kept.": ["इम्पोर्ट वापस लिया, पर उसके बाद जो सेव हुआ वह रहने दिया।", "ઇમ્પોર્ટ પાછું લીધું, પણ પછી જે સેવ થયું તે રહેવા દીધું."],
+    "Import undone - the lists are back to how they were before that file.": ["इम्पोर्ट वापस लिया - सूचियां वही हैं जैसी उस फ़ाइल से पहले थीं.", "ઇમ્પોર્ટ પાછું લીધું - યાદીઓ એ ફાઇલ પહેલા જેવી હતી તેવી છે."],
     "Import undone - reloading\u2026": ["इम्पोर्ट वापस लिया - फिर से लोड हो रहा है\u2026", "ઇમ્પોર્ટ પાછું લીધું - ફરી લોડ થાય છે\u2026"],
     // Round 9020: "Could not undo the import." said nothing about why or about the state the person was left in, and the
     // record it failed on lives only in this tab's session. The refusal happens before anything is written, so the
@@ -39449,6 +39450,11 @@ docPending = true;
         var isPair = snap && typeof snap === "object" && !Array.isArray(snap) && snap.pre && snap.post && typeof snap.pre === "object" && typeof snap.post === "object" && !Array.isArray(snap.pre) && !Array.isArray(snap.post) && Object.keys(snap.pre).every(function (k) { return typeof snap.pre[k] === "string"; }) && Object.keys(snap.post).every(function (k) { return typeof snap.post[k] === "string"; });
         if(!isPair && (typeof snap!=="object"||Array.isArray(snap)||!Object.keys(snap).every(function(k){return typeof snap[k]==="string";})))throw Error("snapshot");
         sessionStorage.setItem("vp-import-restore435",JSON.stringify(snap));
+        /* Round 14697 (w14): the reload this press forces says nothing about a plain undo - the card came back blank, so
+           a person who pressed Undo last import had no word that it worked (the only sentence the undo owns is the
+           partial one, "what was saved after it was kept"). The press leaves a flag and the boot path below says the
+           plain sentence once, before the partial note, which still wins when it has something to say. */
+        try { sessionStorage.setItem("vp-import-undone435", "1"); } catch (eU435a) {}
         uBtn.disabled=true;
         toast(T("Import undone - reloading\u2026"));
         setTimeout(function () { location.reload(); }, 700);
@@ -39456,6 +39462,13 @@ docPending = true;
     });
     // Round 9915 (w18): the restore leaves a store alone when something was written there after the import, and keeps
     // the names it left for one line after the reload it forces. One use, like vp-lastrestore.v1.
+    try {
+      if (sessionStorage.getItem("vp-import-undone435")) {
+        sessionStorage.removeItem("vp-import-undone435");
+        var lmUndo435 = $("libBackupMsg");
+        if (lmUndo435 && !sessionStorage.getItem("vp-import-left435")) lmUndo435.textContent = T("Import undone - the lists are back to how they were before that file.");
+      }
+    } catch (eUndo435) {}
     try {
       var leftRaw = sessionStorage.getItem("vp-import-left435");
       if (leftRaw) {
