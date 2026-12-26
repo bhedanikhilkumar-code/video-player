@@ -2794,3 +2794,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14680 | w5 | 2026-12-27 | Round 14680 (w5): the restore points the undo promised survive the reload |
 | 14681 | w15 | 2026-12-27 | Round 14681: the A-B limit and rest reach a device file |
 | 14686 | w11 | 2026-12-27 | Round 14686: the Dust off favourites card names the rows it does not show |
+| 14687 | w2 | 2026-12-27 | Round 14687 (w2): a bin that just dropped a row does not say nothing was removed |

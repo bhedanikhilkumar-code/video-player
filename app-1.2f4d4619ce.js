@@ -7262,7 +7262,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
       if (!at || !keep) continue;
       var t;
       if (els[i].className.indexOf("bin-left") >= 0) {
-        var leftD = Math.ceil((keep * 86400000 - (Date.now() - at)) / 86400000);
+        var leftD = keep - vpDayDiff8777(at); // round 14687: the same calendar days the age half of this row counts
         t = " \u00b7 " + (leftD <= 0 ? T("less than a day left") : leftD === 1 ? T("1 day left") : leftD + T(" days left"));
       } else {
         /* Round 14622 (w2): this counted elapsed 24-hour blocks and then called them days, so a video parked at 23:00
@@ -40536,7 +40536,19 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
           listEl.appendChild(pu12901);
         }
       } catch (eDrop12901) {}
-      if (!binItems.length) { var p = document.createElement("p"); p.className = "hint"; p.textContent = T("Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days."); listEl.appendChild(p); return; }
+      if (!binItems.length) {
+        /* Round 14687 (w2): this said "Nothing removed lately" in the same breath as the panel above said the oldest
+           item was dropped - the two lines contradicted each other in the one state where a person most wants to know
+           what happened. When a drop is what emptied the bin, the dropped line stands and the hint still says how rows
+           get here, without the false claim. */
+        var droppedSome14687 = false;
+        try { droppedSome14687 = Number(window.__vpBinExpired9431 || 0) > 0 || Number(window.__vpBinUnread9439 || 0) > 0 || binDropped8240 > 0; } catch (eDrop14687) {}
+        var p = document.createElement("p"); p.className = "hint";
+        p.textContent = droppedSome14687
+          ? T("Videos you take out of Favourites or Watch later wait here for {n} days.").replace("{n}", BIN_KEEP_DAYS)
+          : T("Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days.");
+        listEl.appendChild(p); return;
+      }
       // Round 13060 (w19): the panel stated one limit and stayed silent about the other. The 20-row cap is named
       // when it bites and the empty panel names the 30-day window, but the panel holding rows named neither the window
       // nor anything else - a row 25 days old looked permanent and vanished the next day with nothing beside it to say
@@ -40572,8 +40584,12 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         // the rule. Rounded up: a row with an hour left has a day left, and a row inside its last day says so rather
         // than claiming zero.
         try {
-          var leftMs13143 = BIN_KEEP_DAYS * 86400000 - (Date.now() - Number(b.at));
-          var leftD13143 = Math.ceil(leftMs13143 / 86400000);
+          /* Round 14687 (w2): the age half of this row counts calendar days (round 14637) and this half counted
+             exact 24-hour blocks rounded up, so in the hours before the deadline the row read "30 days ago · 1 day
+             left" - two halves of one row disagreeing about which day it is. The countdown counts the same calendar
+             days now, so the last calendar day says "less than a day left" beside "30 days ago"; the load still drops
+             the row when its 30 days have actually passed. */
+          var leftD13143 = BIN_KEEP_DAYS - vpDayDiff8777(Number(b.at));
           var leftT13143 = leftD13143 <= 0 ? T("less than a day left") : leftD13143 === 1 ? T("1 day left") : leftD13143 + T(" days left");
           var leftS13143 = document.createElement("span"); leftS13143.className = "bin-left";
           leftS13143.dataset.bat13846 = b.at; leftS13143.dataset.bkeep13846 = BIN_KEEP_DAYS;
