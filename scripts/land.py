@@ -6185,6 +6185,23 @@ def strip_comments(text):
     return re.sub(r'(?m)^\s*//.*$', ' ', text)
 
 
+def guard_match_keys(files):
+    """The basenames a guard is matched against, one per file - and never an app bundle.
+
+    Round 14624 (lane w13), from main's measurement: a round that rewrites app-1.<hash>.js selected 83 guards, because the
+    bundle is a touched file and every browser guard names it in its fixture. The bundle is generated from the app sources, so
+    a guard that names only the bundle proves nothing about this round that the source guards do not - and the sample paid
+    minutes for it on every bundle landing. The page, the manifest and the sources stay keys.
+    """
+    return {os.path.basename(f) for f in (files or ())
+            if str(f).endswith(GUARDED_EXTENSIONS)
+            and not guard_match_ignores(f)
+            and not APP_BUNDLE_RE.match(os.path.basename(str(f)))}
+
+
+APP_BUNDLE_RE = re.compile(r'^app-\d+\.[0-9a-f]{6,40}\.js$')
+
+
 def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None, subset=None):
     subset = _GUARDS_SUBSET if subset is None else subset
 
@@ -6209,8 +6226,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
     # Round w13, from main and w3's 70-guard subset for a two-file round: a docs file, the ledger, or package.json never
     # breaks a guard by being mentioned - and their names appear in comments and assertion strings all over the suite. They are
     # not match keys, and the match itself reads the source with its comments removed.
-    touched = {os.path.basename(f) for f in files
-               if f.endswith(GUARDED_EXTENSIONS) and not guard_match_ignores(f)}
+    touched = guard_match_keys(files)
     # Round 13789 (w4): the rounds this landing carries, so the budget can scale with them and each one can be counted.
     _per_round = [list(r.get('files') or []) + list(r.get('delete') or []) for r in (rounds or [])] or [list(files)]
     _cap = max(GUARD_SAMPLE, GUARDS_PER_ROUND * len(_per_round))
