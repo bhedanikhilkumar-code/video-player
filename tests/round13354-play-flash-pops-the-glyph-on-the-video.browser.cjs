@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 25 s - measured 25 s alone on 2026-12-22, and it waits for the fixture and two presses of play.
+// GUARD-BUDGET: 90 s - measured 25 s alone on 2026-12-22, and it waits for the fixture and two presses of play. Raised to 90 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Failing-first: with the flash made a no-op the guard stops at "the chip is on and starting the video did not flash".
 // Round 13354 (w6): the Play flash chip, measured rather than assumed., measured rather than assumed.
 //

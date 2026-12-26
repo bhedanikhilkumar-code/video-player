@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 26 s - measured 26 s alone on 2026-12-22, and it waits for the fixture and four volume presses.
+// GUARD-BUDGET: 95 s - measured 26 s alone on 2026-12-22, and it waits for the fixture and four volume presses. Raised to 95 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Failing-first: with the ripple build made a no-op the guard stops at "the box is on, the volume moved, and no ripple was
 // drawn".
 // Round 13346 (w6): the Volume waves checkbox, measured rather than assumed.

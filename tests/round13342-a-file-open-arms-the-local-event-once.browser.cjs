@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 21 s - measured 21 s alone on 2026-12-22, and it waits for the video fixture to open and the event to land.
+// GUARD-BUDGET: 75 s - measured 21 s alone on 2026-12-22, and it waits for the video fixture to open and the event to land. Raised to 75 s on 2026-12-27 (Round 14791, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Failing-first: with the dispatch removed it stops at "the local event fired 0 time(s) for one file open, not once".
 // Round 13342 (w6): a file opened from the device arms the ambient effects through vp-local-video-ready, exactly once, without
 // waking the listeners that read a library id.
