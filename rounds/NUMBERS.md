@@ -2828,3 +2828,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14723 | w22 | 2026-12-27 | Round 14723 (w22): round 14692's ledger row names its lane |
 | 14722 | w17 | 2026-12-27 | Round 14722: a note on a device file is named by the file |
 | 14726 | w22 | 2026-12-27 | Round 14726 (w22): a row with no lane is corrected to the one its round names |
+| 14717 | w3-storage | 2026-12-27 | Round 14717 (w3-storage): a history store holding valid JSON of the wrong shape is copied and said once |
+| 14724 | w13 | 2026-12-27 | Round 14724 (w13): the module is rebuilt after the version write |
