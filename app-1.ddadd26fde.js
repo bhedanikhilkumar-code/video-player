@@ -263,8 +263,14 @@ function sayQueueLine12435(txt) {
          stores (14576) already got. A value that parses to anything but a plain object is damage for
          vp-chanmap.v1, vp-scratch.v1 and vp-ctl-use.v1 too: bytes copied, key dropped, an empty map in its
          place, one sentence from announce9388. */
-      if (!bad && (k === "vp-chanmap.v1" || k === "vp-scratch.v1" || k === "vp-ctl-use.v1")
+      if (!bad && (k === "vp-chanmap.v1" || k === "vp-ctl-use.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 14840 (lane w27): vp-scratch.v1 is a plain string - the scratch box writes JSON.stringify(box.value) -
+         so the plain-object rule above called the app's own note damage and dropped the key at boot: measured, a typed
+         note read back as null and the box was empty after a reload, so the person's note was gone and no export could
+         carry it either. A string is that store's shape; a value that parses to anything else is the damage, and it
+         goes down the same path as the others. The writer is untouched, so notes already saved as strings keep working. */
+      if (!bad && k === "vp-scratch.v1" && (typeof parsed9388 !== "string")) bad = true;
       /* Round 14603 (w16): the same gap the library (14370), the settings store (14409), the player controls
          (14434), the chapters (14477), the tags/search-history/saved-searches (14510), the plan/review/today
          stores (14576) and the channel-map/scratch/control-use stores (14595) already got. A value that parses
