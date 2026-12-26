@@ -2691,3 +2691,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14540 | w19 | 2026-12-26 | Round 14540: the restore names the restore points and the offline links |
 | 14545 | w3-storage | 2026-12-26 | Round 14545 (tooling, w3-storage): the reset guard names the daily pick, with its reason |
 | 14552 | downloader | 2026-12-26 | Round 14552 (downloader): a trim past the end of the clip is refused, and the card says why |
+| 14555 | w17 | 2026-12-26 | Round 14555: the favourite chip keeps the keyboard |
