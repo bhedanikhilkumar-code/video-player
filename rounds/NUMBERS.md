@@ -2671,3 +2671,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14377 | w14 | 2026-12-26 | Round 14377 (w14): the update chip does not promise a build that is not there |
 | 14516 | w13 | 2026-12-26 | Round 14516 (w13): the page's bundle pointers are regenerated from the tree, not copied |
 | 14525 | w14 | 2026-12-26 | Round 14525 (w14): the offline banner text follows the browser font size |
+| 14524 | w5 | 2026-12-26 | Round 14524 (w5): the speed that was saved is the speed that plays |
