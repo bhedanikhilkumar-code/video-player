@@ -980,3 +980,15 @@ next version is what the abort told the lane to go and get, and the landing alre
 space safe to read again - so claim_version makes up to three tries, re-reading the next free version each time, and says
 which version it lost. Three collisions in a row still stop in the old words. Guard:
 `tests/round14515-a-lost-version-claim-takes-the-next-one.test.cjs`, red on the base.
+
+## Round w13b - the page's bundle pointers are regenerated from the tree, not copied
+
+Every bundle round changes the same one line of index.html, and a round that declares index.html as a whole file carries a
+copy taken before it waited for the landing lock. Another lane's relink lands while it waits, the copy names the bundle the
+tree no longer has, and the landing is refused for a conflict that is not about its own work - w21's kit blocked twice on
+exactly that line. The name is not a thing a round should be copying: it is a fact about the tree the landing commits. So
+`carry_bundle_pointers` reads the app-N bundles the tree carries and rewrites the page's script src lines and
+`scripts/bundles.manifest` from them, after every prep (first run, in-lock re-apply, merge-conflict retry), before the gate
+and the commit, and carries the paths it wrote even when the round's file list does not name them. Two files for one number
+is refused, because a relink deletes the bundle it replaces. Guard:
+`tests/round14516-bundle-pointers-regenerated-from-the-tree.test.cjs`, red on the base.
