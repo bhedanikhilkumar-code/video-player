@@ -2747,3 +2747,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14633 | w12 | 2026-12-26 | Round 14633 (w12): four player guards were dead for want of a fixture |
 | 14631 | w22 | 2026-12-26 | Round 14631 (w22): the 8309 focus guard names the chip it measures |
 | 14632 | w17 | 2026-12-26 | Round 14632: Remove takes the row out of the queue |
+| 14637 | w2 | 2026-12-26 | Round 14637 (w2): a bin row says yesterday for a removal at 23:00 yesterday |

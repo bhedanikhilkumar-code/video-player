@@ -40318,8 +40318,12 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         // restore now or later cannot see is how long they have. The age rides the row, from the translated pieces the
         // rest of the app already uses ("today", "yesterday", "N days ago"), so no new words.
         try {
-          var ageD12916 = Math.floor((Date.now() - Number(b.at)) / 86400000);
-          var ageT12916 = ageD12916 <= 0 ? T("today") : ageD12916 === 1 ? T("yesterday") : ageD12916 + T(" days ago");
+          /* Round 14637 (w2): this counted elapsed 24-hour blocks and called them days, while the row's own repaint
+             (round 14622) compares calendar days - so a removal at 23:00 yesterday read "today" on the first paint and
+             "yesterday" a minute later, and it disagreed with the trim row and the Watch later row in between. The
+             words belong to the calendar here too, and a stamp on a day that has not come yet names its date. */
+          var ageD12916 = vpDayDiff8777(Number(b.at));
+          var ageT12916 = ageD12916 < 0 ? vpDayDate8777(Number(b.at)) : ageD12916 === 0 ? T("today") : ageD12916 === 1 ? T("yesterday") : ageD12916 + T(" days ago");
           var ageS12916 = document.createElement("span"); ageS12916.className = "bin-age";
           ageS12916.dataset.bat13846 = b.at; ageS12916.dataset.bkeep13846 = BIN_KEEP_DAYS;
           ageS12916.textContent = " \u00b7 " + ageT12916; t.appendChild(ageS12916);
