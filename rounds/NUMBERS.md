@@ -2835,3 +2835,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14725 | w19 | 2026-12-27 | Round 14725 (w19): the update-cache guard reads the shell cache name from sw.js |
 | 14730 | w17 | 2026-12-27 | Round 14730: the Undo on a cleared note shows the note again |
 | 14736 | w22 | 2026-12-27 | Round 14736 (w22): a lock delete recorded as an all-f value reads as gone |
+| 14731 | w5 | 2026-12-27 | Round 14731 (w5): the queue-states guard reads the queue it is actually given |
