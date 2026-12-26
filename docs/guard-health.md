@@ -35,6 +35,11 @@ lane, one mutation at a time.
 | `round14604-a-refused-import-keeps-the-rows-already-on-the-device.browser.cjs` | live (written to be) | all four rollbacks (`mnSnap10013`, `nnSnap10013`, `nlSnap10013`, `nSynSnap10013`) -> `{}` | red: "the list still shows the two moments the device holds: No moments saved for this video yet." |
 | `round14618-the-import-undo-tells-the-pair-halves-apart.browser.cjs` | live (written to be) | `post: post` -> `post: snap` | red: "the imported moment nobody touched since is undone" |
 
+| `round14603-a-wrong-shaped-focus-flip-and-key-map-store-is-copied-and-reported.browser.cjs` | live | `vp-focus.v1` removed from the object-only rule in the boot scan | red: "the unreadable bytes of vp-focus.v1 are kept under vp-corrupt-vp-focus.v1, got null" |
+| `round14611-a-repeat-rewrite-does-not-land-on-the-note-that-followed.test.cjs` | live | `toastMsg9263 === String(msg)` dropped from the delayed rewrite | red: "the repeat wrote [Queue sorted] after it, so the line reads Queue sorted" |
+| `round14615-the-restore-age-is-rounded-down-and-a-future-stamp-is-not-just-now.test.cjs` | live | `Math.floor` -> `Math.round` in `restoreWhen13740` | red: "half a minute is not a minute: the chip said 1 minute ago 30 seconds after the action" |
+| `round14268-the-player-keys-and-voice-search-wait-for-what-they-need.browser.cjs` | live, and it caught a real defect | none needed: with a fixture in place it failed on the app | seven page errors, "clock9886 is not defined" - round 14239 wrote the function on the same line as its comment, so the definition sat inside the line comment and the bar called a name that did not exist (round 14641) |
+
 Green on main but not mutated yet, so not in the register: `round9195-the-loop-box-buttons-do-what-the-panel-says`,
 `round9196-every-whats-new-entry-points-at-something`, `round9202-a-pinned-row-survives-a-language-switch`.
 
@@ -45,6 +50,34 @@ Two shapes worth knowing while reading a green guard:
 - A guard can pass because its scenario cannot tell two states apart, not because the code is right. 10408's one note made
   the import record's two halves identical; the mutation that broke the second half was invisible until a second store the
   import fills, and that nobody writes to afterwards, was added to the scenario.
+
+
+## Dead for want of a fixture
+
+Nine guards name a file under /tmp that nothing in the repo wrote: `/tmp/fixture60.mp4`, `/tmp/fixture30.mp4`,
+`/tmp/fixture-30s.mp4`, `/tmp/fixture-one-audio.mp4`. On a clean box every one of them died with
+"ENOENT: no such file or directory" before reaching a single assertion - nine guards counted by the suite that could not fail
+for the reason they name. They were found by emptying /tmp and running each one alone; nothing else shows it, because on a
+machine where some other run happened to leave the file behind they pass.
+
+| guard | fixture it names | state |
+| --- | --- | --- |
+| round14539-local-loop, round14566-device-file-mute, round14574-volume-slider-local, round14605-ab-loop-local | /tmp/fixture60.mp4, /tmp/fixture30.mp4 | live again since round 14633 (tests/local-fixture.cjs writes the tone files) |
+| round13997, round14122, round14200, round14268 | /tmp/fixture-30s.mp4, /tmp/fixture-one-audio.mp4 | wired to the same helper in round 14641 |
+| round14205 | /tmp/fixture-30s.mp4 | wired in round 14647, and its fixture needed a picture (below) |
+
+## The guard was right and the fixture was wrong
+
+14205 presses `q` with a device file open and expects picture in picture. Once it had a fixture it still failed, and the first
+reading was that the app had dropped the key: the main key handler maps `q` to `qFindPlaying()`. That was the wrong reading -
+`qFindPlaying` is the link-open case. The app's own shortcut list says it plainly (`index.html`, `<li id="sc68">Q with a file
+open: picture in picture (with a link open, Q finds the playing video in the queue)</li>`), and the file-player handler clicks
+`#lpPip`. The fixture was the thing that was wrong: a tone in a WAV container has no video track, and a file with no picture
+has nothing to float, so the app hid the PiP button by design (round 9805) and the key fell through.
+
+With a 30 s 160x120 file carrying a picture the button is visible, `q` enters PiP and the guard passes (round 14647). The
+lesson is the cheap one: read what the app says about itself - its help panel, its own comments - before concluding a guard
+and the app disagree.
 
 Costs are in `docs/guard-costs.json`; the rules a new guard has to pass are in `docs/guard-discipline.md`. The three
 `.test.cjs` guards above run in under a second each, so the copy-before-overwrite family is cheap to re-measure; the
