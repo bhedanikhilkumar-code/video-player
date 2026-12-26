@@ -31626,19 +31626,32 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     }
     btn.addEventListener("click", function () { setOpen(panel.hidden); });
     $("plPasteCancel").addEventListener("click", function () { setOpen(false); try { btn.focus(); } catch (e) {} });
-    $("plPasteAdd").addEventListener("click", function () {
+    Object.assign(TR_MSG, {
+  "1 was already in the queue.": ["1 पहले से कतार में था.", "1 પહેલેથી કતારમાં હતું."],
+  "{n} were already in the queue.": ["{n} पहले से कतार में थे.", "{n} પહેલેથી કતારમાં હતા."],
+  "1 is not a YouTube link.": ["1 YouTube लिंक नहीं है.", "1 YouTube લિંક નથી."],
+  "{n} are not YouTube links.": ["{n} YouTube लिंक नहीं हैं.", "{n} YouTube લિંક નથી."],
+  "1 did not fit - the queue is full.": ["1 जगह न होने से नहीं जुड़ा - कतार भरी है.", "1 જગ્યા ન હોવાથી ઉમેરાયું નહીં - કતાર ભરેલી છે."],
+  "{n} did not fit - the queue is full.": ["{n} जगह न होने से नहीं जुड़े - कतार भरी है.", "{n} જગ્યા ન હોવાથી ઉમેરાયા નહીં - કતાર ભરેલી છે."],
+});
+$("plPasteAdd").addEventListener("click", function () {
       var text = box.value, cands = [], titles9469 = titlesById9469(text);
       (text.match(/(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com|youtu\.be|youtube-nocookie\.com)\/[^\s<>"']+/gi) || []).forEach(function (u) { cands.push(u); });
       text.split(/\r?\n/).forEach(function (ln) { var w = ln.trim(); if (/^[A-Za-z0-9_-]{11}$/.test(w) && /[0-9_-]/.test(w)) cands.push(w); });
       if (!cands.length) { msg.textContent = T("Paste at least one YouTube link."); return; }
-      var seen = {}, added = 0, skipped = 0, left = [];
+      var seen = {}, added = 0, skipped = 0, left = [], dupR = 0, badR = 0, fullR = 0;
       var snapQ9320 = lib.queue.slice(); // before anything is pushed, so a refused write can put the queue back
       lib.queue.forEach(function (x) { seen[x.id] = 1; });
       cands.forEach(function (c) {
         var id = parseVideoId(c);
         // Round 236 fix 5: links that only missed because the queue was full used to be wiped with the box.
-        if (id && !seen[id] && lib.queue.length >= QUEUE_CAP) { seen[id] = 1; left.push(c); skipped++; return; }
+        if (id && !seen[id] && lib.queue.length >= QUEUE_CAP) { seen[id] = 1; left.push(c); skipped++; fullR++; return; }
         if (!id || seen[id] || lib.queue.length >= QUEUE_CAP) {
+          /* Round 14764 (w5): every refused row counted as one "skipped" and the line named three possible reasons -
+             "not a YouTube link, already queued, or queue full" - so a link this app knew was already in the queue was
+             reported to the person as possibly not being a YouTube link at all. The reason is known here; it is counted
+             and said now, one clause per reason. */
+          if (!id) badR++; else if (seen[id]) dupR++; else fullR++;
           skipped++;
           // Round 9481: the file import writes its own line and needs the rows that were not links or were already
           // queued, counted apart from the rows that simply did not fit - the ones it keeps in the box.
@@ -31674,7 +31687,10 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       msg.textContent = okLib7445_7 === false
         ? T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")
         : ((added ? T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
-          + (skipped ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", skipped) : "")
+          + (dupR ? " " + T(dupR === 1 ? "1 was already in the queue." : "{n} were already in the queue.").replace("{n}", dupR) : "")
+          + (badR ? " " + T(badR === 1 ? "1 is not a YouTube link." : "{n} are not YouTube links.").replace("{n}", badR) : "")
+          + (fullR ? " " + T(fullR === 1 ? "1 did not fit - the queue is full." : "{n} did not fit - the queue is full.").replace("{n}", fullR) : "")
+          + ((skipped - dupR - badR - fullR) > 0 ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", skipped - dupR - badR - fullR) : "")
           + (left.length && added ? " " + T(left.length === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", left.length) : "")
           // Round 9464: a paste longer than the box is cut by the browser at the cap with nothing said, so the
           // links past it were simply gone. The line names the cap and the file path when the box is full.
