@@ -451,7 +451,12 @@
       var key = f.height + f.ext + f.kind; if (seen[key]) return; seen[key] = 1;
       // Round 13962 (downloader): the codec is part of the name, between the container and the size.
       var codec = codecLab13962(f.vcodec) || codecLab13962(f.acodec);
-      var lab = (f.height ? f.height + "p " : (f.note || "") + " ") + (f.ext || "") + (codec ? " " + codec : "") + mb(f.size) + (f.kind === "video" ? " + " + T("audio merge") : "");
+      /* Round 14838 (downloader): a row that needs an audio merge shows the video stream's size, and the file that arrives
+         is that stream plus the sound the merge pulls in. Measured on this tree (node, this expression, 2026-12-27):
+         "720p mp4 H.264 (~12 MB) + audio merge" read exactly like a row whose number is the whole file, so nothing on the
+         row said which number it was. The size says which it is now, and the row that already holds both streams keeps
+         its plain size, because that number is the file's. */
+      var lab = (f.height ? f.height + "p " : (f.note || "") + " ") + (f.ext || "") + (codec ? " " + codec : "") + (f.size ? (f.kind === "video" ? " " + T("video {s}").replace("{s}", "~" + (f.size / 1048576).toFixed(f.size > 10485760 ? 0 : 1) + " MB") : mb(f.size)) : "") + (f.kind === "video" ? " + " + T("audio merge") : "");
       html += '<option value="' + String(f.id).replace(/[^\w.+\-]/g, "") + '" data-mux="' + (f.kind === "video+audio" || f.kind === "other" ? 1 : 0) + '">' + lab.replace(/[<>&]/g, "") + "</option>";
     });
     fmtSel.innerHTML = html;
