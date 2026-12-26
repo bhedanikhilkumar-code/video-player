@@ -1,5 +1,7 @@
-// In music mode the docked mini player must really pause the device file: its play/pause chip toggles it and its close
-// chip, which says "Close mini player and pause", leaves the file paused.
+// In music mode the docked mini player must really pause the device file. Round 14786 measured that the dock a device
+// file gets is lpMini447 (#lpViewWrap + .lpMiniBar447), and that bar carries two chips - "Back to player" and
+// "Close mini player and pause" - with no play/pause chip at all (that one belongs to the YouTube dock, which opens
+// only when the YouTube iframe exists). This guard drives the chips the user can see, and proves reachability first.
 const assert = require('node:assert/strict');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright');
@@ -37,21 +39,29 @@ const root = path.resolve(__dirname, '..');
     const playing = await state();
     assert.ok(playing.src && !playing.paused, 'a device file is playing: ' + JSON.stringify(playing));
     await p.evaluate(() => document.getElementById('musicModeBtn').click());
-    await p.waitForTimeout(1200);
-    // the dock's play/pause chip
-    await p.evaluate(() => document.getElementById('miniPlay').click());
     await p.waitForTimeout(800);
-    const afterPause = await state();
-    assert.equal(afterPause.paused, true, 'the mini player play/pause chip pauses the device file: ' + JSON.stringify(afterPause));
-    await p.evaluate(() => document.getElementById('miniPlay').click());
-    await p.waitForTimeout(800);
-    const afterPlay = await state();
-    assert.equal(afterPlay.paused, false, 'and the same chip plays it again: ' + JSON.stringify(afterPlay));
-    // the close chip promises a pause
-    await p.evaluate(() => document.getElementById('miniClose').click());
+    // the file's dock appears when the player scrolls out of view - scroll it away and let the dock settle
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await p.waitForTimeout(1500);
+    // reachability first: the device dock is docked, and its bar carries a real, visible rect
+    const dock = await p.evaluate(() => {
+      const wrap = document.getElementById('lpViewWrap'), bar = document.querySelector('.lpMiniBar447');
+      const close = document.getElementById('lpMiniClose447'), back = document.getElementById('lpMiniBack447');
+      const r = close ? close.getBoundingClientRect() : null;
+      return { docked: !!(wrap && wrap.classList.contains('lpMini447')), bar: !!bar,
+        close: !!close, closeRect: r ? [Math.round(r.width), Math.round(r.height)] : null,
+        closeLabel: close ? close.getAttribute('aria-label') : '', back: !!back };
+    });
+    assert.ok(dock.docked && dock.bar, 'the device file gets its own docked mini player: ' + JSON.stringify(dock));
+    assert.ok(dock.close && dock.closeRect && dock.closeRect[0] > 20 && dock.closeRect[1] > 20,
+      'the close chip is on the user path with a real rect: ' + JSON.stringify(dock));
+    assert.equal(dock.closeLabel, 'Close mini player and pause', 'the chip names what it does: ' + dock.closeLabel);
+    assert.equal(dock.back, true, 'the bar carries the back chip beside it');
+    const before = await state();
+    await p.evaluate(() => document.getElementById('lpMiniClose447').click());
     await p.waitForTimeout(900);
     const afterClose = await state();
-    assert.equal(afterClose.paused, true, 'closing the mini player leaves the device file paused: ' + JSON.stringify(afterClose));
-    console.log('ok: in music mode the mini player pauses and plays the device file, and closing it leaves the file paused');
+    assert.equal(afterClose.paused, true, 'the close chip, which says "Close mini player and pause", leaves the device file paused: ' + JSON.stringify({ before, afterClose }));
+    console.log('ok: the device dock\'s close chip, which says "Close mini player and pause", leaves the device file paused');
   } finally { await br.close(); srv.close(); }
 })().catch((e) => { console.error('FAIL ' + (e && e.message)); process.exit(1); });
