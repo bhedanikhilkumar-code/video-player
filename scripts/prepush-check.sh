@@ -128,7 +128,10 @@ proven() { grep -q '^PASS' "$1" 2>/dev/null; }
 PHASE_LOG=""
 TREE_HASH=""
 phase_hash() {
-  TREE_HASH=$( (git -C "$REPO" diff HEAD 2>/dev/null; git -C "$REPO" status --porcelain 2>/dev/null) | sha256sum | cut -d' ' -f1)
+  # Round 14817 (lane queue): the hash was the working tree's diff and status alone, which is the same value for every
+  # CLEAN tree - two different commits would share a hash and a cached "static ok" from one would answer for the other.
+  # The commit is part of the key now, so a tree is only ever compared with itself.
+  TREE_HASH=$( (git -C "$REPO" rev-parse HEAD 2>/dev/null; git -C "$REPO" diff HEAD 2>/dev/null; git -C "$REPO" status --porcelain 2>/dev/null) | sha256sum | cut -d' ' -f1)
 }
 phase_done() { [ -n "$PHASE_LOG" ] && [ -n "$TREE_HASH" ] && grep -qxF "phase $1 ok $TREE_HASH" "$PHASE_LOG"; }
 phase_mark() { if [ -n "$PHASE_LOG" ] && [ -n "$TREE_HASH" ]; then printf 'phase %s ok %s\n' "$1" "$TREE_HASH" >> "$PHASE_LOG"; fi; }
@@ -170,6 +173,9 @@ git rev-parse --git-dir >/dev/null 2>&1 || no "not a git work tree: $REPO"
 git rev-parse --verify -q origin/main >/dev/null 2>&1 || no "no origin/main in $REPO - fetch it first"
 CUR=$(git rev-parse origin/main)
 HEAD=$(git rev-parse HEAD)
+# Round 14817 (lane queue): the hash the phase log keys on is computed here, before the checks that can be skipped, so a
+# repeated run of the same tree can answer from the log instead of paying for the static suite again.
+if [ -n "$PHASE_LOG" ]; then phase_hash; fi
 # Round 8580: the ref the working tree is compared to. origin/main unless the caller names the base the tree was built from.
 REF=${REF:-origin/main}
 REFGIVEN=${REFGIVEN:-}
@@ -509,8 +515,11 @@ STATIC_SUITE=scripts/ci-static.test.cjs
 if [ "${PREPUSH_SKIP_STATIC:-}" = "1" ]; then
   say "static checks skipped by PREPUSH_SKIP_STATIC=1 - CI will still run them"
 elif [ -f "$STATIC_SUITE" ]; then
-  if node --test "$STATIC_SUITE" > "$TMPD/static.log" 2>&1; then
+  if phase_done static; then
+    say "OK - the static checks pass: already proved for this tree in $PHASE_LOG (phase static)"
+  elif node --test "$STATIC_SUITE" > "$TMPD/static.log" 2>&1; then
     say "OK - the static checks pass: $(grep -m1 '^# pass ' "$TMPD/static.log" | tr -s ' ' | sed 's/^# pass //') of them ($STATIC_SUITE)"
+    phase_mark static
   else
     echo "prepush-check: the static checks failed ($STATIC_SUITE):" >&2
     grep -E '^not ok ' "$TMPD/static.log" | sed 's/^/  /' >&2
@@ -579,8 +588,11 @@ else
 fi
 CARD_TOASTS=scripts/check-card-toasts.cjs
 if [ -f "$CARD_TOASTS" ]; then
-  if node "$CARD_TOASTS" > "$TMPD/cards.log" 2>&1; then
+  if phase_done cards; then
+    say "OK - the card-toast check: already proved for this tree in $PHASE_LOG (phase cards)"
+  elif node "$CARD_TOASTS" > "$TMPD/cards.log" 2>&1; then
     say "OK - $(grep -m1 '^check-card-toasts: ' "$TMPD/cards.log" | sed 's/^check-card-toasts: //')"
+    phase_mark cards
   else
     echo "prepush-check: a card that owns a status line answers in a toast that fades:" >&2
     grep -E '^index\.html:' "$TMPD/cards.log" | sed 's/^/  /' >&2
