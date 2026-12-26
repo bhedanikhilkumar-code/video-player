@@ -1367,3 +1367,10 @@ Save all points as file named the file from the UTC date, so a file saved after 
 in India) carried yesterday's date - measured at 03:18 IST on Dec 27, the file was named
 restore-points-2026-12-26.json while the backup beside it, fixed in round 245 for exactly this reason, was
 named for the 27th. The name reads the local date now, in the same shape the backup name uses.
+
+## Round 14888 (lane w27): the before-restore point is made even when the lists are empty
+
+The restore confirm says "Your current lists are saved as a restore point first", but add() refuses an
+empty state unless it is forced: measured on the base, with the lists cleared the restore made no point
+at all, so the one state the person was looking at was gone and the line above it was false. The save is
+forced now, so the promise holds and every restore can be undone.
