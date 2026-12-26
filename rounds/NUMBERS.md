@@ -2886,3 +2886,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14796 | w12 | 2026-12-27 | Round 14796 (w12): fifty-three guards red under the lander, and its changes land through them |
 | 14791 | w8-14791-guard-budgets-zero-headroom | 2026-12-27 | Round 14791 (worker 8): the eleven zero-headroom guards get a budget above the measured pool factor |
 | 14783 | w19 | 2026-12-27 | Round 14783 (w19): the bundle review names each file's size in the app's own words |
+| 14798 | w22 | 2026-12-27 | Round 14798 (w22): the re-apply writer keeps the tip's rows too |
+| 14755 | w3-storage | 2026-12-27 | Round 14755 (w3-storage): the archive undo answers its save, so a refused write cannot say the row was restored |

@@ -69298,7 +69298,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416){
         return;
       }
       renderArch388(); paintArch388();
-      if (okArch7449b !== false) toastUndo(T("Removed from the archive."), function () { archData388.splice(Math.min(i, archData388.length), 0, it); saveArch388(); renderArch388(); paintArch388(); }, T("Archive entry restored"));
+      if (okArch7449b !== false) toastUndo(T("Removed from the archive."), function () { archData388.splice(Math.min(i, archData388.length), 0, it); var okArchUndo14755 = saveArch388(); renderArch388(); paintArch388(); /* Round 14755 (w3-storage): the undo that puts an archived row back called saveArch388() and never read its answer, while the removal path in the same function reads okArch7449b and raises its own sentence. The undo helper already believes a callback that returns false (round 13057): a callback that knows its write was refused returns false and the done message is not said. This one answers its save now, so "Archive entry restored" cannot be said over a write the browser refused - the app's own refusal sentence speaks instead. */ return okArchUndo14755 !== false; }, T("Archive entry restored"));
     } }, plRowAction(), favRowAction(), queueRowAction()], undefined, undefined, false);
   }
   function archRowAction388() {
