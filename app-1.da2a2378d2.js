@@ -52540,8 +52540,21 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         return dOf(it,hi)>0;
       });
       if(!pool.length){msg.textContent=T('No unwatched videos with a known length - play a saved video once so the app learns its length.');return;}
+      /* Round 14674 (w2): this walked the pool once and took a video only if it fit the time left at that moment, so a
+         10-minute break got the oldest 7-minute video while a 9-minute one was passed over, and a 20-minute break got
+         16 minutes when 19 and 20 were reachable. The hint promises "as many ... as fit", so the fill now takes the
+         largest total that fits the budget, oldest first when two selections are equal: one pass over the pool in
+         oldest-first order, remembering the first selection that reaches each second of the budget. */
       var budget=mins*60,total=0,ids=[];
-      for(var i=0;i<pool.length;i++){var d=dOf(pool[i],findIn(lib.hist,pool[i].id));if(total+d<=budget&&(lib.queue.length+ids.length)<QUEUE_CAP){ids.push(pool[i].id);total+=d;}}
+      var room=QUEUE_CAP-lib.queue.length;
+      var cand=room>0?pool.slice(0,room).map(function(it){return {id:it.id,d:dOf(it,findIn(lib.hist,it.id))};}):[];
+      var bestSec=new Array(budget+1);bestSec[0]=[];
+      for(var ci=0;ci<cand.length;ci++){var cd=cand[ci].d;if(!(cd>0)||cd>budget)continue;
+        for(var sec=budget-cd;sec>=0;sec--){if(bestSec[sec]&&!bestSec[sec+cd])bestSec[sec+cd]=bestSec[sec].concat([ci]);}}
+      var pick=-1;
+      for(var sec2=budget;sec2>0;sec2--){if(bestSec[sec2]){pick=sec2;break;}}
+      if(pick>0){ids=bestSec[pick].map(function(k){return cand[k].id;});total=pick;}
+      window.__vpFillBest14674 = true;
       if(!ids.length&&lib.queue.length>=QUEUE_CAP){msg.textContent=T("The queue is full at " + QUEUE_CAP + " videos.");return;}
       if(!ids.length){var minD=Math.min.apply(null,pool.map(function(it){return dOf(it,findIn(lib.hist,it.id));}));msg.textContent=T('Nothing fits in that time - the shortest unwatched video is about {m} min.').replace('{m}',Math.max(1,Math.round(minD/60)));return;}
       var nFill7455 = queueAdd(ids.join(' '));
