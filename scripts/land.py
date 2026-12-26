@@ -10587,6 +10587,16 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     # change this patch did not make" (scripts/prepush-check.sh refuses a changed file the patch never names). The module is
     # rebuilt here, before the gate reads it, so its declarations are the tree the gate is about to prove.
     if version_hashes and patches and module_files:
+        # Round 14799 (w13), from main and w24's 14606: a round that retires a bundle declares the removal in a WHOLEFILE
+        # "absent" line, and the rebuild below writes the module from the tree and the file list. The delete list is what
+        # turns that declaration back into a line, and a gate call that was given none (the prepared-tree one was) rebuilt the
+        # module without it - so the gate refused the round for a removal it had declared itself. The declarations the module
+        # already carries are read here, so the rebuild keeps them whatever the caller passed.
+        _absent = list(deletes or ())
+        for _mod in patches:
+            for _path in (module_absent_paths([_mod]) or []):
+                if _path not in _absent:
+                    _absent.append(_path)
         for _mod in patches:
             _before = b''
             try:
@@ -10595,7 +10605,7 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
             except OSError:
                 pass
             try:
-                refresh_patch_module(root, base, list(module_files), list(deletes or ()), _mod)
+                refresh_patch_module(root, base, list(module_files), _absent, _mod)
             except Exception as _e:
                 print('land: the module %s could not be rebuilt after the version write (%s), and the gate goes on'
                       % (os.path.basename(str(_mod)), type(_e).__name__), flush=True)
