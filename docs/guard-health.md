@@ -215,8 +215,8 @@ nine are in, on a clean box (no live chrome, load 0.36), and two of the three re
 
 The two that pass alone were reproduced twice as a pair (round14672 with round14689, then with round14652), so the shape is
 the box, not the guard: both sit on a hard ten-second budget for the first paint, and three browsers at once push that paint
-past it. The third is a real red and stays red: the export no longer carries `vp-scratch.v1`, which the app still ships and
-the import line still announces - an app decision, not something a guard should be widened around.
+past it. The third is a real red and stays red, though not for the reason it names: the export does not carry `vp-scratch.v1`
+because the pad is already gone by then (w22 measured it - see the section below on a red naming the wrong cause).
 
 So the three-at-a-time cap protects the box and still manufactures reds. A red from a concurrent sweep is a lead, not a
 verdict: run it alone before it reaches a list, and write "alone" or "not alone" beside every red.
@@ -225,6 +225,17 @@ One more thing this sweep taught, at my own expense: the clone I swept from was 
 guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist in that tree. A sweep is only worth its
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
+
+## A red may name the wrong cause
+
+round7647 reds with "the file carries the three stores" and reads like an export bug. w22 measured the app instead: the
+scratch pad is deleted at boot - the writer stores a JSON string and the boot reader treats that string as damage and clears
+it - so the pad is gone before the export runs, and the export has nothing to carry. The guard is right that something is
+broken; its message named the wrong half of the path.
+
+The rule this buys: a red is evidence that the guard saw a difference, not evidence about which step made it. Before blaming
+the step the message names, watch what the app does at boot with the same fixture, and write down which step actually lost
+the value. A red that names the wrong cause is a guard that will be "fixed" in the wrong file.
 
 ## The lander's own net is red, and its changes land through it
 
