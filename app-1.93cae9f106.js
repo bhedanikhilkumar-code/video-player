@@ -22433,6 +22433,15 @@ var repl124149 = vpAddedSincePEND(snap415);
   // which on a phone means finding the file manager before it can ride WhatsApp or a
   // notes app to the new phone. This chip puts the very same backup on the clipboard
   // instead, ready to paste anywhere. It counts as a backup made, like the download.
+  function vpUnreadableLine13245(data) {
+    if (!data || !data.unreadable) return "";
+    var said13245 = " " + (data.unreadable === 1 ? T("1 saved store could not be read and is not in this file.") : T("{n} saved stores could not be read and are not in this file.").replace("{n}", data.unreadable));
+    if (data.unreadableNames && data.unreadableNames.length) {
+      var nm13245 = data.unreadableNames.map(function (k13245) { try { return (window.__vpStoreNames && window.__vpStoreNames[k13245]) || k13245; } catch (eN13245) { return k13245; } });
+      said13245 = said13245.replace(/\.$/, "") + ": " + nm13245.join(", ") + ".";
+    }
+    return said13245;
+  }
   function vpSaveBackup282() {
     var data = vpBuildBackup282();
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
@@ -22460,10 +22469,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     }
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
     libBackupMsg.textContent = T("Backup saved") + " (" + data.queue.length + T(" queued, ") + data.favourites.length + " " + (data.favourites.length === 1 ? T("favourite") : T("favourites")) + ", " + data.playlists.length + " " + (data.playlists.length === 1 ? T("playlist") : T("playlists")) + ").";
-    if (data.unreadable) libBackupMsg.textContent += " " + (data.unreadable === 1
-      ? T("1 saved store could not be read and is not in this file.")
-      : T("{n} saved stores could not be read and are not in this file.").replace("{n}", data.unreadable));
-      if (data.unreadableNames && data.unreadableNames.length) { var unreadNames13245 = data.unreadableNames.map(function (k13245) { try { return (window.__vpStoreNames && window.__vpStoreNames[k13245]) || k13245; } catch (eN13245) { return k13245; } }); libBackupMsg.textContent = libBackupMsg.textContent.replace(/\.$/, "") + ": " + unreadNames13245.join(", ") + "."; }
+    libBackupMsg.textContent += vpUnreadableLine13245(data);
     var nLoops = Object.keys(practiceLoops).reduce(function (n, id) { return n + practiceLoops[id].length; }, 0);
     if (nLoops) libBackupMsg.textContent += " " + T("Practice loops included: ") + nLoops + ".";
     if (data.history.length) libBackupMsg.textContent += " " + T("History included: ") + data.history.length + ".";
@@ -22564,7 +22570,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     var data = vpBuildBackup282();
     var text = JSON.stringify(data);
     function done(ok) {
-      if (ok) { libBackupMsg.textContent = T("Backup copied - paste it anywhere to keep it safe."); bkMark(); }
+      if (ok) { libBackupMsg.textContent = T("Backup copied - paste it anywhere to keep it safe.") + vpUnreadableLine13245(data); bkMark(); }
       else if (window.vpAsk) window.vpAsk(T("Copy this backup"), text, { readonly: true, okLabel: T("Done") });
     }
     if (window.vpCopySafe) window.vpCopySafe(text, done);
