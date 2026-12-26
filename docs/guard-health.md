@@ -241,10 +241,12 @@ sweep's own reports would have said:
 
 So in this slice there is no guard that passes while blind. The one red is a real app defect, and the other four blemishes -
 two false reds and two hangs - belong to the box and the harness: a sweep run the way sweeps run would have reported three
-reds and two timeouts per 24 recent browser guards, and every one of those five would have been wrong.
+reds and two timeouts per 24 recent browser guards, and every one of those five would have been wrong. The lie in this part of the suite is the sweep, not the guards.
 
 The two hangs are the harness's remaining hole: the run is over, the verdict is printed, and something it opened is still
-alive, so a sweep with a timeout records a timeout instead of a pass. That list goes to whoever owns the harness.
+alive, so a sweep with a timeout records a timeout instead of a pass. Those two are round14609 and
+round13270-the-tail-starts-on-a-whole-character-remembered, and the list is with the harness owner - the teardown verdict
+is fixed (14776), the exit is not.
 
 ## A red may name the wrong cause
 
