@@ -2946,3 +2946,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14873 | downloader | 2026-12-27 | Round 14873 (downloader): MP4 (smaller) says on the card that it caps the picture |
 | 14888 | w22 | 2026-12-27 | Round 14888 (w22): the safety restore point is made even when the lists are empty |
 | 14866 | w5 | 2026-12-27 | Round 14866 (w5): the queue count puts its number where each language puts it |
+| 14861 | w4 | 2026-12-27 | Round 14861 (w4): the NEXT pill is readable in the light theme |
