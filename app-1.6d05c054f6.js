@@ -23340,7 +23340,45 @@ var repl124149 = vpAddedSincePEND(snap415);
             return raw;
           };
           ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-suboff314.v1", "vp-srtwritten.v1", "vp-lock288.v1", "vp-land-auto.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-speedmem.v1.o", "vp-rotmem.v1", "vp-rotmem.v1.o", "vp-picmem.v1", "vp-picmem.v1.o", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
-            if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=cleanPos13086(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=mergeHist14435(cleanLpHist505(s[k]));window.__vpHistDrop505=cleanLpHist505.lastDropped||0;} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
+              /* Round 14640 (w3-storage): the continue-watching positions had no merge of the kind the recent files got in 14435. The raw-key import
+     loop wrote the store exactly as the backup carried it, so a device holding positions of its own lost every one of them
+     to an import and was told nothing - the result line then counted the store, not what the file brought. Measured with two
+     positions on the device and a file carrying one: after the import the store held the file's row alone and the line read
+     "Saved positions for local files restored: 1." The same read swallowed a store that went bad while the page was open:
+     the bytes were never copied. One reader and one merge now, the same shape as the recent files'. */
+  window.__vpLpPosRead14640 = function () {
+    var raw = null;
+    try { raw = localStorage.getItem("vp-lp-pos.v1"); } catch (e) { return {}; }
+    if (!raw) return {};
+    try {
+      var v = JSON.parse(raw);
+      return (v && typeof v === "object" && !Array.isArray(v)) ? v : {};
+    } catch (eP) {
+      try {
+        var copied = false;
+        if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-lp-pos.v1", raw); copied = true; } catch (eC) {} }
+        if (!window.__vpLpPosDamaged14640) { window.__vpLpPosDamaged14640 = true;
+          if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-lp-pos.v1", copied); }
+      } catch (eN) {}
+      return {};
+    }
+  };
+  function mergeLpPos14640(fromFile) {
+    var held = window.__vpLpPosRead14640() || {}, out = {}, added = 0, now = Date.now();
+    Object.keys(held).forEach(function (k) { var e = held[k]; if (!k || !e || typeof e !== "object") return; out[k] = e; });
+    var src = (fromFile && typeof fromFile === "object" && !Array.isArray(fromFile)) ? fromFile : {};
+    Object.keys(src).forEach(function (k) {
+      var e = src[k];
+      if (!k || !e || typeof e !== "object" || Array.isArray(e)) return;
+      if (out[k]) return;
+      out[k] = { t: (typeof e.t === "number" && isFinite(e.t) && e.t >= 0) ? Math.floor(e.t) : 0,
+                 a: (typeof e.a === "number" && isFinite(e.a)) ? e.a : now };
+      added++;
+    });
+    window.__lpPosAdded14640 = added;
+    return out;
+  }
+            if (s[k] !== undefined) { try { if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=mergeLpPos14640(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=mergeHist14435(cleanLpHist505(s[k]));window.__vpHistDrop505=cleanLpHist505.lastDropped||0;} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
           // Round 8248: the markers come back with the backup, cleaned the way the app keeps them - a non-empty key
           // that is a file identity, value 1, the newest 200 kept.
@@ -23567,7 +23605,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         (function () {
           var hist9467 = "vp-lphist.v1", pos9467 = "vp-lp-pos.v1";
           if (s && s[hist9467] !== undefined && vpTotal8260(hist9467)) add7650(T("Recent local files restored: ") + vpTotal8260(hist9467) + ".", true);
-          if (s && s[pos9467] !== undefined && vpTotal8260(pos9467)) add7650(T("Saved positions for local files restored: ") + vpTotal8260(pos9467) + ".", true);
+          if (s && s[pos9467] !== undefined && vpTotal8260(pos9467)) { var _lpAdd14640 = (typeof window.__lpPosAdded14640 === "number" ? window.__lpPosAdded14640 : vpTotal8260(pos9467)); if (_lpAdd14640) add7650(T("Saved positions for local files restored: ") + _lpAdd14640 + ".", true); }
         })();
         // Round 8228: the cap sentence goes into the ledger as well as the line, so a trimmed playlist is still
         // accounted for after the message has been replaced.
