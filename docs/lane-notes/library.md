@@ -1298,3 +1298,11 @@ A Google Takeout watch-history.json carries entries that are not videos - "Watch
 carries, so both reached Watch later as ordinary rows: measured on the base, a four-entry file with two
 real videos put four rows in the list and the summary said "4 videos found". Both kinds are skipped now
 and the summary names them ("1 ad skipped, 1 removed video skipped"), so nothing disappears silently.
+
+## Round 14776 (w12): a closed handle after a finished pass is not judged
+
+w4's 14758 keeps a page from the first pass and uses it in the coarse pass, which dies on a closed handle after every
+assertion has passed. The harness now reports that as `SKIP ... not judged (harness teardown)` and counts it apart, but only
+when an earlier pass finished and the error is the closed-target one - a real failure in the first pass, or a close inside
+the guard, still reads as HARNESS-FAIL. Census: 10 of 5726 harness guards close a handle themselves, 5 measure narrow enough
+to take a second pass, and the one that does (round12661) passes both.
