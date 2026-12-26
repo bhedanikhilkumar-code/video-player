@@ -1649,6 +1649,9 @@ Object.assign(TR_MSG, {
   "This app cannot look at the file on the server from here. Open the link to see whether it is still there.": ["यह ऐप यहां से सर्वर पर फ़ाइल नहीं देख सकता. लिंक खोलकर देखें कि फ़ाइल अभी है या नहीं.", "આ ઍપ અહીંથી સર્વર પરની ફાઇલ જોઈ શકતી નથી. લિંક ખોલીને જુઓ કે ફાઇલ હજી છે કે નહીં."],
   "Save link may have expired. Open it to see.": ["सेव लिंक की अवधि खत्म हो सकती है. देखने के लिए इसे खोलें.", "સેવ લિંકની અવધિ પૂરી થઈ હોઈ શકે. જોવા માટે તેને ખોલો."]
 });
+  /* Round 14816 (w3-storage): the sentence a refused undo snapshot says, in the two languages the app speaks. */
+  Object.assign(TR_MSG, { "Could not keep the undo for this - the browser refused the save, so it will not be here after a reload.": ["इसका अनडू नहीं रखा जा सका - ब्राउज़र ने सेव मना कर दिया, इसलिए रीलोड के बाद यह नहीं रहेगा.", "આનું અનડૂ રાખી શકાયું નહીં - બ્રાઉઝરે સેવ નકારી, તેથી રીલોડ પછી તે રહેશે નહીં."] });
+
 
 // Round 11790 (w2): the downloader's error line runs every message through T(), but these two sentences - the
 // refusals a person meets when the download queue is full - had no Hindi or Gujarati row, so in those languages
@@ -7722,7 +7725,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   // whole keys of their own; three already existed and "History restored" is added beside them.
   var RESTORED9378 = { hist: "History restored", queue: "Queue restored", favs: "Favourites restored", later: "Watch later list restored" };
   function restoreRead9378() { try { return JSON.parse(localStorage.getItem(RESTORE_KEY9378) || "{}") || {}; } catch (e) { return {}; } }
-  function restoreSave9378(all) { try { localStorage.setItem(RESTORE_KEY9378, JSON.stringify(all)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
+  /* Round 14816 (w3-storage): the undo snapshot a Clear writes had no verdict at all - the function swallowed a refused write after warning, so restoreWrite9378 could not tell whether the snapshot it had just built was on the device. A restore point the person believes in and does not have is the expensive kind of loss: the clear succeeds, the Undo is offered, and after a reload there is nothing to undo. It answers now, the way notesSave and marksSave do. */ function restoreSave9378(all) { try { localStorage.setItem(RESTORE_KEY9378, JSON.stringify(all)); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
   function restoreLive9378() {
     var all = restoreRead9378(), live = {}, dropped = false;
     for (var k in all) {
@@ -7761,8 +7764,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     if (!rows || !rows.length) return 0;
     var all = restoreRead9378(), kept = rows.slice(-RESTORE_CAP9378);
     all[key] = { at: Date.now(), total: rows.length, rows: kept, extra: extra || null };
-    restoreSave9378(all);
-    paintRestore9378();
+    var okRestore14816 = restoreSave9378(all); /* The Clear toasts its own line and offers the Undo right after this returns, so the refusal is raised after it: the person is told the list was cleared and that the undo will not survive a reload. */ if (okRestore14816 === false) { setTimeout(function () { try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not keep the undo for this - the browser refused the save, so it will not be here after a reload.")); } catch (eR14816) {} }, 1000); } paintRestore9378();
     return rows.length - kept.length;
   }
   function restoreNote9378(dropped, total) { return dropped > 0 ? " \u00b7 " + T("only the most recent {n} of {m} are kept").replace("{n}", String(RESTORE_CAP9378)).replace("{m}", String(total)) : ""; }
