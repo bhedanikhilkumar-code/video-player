@@ -19,10 +19,22 @@ const bundle = fs.readdirSync(root).filter((f) => /^app-1\.[0-9a-f]{10}\.js$/.te
 assert.equal(bundle.length, 1, 'exactly one app bundle names itself: ' + JSON.stringify(bundle));
 const src = fs.readFileSync(path.join(root, bundle[0]), 'utf8');
 
+// Round 14797 (w5): this read 1400 characters from the marker, and the library Clear's handler grew past that - its
+// `lib.queue = [];` sits 1511 characters in - so the pin failed on "the library Clear still empties the whole queue" while
+// the line was still there, unchanged. The handler is read by its own braces now, so a handler that grows is still read
+// whole and the rule is still the rule: the two controls must not come to mean the same thing.
 const handler = (marker) => {
   const at = src.indexOf(marker);
   assert.ok(at >= 0, 'the bundle still has ' + marker);
-  return src.slice(at, at + 1400);
+  const open = src.indexOf('{', at);
+  assert.ok(open >= 0, 'the handler after ' + marker + ' has a body');
+  let depth = 0, i = open;
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (!depth) break; }
+  }
+  return src.slice(at, i + 1);
 };
 
 const optionsRow = handler('qClearBtn273.addEventListener("click"');
