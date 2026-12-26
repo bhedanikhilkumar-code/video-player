@@ -2943,3 +2943,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14872 | w13 | 2026-12-27 | Round 14872 (w13): a tooling round allocates no version |
 | 14862 | w3-storage | 2026-12-27 | Round 14862 (w3-storage): after an import the Clear snapshot still brings back exactly the rows it named, pinned |
 | 14871 | queue | 2026-12-27 | Round 14871: the gate proves the syntax of the test files the round changed |
+| 14873 | downloader | 2026-12-27 | Round 14873 (downloader): MP4 (smaller) says on the card that it caps the picture |
+| 14888 | w22 | 2026-12-27 | Round 14888 (w22): the safety restore point is made even when the lists are empty |
