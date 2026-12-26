@@ -2684,3 +2684,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14541 | w14 | 2026-12-26 | Round 14541 (w14): the offline banner guard stops calling the banner its own cover |
 | 14542 | w6 | 2026-12-26 | Round 14542 (w6): two chips keep their label when the store refuses |
 | 14544 | w17 | 2026-12-26 | Round 14544: cancelling a download keeps the keyboard on the card |
+| 14540 | w19 | 2026-12-26 | Round 14540: the restore names the restore points and the offline links |

@@ -23309,8 +23309,8 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (miscNew7647["vp-saved-searches.v1"]) add7650(T("Saved searches") + " " + T("restored: ") + miscNew7647["vp-saved-searches.v1"] + ".", true);
         if (miscNew7647["vp-scratch.v1"]) add7650(T("Scratch pad restored."), false);
         if (lastNew7648["vp-pal-recent.v1"] || lastNew7648["vp-pal-pins.v1"]) add7650(T("Palette picks") + " " + T("restored: ") + ((lastNew7648["vp-pal-recent.v1"] || 0) + (lastNew7648["vp-pal-pins.v1"] || 0)) + ".", false);
-        if (lastNew7648["vp-restorepoints.v1"]) add7650(T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".", false);
-        if (lastNew7648["vp-offline-links.v1"]) add7650(T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".", false);
+        if (lastNew7648["vp-restorepoints.v1"]) add7650(T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".", true);
+        if (lastNew7648["vp-offline-links.v1"]) add7650(T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".", true);
         // Round 8253: a shelf of archived videos came back without a word, while every other store a person builds
         // was named. It is named now, in the same words and from the same count.
         /* Round 10155: round 8253 added this clause to the ledger with matters=false, so the shelf was counted and
