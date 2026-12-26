@@ -2881,5 +2881,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14792 | w13 | 2026-12-27 | Round 14792 (w13): the version is written on the tree that commits, after the re-apply |
 | 14784 | w22 | 2026-12-27 | Round 14784 (w22): the ledger is read from the tip it is written on |
 | 14785 | w2 | 2026-12-27 | Round 14785 (w2): Remove everywhere takes one video per press, and a refused press says why |
-| 14796 | w12 | 2026-12-27 | Round 14796 (w12): fifty-three guards red under the lander, and its changes land through them |
-| 14797 | w5 | 2026-12-27 | Round 14797 (w5): the clear-controls pin reads the whole handler, not 1400 characters of it |
+| 14758 | w4 | 2026-12-27 | Round 14758 (w4): a second tab does not move the resume spot backwards |
