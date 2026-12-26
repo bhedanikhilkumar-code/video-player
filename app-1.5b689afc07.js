@@ -23062,7 +23062,32 @@ var repl124149 = vpAddedSincePEND(snap415);
         // downloader keeps it.
         var dn = 0, dcapN3321 = 0;
         if (Array.isArray(d.dlHistory)) {
-          var curD = []; try { curD = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist") || "[]")); } catch (e) { curD = []; }
+            /* Round 14614 (w3-storage): the downloads history had no reader of the kind the shelf got in 13999, the media stores in 14587 and the
+     recent files in 14599. The import merge parsed the store inside its own try and answered a damaged value with an empty
+     list, so a store that went bad while the page was open looked like a device that had never downloaded anything and the
+     import wrote the file's rows over it - the bytes never copied, nothing said. Measured with two downloads on the device,
+     the store damaged in-session and a file carrying one: the import asked nothing, the store then held the file's row alone,
+     vp-corrupt-vp-dl-hist did not exist, and the result line said "Downloads restored: 1." One reader now, the same shape as
+     the shelf's. */
+  window.__vpDlHistRead14614 = function () {
+    var raw = null;
+    try { raw = localStorage.getItem("vp-dl-hist"); } catch (e) { return []; }
+    if (!raw) return [];
+    try {
+      var v = JSON.parse(raw);
+      if (typeof window.__dlHistClean === "function") return window.__dlHistClean(v);
+      return Array.isArray(v) ? v : [];
+    } catch (eP) {
+      try {
+        var copied = false;
+        if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-dl-hist", raw); copied = true; } catch (eC) {} }
+        if (!window.__vpDlHistDamaged14614) { window.__vpDlHistDamaged14614 = true;
+          if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-dl-hist", copied); }
+      } catch (eN) {}
+      return [];
+    }
+  };
+  var curD = []; try { curD = window.__vpDlHistRead14614(); } catch (e) { curD = []; }
           var seenD = {}; curD.forEach(function (x) { seenD[x.url + "|" + x.kind] = 1; });
           var impD3321 = {};
           window.__dlHistClean(d.dlHistory).forEach(function (x) {
