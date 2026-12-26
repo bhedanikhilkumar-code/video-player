@@ -1291,3 +1291,10 @@ carries the table and says plainly that the sleep is a cost and a risk rather th
 10005 slept 1500 ms then read the queue bar, 10013 slept 1200 ms then read the app's answer, 10500 slept 1500 ms then read
 the player error slot. Each now waits for that state (15 s ceiling) and asserts exactly what it did before - 12 to 10-11 s,
 24 to 22 s, 24 to 18 s, two runs each. The wait is on the state, never on the conclusion.
+## Round 14767 (lane w27): the Takeout import skips ads and removed videos
+
+A Google Takeout watch-history.json carries entries that are not videos - "Watched an ad" and
+"Watched a video that has been removed". The parser only looked at `details`, which only the ad case
+carries, so both reached Watch later as ordinary rows: measured on the base, a four-entry file with two
+real videos put four rows in the list and the summary said "4 videos found". Both kinds are skipped now
+and the summary names them ("1 ad skipped, 1 removed video skipped"), so nothing disappears silently.

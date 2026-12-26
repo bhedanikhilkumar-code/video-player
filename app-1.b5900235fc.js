@@ -40250,6 +40250,16 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     "Add to favourites": ["पसंदीदा में जोड़ें", "મનપસંદમાં ઉમેરો"],
     "That is not a YouTube history file. Use watch-history.json from Google Takeout.": ["यह YouTube हिस्ट्री फ़ाइल नहीं है. Google Takeout की watch-history.json इस्तेमाल करें.", "આ YouTube હિસ્ટ્રી ફાઇલ નથી. Google Takeout ની watch-history.json વાપરો."],
     "That file is too big (limit 40 MB).": ["यह फ़ाइल बहुत बड़ी है (सीमा 40 MB).", "આ ફાઇલ બહુ મોટી છે (મર્યાદા 40 MB)."],
+    // Round 14767 (lane w27): the import panel promised in its own comment that ads and removed videos are
+    // skipped, and the parser only ever looked at `details` - so a Takeout file whose "Watched an ad" or "Watched a
+    // video that has been removed" entry carried no details put "an ad" and "a video that has been removed" into
+    // Watch later as ordinary rows. Measured on the base: four entries, two real videos, one ad, one removed video,
+    // and the list took all four while the summary counted four. Both kinds are skipped now and the summary says how
+    // many of each it left out, so nothing disappears without a word.
+    "ad skipped": ["विज्ञापन छोड़ा", "જાહેરાત છોડી"],
+    "ads skipped": ["विज्ञापन छोड़े", "જાહેરાત છોડી"],
+    "removed video skipped": ["हटाया गया वीडियो छोड़ा", "દૂર કરેલો વિડિયો છોડ્યો"],
+    "removed videos skipped": ["हटाए गए वीडियो छोड़े", "દૂર કરેલા વિડિયો છોડ્યા"],
     "Nothing new to add in that range.": ["इस अवधि में जोड़ने के लिए कुछ नया नहीं है.", "આ સમયગાળામાં ઉમેરવા માટે કંઈ નવું નથી."],
     // Round 9570 (w2): one video read "1 videos found" in the import panel and "1 videos added to queue" in the
     // drop toast. Both counts pick the form that fits, the way the queue already does elsewhere.
@@ -40290,7 +40300,15 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       var u = usable(), n = Math.min(u.all.length, u.room);
       // Round 7377 fix: with Watch later full the summary still only counted the videos found, so the panel showed a
       // disabled "Add to Watch later (0)" and never said why. The reason is in the summary now.
-      sum.textContent = (found.length === 1 ? T("1 video found") : found.length + " " + T("videos found")) + " - " + u.all.length + " " + T("new in this range")
+      // Round 14767 (lane w27): the line counts what it found, so it also has to say what it left out - an ad or a
+      // removed video that vanished without a word reads exactly like one the app never saw.
+      function skipSay() {
+        var parts = [];
+        if (found.adsSkipped) parts.push(found.adsSkipped + " " + T(found.adsSkipped === 1 ? "ad skipped" : "ads skipped"));
+        if (found.removedSkipped) parts.push(found.removedSkipped + " " + T(found.removedSkipped === 1 ? "removed video skipped" : "removed videos skipped"));
+        return parts.length ? " \u00b7 " + parts.join(", ") : "";
+      }
+      sum.textContent = (found.length === 1 ? T("1 video found") : found.length + " " + T("videos found")) + " - " + u.all.length + " " + T("new in this range") + skipSay()
         + (u.toLater && u.room === 0 && u.all.length ? " · " + T("Watch later is full at " + LATER_CAP + " videos - remove one first.") : "");
       addB.hidden = false; addB.disabled = n === 0;
       addB.textContent = (u.toLater ? T("Add to Watch later") : T("Add to favourites")) + " (" + n + ")";
@@ -40304,16 +40322,24 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     function parseHx(text) {
       var data; try { data = JSON.parse(text); } catch (e) { return null; }
       if (!Array.isArray(data)) return null;
-      var seen = {}, out = [], hit = 0;
+      var seen = {}, out = [], hit = 0, adsSkipped = 0, removedSkipped = 0;
       data.forEach(function (e) {
         if (!e || typeof e.titleUrl !== "string") return;
         var id = parseVideoId(e.titleUrl); if (!id || seen[id]) return;
         hit++;
-        if (e.details && /Google Ads/i.test(JSON.stringify(e.details))) return;
+        // Round 14767 (lane w27): Takeout writes an ad as "Watched an ad" and a taken-down video as "Watched a
+        // video that has been removed", and only the ad case carried `details` - so both kinds reached the list as
+        // rows. The title is the one thing both shapes always carry, so it is read here as well, and each kind is
+        // counted so the summary can say what it left out instead of dropping it in silence.
+        var ti0 = String(e.title || "").replace(/^(Watched|Viewed)\s+/i, "").trim();
+        if ((e.details && /Google Ads/i.test(JSON.stringify(e.details))) || /^an? ad$/i.test(ti0)) { adsSkipped++; return; }
+        if (/has been removed/i.test(ti0)) { removedSkipped++; return; }
         seen[id] = 1;
-        var ti = String(e.title || "").replace(/^(Watched|Viewed)\s+/i, "").trim(); if (/^https?:\/\//i.test(ti)) ti = "";
+        var ti = ti0; if (/^https?:\/\//i.test(ti)) ti = "";
         out.push({ id: id, title: ti.slice(0, 200), t: Date.parse(e.time) || 0 });
       });
+      out.adsSkipped = adsSkipped;
+      out.removedSkipped = removedSkipped;
       return hit || !data.length ? out : null;
     }
     function parseBm(text) {

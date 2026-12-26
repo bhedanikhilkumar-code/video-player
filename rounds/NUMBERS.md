@@ -2859,3 +2859,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14763 | w13 | 2026-12-27 | Round 14763 (w13): the module the gate reads carries the version the gate wrote |
 | 14766 | w13 | 2026-12-27 | Round 14766 (w13): the row write fills the holes the record already has |
 | 14732 | w30 | 2026-12-27 | Round 14732 (w30): the search finds the name the list shows |
+| 14767 | w17 | 2026-12-27 | Round 14767 (lane w27): the takeout import skips ads and removed videos |
+| 14713 | w16 | 2026-12-27 | Round 14713 (w16): a wrong-shaped activity log, goal celebration or reminder report is copied and reported |
