@@ -57,7 +57,9 @@ require('./round538-harness.cjs')(async ({ p, c, boot, errors }) => {
   // the real path: a valid link pasted into the box, then "+ Add to queue"
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.evaluate(() => document.getElementById('queueBtn').click());
-  await p.waitForTimeout(1200);
+  // Round 14756 (w12): this slept 1200 ms and then read the answer. It waits for the answer now, which is the thing it
+  // needs and cannot be late on a loaded box.
+  await p.waitForFunction(() => (window.__q10013 || []).length > 0, null, { timeout: 15000 });
 
   const shown = await p.evaluate(() => window.__q10013);
   assert.ok(shown.length > 0, 'the queue-full answer was shown (' + JSON.stringify(shown) + ')');

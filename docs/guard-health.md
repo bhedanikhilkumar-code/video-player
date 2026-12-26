@@ -147,6 +147,21 @@ round-resume and round-clipnote - passed both times, 8-24 s each. 8796 is the on
 passed on the next run, and it is fixed. So the sleep is a cost and a risk, not a verdict: the 103 are the ones worth
 converting first, and only a second run can say which of them lie.
 
+### Three of the sleeping guards now wait for what they assert
+
+The census above says which guards sleep. These three were converted, each run twice before and twice after on the same
+box, and each one's own assertion is unchanged:
+
+| guard | before | after |
+| --- | --- | --- |
+| `round10005-the-queue-progress-bar-follows-the-queue.browser.cjs` | 12 s, 12 s | 10 s, 11 s |
+| `round10013-a-full-queue-says-so-where-it-can-be-heard.browser.cjs` | 24 s, 24 s | 22 s, 22 s |
+| `round10500-the-player-error-slot-is-readable-and-announced.browser.cjs` | 24 s, 23 s | 18 s, 18 s |
+
+The wait is on the state the assertion is about, never on the assertion itself: 10005 waits for the bar to say a count,
+10013 for the app to have answered at all, 10500 for the error slot to be shown. A guard that waits for its own conclusion
+proves nothing, so each one still asserts the sentence, the role and the covering element it always did.
+
 ## A declared budget is a ceiling, not a measurement
 
 The landing trims its sample by each guard's declared `GUARD-BUDGET`, so a budget far above the real cost makes a cheap

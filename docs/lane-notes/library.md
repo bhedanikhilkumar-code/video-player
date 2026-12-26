@@ -1285,3 +1285,9 @@ for before it asks.
 one to three seconds and then assert that something is shown or hidden, which is what 8796 did. A first sample of seven
 guards run twice each on a loaded box found none of them flaky; 8796 was the exception and it is fixed. The register
 carries the table and says plainly that the sleep is a cost and a risk rather than a verdict.
+
+## Round 14756 (w12): three sleeping guards wait for what they assert
+
+10005 slept 1500 ms then read the queue bar, 10013 slept 1200 ms then read the app's answer, 10500 slept 1500 ms then read
+the player error slot. Each now waits for that state (15 s ceiling) and asserts exactly what it did before - 12 to 10-11 s,
+24 to 22 s, 24 to 18 s, two runs each. The wait is on the state, never on the conclusion.

@@ -63,7 +63,12 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
     // no longer reloads - so this waited 25 s for an event that never came and swallowed the timeout. It goes straight
     // to the state it already waits for below.
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }).catch(() => null);
-    await p.waitForTimeout(1500);
+    // Round 14756 (w12): this slept 1500 ms and then read the bar. It waits for the bar to say what the assertions are
+    // about, so a loaded box cannot make it read an empty one - and the guard no longer pays the sleep.
+    await p.waitForFunction(() => { const g = document.querySelector('#qProg'), t = document.querySelector('#qProgTxt');
+      if (!g || !t) return false; const st = getComputedStyle(g);
+      if (g.hidden || st.display === 'none' || st.visibility === 'hidden') return false;
+      return /[0-9]+ *\/ *[0-9]+/.test((t.textContent || '').trim()); }, null, { timeout: 15000 });
 
     const three = await prog();
     assert.equal(three.rows, 3, 'three rows seeded');

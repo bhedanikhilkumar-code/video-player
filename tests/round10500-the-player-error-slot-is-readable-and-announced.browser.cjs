@@ -78,7 +78,10 @@ const contrast = (a, b) => { const la = lum(a), lb = lum(b); const hi = Math.max
       await ctx.setOffline(true);
       await page.waitForTimeout(300);
       await page.click('button.uq3-item');
-      await page.waitForTimeout(1500);
+      // Round 14756 (w12): this slept 1500 ms and then read the slot. It waits for the slot to be shown, which is the
+      // state the assertions below are about.
+      await page.waitForFunction(() => { const e = document.getElementById('playerError'); if (!e) return false;
+        const s = getComputedStyle(e); return !e.hidden && s.display !== 'none' && s.visibility !== 'hidden'; }, null, { timeout: 15000 });
       const st = await read(page);
       assert.equal(st.hidden, false, 'the refusal must be shown in ' + lang + ': ' + JSON.stringify(st));
       assert.equal(st.role, 'alert', 'the refusal must be announced as an alert in ' + lang + ': ' + JSON.stringify(st.role));
