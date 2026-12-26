@@ -31859,7 +31859,13 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         try { liveN = JSON.parse(localStorage.getItem(NOTES_KEY) || "null"); } catch (eN) {}
         var heldN = liveN && typeof liveN[id] === "string" ? liveN[id].trim() : "";
         if (heldN) { toast(T("This note changed in another tab. Try again.")); return; }
-        if (curId === id) { b.value = old; noteShown = id; noteFlush(); renderNotes(); } else { notes[id] = old; notesSave(); }
+        /* Round w17: the undo restored the store and then repainted the card from the in-memory map, which still had no
+           note for this video - so the note was back in the store while the box in front of the person stayed empty, and a
+           person who pressed Undo saw nothing happen. A device file has no library id, so the test was against the wrong
+           key and the undo took the "another video" branch: the note went back to the store and the card was never told.
+           The test is against the note's own key now, and the map is restored before the repaint. */
+        var nowKey13904 = (typeof window.__vpNoteKey10490 === "function" ? window.__vpNoteKey10490() : curId);
+        if (nowKey13904 === id) { notes[id] = old; b.value = old; noteShown = id; noteFlush(); renderNotes(); } else { notes[id] = old; notesSave(); }
       });
     });
   })();
