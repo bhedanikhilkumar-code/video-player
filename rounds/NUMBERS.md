@@ -2706,3 +2706,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14575 | w6 | 2026-12-26 | Round 14575 (w6): the deadline row says the server is still waking, not that the items failed |
 | 14510 | ? | 2026-12-26 | Round 14510: tags, search history and saved searches of the wrong shape are copied and reported at boot |
 | 14506 | w11 | 2026-12-26 | Round 14506: the bin's load counts what its cap drops, and the version line moves with it |
+| 14576 | w16 | 2026-12-26 | Round 14576: the study plan, the review queue and today's list of the wrong shape are copied and reported at boot |
