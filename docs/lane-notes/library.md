@@ -1229,3 +1229,15 @@ green and not mutated, so it is not in the register - green alone is not a row.
 14637 is the useful one: its own comment says the row disagreed with the trim and Watch later rows because it counted elapsed
 24-hour blocks while they compared calendar days. The mutation put that arithmetic back and the guard caught the disagreement
 at 00:30, which is the hour where the two readings differ.
+
+## Round round14689: every repaint keeps the sentence on the rows the boxes leave
+
+The library sentence counts what the lists draw. Measured on the tip (2026-12-27, app-1.44e87c9791.js): five videos in the queue, the queue's own Filter box holding `alpha` (two rows, `2 of 5 shown`), the library search box holding `one` - the card draws one row under `Showing 1 of 5 · Queue 1`. The queue's own chips each broke that sentence: `Sort A to Z`, `Sort by length`, `Sort by rating` and `Surprise me` all left `Showing 4 of 5 · Queue 4` over the same one row, while the queue's own line still said `1 of 5 shown`. The four is every queue row whose title holds `one`, counted without the queue's filter. A bare input event on the search box - the same word, not retyped - put it back, so the repaint is what leaves it wrong.
+
+Cause: each of those handlers reorders the list and repaints the library, and the repaint redraws the lists without re-running the search pass, so the sentence keeps the count it took before the list's own filter was applied. One handler was fixed in round 14598; the other three still broke.
+
+Fix: the library repaint itself runs the search pass again when the box holds a word, behind its own re-entry guard, so every chip that goes through it keeps the sentence right.
+
+Measured after the fix, same seed: after Sort A to Z, Sort by length, Sort by rating and Surprise me the sentence stays `Showing 1 of 5 · Queue 1` over the one row, the queue still says `1 of 5 shown`, the sort chips still change their own labels, and clearing both boxes shows all five.
+
+Test: `tests/round14689-the-sentence-keeps-up-with-every-repaint.browser.cjs` - it fills the queue filter, then the search box, presses the four queue chips in turn and reads the rows, the queue's own line and the library sentence after each.
