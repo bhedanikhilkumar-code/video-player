@@ -1099,3 +1099,17 @@ point is that the next lane does not have to guess which guards carry weight - a
 it names is broken. The file also carries the two shapes that made a green guard lie: a guard live for one half of a promise
 and blind to the other (10413/14028/14604), and a scenario that cannot tell two states apart (10408, closed by 14618).
 
+## Round 14633 (w12): four player guards were dead on a clean box for want of a fixture
+
+Four guards hand the player's file input a path under /tmp - /tmp/fixture60.mp4, /tmp/fixture30.mp4 - that nothing in the
+repo ever wrote. On a clean box each of them died with "ENOENT: no such file or directory, stat '/tmp/fixture60.mp4'" before
+it reached a single assertion: the suite counted four guards that could not fail for the reason they name. Measured after the
+helper: with /tmp empty, 14539, 14566, 14574 and 14605 each write the file they need and pass.
+
+tests/local-fixture.cjs writes a plain PCM tone in a WAV container at those three paths, once per process, only when the file
+is missing - the shape round 12883 writes for its own fixture. Each of the four guards requires it before the harness runs.
+
+Five more guards name a fixture the same way (13997, 14122, 14200, 14205, 14268) and are not fixed here: 14200 failed its own
+harness on the box while this was measured and 13997 produced no verdict, so their fixture shape needs its own measurement
+before anything is claimed about them.
+

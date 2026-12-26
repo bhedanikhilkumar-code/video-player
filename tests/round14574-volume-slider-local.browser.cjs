@@ -2,6 +2,7 @@
 // the YouTube iframe; with a file from the device there is no iframe, so the element stayed at volume 1 - measured: slider 40,
 // 0 and 25 with the element's volume 1 every time, while the one-tap volume chips do reach it. The slider asks the element now.
 const assert = require('node:assert');
+require('./local-fixture.cjs')();  // round 14633: the /tmp fixture this guard names, written if missing
 const harness = require('./round538-harness.cjs');
 const FIXTURE = '/tmp/fixture60.mp4';
 harness(async ({ p, c, boot }) => {

@@ -2,6 +2,7 @@
 // else, so with a file from the device the chip changed nothing - measured: volume 1, muted false before and after a click, and
 // the label still said "Mute". The keyboard m already muted a local video, so the chip asks the same element now.
 const assert = require('node:assert');
+require('./local-fixture.cjs')();  // round 14633: the /tmp fixture this guard names, written if missing
 const harness = require('./round538-harness.cjs');
 const FIXTURE = '/tmp/fixture60.mp4';
 harness(async ({ p, c, boot }) => {
