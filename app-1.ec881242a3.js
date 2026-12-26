@@ -37037,6 +37037,9 @@ $("plPasteAdd").addEventListener("click", function () {
   function backupCheckSummary(text) {
     var d;
     text = String(text || "").replace(/^\uFEFF/, "");
+    /* Round 14773 (w16): the same 10 MB rule the import holds, so the copy path and every other caller of this
+       summary agree with the chip that refuses the file. */
+    if (text.length > 10 * 1024 * 1024) return "❌ " + T("That backup is larger than 10 MB, so this app cannot import it.");
     try { d = JSON.parse(text); } catch (e) { return "❌ " + T("That file could not be read. Use a backup file made by this app."); }
     if (!d || typeof d !== "object" || Array.isArray(d)) return "❌ " + T("That file is not a backup from this app.");
     if (d.type === "playlist") return "ℹ️ " + T("That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists.");
@@ -37210,6 +37213,10 @@ $("plPasteAdd").addEventListener("click", function () {
   if ($("libCheckFile")) $("libCheckFile").addEventListener("change", function () {
     var f = this.files[0]; this.value = "";
     if (!f) return;
+    /* Round 14773 (w16): Check a backup exists to say whether a file will come back, and it judged a file the
+       Import chip beside it refuses outright - a backup over 10 MB got the positive summary. Same rule, same
+       sentence as the import, and the file is refused before it is read into memory. */
+    if (f.size > 10 * 1024 * 1024) { libBackupMsg.textContent = T("That backup is larger than 10 MB, so this app cannot import it."); return; }
     var rd = new FileReader();
     rd.onload = function () { libBackupMsg.textContent = backupCheckSummary(String(rd.result || "")); };
     rd.onerror = function () { libBackupMsg.textContent = T("That file could not be read. Use a backup file made by this app."); };
