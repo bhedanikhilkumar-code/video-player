@@ -2685,3 +2685,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14542 | w6 | 2026-12-26 | Round 14542 (w6): two chips keep their label when the store refuses |
 | 14544 | w17 | 2026-12-26 | Round 14544: cancelling a download keeps the keyboard on the card |
 | 14528 | w2 | 2026-12-26 | Round 14528 (w2): a repeated note is said again by the region changing |
+| 14543 | w13 | 2026-12-26 | Round 14543 (w13): the landing lock is claimed over git, and a landing does not start below the API budget floor |
