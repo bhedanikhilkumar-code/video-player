@@ -33437,6 +33437,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Replace the lyrics saved for this video?": ["इस वीडियो के सेव किए लिरिक्स बदल दें?", "આ વીડિયોના સાચવેલા લિરિક્સ બદલી દેવા?"],
     "Replace": ["बदलें", "બદલો"],
     "Load a video first, then tap Auto lyrics.": ["पहले वीडियो चलाएं, फिर ऑटो लिरिक्स दबाएं.", "પહેલા \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb ચલાવો, પછી ઓટો લિરિક્સ દબાવો."],
+    "The video's name could not be found yet, so the lyrics search could not run. It searches by itself once the name shows.": ["वीडियो का नाम अभी नहीं मिला, इसलिए लिरिक्स खोज नहीं हो सकी. नाम आते ही खुद खोज हो जाएगी.", "વીડિયોનું નામ હજી મળ્યું નહીં, તેથી લિરિક્સ શોધી શકાઈ નહીં. નામ આવતાં જ જાતે શોધ થશે."],
     "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
     "Lines later": ["लाइनें थोड़ा बाद", "લાઇનો થોડી પછી"],
     "Shift every lyric line by half a second": ["हर लाइन आधा सेकंड आगे-पीछे करें", "દરેક લાઇન અડધી સેકન્ડ આગળ-પાછળ કરો"],
@@ -33445,7 +33446,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Sync the lyrics first (Auto lyrics or Sync lines).": ["पहले लिरिक्स सिंक करें (ऑटो लिरिक्स या लाइनें सिंक करें).", "પહેલા લિરિક્સ સિંક કરો (ઓટો લિરિક્સ કે લાઇન સિંક કરો)."],
     "Sync nudge": ["सिंक आगे-पीछे", "સિંક આગળ-પાછળ"]
   });
-  var lyrAutoBusy = false, lyrAutoB = null, lyrNudgeBackB = null, lyrNudgeFwdB = null, lyrLineB = null;
+  var lyrAutoBusy = false, lyrAutoWaitId = null, lyrAutoB = null, lyrNudgeBackB = null, lyrNudgeFwdB = null, lyrLineB = null;
   function lyrStatus(m) { var s = $("lyricsStatus"); if (s) s.textContent = m; }
   // Turns a YouTube title like "Coldplay - Yellow (Official Video)" into artist + track,
   // using the channel name when the title has no "Artist - Track" split.
@@ -33517,12 +33518,23 @@ $("plPasteAdd").addEventListener("click", function () {
     toast(dir < 0 ? T("Lines moved half a second earlier.") : T("Lines moved half a second later."));
   }
   function lyrAutoFetch() {
-    if (!curId || lyrAutoBusy) return;
+    /* Round 14771 (w9-notes): two different states shared one sentence. A video open with its name unknown said
+       "Load a video first, then tap Auto lyrics." - the user had loaded one. The no-video state keeps that sentence
+       (the chip is disabled there, so a tap cannot reach it) and the unknown-name state says what is really wrong. */
+    if (lyrAutoBusy) return;
+    if (!curId) { lyrStatus(T("Load a video first, then tap Auto lyrics.")); return; }
     if (!window.fetch) { lyrStatus(T("Could not reach the lyrics library. Check the internet and try again.")); return; }
     var id = curId;
     var meta = (typeof infoCache === "object" && infoCache[id]) || {};
     var g = lyrGuess(meta.title || titleFor(id), meta.author || "");
-    if (!g.track) { lyrStatus(T("Load a video first, then tap Auto lyrics.")); return; }
+    if (!g.track) {
+      /* Round 14771 (w9-notes): the search cannot run because no name is known for this video, and the line says
+         that, with the retry attached: the oEmbed answer that brings the name runs the search again, and tapping
+         the same chip works once the name is there. */
+      lyrStatus(T("The video's name could not be found yet, so the lyrics search could not run. It searches by itself once the name shows."));
+      if (lyrAutoWaitId !== id) { lyrAutoWaitId = id; if (typeof fetchMeta === "function") fetchMeta(id, function () { if (lyrAutoWaitId === id) { lyrAutoWaitId = null; lyrAutoFetch(); } }); }
+      return;
+    }
     lyrAutoBusy = true; lyrAutoPaint();
     lyrStatus(T("Looking for lyrics...") + " " + g.track + (g.artist ? " · " + g.artist : ""));
     lyrAutoQuery(id, "https://lrclib.net/api/search?track_name=" + encodeURIComponent(g.track) + (g.artist ? "&artist_name=" + encodeURIComponent(g.artist) : ""), g, 0);
