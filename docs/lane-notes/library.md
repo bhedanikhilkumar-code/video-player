@@ -1167,3 +1167,10 @@ Measured with the clip paths emptied, each guard run alone: 12410, 11814, 12478,
 The clip itself is 30 s now, not the three seconds scripts/make-clip.sh makes: 11614 and 12557 play it while an update lands,
 and a three-second clip had already ended, which the guards read as paused playback.
 
+## Round 14659 (w12): the clip family, the not-judged pair, and a landing that carried nothing
+
+The register now lists the nine clip-fixture guards (live again since 14658), says plainly that 9650 and 12552 are not judged
+on a loaded box rather than dead, and records the lesson that cost a round: 14654 named ten files and carried none of their
+bytes, so it landed as a no-op that read as done. The fix is two habits - a prep that refuses to land a file it does not carry,
+and reading the merged tree after the merge.
+
