@@ -1306,3 +1306,13 @@ assertion has passed. The harness now reports that as `SKIP ... not judged (harn
 when an earlier pass finished and the error is the closed-target one - a real failure in the first pass, or a close inside
 the guard, still reads as HARNESS-FAIL. Census: 10 of 5726 harness guards close a handle themselves, 5 measure narrow enough
 to take a second pass, and the one that does (round12661) passes both.
+
+## Round 14789 (w12): the reachable control, and three browser guards at a time
+
+w6's 14769 pressed a chip that was 0x0 and every assertion passed: the round changed nothing reachable. The census over
+6802 browser guards finds 31 that click inside evaluate - the bypass that skips Playwright's actionability check - and 29
+that never ask whether the control is visible at all. The register names the class and the rule: prove the rectangle before
+driving the control, or click through the locator and let it refuse.
+
+w8's measurement is the second half: six browser guards at once turned a 16 s guard into 127 s and three of the six never
+finished, so a box runs three at a time, sample and sweep alike.
