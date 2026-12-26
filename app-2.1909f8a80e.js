@@ -1560,8 +1560,13 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     if (qActN && qActN !== document.body && qEl.contains(qActN)) {
       var qLiN = qActN;
       while (qLiN && qLiN !== qEl && qLiN.__qid == null) qLiN = qLiN.parentNode;
-      if (qLiN && qLiN.__qid != null) qFocusN = { id: qLiN.__qid, kind: qActN.getAttribute("data-qkind") || "" };
+      if (qLiN && qLiN.__qid != null) qFocusN = { id: qLiN.__qid, kind: qActN.getAttribute("data-qkind") || "",
+        ix: Array.prototype.indexOf.call(qEl.children, qLiN) };
     }
+    /* Round w30: a queue-head chip can go as well. Clear, Clear finished, Retry failed and Start are hidden by the same
+       render that changes the list, and a control that becomes hidden does not keep the caret - it fell to BODY, the top
+       of the document. The head is remembered here so the caret can be put back inside this card afterwards. */
+    var qHeadActW30 = (qActN && qActN !== document.body && !qFocusN && qWrap && qWrap.contains(qActN)) ? qActN : null;
     var qKeptN = {};
     Array.prototype.forEach.call(qEl.children, function (li) { if (li.__qid != null) qKeptN[li.__qid] = li; });
     var qFragN = document.createDocumentFragment();
@@ -1697,6 +1702,26 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     // hidden however many links were queued. The feature was unreachable unless the person happened to switch
     // language. Copy list was wired in here; this is the same call it needed.
     if (typeof qTxtRender === "function") qTxtRender();
+    /* Round w30: two ways the caret was left with nowhere to go - the row it was on was taken away (Remove, Clear,
+       Clear finished, the batch drain), or the head chip it was on was hidden by this render. Either way it fell to
+       BODY, so a person reading the queue with a keyboard was back at the top of the page and had to tab through the
+       whole document to find the queue again. The caret now stays in the card: the row that took the removed row's
+       place, else the queue's own heading, else the card's heading. Nothing here adds a tab stop. This runs after the
+       head's own render, because that is what hides the chip the caret may be standing on. */
+    var qLostW30 = !!(qActN && qActN !== document.body && (document.activeElement === document.body || !document.activeElement));
+    if (qLostW30) {
+      var qBackW30 = null;
+      if (qFocusN && qEl.children.length) qBackW30 = qEl.children[Math.min(qFocusN.ix || 0, qEl.children.length - 1)];
+      if (!qBackW30 && !qWrap.hidden) {
+        var qHeadElW30 = document.getElementById("lhDlQ");
+        if (qHeadElW30) { if (!qHeadElW30.hasAttribute("tabindex")) qHeadElW30.setAttribute("tabindex", "-1"); qBackW30 = qHeadElW30; }
+      }
+      if (!qBackW30) {
+        var qCardW30 = document.getElementById("dlHeading");
+        if (qCardW30) { if (!qCardW30.hasAttribute("tabindex")) qCardW30.setAttribute("tabindex", "-1"); qBackW30 = qCardW30; }
+      }
+      if (qBackW30) qBackW30.focus();
+    }
     qSave922();
   }
   // Round 922: the queue lived only in memory, so a reload - or a phone dropping the tab - lost every item
