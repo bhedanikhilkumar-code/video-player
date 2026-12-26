@@ -5747,7 +5747,18 @@ var repl124141 = vpAddedSincePEND(snapA475);
     return { label: function (item) { return favIds12466[item.id] ? "\u2605" : "\u2606"; },
       aria: function (item) { return favIds12466[item.id] ? T("Remove from favourites") : T("Add to favourites"); },
       cls: "fav-row-chip", on: function (item) { return !!favIds12466[item.id]; },
-      fn: function (item) { toggleFav(item.id); } };
+      /* Round w17: pressing this chip repaints the row, so the button that had the keyboard is gone and the keyboard fell
+         to another control in the same row (measured: the move chip). The chip a person pressed takes the keyboard back. */
+      fn: function (item) {
+        var chipFav12466 = document.activeElement;
+        var ulFav12466 = chipFav12466 && chipFav12466.closest ? chipFav12466.closest("ul") : null;
+        toggleFav(item.id);
+        if (!ulFav12466) return;
+        setTimeout(function () { try {
+          var againFav12466 = ulFav12466.querySelector('.lib-item[data-vid="' + item.id + '"] .fav-row-chip');
+          if (againFav12466) againFav12466.focus();
+        } catch (e2) {} }, 0);
+      } };
   }
   function queueRowAction() {
     return { label: "\u2795", aria: function () { return T("Add to queue"); }, cls: "q-add-chip", fn: function (item) {

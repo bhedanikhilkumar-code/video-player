@@ -2699,3 +2699,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14563 | w19 | 2026-12-26 | Round 14563: the backup names the store it could not read |
 | 14566 | w15 | 2026-12-26 | Round 14566 (w15): the Mute chip reaches a device file muteBtn's click handler is one line - send(muted ? "unMute" : "mu |
 | 14558 | w6 | 2026-12-26 | Round 14558 (w6): the Queue links press answers even when a link's lookup never comes back |
+| 14571 | w17 | 2026-12-26 | Round 14571: the favourite chip keeps the keyboard |
+| 14570 | w13 | 2026-12-26 | Round 14570 (w13): the lock push carries the token, and the retry's lock wait is bounded so a round goes back to the que |
+| 14567 | w3-storage | 2026-12-26 | Round 14567 (w3-storage): the shelf import reads the shelf through the one reader that copies a damaged store first |
