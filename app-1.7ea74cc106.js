@@ -56111,7 +56111,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       ov.querySelector(".car-prev").setAttribute("aria-label", T(v ? "Previous file" : "Previous video in queue"));
       ov.querySelector(".car-next").setAttribute("aria-label", T(v ? "Next file" : "Next video in queue"));
       var vol = ov.querySelector(".car-vol"), mv = $("vol");
-      if (document.activeElement !== vol) vol.value = v ? String(Math.round((v.muted ? 0 : v.volume) * 100)) : mv ? mv.value : "80";
+      // Round 14607 (worker 8): a muted file read 0 on the stage's slider, so the slider named a level the file was
+      // never at and the first swipe up started from it. A muted file keeps its own level (the app's own mute chip
+      // brings the sound back at exactly that level), so the slider shows it while muted too.
+      if (document.activeElement !== vol) vol.value = v ? String(Math.round(v.volume * 100)) : mv ? mv.value : "80";
     }
     // Round 14362 (worker 8): with a video playing, another fullscreen element can be on the screen - the local
     // player's own wrapper #lpFullWrap, which a link-loaded file or the player's full-screen chips put there. A
@@ -56200,6 +56203,20 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       }
       function bumpVol553(d) {
         var vol = ov.querySelector(".car-vol"); if (!vol) return;
+        // Round 14607 (worker 8): a muted file showed 0 on the stage's slider, so a swipe up took the sound back
+        // from 0 to 5% and said "Volume 5%" - measured at 320x568 on 14501 with round9218-thirty-seconds.mp4 at 60%:
+        // one swipe up left the file at 5% and the stage said so, while the app's own mute chip brings the sound back
+        // at the level the file was at. A muted stage now brings the sound back at that level and says it, and a swipe
+        // down while muted changes nothing, because there is no sound to lower.
+        var lv553 = localVid();
+        if (lv553 && lv553.muted) {
+          if (d <= 0) return;
+          var lvl553 = Math.round(lv553.volume * 100);
+          lv553.muted = false;
+          vol.value = String(lvl553);
+          say553(T("Volume {n}%").replace("{n}", lvl553));
+          return;
+        }
         var now = Number(vol.value || 0), next = Math.max(0, Math.min(100, now + d));
         if (next === now) return;
         vol.value = String(next);
