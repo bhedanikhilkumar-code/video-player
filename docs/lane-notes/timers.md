@@ -996,3 +996,10 @@ guard was red on the base and green with the fix, the gate passed 16 OK lines an
 passed, but the landing path needs more than one 120 s call and the landing lock stayed busy, so main moved the round to w11.
 w12 released the claim; the prep, the guard and the message files went with the round.
 
+## Round 14534 (w12): a favourite in one tab moved the other tab's queue place
+
+Measured with two real tabs on one queue. Tab A opened Alpha, tab B opened Beta, so the queue's shared place was Beta. A then
+clicked a favourite - a save that has nothing to do with the queue - and the stored place flipped to Alpha, so B's next open
+resumed on a video B had not been watching. Every save wrote this tab's row into the shared field. The place is now written
+only by the tab whose own row moved since it last wrote it, and a tab with no row of its own never clears it.
+
