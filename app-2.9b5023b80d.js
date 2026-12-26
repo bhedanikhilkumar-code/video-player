@@ -2171,7 +2171,7 @@ qRun = false; qRender();
     if (snap.length - Q.length > 0) window.vpToastUndo(T("Download queue cleared"), function () { Q = snap; qRender(); }, T("Download queue restored"));
   });
   $("dlQAllBtn").addEventListener("click", function () {
-    showErr(""); var ls = linkCandidates9309(urlIn.value), kind = bulkKind13262, added = 0, skipped = 0;
+    showErr(""); var ls = linkCandidates9309(urlIn.value), kind = bulkKind13262, added = 0, skipped = 0, dup14613 = 0;
     // Round 9308: one sentence answered two faults. An empty box and a box full of text with no link in it
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
@@ -2199,10 +2199,18 @@ qRun = false; qRender();
       if (!qRun && added) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");
       if (added) { if (!qNext()) qRender(); warm(); }
     }
+    /* Round 14613 (w6): the queue already holds a link the press is about to add, and the press added a second row for it without a word.
+       One row per link: the loop skips a link the queue already holds, says so at once in the sentence the app already carries, and spends
+       no lookup on it. A finished or failed row is not in the way - the same link may be downloaded again after it. */
+    function qHas14613(u) {
+      for (var i = 0; i < Q.length; i++) { if (Q[i].status === "done" || Q[i].status === "error") continue; if (Q[i].body && Q[i].body.url === u) return true; }
+      return false;
+    }
     function bulkNext13968() {
       var u = ls.shift();
       if (!u) { bulkDone13968(); return; }
       if (isYT(u)) { skipped++; bulkNext13968(); return; }
+      if (qHas14613(u)) { dup14613++; showErr(T("That video is already in the queue.")); bulkNext13968(); return; }
       /* Measured with every request unable to leave the phone: the press was silent - the lookup never settled, so this
          loop never reached its own catch, no row was queued and nothing was said, while the two download buttons beside it
          explain what is missing. A lookup that has not answered in thirty seconds is treated as one that could not be
