@@ -12273,8 +12273,17 @@ var repl124144 = vpAddedSincePEND(snap415);
   (window.__relang = window.__relang || []).push(function () { if (abLast10Btn) { abLast10Btn.textContent = T("⏪ Last 10s"); abLast10Btn.setAttribute("aria-label", T("Loop the last 10 seconds from here")); } });
   if (abLast10Btn) abLast10Btn.setAttribute("aria-label", T("Loop the last 10 seconds from here"));
   abClearBtn.addEventListener("click", clearAB);
+  /* Round 14690 (w6): every share path answered "Load a video first, then share it at the current time." whenever there was no link id -
+     measured with a device file playing, so the panel told a person with a video on screen to load one. A file on this device has no link
+     to share, and the sentence says that instead; with nothing open the old sentence is still the true one. */
+  Object.assign(TR_MSG, { "Sharing needs a YouTube link - a file on this device has no link to share.": ["शेयर करने के लिए YouTube लिंक चाहिए - इस डिवाइस की फ़ाइल का कोई लिंक नहीं होता।", "શેર કરવા માટે YouTube લિંક જોઈએ - આ ડિવાઇસની ફાઇલની કોઈ લિંક હોતી નથી."] });
+  function shareNoLink5891() {
+    var lv = $("lpVideo");
+    if (lv && !lv.hidden && (lv.currentSrc || lv.getAttribute("src"))) return T("Sharing needs a YouTube link - a file on this device has no link to share.");
+    return T("Load a video first, then share it at the current time.");
+  }
   shareBtn.addEventListener("click", function () {
-    if (!curId) { shareMsg.textContent = T("Load a video first, then share it at the current time."); return; }
+    if (!curId) { shareMsg.textContent = shareNoLink5891(); return; }
     var link = shareLink();
     // Round 14185 (w29): with an A-B loop set the link carries the loop, and every sentence was built from the clock -
     // measured: "Copied. The link opens this video at 0:03." over a link that opens at 0:02 and loops to 0:05. The time
@@ -12311,7 +12320,7 @@ var repl124144 = vpAddedSincePEND(snap415);
   });
   var waBtn = $("waBtn");
   if (waBtn) waBtn.addEventListener("click", function () {
-    if (!curId) { shareMsg.textContent = T("Load a video first, then share it at the current time."); return; }
+    if (!curId) { shareMsg.textContent = shareNoLink5891(); return; }
     var link = shareLink();
     // Round 14273 (w29): the lie round 14185 fixed on the share card lived here too - with an A-B loop set the link
     // carries the loop while this message named the clock's moment, so a friend landed somewhere the message did not
@@ -69504,7 +69513,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416)r
     function paint409() { b409.textContent = T("Share at this speed"); b409.setAttribute("aria-label", T("Copy a link that plays this video at your current speed")); }
     (window.__relang = window.__relang || []).push(paint409); paint409();
     b409.addEventListener("click", function () {
-      if (!curId) { shareMsg.textContent = T("Load a video first, then share it at the current time."); return; }
+      if (!curId) { shareMsg.textContent = shareNoLink5891(); return; }
       var sp409 = (typeof prefs.speed === "number" && isFinite(prefs.speed) && prefs.speed >= 0.25 && prefs.speed <= 2) ? prefs.speed : 1;
       var link409 = shareLink() + (sp409 !== 1 ? "&speed=" + sp409 : "");
       vpCopySafe(link409, function (ok) {
