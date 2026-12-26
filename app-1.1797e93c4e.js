@@ -924,6 +924,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Backup saved": ["बैकअप सेव हुआ", "બેકઅપ સેવ થયું"],
     "Could not save a backup: this browser would not start the download. Nothing was saved - use the copy button instead.": ["बैकअप सेव नहीं हो सका: यह ब्राउज़र डाउनलोड शुरू नहीं करने दिया. कुछ भी सेव नहीं हुआ - इसके बजाय कॉपी बटन इस्तेमाल करें.", "બેકઅપ સેવ થઈ શક્યું નહીં: આ બ્રાઉઝરે ડાઉનલોડ શરૂ થવા દીધું નહીં. કંઈ પણ સેવ થયું નથી - તેના બદલે કોપી બટન વાપરો."],
     "1 saved store could not be read and is not in this file.": ["1 \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0917\u092f\u093e \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948.", "1 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac1\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
+    "Not in this file: ": ["इस फ़ाइल में नहीं: ", "આ ફાઇલમાં નથી: "],
     "{n} saved stores could not be read and are not in this file.": ["{n} \u0938\u0947\u0935 \u0915\u093f\u090f \u0917\u090f \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u0947 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0947 \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0902.", "{n} \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0abe\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
    " queued, ": [" कतार में, ", " કતારમાં, "],
    "Nothing new was added to your lists - this library already held every row in that file.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - इस लाइब्रेरी के पास पहले से ही उस फ़ाइल की हर पंक्ति थी.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - આ લાઇબ્રેરી પાસે પહેલેથી જ એ ફાઇલની દરેક પંક્તિ હતી."],
@@ -22346,9 +22347,9 @@ var repl124149 = vpAddedSincePEND(snap415);
     // the resume record, the lyrics choices and the voice notes.
     /* Round 11327: this loop reads about sixty saved stores and its catch swallowed the error, so a store the
        browser refused to read was simply absent from the file while the line said "Backup saved". */
-    var expUnreadableNEXT = 0;
+    var expUnreadableNEXT = 0, expUnreadableNamesNEXT = [];
     ["vp-lp.v1", "vp-lp-pos.v1", "vp-lphist.v1", "vp-playback-cues.v1", "vp-ytcues.v1", "vp-lpview.v1", "vp-chapters.v1", "vp-suboff.v1", "vp-suboff314.v1", "vp-srtwritten.v1", "vp-lock288.v1", "vp-land-auto.v1", "vp-ctl-use.v1", "vp-search-hist.v1", "vp-chanmap.v1", "vp-focus.v1", "vp-scratch.v1", "vp-flip.v1", "vp-keymap.v1", "vp-tags.v1", "vp-plan.v1", "vp-review.v1", "vp-today.v1", "vp-saved-searches.v1", "vp-media-shelf346.v1", "vp-media-progress347.v1", "vp-media-collections349.v1", "vp-circuit-presets421.v1", "vp-interval-routines440.v1", "vp-offline-sessions435.v1", "vp-plresume.v1", "vp-recall.v1", "vp-activity.v1", "vp-smart.v1", "vp-profiles.v1", "vp-chintro.v1", "vp-abmem.v1", "vp-abmem.v1.o", "vp-speedmem.v1", "vp-speedmem.v1.o", "vp-rotmem.v1", "vp-rotmem.v1.o", "vp-picmem.v1", "vp-picmem.v1.o", "vp-zoommem.v1", "vp-zoommem.v1.o", "vp-sections.v1", "vp-recent-hide.v1", "vp-resume.v1", "vp-lyrics-ui.v1", "vp-vnotes.v1", "vp-vphotos.v1", "vp-tnotes306.v1", "vp-archive388.v1", "vp-restorepoints.v1", "vp-offline-links.v1", "vp-pal-recent.v1", "vp-pal-pins.v1", "vp-remind517.v1", "vp-hsort5654.v1", "vp-lensort5645.v1", "vp-qsort5648.v1", "vp-sortaz5646.v1", "vp-favdir5655.v1", "vp-qdir5655.v1", "vp-ldir5655.v1"].forEach(function (k) {
-      try { var v = localStorage.getItem(k); if (v !== null) data.settings[k] = JSON.parse(v); } catch (e) { expUnreadableNEXT++; }
+      try { var v = localStorage.getItem(k); if (v !== null) data.settings[k] = JSON.parse(v); } catch (e) { expUnreadableNEXT++; expUnreadableNamesNEXT.push(k); }
     });
     // Round 8854: the export wrote the chapters store exactly as it sat on the device, so a key no reader can address
     // (an older backup planted one, or a device where the cleaner never ran) rode the file and the line below counted
@@ -22370,17 +22371,17 @@ var repl124149 = vpAddedSincePEND(snap415);
        It goes in with the loops, through the cleaner the import also runs. */
     try { var hotExp13090 = localStorage.getItem("vp-hot288.v1"); if (hotExp13090 !== null) data.settings["vp-hot288.v1"] = window.__vpCleanHeat13090(JSON.parse(hotExp13090)); } catch (e) {}
     data.settings.rawKeys = {};
-    Object.keys(VP_RAW_KEYS).forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null && VP_RAW_KEYS[k].test(v)) data.settings.rawKeys[k] = v; } catch (e) { expUnreadableNEXT++; } });
+    Object.keys(VP_RAW_KEYS).forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null && VP_RAW_KEYS[k].test(v)) data.settings.rawKeys[k] = v; } catch (e) { expUnreadableNEXT++; expUnreadableNamesNEXT.push(k); } });
     /* Round 14010 (w9-notes): the notes, moments and lyrics stores are read by their own loaders, not by the loop
        above, so a refused read of one of them left it out of the file while the line still said "Backup saved ..." and
        counted nothing unreadable - measured with vp-notes.v1 refusing: "Backup saved (0 queued, 0 favourites, 0
        playlists). History included: 1. Watch stats included. Moments included: 1. Lyrics included: 1." with no word about
        the notes. Round 13966 gave those three loaders a refusal flag; they are counted here, so the sentence that already
        exists for an unreadable store is the one this file gets. */
-    if (notesReadRefused13966) expUnreadableNEXT++;
-    if (marksReadRefused13966) expUnreadableNEXT++;
-    if (lyricsReadRefused13966) expUnreadableNEXT++;
-        data.unreadable = expUnreadableNEXT;
+    if (notesReadRefused13966) { expUnreadableNEXT++; expUnreadableNamesNEXT.push("vp-notes.v1"); }
+    if (marksReadRefused13966) { expUnreadableNEXT++; expUnreadableNamesNEXT.push("vp-marks.v1"); }
+    if (lyricsReadRefused13966) { expUnreadableNEXT++; expUnreadableNamesNEXT.push("vp-lyrics.v1"); }
+        data.unreadable = expUnreadableNEXT; data.unreadableNames = expUnreadableNamesNEXT;
     return data;
   }
   // Copy backup (round 282 new 4): a backup always left the app as a downloaded file,
@@ -22417,6 +22418,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     if (data.unreadable) libBackupMsg.textContent += " " + (data.unreadable === 1
       ? T("1 saved store could not be read and is not in this file.")
       : T("{n} saved stores could not be read and are not in this file.").replace("{n}", data.unreadable));
+      if (data.unreadableNames && data.unreadableNames.length) { var unreadNames13245 = data.unreadableNames.map(function (k13245) { try { return (window.__vpStoreNames && window.__vpStoreNames[k13245]) || k13245; } catch (eN13245) { return k13245; } }); libBackupMsg.textContent = libBackupMsg.textContent.replace(/\.$/, "") + ": " + unreadNames13245.join(", ") + "."; }
     var nLoops = Object.keys(practiceLoops).reduce(function (n, id) { return n + practiceLoops[id].length; }, 0);
     if (nLoops) libBackupMsg.textContent += " " + T("Practice loops included: ") + nLoops + ".";
     if (data.history.length) libBackupMsg.textContent += " " + T("History included: ") + data.history.length + ".";
@@ -40687,6 +40689,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // Round 12754 (w3-storage): the two stores the break reminder keeps were written by the page and named
       // nowhere, so the one card that shows a person what is stored listed them as "Other data (vp-...)".
       "vp-breakwatch.v1": "Break reminder count", "vp-break301.v1": "Break in progress" };
+    try { window.__vpStoreNames = NAMES; } catch (eNames13245) {}
     // Round 9462 (w2): the same names, for the Manage app storage card, which listed every entry by its raw
     // key - so the one place a person can permanently delete their notes offered a row reading "vp-notes.v1".
     // Round 9407: the copies 9388-9405 keep of an unreadable store are named too, so the storage check card and this one
