@@ -162,6 +162,22 @@ The wait is on the state the assertion is about, never on the assertion itself: 
 10013 for the app to have answered at all, 10500 for the error slot to be shown. A guard that waits for its own conclusion
 proves nothing, so each one still asserts the sentence, the role and the covering element it always did.
 
+## A pass that dies on a closed handle is not a verdict
+
+From main and w4's round 14758: a guard that keeps a page from one pass and uses it in the next dies with "Target page,
+context or browser has been closed" after the first pass has finished every assertion. The run read as HARNESS-FAIL, so a
+sound guard looked broken and the gate paid for it.
+
+The harness now says so in its own words - `SKIP <guard> :: not judged (harness teardown)` and a line counting those apart
+from pass and fail - and only when both hold: an earlier pass finished, and the error is the closed-target one. A close
+inside the guard body, or a failure in the first pass, stays a HARNESS-FAIL; the guard written with this change pins both
+halves.
+
+Census of the shape on 2026-12-27: 5726 of 6785 browser guards use this harness, 10 of them close a page, context or
+browser themselves, and 5 of those measure at a phone width, which is what starts a second pass. The only one of the five
+that actually takes a coarse pass - round12661 - passes both, because its extra page is created inside the pass. The class
+is real but rare, and this change makes the rare case say what it is instead of reading as a failure.
+
 ## A declared budget is a ceiling, not a measurement
 
 The landing trims its sample by each guard's declared `GUARD-BUDGET`, so a budget far above the real cost makes a cheap
