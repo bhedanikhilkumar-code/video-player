@@ -1002,3 +1002,15 @@ waited for the lock. Main's order is the fix: re-apply the prep, compare the byt
 `reestablish_version_after_prep` runs after the re-prep decision block and before the commit, writes only when the tree does
 not already carry the claimed version (so the fast path prints nothing), and the landing carries the path it wrote. Guard:
 `tests/round14518-version-written-after-the-last-prep.test.cjs`, red on the base.
+
+## Round w13h - the lock is claimed over git, and a landing does not start below the budget floor
+
+One landing spent 208 API calls tonight, about 130 of them on the lock: 36 creates, 35 reads of the lock ref, 29
+heartbeats. The lock commit is a message and a tree this worktree already has, so `lock_commit_here` builds it with
+`git commit-tree`, and `push_lock_ref` claims the ref with one `git push` - a rejected push is the same fact a refused
+create reported, so the wait and the refusal path are unchanged. The wait already reads the ref over the git protocol.
+
+And the budget: a landing that starts below the floor dies half way, after the guards, the tests and the gate are paid for.
+The first response a landing gets carries the numbers, so `budget_note` reads them and stops before anything is spent -
+"the GitHub API budget is low: N request(s) left and the window resets at HH:MM ... Nothing was claimed, locked, committed
+or merged". Guard: `tests/round14543-the-lock-is-claimed-over-git.test.cjs`, red on the base.

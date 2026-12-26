@@ -292,6 +292,42 @@ def retry_is_safe(method, path, body):
     return False
 
 
+# Round w13h, from main and a day of half-burned landings: a landing that starts with the API budget nearly spent dies
+# half way - 403 on a write, after the guards, the tests and the gate have all been paid for - and the work is lost. The
+# budget is in the headers of every response, so the check costs nothing: the first call a landing makes carries it, and a
+# landing below the floor does not start at all. The floor is 100 calls, because one landing costs about 200 and a landing
+# that cannot finish is worse than one that never began.
+BUDGET_FLOOR = int(os.environ.get('VP_BUDGET_FLOOR', '100'))
+_BUDGET_SEEN = []
+
+
+def budget_note(headers):
+    """Stop before the work if the budget this response reports is below the floor.
+
+    Called on the first response only. A landing that stops here has claimed nothing, locked nothing and committed nothing,
+    so the sentence says exactly that and names the window it should run in instead.
+    """
+    if _BUDGET_SEEN:
+        return
+    try:
+        remaining = int((headers or {}).get('x-ratelimit-remaining'))
+    except (TypeError, ValueError):
+        return
+    _BUDGET_SEEN.append(remaining)
+    if remaining >= BUDGET_FLOOR:
+        return
+    reset = (headers or {}).get('x-ratelimit-reset')
+    when = 'an unstated time'
+    try:
+        when = time.strftime('%H:%M', time.localtime(int(reset)))
+    except (TypeError, ValueError):
+        pass
+    stop(5, 'the GitHub API budget is low: %d request(s) left and the window resets at %s, so this landing does not start. '
+            'One landing costs about 200 calls, and a landing that cannot finish burns the guards, the tests and the gate '
+            'for nothing. Nothing was claimed, locked, committed or merged - run this round in the next window.'
+         % (remaining, when))
+
+
 def api(method, path, body=None, tok=None, quiet=False):
     """One call to the API. quiet=True keeps a refusal off the log.
 
@@ -318,6 +354,9 @@ def api(method, path, body=None, tok=None, quiet=False):
     while True:
         try:
             with urllib.request.urlopen(req, timeout=API_TIMEOUT) as r:
+                # Round w13h: the first response a landing sees carries the budget, so a landing that cannot finish stops
+                # before it spends the guards, the tests and the gate on it.
+                budget_note(getattr(r, 'headers', {}) or {})
                 return json.loads(r.read().decode() or '{}')
         except urllib.error.URLError as e:
             # Round w13t, from main and w4's HTTP 499: a server-side answer that is not a refusal - a reset connection, a
@@ -4267,6 +4306,47 @@ def _lock_age(stamp):
         return 0
 
 
+class _LockHeld(Exception):
+    """The lock ref is on the server and this call did not get it: contention, in the words the REST create used to use."""
+
+
+def lock_commit_here(root, lane, units):
+    """Round w13h, from main: build the lock commit in the worktree, not on the server.
+
+    The lock ref is a commit whose message names the holder. Building it took two GETs and a POST; a `git commit-tree` over
+    the tree this worktree already has produces the same object with no API call at all.
+    """
+    out = subprocess.run(['git', 'rev-parse', 'HEAD^{tree}'], cwd=root, capture_output=True, text=True)
+    tree = (out.stdout or '').strip()
+    if out.returncode != 0 or not tree:
+        stop(5, 'the landing lock commit could not be built: this worktree has no tree to point it at. git said: %s'
+             % ((out.stderr or '').strip().splitlines() or ['nothing'])[-1])
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    message = ('land lock %s by %s unit %s pid %d run %s'
+               % (stamp, lane, ','.join(sorted(units or ())) or 'all', os.getpid(), RUN_ID))
+    made = subprocess.run(['git', 'commit-tree', tree, '-m', message], cwd=root, capture_output=True, text=True)
+    sha = (made.stdout or '').strip()
+    if made.returncode != 0 or not sha:
+        stop(5, 'the landing lock commit could not be built here (git commit-tree): %s'
+             % ((made.stderr or '').strip().splitlines() or ['nothing'])[-1])
+    return sha
+
+
+def push_lock_ref(root, sha):
+    """Round w13h, from main: claim the lock by pushing the ref. One git operation, no REST call.
+
+    A create that fails because the ref exists is the same fact as a rejected push: somebody holds it. Anything else the
+    push says - a network failure, a refused ref name - is a fault and comes back as text.
+    """
+    out = subprocess.run(['git', 'push', 'origin', '%s:%s' % (sha, LOCK_REF)], cwd=root, capture_output=True, text=True)
+    if out.returncode == 0:
+        return True, ''
+    said = (out.stdout or '') + (out.stderr or '')
+    if any(word in said for word in ('rejected', 'fetch first', 'non-fast-forward', 'stale info', 'already exists')):
+        return False, 'held'
+    return False, said.strip().splitlines()[-1] if said.strip() else 'git push said nothing'
+
+
 def acquire_lock(tok, lane, root='.', units=None):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
@@ -4279,13 +4359,10 @@ def acquire_lock(tok, lane, root='.', units=None):
     immediate second create was refused 422, and the delete released it. A file in the working tree would be the same
     race the lock exists to remove.
     """
-    main = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
-    tree = api('GET', '/repos/%s/commits/%s' % (REPO, main), tok=tok)['commit']['tree']['sha']
-    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
-    lock_commit = api('POST', '/repos/%s/git/commits' % REPO,
-                      {'message': 'land lock %s by %s unit %s pid %d run %s'
-                                  % (stamp, lane, ','.join(sorted(units or ())) or 'all', os.getpid(), RUN_ID),
-                       'tree': tree, 'parents': []}, tok=tok)['sha']
+    # Round w13h, from main: two GETs and a POST became one local commit. The lock commit is only a message and a tree,
+    # and this worktree already has both.
+    lock_commit = lock_commit_here(root, lane, units)
+    tree = subprocess.run(['git', 'rev-parse', 'HEAD^{tree}'], cwd=root, capture_output=True, text=True).stdout.strip()
     wait_started = None
     wait_deadline = None
     first_holder_sha = None  # round 13248: the holder's lock commit, as this call first saw it
@@ -4347,9 +4424,14 @@ def acquire_lock(tok, lane, root='.', units=None):
             if state == 'gone':
                 git_polled[0] = None
         try:
-            # Round RRR (w19): the create is quiet, because a refusal here is the lock being held by another
-            # lane - which the wait line below already says once, in words a person can act on.
-            api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': lock_commit}, tok=tok, quiet=True)
+            # Round w13h, from main: the claim is one git push. A rejected push is the same fact a refused create used
+            # to report - somebody holds the ref - so it raises _LockHeld and the refusal path below reads the holder and
+            # decides, exactly as before. This is the call that was repeated most: 36 creates in one landing's churn.
+            pushed, why = push_lock_ref(root, lock_commit)
+            if not pushed and why != 'held':
+                stop(5, 'the landing lock could not be created over git: %s' % why)
+            if not pushed:
+                raise _LockHeld('the landing lock is held by another lane')
             waited = time.monotonic() - wait_started if wait_started is not None else 0
             if waited:
                 phase('lock')
@@ -4377,8 +4459,8 @@ def acquire_lock(tok, lane, root='.', units=None):
             print('land: took the landing lock at %s' % time.strftime('%H:%M:%S', time.localtime(_LOCK_TAKEN_AT)),
                   flush=True)
             return lock_commit
-        except urllib.error.HTTPError as e:
-            if e.code not in (422, 409):
+        except (urllib.error.HTTPError, _LockHeld) as e:
+            if isinstance(e, urllib.error.HTTPError) and e.code not in (422, 409):
                 stop(5, 'the landing lock could not be created (http %s). GitHub said: %s'
                      % (e.code, http_detail(e)))
             try:
