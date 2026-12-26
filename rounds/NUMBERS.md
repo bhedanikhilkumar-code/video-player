@@ -2739,5 +2739,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14622 | w2 | 2026-12-26 | Round 14622 (w2): a parked row says yesterday when it was parked yesterday |
 | 14618 | w12 | 2026-12-26 | Round 14618 (w12): the import undo record is a pair and the guard tells its halves apart |
 | 14621 | downloader | 2026-12-26 | Round 14621 (downloader): the card says the resolution the file really came in |
-| 14624 | w13 | 2026-12-26 | Round 14624 (lane w13): an app bundle is not a guard match key |
+| 14623 | w6 | 2026-12-26 | Round 14623 (w6): the row offers a resume time only inside the video and not once it is watched |
 | 14625 | w12 | 2026-12-26 | Round 14625 (w12): the guard health register |
