@@ -2669,3 +2669,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14514 | ? | 2026-12-26 | Round 14514: the download line counts up, the announcement does not |
 | 14515 | w13 | 2026-12-26 | Round 14515 (w13): a lost version claim takes the next version instead of spending the round |
 | 14377 | w14 | 2026-12-26 | Round 14377 (w14): the update chip does not promise a build that is not there |
+| 14516 | w13 | 2026-12-26 | Round 14516 (w13): the page's bundle pointers are regenerated from the tree, not copied |

@@ -9815,6 +9815,109 @@ def tree_hashes(root, files, delete=()):
     return out
 
 
+# Round w13b, from main and w21's two blocked bundle rounds: a bundle round copies index.html and the copy is stale.
+#
+# Every app round that relinks a bundle changes the same one line of the page - the <script src="app-N.<hash>.js"> tag - and
+# a round that declares index.html as a whole file carries a copy taken before it waited for the landing lock. While it
+# waits, another lane's relink lands, and the copy drops the line that lane wrote. Git then has nothing to merge and the
+# landing is refused for a conflict that is not about the round's own work at all: w21's kit blocked twice on exactly this.
+#
+# The name is not a thing a round should be copying. It is a fact about the tree the landing is about to commit, so the
+# lander reads it from the tree: for every app-N bundle at the root, the page's script tag and scripts/bundles.manifest are
+# rewritten to name the file that is actually there. Nothing is patch-applied, so nothing can be dropped, and two bundle
+# rounds in a row both end up named in one page.
+BUNDLE_FILE_RE = re.compile(r'^app-(\d+)\.([0-9a-f]{10})\.js$')
+
+
+def bundles_in_tree(root):
+    """Every app bundle the tree carries at its root, by number: {1: 'app-1.<hash>.js', ...}."""
+    found = {}
+    try:
+        names = sorted(os.listdir(root))
+    except OSError:
+        return found
+    for name in names:
+        m = BUNDLE_FILE_RE.match(name)
+        if m and os.path.isfile(os.path.join(root, name)):
+            found.setdefault(int(m.group(1)), []).append(name)
+    return found
+
+
+def _base_names_a_bundle(root, base, name):
+    if not base:
+        return False
+    out = subprocess.run(['git', 'show', '%s:index.html' % base], cwd=root, capture_output=True, text=True)
+    return out.returncode == 0 and name in (out.stdout or '')
+
+
+def regenerate_bundle_pointers(root, base=None):
+    """Rewrite the page's bundle pointers and the manifest from the bundles the tree carries.
+
+    Returns the paths it wrote, in a fixed order, so a landing can carry them even when the round's own file list does not
+    name them. A tree with no bundles (a tooling round) writes nothing. A tree that carries two files for the same number
+    is refused: a relink deletes the bundle it replaces, so two of them means the tree cannot say which one the page means.
+    """
+    bundles = bundles_in_tree(root)
+    if not bundles:
+        return []
+    chosen = {}
+    for number in sorted(bundles):
+        names = bundles[number]
+        if len(names) == 1:
+            chosen[number] = names[0]
+            continue
+        named = [n for n in names if _base_names_a_bundle(root, base, n)]
+        if len(named) != 1:
+            stop(2, 'the tree carries %d bundles numbered app-%d (%s) and nothing says which one the page should name - the '
+                    'base this landing was written against names %s of them. A relink deletes the bundle it replaces, so '
+                    'two files for one number is a tree nobody can read: delete the one this round does not mean and land '
+                    'again. Nothing was committed.'
+                 % (len(names), number, ', '.join(names), len(named)))
+        chosen[number] = named[0]
+    wrote = []
+    page = os.path.join(root, 'index.html')
+    if os.path.exists(page):
+        text = open(page, encoding='utf-8').read()
+        new = text
+        for number, name in chosen.items():
+            new = re.sub(r'app-%d\.[0-9a-f]{10}\.js' % number, name, new)
+        missing = [chosen[n] for n in sorted(chosen) if chosen[n] not in new]
+        if missing:
+            stop(2, 'the tree carries %s and index.html names no script tag for %s at all, so the page would load without '
+                    'it. The pointer regeneration rewrites a line; it does not invent one, because where the tag belongs in '
+                    'the page is the round\'s own decision. Put the tag back and land again. Nothing was committed.'
+                 % (', '.join(missing), 'it' if len(missing) == 1 else 'them'))
+        if new != text:
+            open(page, 'w', encoding='utf-8').write(new)
+            wrote.append('index.html')
+    manifest = os.path.join(root, 'scripts', 'bundles.manifest')
+    if os.path.isdir(os.path.dirname(manifest)):
+        lines = ['%s %s' % (chosen[n], BUNDLE_FILE_RE.match(chosen[n]).group(2)) for n in sorted(chosen)]
+        text = '\n'.join(lines) + '\n'
+        old = open(manifest, encoding='utf-8').read() if os.path.exists(manifest) else None
+        if old != text:
+            open(manifest, 'w', encoding='utf-8').write(text)
+            wrote.append('scripts/bundles.manifest')
+    if wrote:
+        print('land: the page\'s bundle pointers are regenerated from the tree, not copied: %s'
+              % ', '.join(chosen[n] for n in sorted(chosen)), flush=True)
+    return wrote
+
+
+def carry_bundle_pointers(root, files, base=None):
+    """The round's file list plus whatever the pointer regeneration wrote.
+
+    The commit is built from this list, so a path the regeneration writes and the list omits is a fix that does not land -
+    which is the same shape as the bug: a page nobody regenerated, reported as regenerated.
+    """
+    files = list(files or [])
+    for path in regenerate_bundle_pointers(root, base):
+        if path not in files:
+            files.append(path)
+            print('land: %s is carried by this landing because the pointer regeneration wrote it' % path, flush=True)
+    return files
+
+
 def same_bytes(gated, now):
     """Whether the re-applied tree carries exactly the bytes the gate and the tests proved.
 
@@ -11426,6 +11529,8 @@ def main():
         if plan_first['patch'] is not None:
             args.patch = plan_first['patch']
         args.files = _keep_ledger_row(args.files)
+        # Round w13b: the round's copy of index.html was taken on its own base; the pointers are what the tree says now.
+        args.files = carry_bundle_pointers(root, args.files, args.base)
         print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
               % (args.base[:8], len(args.files), len(args.delete)))
 
@@ -11986,6 +12091,10 @@ def main():
                 stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs when '
                         'it was re-run inside the lock, so nothing was committed. It printed:',
                      again.stdout.strip().splitlines()[-8:])
+            # Round w13b: the re-apply is where the copy is oldest - the round waited for the lock, another lane's relink
+            # landed, and this tree is the one that gets committed. Regenerate here, before the byte comparison, so the
+            # gated tree and this one agree about the page.
+            plan_again['files'] = carry_bundle_pointers(root, plan_again['files'], plan_again['base'])
             return plan_again
 
         def _adopt_locked(plan_again):
@@ -12522,7 +12631,7 @@ def main():
                 if plan['base'] != main_now:
                     stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
                             'Nothing else was attempted.' % (plan['base'], main_now))
-                files2 = plan['files']
+                files2 = carry_bundle_pointers(root, plan['files'], plan['base'])
                 delete2 = plan['delete'] if plan['delete'] is not None else args.delete
                 patches2 = plan['patch'] if plan['patch'] is not None else args.patch
                 preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers, deletes=delete2)
