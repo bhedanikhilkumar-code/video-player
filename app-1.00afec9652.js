@@ -5855,6 +5855,17 @@ var repl124141 = vpAddedSincePEND(snapA475);
         }
       } catch (e9010b) {}
     }
+    /* Round 14689 (lane w27): this repaint redraws the lists and leaves the search pass unrun, so the sentence above
+       them keeps the count it took before a list's own filter was applied - measured: the queue Filter held "alpha", the
+       search held "one", the card drew one row and the sentence said "Showing 1 of 5"; the queue's Sort A to Z, Sort by
+       length, Sort by rating and Surprise me each left "Showing 4 of 5" over that same row, while the queue's own line
+       still said "1 of 5 shown". A bare input event on the search box put it back, so the repaint is what leaves it
+       wrong. The pass runs again here, for every repaint that comes through this function. */
+    if (!window.__vpLibRepaint27435 && typeof applyLibSearch === "function" && libSearch && String(libSearch.value || "").trim()) {
+      window.__vpLibRepaint27435 = true;
+      try { applyLibSearch(); } catch (e27435) {}
+      window.__vpLibRepaint27435 = false;
+    }
   }
 
   // Keep a history row (round 320 new 3): Recently watched trims itself - the 20-row
