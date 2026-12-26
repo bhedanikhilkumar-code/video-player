@@ -2828,3 +2828,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14723 | w22 | 2026-12-27 | Round 14723 (w22): round 14692's ledger row names its lane |
 | 14722 | w17 | 2026-12-27 | Round 14722: a note on a device file is named by the file |
 | 14724 | w13 | 2026-12-27 | Round 14724 (w13): the module is rebuilt after the version write |
+| 14713 | w16 | 2026-12-27 | Round 14713: a wrong-shaped activity log, goal celebration or reminder report is copied and reported |
