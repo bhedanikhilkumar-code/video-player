@@ -23940,7 +23940,15 @@ var repl124149 = vpAddedSincePEND(snap415);
         // refused write left the card claiming a restore with nothing behind it, so a refusal takes the same line a
         // refused settings write takes and the page does not reload.
         /* Round 9413: an import that restored settings reloads the page 1.2 s later, and that reload is what erased the one sentence a person needs most - what came back, right after they replaced their data. The line is kept here, in the words already assembled for this import, and the boot path shows it once after the reload. The condition now also writes when only settings came back: there is no ledger entry then, but the sentence still existed and the reload still erased it. */
-        if (ledger7650.length || gotSettings) { window.__vpLastRestore14108(); if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" "), line: gotSettings ? libBackupMsg.textContent : "" }))) prefOk7426 = false; }
+        /* Round 14691 (w14): the sentence a reload shows once (round 9413's design) was written only when the file
+           carried settings or a ledger line, and even then it could be empty - a list-only restore left
+           vp-lastrestore.v1 as {"at":..,"text":"","line":""}, so the card came back blank after the reload and a person
+           could not read what had been restored. The line is now written for every restore that changed anything, it is
+           the composed sentence, and it names the file it came from - so the one show names the file restored last. */
+        var line7548 = (libBackupMsg && typeof libBackupMsg.textContent === "string") ? libBackupMsg.textContent : "";
+        if (!line7548 && baseLine10112) line7548 = baseLine10112;
+        if (line7548 && f && f.name) line7548 = line7548 + " (" + f.name + ")";
+        if (ledger7650.length || gotSettings || line7548) { window.__vpLastRestore14108(); if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" "), line: line7548 }))) prefOk7426 = false; }
         if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) {
         /* Round 10110: this catch is one try around the whole merge, so a throw in any section after the rows landed
