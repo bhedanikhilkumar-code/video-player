@@ -7910,8 +7910,12 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   if (copyQueueBtn) copyQueueBtn.addEventListener("click", function () {
     // Round 5649: round 5642 made the other cards' Copy list follow the search but missed the
     // queue's, so a search showing one row still copied the hidden ones.
-    var qRows5649 = libSearchNarrow5638(lib.queue, queueList);
-    if (!qRows5649.length) { showLibErr(T("Queue is empty. Add links with Add to queue.")); return; }
+    /* Round 14693 (w11): this path followed the library search only, and called the queue empty whenever nothing was
+       left - over a queue that still held rows a filter had hidden. It reads the rows the card draws, like the two
+       exporters beside it (rounds 9457), and says which of the two it is. */
+    var qShown5649 = libVisibleRows9457(queueList);
+    var qRows5649 = qShown5649 ? lib.queue.filter(function (x) { return x && qShown5649[x.id]; }) : lib.queue.slice();
+    if (!qRows5649.length) { showLibErr(T(lib.queue.length ? "The filters hide every video - nothing to save." : "Queue is empty. Add links with Add to queue.")); return; }
     var qSecs412 = 0, qKnown412 = 0;
     var text = qRows5649.map(function (x, i) { var d = copyLen412(x); if (d) { qKnown412++; qSecs412 += d; } return (i + 1) + ". " + (x.title || x.id) + (d ? " (" + fmt(d) + ")" : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
     if (qKnown412) text += "\n" + T("Total known length") + ": ~" + fmt(qSecs412) + (qKnown412 < qRows5649.length ? " (" + qKnown412 + "/" + qRows5649.length + " " + T("lengths known") + ")" : "");
