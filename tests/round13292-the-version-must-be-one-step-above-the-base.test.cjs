@@ -55,11 +55,16 @@ for (const [base, tree] of [['46.7.0', '46.8.0'], ['46.9.0', '47.0.0'], ['9.9.0'
   assert.equal(out.version, tree, 'and the tree version is what it read (' + JSON.stringify(out) + ')');
 }
 
-// the three ways a round gets it wrong all refuse: the base's own version, a skipped step, and a wrong major
-for (const [base, tree] of [['46.8.0', '46.8.0'], ['46.7.0', '46.9.0'], ['46.7.0', '47.0.0']]) {
+// Round 14580 (lane w13): the three ways a round gets it wrong - the base's own version, a skipped step, a wrong major - are
+// no longer refusals. The number a merge may publish is derived from the base inside the lock, so the landing writes it and
+// names the number the tree carried; both rounds that shipped without a tag tonight (14496, 14558) were this exact case.
+for (const [base, tree, want] of [['46.8.0', '46.8.0', '46.9.0'], ['46.7.0', '46.9.0', '46.8.0'], ['46.7.0', '47.0.0', '46.8.0']]) {
   const r = repo(base, tree);
   const out = drive(r.dir, r.base, false);
-  assert.equal(out.code, 6, base + ' -> ' + tree + ' refuses with exit 6 (' + JSON.stringify(out) + ')');
+  assert.equal(out.code, 0, base + ' -> ' + tree + ' lands instead of refusing (' + JSON.stringify(out) + ')');
+  assert.equal(out.version, want, base + ' -> ' + tree + ' takes the step above the base (' + JSON.stringify(out) + ')');
+  const written = JSON.parse(fs.readFileSync(path.join(r.dir, 'package.json'), 'utf8')).version;
+  assert.equal(written, want, 'and the file on disk carries it (' + written + ')');
 }
 
 // --fix-version writes the version the rule derives, and the tree then passes without the flag
@@ -83,4 +88,4 @@ for (const [base, tree] of [['46.8.0', '46.8.0'], ['46.7.0', '46.9.0'], ['46.7.0
   assert.equal(out.version, '46.8.0', 'and it keeps the version the tree carries (' + JSON.stringify(out) + ')');
 }
 
-console.log('PASS the version must be exactly one step above the base, and --fix-version writes it when a lane asks');
+console.log('PASS the version is exactly one step above the base, and the landing writes it when the tree carries another');
