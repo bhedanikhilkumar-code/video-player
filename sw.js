@@ -355,6 +355,18 @@ self.addEventListener("message", function(e) {
     // incomplete, and its name is not counted a second time by the cache walk below.
     var namedShellScripts = [], namedMissing = [];
     var homeDoc = await cache.match("/");
+    /* Round 14841 (w19): with the saved page itself gone, this list stayed empty and the answer counted only the six fixed
+       shell paths - measured with the shell cache emptied, the row said "Offline copy incomplete: 0 of 6 app files saved"
+       for an app that needs eleven. The page sends the scripts it is running, and they are counted here. */
+    if (!(homeDoc && homeDoc.ok) && Array.isArray(e.data.scripts) && e.data.scripts.length) {
+      for (var sentPath of e.data.scripts) {
+        if (typeof sentPath !== "string" || !APP_SCRIPT.test(sentPath) || namedShellScripts.indexOf(sentPath) >= 0) continue;
+        namedShellScripts.push(sentPath);
+        var sentCopy = await cache.match(sentPath);
+        files.push({path: sentPath, saved: !!(sentCopy && sentCopy.ok)});
+        if (!(sentCopy && sentCopy.ok)) namedMissing.push(sentPath);
+      }
+    }
     if (homeDoc && homeDoc.ok) {
       namedShellScripts = appScriptPaths(await homeDoc.clone().text());
       for (var namedPath of namedShellScripts) {

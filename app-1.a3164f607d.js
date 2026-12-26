@@ -67173,7 +67173,9 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
         function finish(err,data) { clearTimeout(timer); ch.port1.close(); if(err)reject(err);else resolve(data); }
         ch.port1.onmessage = function(e) { if (e.data && e.data.progress) { if(onProgress)onProgress(e.data); return; } finish(null,e.data); };
         timer = setTimeout(function() { finish(Error("update")); },45000);
-        reg.active.postMessage({type:type},[ch.port2]);
+        reg.active.postMessage({type:type,scripts:(function(){try{return Array.prototype.map.call(document.scripts,function(x){try{return new URL(x.src,location.href).pathname;}catch(e){return "";}}).filter(Boolean);}catch(e){return [];}})()},[ch.port2]);/* Round 14841 (w19): the worker lists the app scripts it finds in the saved page, so with the shell cache emptied it
+   could not name them and answered "0 of 6 app files" for an app that needs eleven. The page sends the scripts it is
+   running, and the worker counts those when the saved page is gone. */
       }).catch(reject);
     });
   }
