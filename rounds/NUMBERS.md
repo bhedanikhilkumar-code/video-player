@@ -2676,3 +2676,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14524 | w5 | 2026-12-26 | Round 14524 (w5): the speed that was saved is the speed that plays |
 | 14531 | w12 | 2026-12-26 | Round 14531 (w12, docs): the timers note records that round 14531 moved to w11 |
 | 14494 | w4 | 2026-12-26 | Round 14494 (w4): a list with one video asks about one video |
+| 14533 | w13 | 2026-12-26 | Round 14533 (w13): the module declares the page the gate reads, so a regenerated index.html cannot be refused |

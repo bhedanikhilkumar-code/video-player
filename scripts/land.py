@@ -9940,6 +9940,22 @@ def reestablish_version_after_prep(root, base, files):
     return written
 
 
+def prepare_tree_for_gate(root, base, files, module=None):
+    """Round w13g, from main and w21's two blocked bundle rounds: the page the gate reads is the page the module describes.
+
+    w13b regenerates index.html from the bundles the tree carries, and on the FIRST path that regeneration runs after the
+    prep has already written the round's module - so the module declares the whole-file copy the prep made, the gate reads a
+    tree whose page is not that copy, and it refuses with "the patch module declares index.html as a whole file, and the copy
+    it carries drops a line no patch script accounts for", which is what blocked w21 twice tonight. The re-prep path already
+    rebuilds the module after its prep; this is the same step on the first path, in one place so the two cannot drift.
+
+    Returns the file list to carry, with whatever the regeneration wrote in it.
+    """
+    files = carry_bundle_pointers(root, files, base)
+    refresh_patch_module(root, base, files, (), module)
+    return files
+
+
 def carry_bundle_pointers(root, files, base=None):
     """The round's file list plus whatever the pointer regeneration wrote.
 
@@ -11566,7 +11582,9 @@ def main():
             args.patch = plan_first['patch']
         args.files = _keep_ledger_row(args.files)
         # Round w13b: the round's copy of index.html was taken on its own base; the pointers are what the tree says now.
-        args.files = carry_bundle_pointers(root, args.files, args.base)
+        # Round w13g: and the module is rebuilt from that tree, because the prep wrote it before this step - a module that
+        # declares the pre-regeneration page is a module the gate refuses, which is w21's two blocked attempts.
+        args.files = prepare_tree_for_gate(root, args.base, args.files, args.patch)
         print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
               % (args.base[:8], len(args.files), len(args.delete)))
 

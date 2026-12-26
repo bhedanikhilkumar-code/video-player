@@ -1002,3 +1002,13 @@ waited for the lock. Main's order is the fix: re-apply the prep, compare the byt
 `reestablish_version_after_prep` runs after the re-prep decision block and before the commit, writes only when the tree does
 not already carry the claimed version (so the fast path prints nothing), and the landing carries the path it wrote. Guard:
 `tests/round14518-version-written-after-the-last-prep.test.cjs`, red on the base.
+
+## Round w13g - the module declares the page the gate reads
+
+w13b regenerates index.html from the bundles the tree carries. On the first path that regeneration runs after the prep has
+written the round's module, so the module declares the whole-file copy the prep made while the tree holds the regenerated
+page - and the gate refuses with "the patch module declares index.html as a whole file, and the copy it carries drops a line
+no patch script accounts for", which is what blocked w21 twice. The re-prep path already rebuilds the module after its prep;
+`prepare_tree_for_gate` is that same step on the first path: regenerate the pointers, then rebuild the module from the tree,
+and return the file list so the landing carries every path it wrote. Guard:
+`tests/round14533-the-module-declares-the-page-the-gate-reads.test.cjs`, red on the base.
