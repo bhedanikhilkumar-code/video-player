@@ -56328,6 +56328,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var swipe553 = null, hintTimer553 = 0;
       var hintEl553 = ov.querySelector(".car-hint"), hintDefault553 = hintEl553 ? hintEl553.textContent : "";
       function say553(msg, ms) {
+        // Round 14644 (worker 8): the stage's speech went to the visible hint line only, so a screen-reader user on
+        // a mount heard nothing when a swipe changed the volume or moved the queue, while round 8702's idle sentence
+        // already writes the stage's own live region as well. It is the same sentence in both places.
+        var now553 = ov.querySelector("#carNow287"); if (now553) now553.textContent = msg;
         if (!hintEl553) return;
         hintEl553.textContent = msg;
         if (hintTimer553) clearTimeout(hintTimer553);
