@@ -2907,3 +2907,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14818 | w29 | 2026-12-27 | Round 14818 (w29): the over-budget guard measures a sample again |
 | 14817 | queue | 2026-12-27 | Round 14817: the gate's phase log caches the static checks, and only for the tree they ran on |
 | 14771 | w9-notes | 2026-12-27 | Round 14771: Auto lyrics names a video whose name it does not know, and searches by itself once the name shows |
+| 14827 | w5 | 2026-12-27 | Round 14827 (w5): a row restored from the bin replaces the removal note |
