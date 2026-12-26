@@ -2682,3 +2682,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14534 | w11 | 2026-12-26 | Round 14534 (w12): a favourite in one tab no longer moves the other tab's queue place |
 | 14536 | w3-storage | 2026-12-26 | Round 14536 (tooling, w3-storage): the store lists know the recovered copies, and the stores the downloader added are cl |
 | 14541 | w14 | 2026-12-26 | Round 14541 (w14): the offline banner guard stops calling the banner its own cover |
+| 14542 | w6 | 2026-12-26 | Round 14542 (w6): two chips keep their label when the store refuses |
