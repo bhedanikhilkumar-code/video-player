@@ -40,7 +40,10 @@ def drive(base_version, tree_version, claimed, keeps):
     d, base = repo(base_version, tree_version)
     land._CLAIMED_VERSION = claimed
     land._ALLOCATED_VERSION = claimed
-    land.tags_on_origin = lambda root: [v for v in ['v' + base_version.rsplit('.', 1)[0]] if v != claimed]
+    # Round 14830 (w13): the real tags_on_origin returns a SET, and this stub returned a list - so the derivation's
+    # set union threw TypeError inside the product code and five of this guard's six checks failed for a reason the
+    # round under test had nothing to do with. A stub answers with the shape the function answers with.
+    land.tags_on_origin = lambda root: {v for v in ['v' + base_version.rsplit('.', 1)[0]] if v != claimed}
     if hasattr(land, '_KEEPS_ROUND_VERSION'):
         land._KEEPS_ROUND_VERSION = keeps
     elif keeps:

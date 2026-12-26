@@ -1981,7 +1981,10 @@ def package_version_key_at(root, ref):
 
 def next_version(root, tok):
     """The next version to hand out: derived from the tags on origin, the version claims, and the version the base already carries."""
-    seen = tags_on_origin(root) | versions_claimed(tok)
+    # Round 14830 (w13), from main and the audit lane: tags_on_origin answers with a set, and this line unioned it with
+    # whatever it was handed - a list from a stub, a None from a failed read - and threw TypeError inside the derivation the
+    # version is chosen by. The set() is the shape, not a guess: every input here is a collection of version names.
+    seen = set(tags_on_origin(root) or ()) | set(versions_claimed(tok) or ())
     _in_file = package_version_key_at(root, 'origin/main')
     if _in_file:
         seen = seen | {_in_file}
@@ -3261,7 +3264,7 @@ def put_version_in_tree(root, base):
     # Round 14120 (w4): the same third place the allocator now reads. A base whose package.json already carries the claimed
     # version is a version this landing would write to no effect - the file would not change, the module would declare nothing
     # for it, and the landing would abort on the declaration it never made.
-    _seen = tags_on_origin(root)
+    _seen = set(tags_on_origin(root) or ())
     _in_file = package_version_key_at(root, base)
     if _in_file:
         _seen = _seen | {_in_file}
