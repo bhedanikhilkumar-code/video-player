@@ -1653,6 +1653,11 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
   }
 // Round 11810 (w2): the two sentences the downloader can say about a Save link, translated in the same edit.
 Object.assign(TR_MSG, {
+  "{n} video in queue": ["कतार में {n} वीडियो", "કતારમાં {n} વીડિયો"],
+  "{n} videos in queue": ["कतार में {n} वीडियो", "કતારમાં {n} વીડિયો"],
+  "{n} of {m} lengths known": ["{m} में से {n} की लंबाई ज्ञात", "{m} માંથી {n} ની લંબાઈ ખબર"],
+});
+Object.assign(TR_MSG, {
   "The backup was saved, but the reminder that one was taken could not be saved.": ["बैकअप सेव हो गया, पर यह याद रखने वाली बात सेव नहीं हो सकी कि बैकअप लिया गया था.", "બ્યાકઅપ સેવ થઈ ગયું, પણ બ્યાકઅપ લેવાયું હતું એ યાદ રાખતી નોંધ સેવ થઈ શકી નહીં."],
 });
 Object.assign(TR_MSG, {
@@ -5560,7 +5565,11 @@ var repl124141 = vpAddedSincePEND(snapA475);
       if (typeof dOut12748 === "number" && dOut12748 > 0) secs += Math.max(0, dOut12748 - Math.min(Math.floor(curTime), dOut12748));
     }
     var sp = prefs.speed > 0 ? prefs.speed : 1;
-    var txt = lib.queue.length + " " + T(lib.queue.length === 1 ? "video in queue" : "videos in queue");
+    /* Round 14866 (w5): this glued a number to a translated fragment in English order - "50" + " " + "videos in queue"
+   - so Hindi read "50 कतार में वीडियो" and Gujarati "50 કતારમાં વિડિયો", where the number belongs after the words.
+   The number is in the row now, where each language puts it. */
+      var numOrderQueue = T(lib.queue.length === 1 ? "{n} video in queue" : "{n} videos in queue").replace("{n}", String(lib.queue.length));
+      var txt = numOrderQueue;
     if (known) {
       var t = Math.round(secs / sp), h = Math.floor(t / 3600), m = h ? Math.round((t % 3600) / 60) : Math.max(1, Math.round(t / 60));
       // Round 213 fix: 59.6+ minutes used to round to a printed "1 hr 60 min".
@@ -5570,7 +5579,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       // minutes part is dropped now; a real minutes count still shows.
       txt += " · " + T("about ") + (h ? h + " " + T("hr") + (m > 0 ? " " + m + " " + T("min") : "") : m + " " + T("min"));
       if (sp !== 1) txt += " " + T("at current speed");
-      if (known < lib.queue.length) txt += " · " + known + "/" + lib.queue.length + " " + T("lengths known");
+      if (known < lib.queue.length) txt += " · " + T("{n} of {m} lengths known").replace("{n}", String(known)).replace("{m}", String(lib.queue.length));
       // Round 461 fix: the "ends ~" clock also ran while a loop meant the queue never
       // finishes - the video's own Loop chip or an A-B repeat stalls the first video
       // forever, and Loop queue (round 317) restarts a finished queue, so no finish

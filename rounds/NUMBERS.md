@@ -2945,3 +2945,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14871 | queue | 2026-12-27 | Round 14871: the gate proves the syntax of the test files the round changed |
 | 14873 | downloader | 2026-12-27 | Round 14873 (downloader): MP4 (smaller) says on the card that it caps the picture |
 | 14888 | w22 | 2026-12-27 | Round 14888 (w22): the safety restore point is made even when the lists are empty |
+| 14866 | w5 | 2026-12-27 | Round 14866 (w5): the queue count puts its number where each language puts it |
