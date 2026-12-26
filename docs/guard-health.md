@@ -178,6 +178,29 @@ browser themselves, and 5 of those measure at a phone width, which is what start
 that actually takes a coarse pass - round12661 - passes both, because its extra page is created inside the pass. The class
 is real but rare, and this change makes the rare case say what it is instead of reading as a failure.
 
+## A guard must prove its control is reachable before it drives it
+
+Round 14769 (w6) pressed a chip that a person never sees - the element was there and 0x0 - and every assertion passed. The
+round changed nothing a user could reach and the guard said it was green: worse than a dead guard, because a dead one
+cannot pass.
+
+Counted on 2026-12-27 over the 6802 browser guards: 31 click inside `page.evaluate`, which skips the actionability check
+Playwright would otherwise make, and 29 of those never ask whether the control is visible at all - no `isVisible`,
+`getBoundingClientRect`, `offsetParent`, `getClientRects`, no size. Those 29 are the population this class lives in; the
+first twelve, in path order, are round14405, round14453, round14534, round453-passport-delete, round453-passport-undo and
+round5598 to round5604.
+
+The rule that follows: a guard that drives a control it cannot see proves nothing about the app. Before it clicks, it asks
+for the rectangle and refuses a 0x0 one, or it clicks through the locator and lets Playwright refuse the hidden element for
+it. A click inside `evaluate` is a deliberate bypass and has to say why it is safe.
+
+## Three browser guards at a time, no more
+
+w8 measured it on this box: six browser guards at once took a guard that runs in 16 s alone to 127 s in the pool, and three
+of the six had not finished at 129-151 s. The guard was not slow; the pool was oversubscribed on one CPU. So a box runs at
+most three browser guards at the same time, whatever runs them - a sample, a queue, a sweep. A sweep that needs more than
+that waits for a slot rather than starting a fourth.
+
 ## A declared budget is a ceiling, not a measurement
 
 The landing trims its sample by each guard's declared `GUARD-BUDGET`, so a budget far above the real cost makes a cheap
