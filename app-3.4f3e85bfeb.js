@@ -4192,6 +4192,14 @@
     // current time. A hidden or disabled track draws nothing, so nothing is copied from it.
     function line9412() {
       if (!videoEl || !(videoEl.currentSrc || videoEl.src)) return { state: "novideo" };
+      /* A device file with its own subtitle file (#subFile314) draws the line in #subOv314 and adds no TextTrack,
+         so this function found no cues and the chip answered "Load a subtitle file first." with that line on screen.
+         The caption on screen is what the chip promises to copy, whichever of the two loaders put it there. */
+      var ownOv9412 = document.getElementById("subOv314");
+      if (ownOv9412 && !ownOv9412.hidden && ownOv9412.getClientRects().length) {
+        var ownLine9412 = String(ownOv9412.textContent || "").replace(/\s+/g, " ").trim();
+        if (ownLine9412) return { state: "ok", text: ownLine9412 };
+      }
       var tt = subTrack && subTrack.track;
       if (!tt || !tt.cues || !tt.cues.length) return { state: "nocues" };
       if (subHidden || tt.mode === "disabled" || tt.mode === "hidden") return { state: "hidden" };
