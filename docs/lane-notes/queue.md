@@ -638,3 +638,11 @@ Measured on the tip (2026-12-27, app-1.app-1.7884f32611.js): one video open, per
 The fix is in the one writer, not in the handlers: every remembered value for a video goes through vmemRec (speed, CC, volume, quality, intro and outro), and it now redraws the line after it saves. The quality path already redrew by hand; the volume, CC and speed paths did not.
 
 The guard changes the remembered values through the app's own controls (the volume slider twice, the CC chip on and off), reads the line each time, and reloads to check the line still names what the store holds. Red on the base at the first change.
+
+## round14779 - the remembered line kept naming a volume after the memory was switched off
+
+Measured on the tip (2026-12-27, app-1.app-1.cd4fdbe35a.js): per-video volume on, a video open, volume 40 - the line under the player read "Remembered for this video: vol 40%". Pressing the per-video volume chip said "Per-video volume off - one volume for every video." and the line went on saying "Remembered for this video: vol 40%" right beside it, through a volume change and two video switches, until the memory was turned on again. The switch turned the memory off and nothing redrew the line, so the card claimed a remembered volume the app would no longer apply.
+
+The fix is where the gate changes: the chip's own handler redraws the line on both paths, the way the per-video quality chip already does. With the memory off the line names no volume (and hides when it has nothing else to say); with it on again it names the volume in play.
+
+The guard presses the app's own chip twice and reads the line each time: on - names the remembered 40%; off - names no volume, and the toast says what off means; on again - names the volume the slider is on. Red on the base at the first press.
