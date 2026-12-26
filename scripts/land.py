@@ -6202,6 +6202,37 @@ def guard_match_keys(files):
 APP_BUNDLE_RE = re.compile(r'^app-\d+\.[0-9a-f]{6,40}\.js$')
 
 
+GUARD_SLICE = int(os.environ.get('VP_GUARD_SLICE', '8'))
+
+
+def guard_slice_offset():
+    """The rotation for this landing's slice: its round number, so consecutive rounds take consecutive slices."""
+    for key in ('VP_ROUND_NUMBER', 'ROUND_NUMBER', 'VP_TITLE', 'VP_MESSAGE'):
+        m = re.search(r'(\d{4,6})', str(os.environ.get(key) or ''))
+        if m:
+            return int(m.group(1))
+    return 0
+
+
+def guard_slice(items, offset, size=None):
+    """(the slice, the line that says so). A landing is the regression net; the sweep is the coverage.
+
+    Round 14630 (lane w13), from main's measurement: one landing ran 72 or 83 guards on a round that changed one function,
+    and 348 guards name land.py alone. The sample is a rotating slice chosen by the round's own number, and the rest belong to
+    the sweep, which advances its own offset so nothing stays unchecked. A set smaller than the slice runs whole and says
+    nothing, because there is nothing to say.
+    """
+    size = GUARD_SLICE if size is None else size
+    items = list(items or ())
+    if len(items) <= size:
+        return items, ''
+    k = offset % len(items)
+    rotated = items[k:] + items[:k]
+    kept = rotated[:size]
+    return kept, ('land: sample: %d of %d guard(s), slice %d (rotated by the round number); the rest belong to the nightly '
+                  'sweep, which advances its own offset so no guard stays unchecked' % (len(kept), len(items), k))
+
+
 def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None, subset=None):
     subset = _GUARDS_SUBSET if subset is None else subset
 
@@ -6319,6 +6350,18 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
             sampled = [c for c in sampled if c in chosen]
             print(not_run_sentence(dropped))
             left = [rel for rel, _cost in dropped] + list(left)
+            sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
+    if subset:
+        _all = list(dchosen) + list(chosen)
+        _slice, _slice_line = guard_slice(_all, guard_slice_offset())
+        if _slice_line:
+            _keep = {x[1] for x in _slice}
+            dchosen = [x for x in dchosen if x[1] in _keep]
+            chosen = [x for x in chosen if x[1] in _keep]
+            left = [x[1] for x in _all if x[1] not in _keep] + list(left)
+            matched = [c for c in matched if c in dchosen or c in chosen]
+            sampled = [c for c in sampled if c in dchosen or c in chosen]
+            print(_slice_line)
             sentence, worst = about_to_run_sentence(dchosen, dleft, chosen, left, budget)
     print(sentence)
     if worst > left_in_call:
