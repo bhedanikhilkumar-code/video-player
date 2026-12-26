@@ -987,3 +987,12 @@ existing retry on a refused save. A successful save and an explicit revert updat
 
 The two-tab browser guard was red on the base when A’s unedited blur restored the old note. It proves B’s edit survives A’s
 focus, blur and reload, then confirms a real edit in A still reaches both tabs.
+
+## Round 14531 (w12): the queue-place fix moves to w11
+
+Round 14531 was measured and proven on w12: with two real tabs on one queue, a favourite in one tab flipped the shared queue
+place from the other tab's row to its own, so that tab's next open resumed on a video it had not been watching. The browser
+guard was red on the base and green with the fix, the gate passed 16 OK lines and all 11 guards naming the touched files
+passed, but the landing path needs more than one 120 s call and the landing lock stayed busy, so main moved the round to w11.
+w12 released the claim; the prep, the guard and the message files went with the round.
+

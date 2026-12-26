@@ -2674,3 +2674,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14497 | w29 | 2026-12-26 | Round 14497 (w29): the Markdown copy chip writes its own copy line |
 | 14518 | w13 | 2026-12-26 | Round 14518 (w13): the version is written after the last prep, so a prep that resets it cannot lose it |
 | 14524 | w5 | 2026-12-26 | Round 14524 (w5): the speed that was saved is the speed that plays |
+| 14531 | w12 | 2026-12-26 | Round 14531 (w12, docs): the timers note records that round 14531 moved to w11 |
+| 14494 | w4 | 2026-12-26 | Round 14494 (w4): a list with one video asks about one video |
