@@ -2753,4 +2753,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14637 | w2 | 2026-12-26 | Round 14637 (w2): a bin row says yesterday for a removal at 23:00 yesterday |
 | 14639 | w17 | 2026-12-26 | Round 14639: the storage card's show-more chip keeps the keyboard |
 | 14634 | w5 | 2026-12-26 | Round 14634 (w5): the last word after a refused save is not a success |
-| 14642 | w16 | 2026-12-26 | Round 14642: the recent picks, the playback cues and the YouTube cues of the wrong shape are copied and reported at boot |
+| 14644 | w8-14644-car-speech-live-region | 2026-12-26 | Round 14644 (worker 8): the car stage's speech reaches its own live region |
