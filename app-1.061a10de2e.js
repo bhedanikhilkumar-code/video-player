@@ -10446,12 +10446,38 @@ var repl124144 = vpAddedSincePEND(snap415);
     return isFinite(s) && (s === 0 || s >= 5) && s < 86400 ? s : null; // round 265 fix 1: an explicit t=0 means "from the start" and must beat the saved resume spot
   }
   if (typeof window !== "undefined") window.__vpLinkStart3297 = linkStartSeconds;
+  /* Round 14667 (w2): a pasted link could name a clip (?t=30&to=60) and the box read only the start, so the video
+     opened from 0:30 and played to its own end instead of stopping at the clip end. The end is read from the same
+     matched link, in the same forms the start accepts, and a reading that is not a real one is ignored rather than
+     guessed at. */
+  function linkEndSeconds(text) {
+    var m = String(text || "").match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)*(?:youtube(?:-nocookie)?\.com|youtu\.be)\/[^\s<>"'`]+/i);
+    if (!m) return null;
+    var raw = null;
+    try {
+      var u = new URL(m[0].indexOf("://") >= 0 ? m[0] : "https://" + m[0]);
+      raw = u.searchParams.get("to") || u.searchParams.get("end") || null;
+    } catch (e) { return null; }
+    if (!raw) return null;
+    var x = String(raw).match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/i);
+    var cl = String(raw).match(/^(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?$/);
+    if (cl && (cl[3] != null ? +cl[2] > 59 || +cl[3] > 59 : +cl[2] > 59)) return null;
+    if (cl) { x = cl[3] != null ? [0, cl[1], cl[2], cl[3]] : [0, 0, cl[1], cl[2]]; }
+    if (!x || !(x[1] || x[2] || x[3])) return null;
+    var sec = (parseInt(x[1] || "0", 10) * 3600) + (parseInt(x[2] || "0", 10) * 60) + parseInt(x[3] || "0", 10);
+    return sec > 0 ? sec : null;
+  }
+  if (typeof window !== "undefined") window.__vpLinkEnd14667 = linkEndSeconds;
   Object.assign(TR_MSG, {
     "Starting at {t} from your link.": ["आपके लिंक के अनुसार {t} से शुरू.", "તમારી લિંક મુજબ {t} થી શરૂ."]
   });
   loadBtn.addEventListener("click", function () {
     var ls = linkStartSeconds(linkInput.value);
-    loadVideo(ls, null, undefined, true);
+    /* Round 14667 (w2): the end the pasted link names rides along with its start, so a clip link opens as a clip. A
+       reading that is not after the start is not a clip and is left out rather than guessed at. */
+    var leEnd14667 = linkEndSeconds(linkInput.value);
+    if (leEnd14667 != null && ls != null && leEnd14667 <= ls) leEnd14667 = null;
+    loadVideo(ls, leEnd14667, undefined, true);
     if (ls > 0 && curId && linkError.hidden) toast(T("Starting at {t} from your link.").replace("{t}", fmt(ls)));
   });
 
