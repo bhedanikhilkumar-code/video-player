@@ -10090,6 +10090,27 @@ def reestablish_version_after_prep(root, base, files):
     return written
 
 
+def dedupe_paths(paths, said=None):
+    """One path once, in the order it first appeared.
+
+    Round 14600 (lane w13), from w3's 14587 and my own 14598: carry_bundle_pointers adds index.html and
+    scripts/bundles.manifest to the list the prep printed, without asking whether the list already names them. The landing
+    was then handed one path twice and refused it - which reads as the prep's fault and cost w3 a gated round. A path added
+    twice is not a duplicate entry to refuse; it is one file. The line says which path was folded, so a lane can see it.
+    """
+    seen = set()
+    out = []
+    for one in paths or ():
+        norm = os.path.normpath(str(one))
+        if norm in seen:
+            if said:
+                said.append(str(one))
+            continue
+        seen.add(norm)
+        out.append(one)
+    return out
+
+
 def carry_bundle_pointers(root, files, base=None):
     """The round's file list plus whatever the pointer regeneration wrote.
 
@@ -11717,7 +11738,10 @@ def main():
             args.patch = plan_first['patch']
         args.files = _keep_ledger_row(args.files)
         # Round w13b: the round's copy of index.html was taken on its own base; the pointers are what the tree says now.
-        args.files = carry_bundle_pointers(root, args.files, args.base)
+        _folded = []
+        args.files = dedupe_paths(carry_bundle_pointers(root, args.files, args.base), _folded)
+        if _folded:
+            print('land: the file list already named %s, so it is named once' % ', '.join(_folded))
         print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
               % (args.base[:8], len(args.files), len(args.delete)))
 
@@ -12827,7 +12851,7 @@ def main():
                 if plan['base'] != main_now:
                     stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
                             'Nothing else was attempted.' % (plan['base'], main_now))
-                files2 = carry_bundle_pointers(root, plan['files'], plan['base'])
+                files2 = dedupe_paths(carry_bundle_pointers(root, plan['files'], plan['base']))
                 delete2 = plan['delete'] if plan['delete'] is not None else args.delete
                 patches2 = plan['patch'] if plan['patch'] is not None else args.patch
                 preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers, deletes=delete2)
