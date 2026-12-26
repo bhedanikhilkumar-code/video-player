@@ -622,3 +622,11 @@ Measured on the tip (2026-12-27, app-1.07cd0e0d4f.js): four half-watched rows in
 The fix keeps the id in the snapshot and writes the place into the library row with that id before saving and repainting, so the sentence and the store say the same thing. The guard reads the card and the store: after the clear the rows are zero and the card empty, after the undo the same four rows are back with t=12, and they survive a reload.
 
 Also measured while here, and honest: the queue's own "Clear" asks first with the true count ("Clear the queue? 3 videos will be removed."), Cancel and Escape and an outside click all cancel with the data and the toast untouched, and a second click while the ask is open leaves exactly one ask card.
+
+## round14729 - the undo a reload finishes restored a store that had already lost the change
+
+Measured on the tip (2026-12-27, app-1.335972c26a.js): one half-watched row at 0:12. "Start over" zeroed the place, saved, and then loadVideo() saved again. The note's undo record is written from the last pair saveLib left, so its "before" already held the place at zero - read straight from sessionStorage, vp-undo-keep.v1 carried preT [0]. The note still said "Still undoable after the reload", and pressing that reloaded Undo wrote that zeroed store back: no write with the place ever happened and "Position restored" never appeared. The in-page Undo looked fine only because it sets the row's place directly.
+
+The fix is in saveLib, not in one handler: the pair a note carries is now "the store before the first write since the last note, and after the latest one" - the before is kept until a note consumes it, the after is always the latest write. That covers every handler whose mutation is followed by another save, which is the shape that produced this.
+
+The guard takes two notes through a real reload - Start over (the case with a second save behind it) and Clear all - and after each reloaded Undo the places are back with "Position restored", and a further reload offers no chip because there is nothing left to undo.
