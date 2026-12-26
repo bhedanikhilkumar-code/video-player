@@ -956,6 +956,13 @@ LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # 
 # Round 8590: with a heartbeat a dead holder is detectable in seconds, so the wait can be as long as the call allows. The call's
 # own budget is the real limit; this number is only a ceiling for a caller that gives itself a long wall.
 LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '600'))       # the ceiling on a wait; the call's budget is the real limit
+# Round w13i: the retry path's own ceiling. A retry has already been proved once, so it waits like a lane that
+# expects the lock soon and gives the round back if it does not.
+LOCK_RETRY_WAIT = int(os.environ.get('VP_LOCK_RETRY_WAIT', '90'))
+# Round w13i, from main and 14568's ten-minute wait: the FIRST take is bounded too. A lane that cannot get the
+# lock in two minutes is better off back at its next slot than holding a call open - the fleet lands every ten
+# to thirty seconds, so a two-minute wait that fails means a long queue, not a stuck lock.
+LOCK_FIRST_WAIT = int(os.environ.get('VP_LOCK_FIRST_WAIT', '120'))
 # Round TBD (w4): the day every landing report counts from. It was a constant - '2026-12-17T00:00:00+05:30' - so at 00:09 on
 # the 18th --count still said the 17th, and every lane quoted a stale boundary to the desk. It comes from the clock in IST now,
 # which is the zone the day is kept in and which has no daylight saving, so the boundary needs no calendar of its own.
@@ -4332,22 +4339,37 @@ def lock_commit_here(root, lane, units):
     return sha
 
 
-def push_lock_ref(root, sha):
+def push_lock_ref(root, sha, tok=None):
     """Round w13h, from main: claim the lock by pushing the ref. One git operation, no REST call.
 
     A create that fails because the ref exists is the same fact as a rejected push: somebody holds it. Anything else the
     push says - a network failure, a refused ref name - is a fault and comes back as text.
+
+    Round w13h2, from w13's own aborted 14547: `git push origin` reads the remote from config, and the remote here is the
+    plain https URL - so a lock taken before any fetch has put a token in reach died with "fatal: could not read Username
+    for 'https://github.com': No such device or address", and the landing stopped before it could take the lock at all.
+    The tag push already carries the token in its URL; this does the same, and scrubs the token out of anything it reports.
     """
-    out = subprocess.run(['git', 'push', 'origin', '%s:%s' % (sha, LOCK_REF)], cwd=root, capture_output=True, text=True)
+    # Round w13h2, from round12602's own fixture: a guard installs an API stub and runs the real entry path, and the
+    # stub's token is not a real one - so a push from there went to the real repository and came back "Authentication
+    # failed", which aborted the landing that was only trying to test the wait. A stub means this is a fixture: claim the
+    # lock the way the stub expects, through the API it replaces, and never touch the network with a fixture's token.
+    if api_stub() is not None:
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': sha}, tok=tok, quiet=True)
+        return True, ''
+    url = 'https://x-access-token:%s@github.com/%s.git' % (tok, REPO) if tok else 'origin'
+    out = subprocess.run(['git', 'push', url, '%s:%s' % (sha, LOCK_REF)], cwd=root, capture_output=True, text=True)
     if out.returncode == 0:
         return True, ''
     said = (out.stdout or '') + (out.stderr or '')
+    if tok:
+        said = said.replace(tok, '***')
     if any(word in said for word in ('rejected', 'fetch first', 'non-fast-forward', 'stale info', 'already exists')):
         return False, 'held'
     return False, said.strip().splitlines()[-1] if said.strip() else 'git push said nothing'
 
 
-def acquire_lock(tok, lane, root='.', units=None):
+def acquire_lock(tok, lane, root='.', units=None, wait=None):
     """Take the landing lock, atomically, on the server. Returns the lock commit sha, or stops.
 
     Round 11613 (w4), from main and w17: the abandoned check below reads the holder's branch, and it did
@@ -4382,7 +4404,14 @@ def acquire_lock(tok, lane, root='.', units=None):
         # sha REST last read stop agreeing, the git path is skipped, and the loop spins in the refusal path - which is where
         # 14077's second attempt spent 262 s printing nothing. One clock, set once, checked on every turn.
         if wait_deadline is None:
-            wait_deadline = time.monotonic() + lock_wait_budget(time.monotonic() - CALL_STARTED)
+            # Round w13i, from main and 14556's eighteen minutes: the first take may wait out a whole landing's worth of
+            # lock, because the round has not been proved yet and nothing else can proceed. The RETRY take cannot: the
+            # round is already proved, another lane is landing, and a lane that sits on a held lock starves the fleet -
+            # measured on 14556, which held nothing for 18 minutes while the tip moved three times. So the retry passes
+            # its own ceiling, and when it expires the round goes back to the queue instead of holding a lane.
+            wait_deadline = time.monotonic() + (wait if wait is not None
+                                                else min(LOCK_FIRST_WAIT,
+                                                         lock_wait_budget(time.monotonic() - CALL_STARTED)))
             wait_started = wait_started or time.monotonic()
             wait_line = ('land: the landing lock is still held (%s); waiting on remote claims since %s (up to %d s)'
                          % (LOCK_REF, time.strftime('%H:%M:%S', time.localtime()), wait_deadline - time.monotonic()))
@@ -4396,6 +4425,10 @@ def acquire_lock(tok, lane, root='.', units=None):
         # decision and the corpse break all sit one refused create away, and none of them were reached. A call that has not
         # read the holder takes the one refusal it needs to decide; only a call that has read it gives up.
         if time.monotonic() >= wait_deadline and stamp[0] is not None:
+            if wait is not None:
+                print('land: the retry could not take the landing lock within %d s, so this round goes back to the queue '
+                      'instead of holding a lane: nothing was committed for this attempt, and the next attempt starts from '
+                      'the live tip' % wait, flush=True)
             stop(5, lock_sentence(holder, _lock_age(stamp[0]),
                                   waited=time.monotonic() - (wait_started or time.monotonic()),
                                   retook=holder_retook))
@@ -4427,7 +4460,7 @@ def acquire_lock(tok, lane, root='.', units=None):
             # Round w13h, from main: the claim is one git push. A rejected push is the same fact a refused create used
             # to report - somebody holds the ref - so it raises _LockHeld and the refusal path below reads the holder and
             # decides, exactly as before. This is the call that was repeated most: 36 creates in one landing's churn.
-            pushed, why = push_lock_ref(root, lock_commit)
+            pushed, why = push_lock_ref(root, lock_commit, tok)
             if not pushed and why != 'held':
                 stop(5, 'the landing lock could not be created over git: %s' % why)
             if not pushed:
@@ -12774,7 +12807,16 @@ def main():
                         stop(5, test_failed_sentence(t, run.returncode, where='on the re-applied tree'), 
                              (run.stdout + run.stderr).strip().splitlines()[-12:])
                     print('land: %s passed on the re-applied tree' % t)
-                acquire_lock(tok, args.branch, root=root)
+                # Round w13i, from 14562's own abort: this path released the lock only when it had taken it EARLY, and
+                # then asked for it again unconditionally - so a landing whose lock was taken at the first merge still held
+                # it, and waited ninety seconds for its own lock before aborting with "another lane holds the landing lock
+                # ... by w13/14562-combined". The re-take belongs to the release: if this call did not give the lock back,
+                # it does not ask for it again.
+                if _held_early:
+                    acquire_lock(tok, args.branch, root=root, wait=LOCK_RETRY_WAIT)
+                else:
+                    print('land: this landing still holds the lock it took for the first merge, so the retry does not ask '
+                          'for it again - one acquisition, not two', flush=True)
                 # Round 8487: the gate and the round's tests are NOT re-run here. They ran on this exact content minutes
                 # ago; re-running them takes longer than the gap between two merges on a busy tree, which is what made a
                 # bundle round unlandable at one merge every ten seconds - the re-applied commit was stale before it
