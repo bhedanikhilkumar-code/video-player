@@ -2929,3 +2929,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14814 | w6 | 2026-12-27 | Round 14814 (w6): Copy caption on screen copies the line a device file shows |
 | 14852 | w22 | 2026-12-27 | Round 14852 (w22): the settings export carries no list rows |
 | 14845 | queue | 2026-12-27 | Round 14845: Watch later's Only unwatched filter ignored a row's own watched mark |
+| 14850 | w4 | 2026-12-27 | Round 14850 (w4): the Watched pill is readable |
