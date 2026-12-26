@@ -39248,7 +39248,12 @@ var repl1241412 = vpAddedSincePEND(snap415);
       // The abort is what answers, through the failure handler the check already had, so nothing new is said. The wait does not
       // get shorter; it gets finite.
       var abortCheck = new AbortController();
-      var CHECK_ABORT_MS12528 = 60000; window.__vpCheckAbortMs12528 = CHECK_ABORT_MS12528;
+      var CHECK_ABORT_MS12528 = 15000; window.__vpCheckAbortMs12528 = CHECK_ABORT_MS12528;
+      /* Round 14780 (w14): the sixty seconds this used to be was chosen to sit between the five a visible failure takes and
+         the twenty-seven a slow-but-working fetch took on one measured line - and a person watching "Checking for an
+         update..." for a minute reads a stuck app, not a slow one. Fifteen seconds is still three times the visible failure
+         and past anything a working check has answered in on this app's own line. A fetch slower than that is cut, and the
+         app says it could not check - which is true: the check was aborted, nothing was learned and nothing is claimed. */
       var abortTimer = setTimeout(function () { try { abortCheck.abort(); } catch (e) {} }, CHECK_ABORT_MS12528);
       function uDone(t) {
       clearTimeout(abortTimer); uBtn.disabled = false; uBtn.removeAttribute("aria-busy");
