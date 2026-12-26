@@ -13,18 +13,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const src = require('./page-source.cjs')();
-
-function names() {
-  const at = src.indexOf('var NAMES = { "vp-library.v1"');
-  assert.ok(at > 0, 'the names map was found');
-  const block = src.slice(at, src.indexOf('};', at));
-  return [...block.matchAll(/"(vp-[A-Za-z0-9._-]+)"\s*:\s*"([^"]+)"/g)].map((m) => m[2]);
-}
-
-const values = names();
+const found = require('./page-source.cjs').storeNames();
+assert.ok(found, 'the names map was found');
+const src = found.source;
+const values = [...found.map.values()];
 assert.ok(values.length > 50, 'the names map was read (' + values.length + ' names)');
-const untranslated = values.filter((v) => src.indexOf('"' + v + '":') < 0).sort();
+// Round 14530 (w3-storage): five stores the reset clears: the table is filled two ways - an object literal row ("Name": [...]) and an assignment
+// (TR_MSG["Name"] = [...]). Only the first was looked for, so two names that are translated read as missing and the
+// guard named them on every run.
+const translated = (v) => src.indexOf('"' + v + '":') >= 0 || src.indexOf('"' + v + '"] =') >= 0;
+const untranslated = values.filter((v) => !translated(v)).sort();
 assert.deepEqual(untranslated, [], 'every name on the storage check has a translation row; missing: ' + untranslated.join(', '));
 
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {

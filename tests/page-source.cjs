@@ -37,3 +37,23 @@ module.exports.namedScripts = function namedScripts(root) {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   return [...new Set([...html.matchAll(/<script\b[^>]*\bsrc="([^"]+\.js)"/g)].map((m) => m[1].replace(/^\.?\//, '')))];
 };
+
+// Round 14530 (w3-storage): five stores the reset clears: three guards read the storage check's names map by its first entry ("var NAMES = { \"vp-library.v1\""), so when
+// round 13529 put "vp-library.refused.v1" in front of it they each stopped at their own first assertion - the promise
+// that every store on the card has a name had no guard running. Round 13577 taught one of the three to find the map by
+// what it holds; this is the reader the others take it from, and the card's own lookup beside it, so the next guard
+// asks the question the card answers: a copy of a damaged store is named by its prefix (window.__vpStoreName9462),
+// not by an entry of its own.
+module.exports.storeNames = function storeNames(root) {
+  const src = module.exports(root);
+  let block = null;
+  for (const m of src.matchAll(/var NAMES = \{/g)) {
+    const b = src.slice(m.index, src.indexOf('};', m.index));
+    if (b.indexOf('"vp-library.v1"') >= 0 && b.indexOf('"vp-prefs.v1"') >= 0) { block = b; break; }
+  }
+  if (!block) return null;
+  const map = new Map([...block.matchAll(/"(vp-[A-Za-z0-9._-]+)"\s*:\s*"([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  const nameFor = (k) => (typeof k === 'string' && k.indexOf('vp-corrupt-') === 0) ? 'Recovered copy'
+    : (map.has(k) ? map.get(k) : '');
+  return { source: src, map, nameFor };
+};
