@@ -6775,11 +6775,11 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
   });
   var favCopyRatedBtn = $("favCopyRatedBtn");
   if (favCopyRatedBtn) favCopyRatedBtn.addEventListener("click", function () {
-    var rated = lib.favs.map(function (it, i) { return { it: it, r: vpRateOf(it.id), i: i }; })
+    var rated = libSearchNarrow5638(favView(), favList).map(function (it, i) { return { it: it, r: vpRateOf(it.id), i: i }; })
       .filter(function (x) { return x.r > 0; })
       .sort(function (a, b) { return (b.r - a.r) || (a.i - b.i); });
     var byId = {}; rated.forEach(function (x) { byId[x.it.id] = x.r; });
-    copyLibList(rated.map(function (x) { return x.it; }), "No rated favourites to copy yet. Rate a video with the stars first.", "Rated favourites copied", favCopyRatedBtn, function (it) { return " (" + byId[it.id] + " ★)"; });
+    copyLibList(rated.map(function (x) { return x.it; }), "No rated favourites to copy yet. Rate a video with the stars first.", "Rated favourites copied", favCopyRatedBtn, function (it) { return " (" + byId[it.id] + " ★)"; }, null, favList);
   });
   function favCopyRatedPaint() { if (favCopyRatedBtn) { favCopyRatedBtn.textContent = T("📋 Copy ratings"); favCopyRatedBtn.setAttribute("aria-label", T("Copy rated favourites with their stars")); } }
   (window.__relang = window.__relang || []).push(favCopyRatedPaint);
