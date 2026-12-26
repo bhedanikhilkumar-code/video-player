@@ -16152,6 +16152,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     + "@media (prefers-reduced-motion:reduce){.vp-streaks{animation:none;opacity:0}.vp-streaks.strk-on{opacity:.35}}"
     + "#playerDock.is-mini .vp-streaks,html.simple-mode .vp-streaks{display:none}"
     + "#lpViewWrap > .vp-streaks{bottom:var(--strTransport,0px)}");
+  // Round 14664 (worker 8): the local player's control rows were .row, which wraps - and one of them carries 268
+  // chips, so at 320 wide it stood 13,216px tall (268 rows of one chip), the local player card 16,220px, and the
+  // picture 14,000px below the row that starts it. The rows are strips now: one row of chips that scrolls sideways,
+  // the way the dock's own tool strip does, with every chip still there and still reachable.
+  __vpAddStyle("#lp .row.music-controls{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;min-width:0;-webkit-overflow-scrolling:touch}"
+    + "#lp .row.music-controls>*{flex:0 0 auto}");
   var strkBtn = $("streaksBtn"), strkEl = document.createElement("div"), strkOn = false, strkRate = 1;
   strkEl.className = "vp-streaks"; strkEl.setAttribute("aria-hidden", "true");
   if (frameBox) frameBox.appendChild(strkEl);
@@ -61212,6 +61218,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (!watching) return; watching = false;
       if ((vid.currentSrc || vid.src) !== expected347) { message(""); return; }
       message("Playing from the link. The sound and picture tools work on it like a picked file.");
+      // Round 14664 (worker 8): handing the link over scrolled the row into view, but the picture lands further down
+      // the same card - measured at 320x568 on 14652: the row sat at the viewport centre while #lpVideo sat at 14,482px,
+      // about 9,000px below the fold, so the person who had just pressed Play link was left looking at the row and no
+      // video. The picture is what they asked for, so the picture is what comes into view once it is ready.
+      try { var vwLink303 = $("lpViewWrap") || vid; vwLink303.scrollIntoView({ behavior: window.vpReducedMotion && window.vpReducedMotion() ? "auto" : "smooth", block: "center" }); } catch (eLink303) {}
     });
     vid.addEventListener("error", function () {
       if (!watching) return; watching = false;
