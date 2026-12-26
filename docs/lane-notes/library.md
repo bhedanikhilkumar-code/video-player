@@ -1331,3 +1331,9 @@ Nine of 24 hash-picked browser guards run alone: two reds that are green alone (
 ten-second first-paint budget), one real red (round7647: the export dropped vp-scratch.v1). The cap protects the box and
 manufactures reds, so every red is labelled "alone" or "not alone" before it reaches a list. The clone that swept was 370
 commits stale and produced two phantom MODULE_NOT_FOUND reds; the tree is checked at origin/main first now.
+
+## Round 14811 (w12): a red may name the wrong cause
+
+round7647's red reads as an export bug. w22 measured the app: the scratch pad is deleted at boot (the writer stores a JSON
+string, the boot reader calls it damage and clears it), so the export has nothing to carry. The guard was right that a red is
+there and wrong about which step made it - a red is evidence of a difference, not of where it came from.
