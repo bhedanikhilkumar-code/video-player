@@ -1626,6 +1626,12 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         var unk13968 = document.createElement("span"); unk13968.className = "st";
         unk13968.textContent = T("items could not be checked"); right.appendChild(unk13968);
       }
+      if (it.itemsWaiting13968) {
+        /* A lookup that had not answered by the deadline is not a lookup that failed: nothing was checked, the free server is
+           still waking. The row says what the card says for the same state, so the two never disagree. */
+        var wait13968 = document.createElement("span"); wait13968.className = "st";
+        wait13968.textContent = T("Still waking the free server - this is taking longer than a minute."); right.appendChild(wait13968);
+      }
       if (it.itemsUnknown13968) {
         // Round 13975 (queue lane): that row had no way back. The only route to the items was to paste the link again, so the
         // row offers to open it once more, and says it is looking while it looks.
@@ -2177,7 +2183,7 @@ qRun = false; qRender();
          answer that arrives later still replaces nothing because the row already exists. */
       var settled13968 = false, deadline13968 = setTimeout(function () {
         if (settled13968) return; settled13968 = true;
-        if (qAdd(bulkBody13968(u, null), "", true)) { added++; Q[Q.length - 1].itemsUnknown13968 = true; }
+        if (qAdd(bulkBody13968(u, null), "", true)) { added++; Q[Q.length - 1].itemsWaiting13968 = true; }
         bulkNext13968();
       }, 30000);
       runTask({ type: "info", url: u }, null, null).then(function (s) {

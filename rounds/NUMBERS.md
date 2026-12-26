@@ -2703,3 +2703,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14570 | w13 | 2026-12-26 | Round 14570 (w13): the lock push carries the token, and the retry's lock wait is bounded so a round goes back to the que |
 | 14567 | w3-storage | 2026-12-26 | Round 14567 (w3-storage): the shelf import reads the shelf through the one reader that copies a damaged store first |
 | 14580 | w13 | 2026-12-26 | Round 14580 (lane w13): the version is the landing's to write |
+| 14575 | w6 | 2026-12-26 | Round 14575 (w6): the deadline row says the server is still waking, not that the items failed |
+| 14510 | ? | 2026-12-26 | Round 14510: tags, search history and saved searches of the wrong shape are copied and reported at boot |
