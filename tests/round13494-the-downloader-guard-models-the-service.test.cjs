@@ -261,8 +261,12 @@ const env = {
   // the single download: fail() is what the download buttons call, and it shows ERR[code].
   const failSrc = slice('  function fail(e', '\n\n  infoBtn.addEventListener("click"');
   let shown = null;
-  Object.assign(env, { ERR: env.__ERR, showErr: (m) => { shown = m; }, setBusy: () => {}, retryFn: null,
+  Object.assign(env, { ERR: env.__ERR, showErr: (m) => { shown = m; }, setBusy: () => {}, retryFn: null, rateHold14585: null,
     statusEl: getEl('dlStatus'), bar: el('div'), copyBtn: el('button'), retryBtn: el('button'), lastRaw: '' });
+  // Round 14669 (w22): fail() clears the Retry hold round 14585 gave it, and the hold is a module-scope var, not an argument
+  // - so the slice needs the name the module declares. The declaration is checked here rather than assumed, because the
+  // failure that matters is a fail() that clears a name nothing declares.
+  assert.match(src, /var rateHold14585 = null;/, 'the module still declares the Retry hold that fail() clears');
   vm.runInNewContext(failSrc + '\nthis.__fail = fail;', env);
   env.__fail({ code: 'stalled' });
   assert.equal(shown, sentence, 'a stalled single download says the stalled sentence: ' + JSON.stringify(shown));
@@ -301,7 +305,7 @@ const env = {
 
   const failSrc = slice('  function fail(e', '\n\n  infoBtn.addEventListener("click"');
   let shown = null;
-  Object.assign(env, { ERR: env.__ERR6, showErr: (m) => { shown = m; }, setBusy: () => {}, retryFn: null,
+  Object.assign(env, { ERR: env.__ERR6, showErr: (m) => { shown = m; }, setBusy: () => {}, retryFn: null, rateHold14585: null,
     statusEl: getEl('dlStatus'), bar: el('div'), copyBtn: el('button'), retryBtn: el('button'), lastRaw: '' });
   vm.runInNewContext(failSrc + '\nthis.__fail6 = fail;', env);
   env.__fail6({ code: 'stalled' }, 'info');
