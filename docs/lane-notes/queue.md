@@ -630,3 +630,11 @@ Measured on the tip (2026-12-27, app-1.335972c26a.js): one half-watched row at 0
 The fix is in saveLib, not in one handler: the pair a note carries is now "the store before the first write since the last note, and after the latest one" - the before is kept until a note consumes it, the after is always the latest write. That covers every handler whose mutation is followed by another save, which is the shape that produced this.
 
 The guard takes two notes through a real reload - Start over (the case with a second save behind it) and Clear all - and after each reloaded Undo the places are back with "Position restored", and a further reload offers no chip because there is nothing left to undo.
+
+## round14753 - the "Remembered for this video" line did not follow a live change
+
+Measured on the tip (2026-12-27, app-1.app-1.7884f32611.js): one video open, per-video volume on. Dragging the volume to 40% wrote the video's own memory (vp-vmem.v1 held vol 40) and the line under the player stayed hidden. With the line already saying "vol 40%", dragging to 20% and turning CC on left it saying "vol 40%" while the store held vol 20 and cc on. The app's own redraw of that line says "CC on - vol 20%", so the words were right and the line was stale: only a video load or a language switch redrew it.
+
+The fix is in the one writer, not in the handlers: every remembered value for a video goes through vmemRec (speed, CC, volume, quality, intro and outro), and it now redraws the line after it saves. The quality path already redrew by hand; the volume, CC and speed paths did not.
+
+The guard changes the remembered values through the app's own controls (the volume slider twice, the CC chip on and off), reads the line each time, and reloads to check the line still names what the store holds. Red on the base at the first change.
