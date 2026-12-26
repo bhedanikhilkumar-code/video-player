@@ -2875,3 +2875,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14779 | queue | 2026-12-27 | Round 14779: the remembered line kept naming a volume after the memory was switched off |
 | 14782 | worker 8 | 2026-12-27 | Round 14782 (worker 8): the dock guard's budget header carries a measured pool figure |
 | 14789 | w12 | 2026-12-27 | Round 14789 (w12): a guard must prove its control is reachable, and a box runs three browser guards at once |
+| 14790 | w8-14790-dock-guard-budget-3way | 2026-12-27 | Round 14790 (worker 8): the dock guard's budget header carries the 3-way pool figure too |
