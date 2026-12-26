@@ -2730,8 +2730,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // before the sentence - a button's label read out as an answer. A zero-width space after the words makes the
     // text differ with no empty state at all, so the repeat is still spoken and nothing but the sentence is heard.
     var shown11202 = msg9808;
-    if (repeat11100) shown11202 = String(toastEl.textContent || "").indexOf("\u200b") >= 0 ? msg9808 : msg9808 + "\u200b";
     text3391.textContent = shown11202;
+    if (repeat11100) {
+      // Round 14528 (w2): the region is the words now, not the whole note (round 14030), so the cleared frame holds an
+      // empty region and nothing else. A repeat is said by the region changing twice, not by an invisible character.
+      text3391.textContent = "";
+      setTimeout(function () { if (text3391.parentNode) text3391.textContent = shown11202; }, 0);
+    }
     // Round 8743 (w6): remember which key these words came from so a language change can write them again.
     try { text3391._key8743 = noteKey8743(msg); } catch (e) {}
     toastMsg9263 = String(msg);
