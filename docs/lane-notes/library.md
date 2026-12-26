@@ -1174,3 +1174,10 @@ on a loaded box rather than dead, and records the lesson that cost a round: 1465
 bytes, so it landed as a no-op that read as done. The fix is two habits - a prep that refuses to land a file it does not carry,
 and reading the merged tree after the merge.
 
+## Round 14660 (w12): the clip family and the hollow landing in the register
+
+The guard health register lists the nine clip-fixture guards (live again since 14658), says plainly that 9650 and 12552 are not
+judged on a loaded box rather than dead, and records the lesson that cost two rounds: 14654 named ten files and carried none of
+their bytes, and 14659 did the same for a docs file because its prep only checked the file was there. The fix is a prep that
+writes the change itself and refuses to land a file it does not carry, plus reading the merged tree after the merge.
+

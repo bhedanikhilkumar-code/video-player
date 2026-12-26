@@ -65,6 +65,8 @@ machine where some other run happened to leave the file behind they pass.
 | round14539-local-loop, round14566-device-file-mute, round14574-volume-slider-local, round14605-ab-loop-local | /tmp/fixture60.mp4, /tmp/fixture30.mp4 | live again since round 14633 (tests/local-fixture.cjs writes the tone files) |
 | round13997, round14122, round14200, round14268 | /tmp/fixture-30s.mp4, /tmp/fixture-one-audio.mp4 | wired to the same helper in round 14641 |
 | round14205 | /tmp/fixture-30s.mp4 | wired in round 14647, and its fixture needed a picture (below) |
+| round11614, round11814, round12410, round12478, round12508, round12523, round12526, round12557 | /tmp/clip.webm, /tmp/clip2.webm | live again since round 14658 (the clip is written from tests/fixtures/clip-webm.b64.js) |
+| round14328 | /tmp/probe.mp4 | live again since round 14658 |
 
 ## The guard was right and the fixture was wrong
 
@@ -78,6 +80,30 @@ has nothing to float, so the app hid the PiP button by design (round 9805) and t
 With a 30 s 160x120 file carrying a picture the button is visible, `q` enters PiP and the guard passes (round 14647). The
 lesson is the cheap one: read what the app says about itself - its help panel, its own comments - before concluding a guard
 and the app disagree.
+
+
+## Not judged on a loaded box
+
+Two guards are not dead and not broken; this box could not judge them, and neither should be "fixed" on the strength of a run
+here.
+
+- **round9650** (offscreen pickers do not tax the page) reaches its own assertion once /tmp/big.vtt exists and then fails a
+  timing threshold: a keystroke measured 315/314/254/272/189 ms against a fraction of a 303-417 ms baseline. On a one-core box
+  with a couple of hundred zombie browsers that is the box talking. It needs a quiet machine.
+- **round12552** (a note in fullscreen can be pressed) failed to launch a browser at all: "Target page, context or browser has
+  been closed". Nothing about its subject was exercised.
+
+## A patch can name a file and carry no bytes
+
+Round 14654 added three fixture files and said it had wired ten guards to them. The merge carried the fixtures and none of the
+wiring: tests/local-fixture.cjs and all ten guards went in unchanged, so the guards stayed dead and the round read as done.
+Round 14659 then repeated it for a docs file, because its prep only checked that the file was there while the lander re-prepped
+on the base copy.
+
+Two habits catch it, and both are cheap. The prep writes the change itself, so a re-prep on a fresh base reproduces it; and the
+prep refuses to finish when a file it names is not carried in the patch (a body via io.open, or a HUNKS_ diff). After landing,
+read the merged tree - `git show origin/main:<path>` for the files the round claims, and run one of them on a fresh checkout.
+Round 14658 is the same guard work done again with both checks, and 12410 runs green on the merged tree.
 
 Costs are in `docs/guard-costs.json`; the rules a new guard has to pass are in `docs/guard-discipline.md`. The three
 `.test.cjs` guards above run in under a second each, so the copy-before-overwrite family is cheap to re-measure; the
