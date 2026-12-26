@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 60 s - measured 20 s alone on this box (2026-12-25), against the 30 s default it would inherit otherwise.
+// GUARD-BUDGET: 70 s - measured 20 s alone on this box (2026-12-25), against the 30 s default it would inherit otherwise. Raised to 70 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 14017 (downloader): a download can be stopped, and stopping it is the person's choice.
 //
 // Measured before this round: there was no way to stop a download at all - the card could start one and watch it, and a download

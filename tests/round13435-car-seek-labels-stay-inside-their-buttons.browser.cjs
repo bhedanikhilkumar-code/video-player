@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 90 s - measured 57.4 s alone at e822db633 on 2026-12-23, green, against the 60 s default a
+// GUARD-BUDGET: 205 s - measured 57.4 s alone at e822db633 on 2026-12-23, green, against the 60 s default a Raised to 205 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // browser guard inherits. The room above the measurement is for the loaded run a landing's sample gives it.
 // Round 13435 (worker 8): in car mode at 200% browser text the "0" of "−10" and "+10" painted 20.7 px outside its own
 // button and 12.6 px inside the neighbouring one - a person aiming at play could hit back-10. The button was squeezed to

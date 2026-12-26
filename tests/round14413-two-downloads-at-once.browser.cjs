@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 90 s - the stub, one card download, a cancel and two queue items, measured 40 s alone on this box (2026-12-26).
+// GUARD-BUDGET: 140 s - the stub, one card download, a cancel and two queue items, measured 40 s alone on this box (2026-12-26). Raised to 140 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Round 14413 (downloader): two downloads at once - the card refuses a second, and a cancel stops only its own.
 const assert = require('node:assert/strict');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');

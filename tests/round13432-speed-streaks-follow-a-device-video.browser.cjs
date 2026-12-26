@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 40 s - measured 16 s alone on 2026-12-23; waits for a real device video and the rendered sweep.
+// GUARD-BUDGET: 60 s - measured 16 s alone on 2026-12-23; waits for a real device video and the rendered sweep. Raised to 60 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 const assert = require('node:assert/strict');
 const clip = require('./round548-video-fixture.cjs');
 require('./round538-harness.cjs')(async ({ p }) => {

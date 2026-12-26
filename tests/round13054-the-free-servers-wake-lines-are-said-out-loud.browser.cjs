@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 110 s - it holds the start request open for 62 s so the row outlives its 60 s timer, and the two
+// GUARD-BUDGET: 255 s - it holds the start request open for 62 s so the row outlives its 60 s timer, and the two Raised to 255 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // timers it waits out cannot be shortened without measuring nothing; measured 72.4 s alone on this box 2026-12-20
 // Round 13054 (w16): the free server's wake lines are said out loud.
 //

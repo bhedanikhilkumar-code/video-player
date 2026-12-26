@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 150 s - measured 68.4 s alone on a quiet box and 96.9 s with one other browser guard running on
+// GUARD-BUDGET: 240 s - measured 68.4 s alone on a quiet box and 96.9 s with one other browser guard running on Raised to 240 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // the same one-core box, both green, at 5dbb456a on 2026-12-23. It declared 82 s, and under that one concurrent
 // guard it ran to 118 per cent of its declaration while still passing, which a landing's sample kills. The 45 s of
 // the original measurement is still the promise itself: the app shows the orbs only after the video has been paused

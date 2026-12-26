@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 50 s - measured 24 s alone on 2026-12-23; waits through more than six clock deliveries and then releases the playhead.
+// GUARD-BUDGET: 85 s - measured 24 s alone on 2026-12-23; waits through more than six clock deliveries and then releases the playhead. Raised to 85 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 const assert = require('node:assert/strict');
 const fake = require('./fake-player-iframe.cjs');
 require('./round538-harness.cjs')(async ({ p }) => {

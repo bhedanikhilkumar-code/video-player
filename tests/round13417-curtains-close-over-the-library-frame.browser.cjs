@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 60 s - measured 48 s alone on 2026-12-23; waits for a library load and the curtains to finish moving.
+// GUARD-BUDGET: 170 s - measured 48 s alone on 2026-12-23; waits for a library load and the curtains to finish moving. Raised to 170 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // Press Curtains on the full-size library player and check the panels, not the preference or the closed class.
 const assert = require('node:assert/strict');
 const fake = require('./fake-player-iframe.cjs');

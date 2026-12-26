@@ -1,7 +1,7 @@
 const languageTap = require('./language-tap.cjs');
 // Run with Playwright and local Chrome: node tests/round421-circuit.browser.cjs
 //
-// GUARD-BUDGET: 150 s - measured 35.6 s alone and 74.2 s with three busy loops on this one-CPU box (2026-12-25, at
+// GUARD-BUDGET: 255 s - measured 35.6 s alone and 74.2 s with three busy loops on this one-CPU box (2026-12-25, at Raised to 255 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // 2b7f6099), so the number is 2x the loaded measurement rather than a step above the quiet one. It declared nothing
 // before this round, so land.py's 30 s default killed it and a sample read the default instead of the guard.
 //

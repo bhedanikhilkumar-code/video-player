@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 120 s - measured at 76 s alone on a quiet box on 2026-12-23. It declared nothing before this, so the
+// GUARD-BUDGET: 260 s - measured at 76 s alone on a quiet box on 2026-12-23. It declared nothing before this, so the Raised to 260 s on 2026-12-27 (Round 14803, worker 8): the pool factor measured on one box is 3.3x at three browser guards and 7.9x at six (round8751: 16 s alone, 53 s three-way, 127 s six-way), so a budget under that multiple of a guard's own solo time fails in any pool.
 // harness gave it the 60 s browser default, killed it at its own budget on every landing that sampled it, and the
 // landing then refused with "sampled a hole" rather than inherit a waiver (round 13587, w3-storage). The number here is the
 // measurement plus the headroom this lane uses elsewhere, not a guess.
