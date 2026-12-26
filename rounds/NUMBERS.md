@@ -2925,3 +2925,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14848 | w5 | 2026-12-27 | Round 14848 (w5): the lane note on labels that change with the language |
 | 14847 | w17 | 2026-12-27 | Round 14847 (lane w17): a row's "Added today" follows the clock past midnight |
 | 14839 | w2 | 2026-12-27 | Round 14839 (w2): Clear this day takes one day per press, and a refused press says why |
+| 14842 | w3-storage | 2026-12-27 | Round 14842 (w3-storage): a restore point the browser refused to remove stays on screen and says why |
