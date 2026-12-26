@@ -4616,7 +4616,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       box.appendChild(whyEl);
     }
     open.appendChild(img); if (rowEq) open.appendChild(rowEq); open.appendChild(box);
-    if (item.done || (hInfo && hInfo.done)) { if (!isCurrent) li.classList.add("vp-watched481"); var wb = document.createElement("i"); wb.className = "watched-badge"; wb.textContent = "\u2713 " + T("Watched"); open.appendChild(wb); }
+    var wLive = (function () { try { var iL = findIn(lib.hist, item.id); return iL >= 0 ? lib.hist[iL] : null; } catch (eW) { return null; } })();
+    /* Round 14727 (w4): the row read a snapshot of history, so the video that had just finished still showed the copy from
+       before the write, and a row already past the finish point was never marked because only the done flag counted.
+       Both are the app s own finished rule, read live. */
+    if (item.done || (hInfo && hInfo.done) || (wLive && wLive.done === true) || (wLive && Number(wLive.dur) > 0 && (Number(wLive.t) || 0) >= (typeof window.vpFinishAt === "function" ? window.vpFinishAt(Number(wLive.dur)) : Number(wLive.dur) - 5))) { if (!isCurrent) li.classList.add("vp-watched481"); var wb = document.createElement("i"); wb.className = "watched-badge"; wb.textContent = "\u2713 " + T("Watched"); open.appendChild(wb); }
     var rr = vpRateOf(item.id);
     // Round 9832 (worker 11): this badge was a read-only <i>, and the only two places that wrote a rating listed
     // unrated rows, so once a video had a star nothing could change it - "Clear ratings" wiped every rating to undo
