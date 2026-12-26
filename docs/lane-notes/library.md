@@ -992,3 +992,13 @@ exactly that line. The name is not a thing a round should be copying: it is a fa
 and the commit, and carries the paths it wrote even when the round's file list does not name them. Two files for one number
 is refused, because a relink deletes the bundle it replaces. Guard:
 `tests/round14516-bundle-pointers-regenerated-from-the-tree.test.cjs`, red on the base.
+
+## Round w13e - the version is written after the last prep, not before the in-lock re-apply
+
+put_version_in_tree runs once, after the first prep and before the gate. When the base moves, the round is re-applied inside
+the lock, and a prep that resets package.json takes that write with it - so the commit carries the base's version, no tag and
+no Release are cut, and the round is reported as landed. 14496, 14453 and 14492 all landed that way, and every one of them
+waited for the lock. Main's order is the fix: re-apply the prep, compare the bytes, write the version, commit, merge.
+`reestablish_version_after_prep` runs after the re-prep decision block and before the commit, writes only when the tree does
+not already carry the claimed version (so the fast path prints nothing), and the landing carries the path it wrote. Guard:
+`tests/round14518-version-written-after-the-last-prep.test.cjs`, red on the base.
