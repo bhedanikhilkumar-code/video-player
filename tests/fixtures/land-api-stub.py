@@ -143,6 +143,15 @@ def api(method, path, body=None, tok=None):
     if path.endswith('/pulls') and method == 'POST':
         return {'number': STATE['pr'], 'html_url': 'https://example.invalid/pull/1', 'state': 'open'}
     if '/pulls/' in path and '/merge' in path:
+        # Round 14846 (w13): a guard that proves the retry path needs a stub that can lose one merge. The marker is a FILE,
+        # because each API call runs this script as its own process: a flag in STATE lives for one call, and every merge would
+        # be lost - a landing that never retries.
+        _once = os.environ.get('VP_LAND_API_STUB_CONFLICT_ONCE')
+        if _once and not os.path.exists(_once):
+            import io as _io
+            with _io.open(_once, 'w') as _fh:
+                _fh.write('lost one merge\n')
+            raise urllib.error.HTTPError(path, 405, 'Base branch was modified. Review and try the merge again.', {}, None)
         return {'merged': True, 'sha': STATE['merge']}
     # Round 13210 (w12): a landing publishes its tag and dispatches the release after the merge, so the stand-in answers
     # those endpoints too. A stub that refused them would have turned every offline landing guard red for a reason the
