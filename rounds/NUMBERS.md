@@ -2922,3 +2922,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14838 | downloader | 2026-12-27 | Round 14838 (downloader): the merge row marks its size as the video stream's |
 | 14841 | w19 | 2026-12-27 | Round 14841 (w19): the readiness count keeps its total when the saved page is gone |
 | 14843 | w4 | 2026-12-27 | Round 14843 (w4): the queue row's 320px layout is pinned by a guard |
+| 14848 | w5 | 2026-12-27 | Round 14848 (w5): the lane note on labels that change with the language |
