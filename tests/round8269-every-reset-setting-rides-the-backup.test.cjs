@@ -84,6 +84,9 @@ const EXPORTED_ELSEWHERE = {
   'vp-breakwatch.v1': 'the watching counted since the last break in this sitting, cleared on reset and deliberately not restored - it is a count for this device, not data to carry',
   'vp-dl-caps': 'whether the download cap is on for this device, cleared on reset and deliberately not restored - a per-device switch, the same way vp-dl-url is',
   'vp-dl-task.v1': 'the download task in flight, cleared on reset and deliberately not restored - work in progress is not a setting and has nothing to restore',
+  // Round 14545 (w3-storage): the daily pick (round 14491) is stamped with the day it was chosen on, so a copy inside a backup
+  // from another day would restore a pick that no longer applies - cleared on reset and deliberately not restored.
+  'vp-dp.v1': 'the daily pick\'s offset for today, stamped with the day it was chosen on - a restored copy from another day says nothing',
 };
 
 const reset = resetList();

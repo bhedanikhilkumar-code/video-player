@@ -2689,3 +2689,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14548 | downloader | 2026-12-26 | Round 14548 (lane w27, landed from the downloader lane): the unwatched count reads the same two places the row badge doe |
 | 14551 | w17 | 2026-12-26 | Round 14551: a removed queue row keeps the caret in the queue |
 | 14540 | w19 | 2026-12-26 | Round 14540: the restore names the restore points and the offline links |
+| 14545 | w3-storage | 2026-12-26 | Round 14545 (tooling, w3-storage): the reset guard names the daily pick, with its reason |
