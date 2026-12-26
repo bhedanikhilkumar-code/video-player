@@ -2938,3 +2938,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14860 | queue | 2026-12-27 | Round 14860: a round that changes no shipped file does not pay for the package build |
 | 14864 | w13 | 2026-12-27 | Round 14864 (w13): accepting a version reserves it |
 | 14870 | w22 | 2026-12-27 | Round 14870 (w22): the restore points file is named with today's date |
+| 14863 | w6 | 2026-12-27 | Round 14863 (w6): the mini player guard drives the dock a device file really gets |
+| 14859 | w2 | 2026-12-27 | Round 14859 (w2): Remove everywhere writes the playlists too, and names a refused save |
