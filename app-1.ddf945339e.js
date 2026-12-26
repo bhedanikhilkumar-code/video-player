@@ -59840,6 +59840,30 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Double-tap the video: the left or right side jumps 10 seconds, the middle plays or pauses.": ["वीडियो पर डबल-टैप करें: बाईं या दाईं ओर 10 सेकंड आगे-पीछे, बीच में चलाएँ या रोकें।", "વીડિયો પર ડબલ-ટૅપ કરો: ડાબી કે જમણી બાજુ 10 સેકન્ડ આગળ-પાછળ, વચ્ચે ચલાવો કે રોકો."],
     "Takes the middle voice out of files you open here - sing along or hear the music on its own. Strongest on studio songs; some voice can stay, and Mono switches off because one channel has no middle. Hall and Wide still echo a little of the voice. The YouTube player's sound cannot be changed (a browser security limit).": ["यहाँ खोली गई फ़ाइलों से बीच की आवाज़ हटा देता है - साथ गाएँ या सिर्फ़ संगीत सुनें। स्टूडियो गानों पर सबसे अच्छा; कुछ आवाज़ रह सकती है, और मोनो बंद हो जाता है क्योंकि एक चैनल में बीच नहीं होता। हॉल और वाइड में आवाज़ की हल्की गूँज रह सकती है। YouTube प्लेयर की आवाज़ बदली नहीं जा सकती (ब्राउज़र सुरक्षा सीमा)।", "અહીં ખોલેલી ફાઇલોમાંથી વચ્ચેનો અવાજ કાઢી નાખે છે - સાથે ગાઓ અથવા ફક્ત સંગીત સાંભળો. સ્ટુડિયો ગીતો પર સૌથી સારું; થોડો અવાજ રહી શકે, અને મોનો બંધ થઈ જાય કારણ કે એક ચેનલમાં વચ્ચે હોતું નથી. હોલ અને વાઇડમાં અવાજની હળવી પડઘો રહી શકે. YouTube પ્લેયરનો અવાજ બદલી શકાતો નથી (બ્રાઉઝર સુરક્ષા મર્યાદા)."]
   });
+  // Round 14524 (w5): the player row's speed chips write their choice into vp-lp.v1's rate, and nothing ever read it
+  // back - measured with a local file: 1.5x saved as rate:1.5, and after a reload the next file opened and played at 1x
+  // with the speed card still showing its default. The saved rate is applied when a file's metadata arrives, and the
+  // card's own custom-speed field shows it, so what the app saved is what the person hears and sees.
+  (function () {
+    var vid = $("lpVideo");
+    if (!vid) return;
+    function storedRate() {
+      try {
+        var s = JSON.parse(localStorage.getItem("vp-lp.v1") || "null");
+        if (s && typeof s.rate === "number" && isFinite(s.rate) && s.rate >= 0.25 && s.rate <= 4) return s.rate;
+      } catch (e) {}
+      return null;
+    }
+    function applyRate() {
+      var r = storedRate();
+      if (r == null) return;
+      if (Math.abs(vid.playbackRate - 1) > 0.001) return;
+      try { vid.playbackRate = r; } catch (e) { return; }
+      var custom = document.getElementById("speedCustom");
+      if (custom && document.activeElement !== custom) custom.value = String(Math.round(r * 100) / 100);
+    }
+    vid.addEventListener("loadedmetadata", applyRate);
+  })();
   (function () {
     var sp = $("lpSpeeds"), vid = $("lpVideo"); if (!sp || !vid) return;
     var LPS_KEY = "vp-lpspeeds.v1", mem = {};
