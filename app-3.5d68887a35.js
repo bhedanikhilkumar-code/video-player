@@ -4878,6 +4878,7 @@
   function lpDrillFinish7579(){
     lpRerun7579={a:loopA,b:loopB,limit:lpLoopLimit,ladder:lpLadder,cap:lpLadderCap,hold:lpLadderHold};
     if (typeof window.__vpLocalLoopDone8857 === "function") { try { window.__vpLocalLoopDone8857(lpRerun7579.limit); } catch (e) {} }
+    lpDone14692 = lpRerun7579.limit || 0;
     lpLadderReset();
     lpLoopCount=0;
     // the drill is over, so the player stops on B rather than looping a passage nobody is drilling
@@ -5063,7 +5064,7 @@
     if($("lpTrimRow7558"))[].forEach.call($("lpTrimRow7558").querySelectorAll(".chip"),function(c){
       var d=c.dataset.trim;c.disabled=(d.charAt(0)==="a")?loopA===null:loopB===null;
     });
-    var cnt=(lpLoopLimit>0&&loopB!==null)?" · "+T("Pass {a} of {b}").replace("{a}",Math.min(lpLoopCount+1,lpLoopLimit)).replace("{b}",lpLoopLimit):"";
+    var cnt=(lpLoopLimit>0&&loopB!==null&&!lpDone14692)?" · "+T("Pass {a} of {b}").replace("{a}",Math.min(lpLoopCount+1,lpLoopLimit)).replace("{b}",lpLoopLimit):"";
     // Round 7560: trimming an end a quarter second at a time is shaping the length of the passage, so the
     // loop line says that length instead of leaving it to be worked out in your head.
     var len7560=(loopA!==null&&loopB!==null)?((Math.round((loopB-loopA)*10)/10)+"s"):"";
@@ -5074,7 +5075,7 @@
     // editable record of the loop, so Enter in it after a trim put the end back to 0:12 and lost the trim (7624's
     // concern). The ends now carry the length's precision, in the line and in the boxes. Whole seconds are unchanged.
     var end8817=function(x){return (typeof window.__vpClock8816==="function")?window.__vpClock8816(x,true):lfmt(x);};
-    $("lpLoopMsg").textContent=(loopA!==null?"A "+end8817(loopA)+" ":"")+(loopB!==null?" / B "+end8817(loopB)+(len7560?" · "+len7560:"")+" · "+T("Loop active")+cnt:T("Set A, then set B at least 0.5 seconds later."));
+    $("lpLoopMsg").textContent=(loopA!==null?"A "+end8817(loopA)+" ":"")+(loopB!==null?" / B "+end8817(loopB)+(len7560?" · "+len7560:"")+" · "+(lpDone14692?T("Practice loop finished: {n} passes.").replace("{n}",lpDone14692):T("Loop active")+cnt):T("Set A, then set B at least 0.5 seconds later."));
     if($("lpTrimStepRow7569"))[].forEach.call($("lpTrimStepRow7569").querySelectorAll(".chip"),function(c){c.disabled=(loopA===null&&loopB===null);});
     if(window.__vpLoopHandles7587)window.__vpLoopHandles7587(loopA,loopB);
     if(window.__vpStripLoop7600)window.__vpStripLoop7600(loopA,loopB);
@@ -5420,7 +5421,7 @@
   // Round 7574: Play once was armed for a loop and stayed armed when that loop was cleared, so the next
   // loop played one pass and stopped as if Play once had been pressed for it. Every path that drops the
   // loop drops the armed pass with it.
-  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;lpRerun7579=null;if(typeof lpOnceStop7567==="function")lpOnceStop7567();loopText();}
+  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;lpDone14692=0;lpRerun7579=null;if(typeof lpOnceStop7567==="function")lpOnceStop7567();loopText();}
   // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
   // drilling had to be found again every time. "Remember this loop" keeps it per file - keyed by the
   // name, the byte size and the last-modified time like the other per-file memories - up to as many files as the
@@ -5490,13 +5491,16 @@
   // ways to say no, and there was nothing to say no to.
   // Round 14681 (w15): the A-B panel reads the engine's own count, so its readout cannot claim 0/3 while the file loops.
   window.__vpLocalLoop8857 = function () { return { a: loopA, b: loopB, count: lpLoopCount, limit: lpLoopLimit }; };
-  window.__vpSetLocalLoop8857 = function (a, b) { loopA = a; loopB = b; lpLoopCount = 0; loopText(); try { vid.currentTime = a; } catch (e) {} localPlay(); };
+  window.__vpSetLocalLoop8857 = function (a, b) { loopA = a; loopB = b; lpLoopCount = 0; lpDone14692 = 0; loopText(); try { vid.currentTime = a; } catch (e) {} localPlay(); };
   // Round 14605 (w15): the A-B panel can start a device-file loop now, so it needs the way to stop one - the practice
   // loop's own reset, not a second engine.
   window.__vpClearLocalLoop8857 = function () { resetLocalLoop(); };
   // Round 14681 (w15): the A-B panel's limit chips and rest breather, handed to the engine that does the looping.
   var lpRest14681 = 0;
-  window.__vpSetLocalLoopLimit8857 = function (n) { lpLoopLimit = n | 0; lpLoopCount = 0; loopText(); if (typeof lpLoopPaint === "function") lpLoopPaint(); };
+  // Round 14692 (w15): the passes a finished count ended with. lpDrillFinish7579 reset the count to 0 and the box then
+  // painted "Loop active · Pass 1 of 3" over a repeat that had already finished.
+  var lpDone14692 = 0;
+  window.__vpSetLocalLoopLimit8857 = function (n) { lpLoopLimit = n | 0; lpLoopCount = 0; lpDone14692 = 0; loopText(); if (typeof lpLoopPaint === "function") lpLoopPaint(); };
   window.__vpSetLocalLoopRest8857 = function (n) { lpRest14681 = n | 0; };
   $("lpSetA").addEventListener("click",function(){loopUndoClose7568();var la8813=loopLen8813();if(la8813&&la8813<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   // Round 8802: B is the end of the passage, so it is placed against the file's length - and while that length
