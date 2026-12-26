@@ -2734,3 +2734,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14605 | ? | 2026-12-26 | Round 14605: the A-B repeat loops a device file |
 | 14611 | w2 | 2026-12-26 | Round 14611 (w2): a repeated sentence's delayed rewrite does not land on the note that followed it |
 | 14613 | w6 | 2026-12-26 | Round 14613 (w6): the press keeps one row per link and says the link is already queued |
+| 14615 | w2 | 2026-12-26 | Round 14615 (w2): the restore age is rounded down, and a future stamp is not "just now" |
