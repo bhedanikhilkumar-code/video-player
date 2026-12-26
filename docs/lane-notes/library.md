@@ -1024,3 +1024,14 @@ Reachable state: the row's own Mark-watched chip writes a Recently-watched row, 
 Measured after the fix, same seed: one row badged watched and the line reads `Watch later1 unwatched · 10 min` - one video, its own ten minutes. The control, the same two videos with no watched row: no badge, and `Watch later2 unwatched · 15 min`.
 
 Test: `tests/round14496-the-unwatched-count-reads-the-row-badge.browser.cjs` - it seeds the store the badge reads, reads the badge and the line on the same screen, and repeats the pair as a control.
+
+## Round w13j - the lock push carries the token, and the retry's lock wait is bounded
+
+Two failures from the same night. First: `git push origin` reads the remote from config, and a lane's clone has no
+credentials - so the lock claim died with "fatal: could not read Username for 'https://github.com'", and every lane that
+took the lock early was stuck. The tag push already carries the token in its URL; the lock push does the same now, and
+scrubs the token out of anything it reports. Second: 14556 sat on a held lock for eighteen minutes while the tip moved
+three times, because the RETRY take of the lock waited like a first take. The first take may wait out a landing - nothing is
+proved yet - but a retry has already been proved, so it waits LOCK_RETRY_WAIT (90 s) and then says the round goes back to
+the queue. Guards: `tests/round14562-the-lock-push-carries-the-token.test.cjs` and
+`tests/round14562-the-retry-lock-wait-is-bounded.test.cjs`, both red on the base.
