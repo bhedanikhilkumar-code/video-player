@@ -2798,3 +2798,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14689 | w17 | 2026-12-27 | Round 14689 (lane w27): the sentence above the lists counts the rows the repaint drew |
 | 14662 | w3-storage | 2026-12-27 | Round 14662 (w3-storage): an import keeps the device's subtitle timing, view record and lock pick |
 | 14684 | w16 | 2026-12-27 | Round 14684: a recovered copy can be put back |
+| 14688 | w13 | 2026-12-27 | Round 14688 (w13): a prep is told the base the lock holds |
+| 14690 | w6 | 2026-12-27 | Round 14690 (w6): the share panel says a device file has no link to share |
+| 14691 | w14 | 2026-12-27 | Round 14691 (w14): a restored backup says which file it was |
