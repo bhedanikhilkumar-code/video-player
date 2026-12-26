@@ -68739,7 +68739,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416)r
     "Notes library": ["नोट्स लाइब्रेरी", "નોંધ લાઇબ્રેરી"],
     "Every video with a note on this device. Tap one to open its video and see the note.": ["इस डिवाइस पर जिन वीडियो में नोट है. किसी पर टैप करते ही उसका वीडियो खुलेगा और नोट दिखेगा.", "આ ડિવાઇસ પર જે વીડિયોમાં નોંધ છે. કોઈ પર ટૅપ કરતાં તેનો વીડિયો ખુલશે અને નોંધ દેખાશે."],
     "No notes yet. Write one while a video plays.": ["अभी कोई नोट नहीं. वीडियो चलते समय एक लिखें.", "હજી કોઈ નોંધ નથી. વીડિયો ચાલે ત્યારે એક લખો."],
-    "Open this video and see its note": ["यह वीडियो खोलें और इसका नोट देखें", "આ વીડિયો ખોલો અને તેની નોંધ જુઓ"]
+    "Open this video and see its note": ["यह वीडियो खोलें और इसका नोट देखें", "આ વીડિયો ખોલો અને તેની નોંધ જુઓ"],
+    "Open this file again to see its note.": ["इस फ़ाइल का नोट देखने के लिए इसे दोबारा खोलें.", "આ ફાઇલની નોંધ જોવા માટે તેને ફરી ખોલો."]
   });
   (function () {
     var findBox = $("noteFindBox"); if (!findBox || !findBox.parentNode) return;
@@ -68766,10 +68767,18 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416)r
         if (firstLine.length > 60) firstLine = firstLine.slice(0, 60) + "\u2026";
         var r = document.createElement("div"); r.className = "row"; r.style.marginTop = "8px";
         var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.style.textAlign = "left";
-        b.textContent = "\uD83D\uDCDD " + (titleFor(id) || id) + " - " + firstLine;
-        b.setAttribute("aria-label", T("Open this video and see its note") + ": " + (titleFor(id) || id));
+        /* Round w17: a note on a device file was listed under the store's own key - "file:fixture-30s.mp4|94872|1798311261951"
+           - because titleFor() only knows links, so the fallback printed the key. The row names the file now. */
+        var name381 = titleFor(id);
+        if (!name381 && /^file:/.test(id)) name381 = id.replace(/^file:/, "").split("|")[0];
+        b.textContent = "\uD83D\uDCDD " + (name381 || id) + " - " + firstLine;
+        b.setAttribute("aria-label", T("Open this video and see its note") + ": " + (name381 || id));
         b.addEventListener("click", function () {
-          if (id !== curId) { linkInput.value = "https://youtu.be/" + id; loadVideo(null, null, -1, false); }
+          /* Round w17: the row built "https://youtu.be/" + the store key for a device file, so a tap asked the player for a
+             link that cannot exist. A file cannot be reopened from a link at all - the row says what to do instead. */
+          if (/^file:/.test(id)) {
+            var st381 = $("noteStatus"); if (st381) st381.textContent = T("Open this file again to see its note.");
+          } else if (id !== curId) { linkInput.value = "https://youtu.be/" + id; loadVideo(null, null, -1, false); }
           var nc = $("ctl-notes"); if (nc && nc.scrollIntoView) nc.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "start" });
         });
         r.appendChild(b); box.appendChild(r);
