@@ -1315,3 +1315,18 @@ after extract_failed, which is what Round 14391 decided on purpose; the queue ro
 Guard: tests/round14585-the-retry-waits-the-pause-it-asks-for.browser.cjs - red on the base with "and it is held while the pause lasts:
 {\"hidden\":false,\"disabled\":false,\"aria\":null}", and it holds both halves: a tap during the pause sends nothing, a tap after it sends
 the download again.
+
+## Round 14621 (downloader lane): the card says the resolution the file really came in
+
+The format list is the info answer, so everything on the card keeps saying what was picked. When the format picked cannot be fetched the
+server falls back to another one (Round 13235's `used: "fallback"`), and its answer named the container that came back - never the picture.
+Measured on this tree with a 720p format picked and an answer carrying 480p: the card read "Done! Your download will start: x.mp4" and
+nothing anywhere said the file was not the 720p that was chosen.
+
+The server reports the height of the file it produced now, read from the same ffmpeg probe that already answers "does this file have
+picture and sound" - so it describes the file itself, not the request. The card holds it against the resolution picked and says both when
+they differ: "It came as 480p, not the 720p you picked." with its Hindi and Gujarati rows. A file that came in the resolution picked says
+nothing, and a server that reports no height says nothing.
+
+Guard: `tests/round14621-the-card-says-the-resolution-that-came.browser.cjs` - red on the base with "the card says the file came in 480p:
+\"Done! Your download will start: x.mp4\"", and it holds the quiet side too.
