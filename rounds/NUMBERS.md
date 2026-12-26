@@ -2718,3 +2718,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14592 | w5 | 2026-12-26 | Round 14592 (w5): Reset sound puts the volume back to normal too |
 | 14596 | w19 | 2026-12-26 | Round 14596 (w19): undo a playlist delete and the card says the playlist is back |
 | 14532 | w5 | 2026-12-26 | Round 14532 (w5): the per-file speed memory remembers a speed nobody chose |
+| 14587 | w3-storage | 2026-12-26 | Round 14587 (w3-storage): a positions store damaged in-session is copied before an import replaces it |

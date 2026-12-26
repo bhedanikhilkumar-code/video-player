@@ -51,6 +51,8 @@ const KEPT = new Map([
   ['vp-corrupt-vp-chanmap.v1', 'the bytes a damaged channel map held before a rename replaced them, kept so the names can be got back'],
   // Round 14061 (w3-storage): the damaged notes' copy is written under its full name, so it is a store of its own.
   ['vp-corrupt-vp-notes.v1', 'the bytes a damaged notes store held before a note replaced them, kept so the notes can be got back'],
+  ['vp-corrupt-vp-media-progress347.v1', 'the bytes a damaged saved-media-positions store held before an import replaced them, kept so the rows can be got back'],
+  ['vp-corrupt-vp-media-collections349.v1', 'the bytes a damaged media-collections store held before an import replaced them, kept so the collections can be got back'],
   // Round 14034 (w3-storage): the damaged tags' copy is written under its full name, so it is a store of its own.
   ['vp-corrupt-vp-tags.v1', 'the bytes a damaged tags store held before a tag replaced them, kept so the tags can be got back'],
   // Round 14025 (w3-storage): the damaged ratings' copy is written under its full name, so it is a store of its own.
