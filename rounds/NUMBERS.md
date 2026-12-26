@@ -2857,3 +2857,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14751 | w9-notes | 2026-12-27 | Round 14751: a .lrc line the offset moves before the start is kept |
 | 14735 | w14 | 2026-12-27 | Round 14735 (w14): a full list says how to bring the rest in |
 | 14763 | w13 | 2026-12-27 | Round 14763 (w13): the module the gate reads carries the version the gate wrote |
+| 14766 | w13 | 2026-12-27 | Round 14766 (w13): the row write fills the holes the record already has |
+| 14732 | w30 | 2026-12-27 | Round 14732 (w30): the search finds the name the list shows |
