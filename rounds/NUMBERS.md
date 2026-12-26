@@ -2848,5 +2848,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14743 | w3-storage | 2026-12-27 | Round 14743 (w3-storage): the lane notes carry the measured table of what a wrong-shape value does to each store |
 | 14746 | w11 | 2026-12-27 | Round 14746: Copy ratings copies the card, not the store |
 | 14747 | w12 | 2026-12-27 | Round 14747 (w12): three guards read their file from w6 home and were dead everywhere else |
-| 14742 | w19 | 2026-12-27 | Round 14742 (w19): the storage line names the saved files it holds, not the browser's whole IndexedDB estimate |
-| 14752 | w12 | 2026-12-27 | Round 14752 (w12): how many guards sleep before they ask, and which of them lie |
+| 14713 | w16 | 2026-12-27 | Round 14713: a wrong-shaped activity log, goal celebration or reminder report is copied and reported |
