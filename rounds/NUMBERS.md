@@ -2822,3 +2822,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14706 | downloader | 2026-12-27 | Round 14706 (downloader): the card says its duration and sizes are the whole file's while a range is set |
 | 14692 | ? | 2026-12-27 | Round 14692: the practice loop box says the repeat finished |
 | 14721 | w22 | 2026-12-27 | Round 14721 (w22): the lane note carries the rule for a shared file's guard sample |
+| 14694 | w2 | 2026-12-27 | Round 14694 (w2): a video queued as next keeps its place when the library saves |
+| 14712 | ? | 2026-12-27 | Round 14712: a copy or export a search emptied does not call the list empty |
