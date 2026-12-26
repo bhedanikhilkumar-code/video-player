@@ -46,13 +46,13 @@ const exists = url => {
 const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter(m => !/\bsrc\s*=|text\/plain|application\/ld\+json|application\/json/i.test(m[1]));
 assert.ok(scripts.length > 0, 'inline scripts must be discovered');
-scripts.forEach((m, i) => test(`inline JavaScript block ${i + 1} parses with node --check`, () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-ci-syntax-'));
-  try {
-    const file = path.join(dir, /type\s*=\s*["']module["']/i.test(m[1]) ? 'script.mjs' : 'script.js');
-    fs.writeFileSync(file, m[2]);
-    execFileSync(process.execPath, ['--check', file], {stdio:'pipe'});
-  } finally { fs.rmSync(dir, {recursive:true, force:true}); }
+// Round 14858 (lane queue): each block used to be proved by its own `node --check` child - a temp directory, a
+// written file and a process spawn per block, 118 of them, about 2.5 s of an 8 s suite on an idle box and more on a
+// contended one, for work this process does in about 40 ms. scripts/inline-block-parse.cjs parses them in one pass and
+// keeps the child only for a module block, which vm.Script cannot take.
+const blockResults = require('./inline-block-parse.cjs').parseAll(html);
+blockResults.forEach((b) => test(`inline JavaScript block ${b.n} parses`, () => {
+  assert.equal(b.error, null, 'block ' + b.n + ' does not parse: ' + b.error);
 }));
 test('service worker JavaScript syntax', () => new vm.Script(sw));
 const localRefs = new Set();
