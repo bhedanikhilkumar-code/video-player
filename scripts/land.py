@@ -10398,6 +10398,33 @@ def reestablish_version_after_prep(root, base, files):
     return written
 
 
+def version_after_reapply(root, base, files, delete, patches, claimed):
+    """Write the version this landing allocated onto the tree the commit is built from, and read it back.
+
+    Round 14792 (w13), from main and four versions lost in one night (112.7, 113.1, 113.3, 113.7): --reapply runs a round's own
+    script, and a prep starts with `git reset --hard "$VP_BASE"` - which took the version write with it. The landing printed
+    the version it wrote and the commit carried the base's, so the number was spent and no tag could be cut under it. The
+    write happens here, after the re-apply, and the tree is read back: a tree that does not carry the allocated number stops
+    the landing before the merge.
+    """
+    if not claimed:
+        return None
+    rewritten = reestablish_version_after_prep(root, base, files)
+    want = claimed[1:] if str(claimed).startswith('v') else str(claimed)
+    have = version_in_tree(root)
+    if not (have and have.startswith(want + '.')):
+        stop(6, 'the tree this commit would be built from carries %s, and this landing allocated %s: the re-apply reset the '
+                'version write. Nothing was committed and the version was not spent.' % (have or 'no version at all', claimed))
+    try:
+        refresh_patch_module(root, base, files, delete, patches)
+    except Exception as _e:
+        print('land: the module could not be rebuilt after the version was written again (%s), and the landing goes on'
+              % type(_e).__name__, flush=True)
+    print('land: the version is written again after the re-apply and read back from the tree, so this commit carries %s '
+          "rather than the base's %s" % (have, package_version_key_at(root, base)), flush=True)
+    return rewritten
+
+
 def dedupe_paths(paths, said=None):
     """One path once, in the order it first appeared.
 
@@ -12795,6 +12822,15 @@ def main():
         print('land: --reapply re-applied the round inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed '
               'on that tree in %.1f s. The gate ran on that tree too, before the commit.'
               % (spent_rp, args.base[:8], len(args.test), test_seconds_rp))
+
+    # Round 14792 (w13), from main and four versions lost in one night (112.7, 113.1, 113.3, 113.7): --reapply runs a round's
+    # own script, and a prep starts with `git reset --hard "$VP_BASE"` - which takes the version write above with it. The
+    # landing printed the version it wrote and the commit carried the base's, so the number was spent and nothing could be
+    # released under it. version_after_reapply writes it again on the tree the commit is built from and reads it back.
+    if args.reapply and not args.check_only and _CLAIMED_VERSION:
+        _rewritten = version_after_reapply(root, args.base, args.files, args.delete, args.patch, _CLAIMED_VERSION)
+        if _rewritten and _rewritten not in args.files:
+            args.files = _keep_ledger_row(list(args.files) + [_rewritten])
 
     # Round 13405 (w12): the row is written where the commit is built, not only where the number is read. 13372 landed at
     # 24fa2755 with no row because the gate call wrote one and the finish's in-lock prep reset the tree; the audit could not
