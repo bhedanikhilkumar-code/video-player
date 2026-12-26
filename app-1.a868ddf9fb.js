@@ -9805,7 +9805,16 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (!curId) return;
     var v = vmem[curId] = vmem[curId] || {};
     for (var k in patch) v[k] = patch[k];
-    v.ts = Date.now(); return vmemSave();
+    v.ts = Date.now();
+    /* Round 14753 (lane queue): the "Remembered for this video" line names the values this function writes - the
+       speed, CC, volume, quality, intro and outro - and nothing redrew it when they changed. Volume and CC wrote the
+       memory and left the line as it was, so a line saying "vol 40%" still said 40% after the person dragged it to 20
+       and after CC went on (measured: the store held vol 20 and cc true while the line read "vol 40%", and the app's
+       own redraw of the same line read "CC on - vol 20%"). The quality path redrew by hand and was the only one that
+       did. One writer, so the redraw belongs here. */
+    var ok14753 = vmemSave();
+    if (typeof vmemNoteRender === "function") vmemNoteRender();
+    return ok14753;
   }
   function pvVolRec() { if (prefs.pvVol && curId) { var ex = vmem[curId]; if (!ex || ex.vol !== prefs.volume) vmemRec({ vol: prefs.volume }); } }
   function vmemNote(m) { var n = $("vmemNote"); if (n) { n.textContent = m || ""; n.hidden = !m; } }
