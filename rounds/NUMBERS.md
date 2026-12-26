@@ -2741,3 +2741,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14621 | downloader | 2026-12-26 | Round 14621 (downloader): the card says the resolution the file really came in |
 | 14623 | w6 | 2026-12-26 | Round 14623 (w6): the row offers a resume time only inside the video and not once it is watched |
 | 14625 | w12 | 2026-12-26 | Round 14625 (w12): the guard health register |
+| 14629 | w2 | 2026-12-26 | Round 14629 (w2, tooling): the break card's guard is repaired to the shape the app has now |
+| 14624 | lane w13 | 2026-12-26 | Round 14624 (lane w13): an app bundle is not a guard match key |
