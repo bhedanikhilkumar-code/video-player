@@ -201,6 +201,33 @@ of the six had not finished at 129-151 s. The guard was not slow; the pool was o
 most three browser guards at the same time, whatever runs them - a sample, a queue, a sweep. A sweep that needs more than
 that waits for a slot rather than starting a fourth.
 
+## The lander's own net is red, and its changes land through it
+
+Measured on 2026-12-27 on a full clone (18,974 commits, `is-shallow-repository` false), every guard re-run alone with no live
+chrome on the box, over the first 800 node guards: **53 are red**. Forty-two of them are `scripts/land.py`'s own guards, and
+their files were last touched between 18 and 24 December - so they have been red for days while `land.py` kept changing.
+
+By what they protect:
+
+| family | count | examples |
+| --- | --- | --- |
+| version | 6 | round12919, round13068, round13729, round13782, round13812, round13959 |
+| claim | 4 | round12887, round12933, round13131, round13704 |
+| lock | 7 | round11613, round12456, round13025, round13739, round13741, round13753, round14103 |
+| sample and gate | 9 | round10809, round13097, round13123, round13136, round13733, round13821, round13823, round13825, round13882 |
+| ledger and lane notes | 5 | round11311, round11321, round13063, round13124, round13138 |
+| lander misc | 11 | round11315, round12576, round12830, round12923, round13082, round13102, round13761, round13763, round13797, round13863, round13877 |
+| app and download | 11 | round12309, round13078, round13119, round13940, round13951, round13953, round13964, round13990, round14017, round14108 |
+
+Two shapes in the failure messages are worth naming. Several stop at `Command failed: git reset -q --hard main` - a guard that
+resets a clone and cannot, because the tree it runs in is not the one it expects. And round13761-wholefile fails with "the
+gate did not name the unauthored removal: prepush-check: ok", which is a guard watching the exact check this file's own
+section on hollow landings is about.
+
+What this means: a change to `land.py` lands through a gate whose own regression net is red, and the sample never picks those
+guards up, because they name `land.py` and the sample prices them out. The rule that follows is plain - before a change to
+`land.py`, run its own guards; a red one is a hole in the net, not noise to route around.
+
 ## A declared budget is a ceiling, not a measurement
 
 The landing trims its sample by each guard's declared `GUARD-BUDGET`, so a budget far above the real cost makes a cheap

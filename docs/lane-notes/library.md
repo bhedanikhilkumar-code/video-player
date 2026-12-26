@@ -1316,3 +1316,11 @@ driving the control, or click through the locator and let it refuse.
 
 w8's measurement is the second half: six browser guards at once turned a 16 s guard into 127 s and three of the six never
 finished, so a box runs three at a time, sample and sweep alike.
+
+## Round 14796 (w12): fifty-three red under the lander
+
+Over the first 800 node guards, run alone on a full clone with no live chrome: 53 red, 42 of them land.py's own, last
+touched 18-24 December. Two shapes recur - a guard whose `git reset -q --hard main` fails because the tree is not the one it
+expects, and round13761 watching for the unauthored-removal refusal that this register's hollow-landing section is about.
+The point is not the count: it is that land.py has been changing while the net under it was already red, and the sample
+prices those guards out because they name land.py.
