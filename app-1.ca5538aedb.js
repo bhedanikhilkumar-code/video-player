@@ -10272,7 +10272,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     playerError.hidden = true; showPlayerRetry(false); showPlayerYt(false);
     linkInput.value = curId;
     var t = curTime >= 5 ? Math.floor(curTime) : null;
-    loadVideo(t, null, qPos >= 0 ? qPos : undefined, true);
+    /* Round 14655 (w2): this passed null for the end, so a retry of a clipped load asked for the same video with the
+       clip end dropped and played past it. The retry asks for exactly the attempt that failed, end second included. */
+    var retryEnd14655 = (typeof window.__vpClipEnd14655 === "number") ? window.__vpClipEnd14655 : null;
+    loadVideo(t, retryEnd14655, qPos >= 0 ? qPos : undefined, true);
   });
 
   // Resume rewind (round 68): continuing a half-watched video starts 10 seconds early,
@@ -10345,6 +10348,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (typeof showPlayerRetry === "function") showPlayerRetry(false);
     if (typeof showPlayerYt === "function") showPlayerYt(false);
     showDlHandoff(false);
+    /* Round 14655 (w2): the end second of a clipped load is kept where the retry can find it. It used to live only in
+       this call's argument, so the Try again chip rebuilt the same video with no end - a clip that failed to load came
+       back playing past its clip end. */
+    window.__vpClipEnd14655 = (typeof endSec === "number" && isFinite(endSec)) ? endSec : null;
     saveResume(true);
     var previous = findIn(lib.hist, id);
     if (startSec == null && previous >= 0 && lib.hist[previous].t >= 5) startSec = resumeStart(lib.hist[previous].t);
