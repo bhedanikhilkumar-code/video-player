@@ -5887,6 +5887,22 @@ var repl124141 = vpAddedSincePEND(snapA475);
       else if (typeof updateQProg === "function") updateQProg();
     }
   }
+  /* Round 14847 (lane w17): the rows' age line ("Added today", "Added yesterday", "Added N days ago") is computed when the
+     row is painted, and nothing repaints when the local day turns - a tab left open past midnight went on saying
+     "Added today" for yesterday's rows until some unrelated action repainted it. This watches the local day and repaints
+     the library once when it changes; the check costs a Date read every half minute and touches nothing else. */
+  (function () {
+    var dayW17 = null;
+    function dayKeyW17() { var d = new Date(); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); }
+    dayW17 = dayKeyW17();
+    setInterval(function () {
+      var k = dayKeyW17();
+      if (k === dayW17) return;
+      dayW17 = k;
+      try { renderLib(); } catch (eDayW17) {}
+    }, 30000);
+    window.__vpDayRoll14847 = function () { var k = dayKeyW17(); if (k === dayW17) return false; dayW17 = k; try { renderLib(); } catch (e) {} return true; };
+  })();
   function renderLib() {
     if (!window.__vpLibBootReady9349) { window.__vpLibBootPending9349 = true; return; }
     // Round 9010: a sort, a filter chip or Mix order rebuilds every list, and the row the person was on was
