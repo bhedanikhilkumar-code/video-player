@@ -1658,6 +1658,9 @@ Object.assign(TR_MSG, {
   "This app cannot look at the file on the server from here. Open the link to see whether it is still there.": ["यह ऐप यहां से सर्वर पर फ़ाइल नहीं देख सकता. लिंक खोलकर देखें कि फ़ाइल अभी है या नहीं.", "આ ઍપ અહીંથી સર્વર પરની ફાઇલ જોઈ શકતી નથી. લિંક ખોલીને જુઓ કે ફાઇલ હજી છે કે નહીં."],
   "Save link may have expired. Open it to see.": ["सेव लिंक की अवधि खत्म हो सकती है. देखने के लिए इसे खोलें.", "સેવ લિંકની અવધિ પૂરી થઈ હોઈ શકે. જોવા માટે તેને ખોલો."]
 });
+  /* Round 14842 (w3-storage): the sentence a refused undo snapshot says, in the two languages the app speaks. */
+  Object.assign(TR_MSG, { "Could not remove that restore point - the browser refused the save, so it is still here.": ["वह रीस्टोर पॉइंट हटाया नहीं जा सका - ब्राउज़र ने सेव मना कर दिया, इसलिए वह अभी भी मौजूद है.", "એ રીસ્ટોર પોઇન્ટ દૂર થઈ શક્યો નહીં - બ્રાઉઝરે સેવ નકારી, તેથી તે હજી પણ છે."] });
+
   /* Round 14816 (w3-storage): the sentence a refused undo snapshot says, in the two languages the app speaks. */
   Object.assign(TR_MSG, { "Could not keep the undo for this - the browser refused the save, so it will not be here after a reload.": ["इसका अनडू नहीं रखा जा सका - ब्राउज़र ने सेव मना कर दिया, इसलिए रीलोड के बाद यह नहीं रहेगा.", "આનું અનડૂ રાખી શકાયું નહીં - બ્રાઉઝરે સેવ નકારી, તેથી રીલોડ પછી તે રહેશે નહીં."] });
 
@@ -7801,7 +7804,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     return rows.length - kept.length;
   }
   function restoreNote9378(dropped, total) { return dropped > 0 ? " \u00b7 " + T("only the most recent {n} of {m} are kept").replace("{n}", String(RESTORE_CAP9378)).replace("{m}", String(total)) : ""; }
-  function restoreDrop9378(key) { var all = restoreRead9378(); delete all[key]; restoreSave9378(all); paintRestore9378(); }
+  /* Round 14842 (w3-storage): dropping a restore point did not read the save either. With the browser refusing the write the point stayed on the device and came back on the next load, while the card had already redrawn without it - a person who deleted a restore point to make room was told nothing and got it back later. The store is the truth: the card is painted from the store after the write, so a refused point stays on screen, and the line says why. */ function restoreDrop9378(key) { var all = restoreRead9378(); delete all[key]; var okDrop14842 = restoreSave9378(all); paintRestore9378(); if (okDrop14842 === false) { setTimeout(function () { try { if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not remove that restore point - the browser refused the save, so it is still here.")); } catch (eD14842) {} }, 1000); } return okDrop14842 !== false; }
   function restoreApply9378(key) {
     var e = restoreLive9378()[key];
     if (!e) return false;
