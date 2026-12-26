@@ -2282,7 +2282,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   function vpDropGraphemes9814(text, n) { var g = vpGraphemes9814(text); return g.slice(0, Math.max(0, g.length - n)).join(""); }
   function storageWarn() {
     // Round 13773 (worker 5): one refused save says so once. This window was sixty seconds, which swallowed a real second failure rather than a repeat of the first: three refusals a second and a half apart warned twice. A repeat of the same failure arrives in the same breath, so the window that collapses it is a second, not a minute - a person's second failure is told, and a double call for one failure is still one note.
-    var now = Date.now(); if (now - storageWarnAt < 1000) return; storageWarnAt = now;
+    Object.assign(TR_MSG, {"not saved: browser storage is full or blocked": ["सेव नहीं हुआ: स्टोरेज भरी हुई या बंद है", "સેવ થયું નથી: સ્ટોરેજ ભરેલી છે કે બંધ"]});
+  var now = Date.now(); if (now - storageWarnAt < 1000) return; storageWarnAt = now; try { window.__vpSaveRefusedN = now; } catch (eRefN) {}
     setTimeout(function () { try { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."), 6000); } catch (e) {} }, 900);
   }
   /* Round 13105: one place that turns a refused restore into an honest undo. Six undos write a second store - the saved
