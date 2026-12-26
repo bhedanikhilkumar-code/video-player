@@ -2695,3 +2695,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14559 | w3-storage | 2026-12-26 | Round 14559 (w3-storage): four store caps are one number each, read where they refuse and where a restore prints |
 | 14557 | w19 | 2026-12-26 | Round 14557: the restore names the scratch pad |
 | 14539 | w15 | 2026-12-26 | Round 14539 (w15): the Loop chip reaches a device file prefs.loop is read in one place - the YouTube iframe's state hand |
+| 14561 | w3-storage | 2026-12-26 | Round 14561 (tooling, w3-storage): the channel-store guard loads CHAN_CAP from the page instead of throwing |

@@ -80,6 +80,16 @@ let kd = 0, k = html.indexOf('{', ks);
 for (; k < html.length; k++) { if (html[k] === '{') kd++; else if (html[k] === '}') { kd--; if (!kd) break; } }
 vm.runInContext(html.slice(ks, k + 1), ctx);
 assert.equal(typeof ctx.chKept11005, 'function', 'the real kept-row helper is in the context');
+// Round 14561 (w3-storage): the captions block reads CHAN_CAP - the cap the four channel stores share, declared with BIN_CAP, LYR_CAP and
+// NOTES_CAP at the top of the page - and this context is a hand-written list of names, so the slice threw
+// ReferenceError before it asserted anything: the guard had been dead since the cap became a constant, which reads
+// exactly like a red. The declaration is read out of the page and run here, the same way the two helpers above are, so
+// a changed number arrives with it instead of being stubbed.
+const capDecl = /var CHAN_CAP = (\d+);/.exec(html);
+assert.ok(capDecl, 'the channel cap is declared in the page');
+vm.runInContext(capDecl[0], ctx);
+assert.equal(ctx.CHAN_CAP, 30, 'the four channel stores keep 30');
+
 vm.runInContext(html.slice(a, b + end.length), ctx);
 assert.ok(listeners.click && listeners.click.length, 'the captions chip registered its click handler');
 
@@ -93,8 +103,8 @@ assert.ok('Chan 31' in after, 'the channel just saved is remembered: ' + keys.jo
 assert.ok(!('Chan 01' in after), 'the oldest saved channel is the one that went');
 assert.ok(toasts.some((t) => /Chan 01/.test(t)),
   'and the app says which channel it dropped: ' + JSON.stringify(toasts));
-assert.ok(toasts.some((t) => /stop at 30/.test(t)),
-  'and that saved channels stop at 30: ' + JSON.stringify(toasts));
+assert.ok(toasts.some((t) => new RegExp('stop at ' + ctx.CHAN_CAP + '.').test(t)),
+  'and that saved channels stop at ' + ctx.CHAN_CAP + ': ' + JSON.stringify(toasts));
 
 console.log('PASS a full channel store names the channel it dropped to stay at 30');
 // The other three stores carry the same block, so check each one's own set path carries its own store name and its own
