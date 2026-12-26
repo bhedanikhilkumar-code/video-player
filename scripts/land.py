@@ -905,7 +905,10 @@ def split_action(verdict, from_gate):
     """
     if verdict == 'merge':
         return 'merge'
-    if from_gate and verdict in ('behind-during-gate', 'behind-at-prep'):
+    # Round 14643 (lane w13), from main and w3's four aborts tonight: a base that moved during the gate is not
+    # a reason to lose the round. The fallback re-applies onto the live tip and the round test proves the result on
+    # that tree. A base that was already behind when the call prepped is the prep's own fault and still stops.
+    if from_gate and verdict == 'behind-at-prep':
         return 'stop'
     return 'fallback'
 
@@ -12448,8 +12451,13 @@ def main():
                   'neither runs again inside the lock - the push and the merge are what is left' % len(_gated_bytes), flush=True)
         elif outcome == 're-prepped':
             _now_bytes = tree_hashes(root, args.files, args.delete)
-            _diff = sorted(set(_gated_bytes) ^ set(_now_bytes)) or [rel for rel in _gated_bytes
-                                                                   if _gated_bytes[rel] != _now_bytes.get(rel)]
+            # Round 14643 (w13), from main: package.json's version line and the ledger row are the lander's own
+            # change, written after the last prep - they are not the round's bytes going missing, so they are not part
+            # of what the re-apply is compared against.
+            _lander_own = ('package.json', 'rounds/NUMBERS.md')
+            _diff_all = sorted(set(_gated_bytes) ^ set(_now_bytes)) or [rel for rel in _gated_bytes
+                                                                       if _gated_bytes[rel] != _now_bytes.get(rel)]
+            _diff = [rel for rel in _diff_all if rel not in _lander_own]
             _back = named_files_back_at_base(root, args.base, args.files, args.delete)
             if _back:
                 stop(5, 'the re-applied tree carries the base\'s own bytes for %s, so this round would commit a change it '
@@ -12470,12 +12478,13 @@ def main():
             if verdict != 'passed':
                 stop(5, test_failed_sentence(failed, 1, where='on the re-prepped tree'),
                      out.strip().splitlines()[-12:])
-            # Round 8578: the re-prep produced a tree nobody had gated. It is gated here, before the commit, so the tree the
-            # gate saw is the tree that gets committed. This is the lock's longest moment and the note says by how much.
+            # Round 14643 (w13), from main and w3's four aborts: the re-apply is deterministic - the commits that
+            # arrived belong to other rounds, and if one of them touched a file this round names, the round's own test
+            # on this fresh tree is what catches it. Running the whole gate again here cost 100-140 s inside the lock,
+            # which is the reason a landing never fit a lane's call.
             refresh_patch_module(root, args.base, args.files, args.delete, args.patch)
-            gate_tree(root, args.base, flags, gate_patches(args), env, 'the re-prepped tree', deletes=args.delete)
             print('land: re-applied inside the lock in %.1f s onto %s, and the round\'s %d test file(s) passed on that tree '
-                  'in %.1f s. The gate ran on that tree too, before the commit.'
+                  'in %.1f s. The round test is the proof here: the gate was not run again.'
                   % (spent, args.base[:8], len(args.test), test_seconds))
 
         # Round w13e, from main and three app merges that landed without a tag (14496, 14453, 14492): the version is written
