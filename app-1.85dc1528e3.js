@@ -24140,8 +24140,17 @@ function dataSizePaint() {
       // stores the way the shelf counts them. The app knows its own total (the shelf and the gallery publish theirs), so the line
       // takes the larger of the two and can never read lower than the files it can see.
       var own437 = (Number(window.__vpShelfBytes432) || 0) + (Number(window.__vpFramesBytes285) || 0);
-      var idb = Math.max(Number(d.indexedDB) || 0, own437);
-      if (idb > 0) parts.push(T("saved files and frames: {size}").replace("{size}", fmt8127(idb)));
+      var estIdb437 = Number(d.indexedDB) || 0;
+      var idb = Math.max(estIdb437, own437);
+      /* Round 14741 (w19): this part is named for the saved files and frames, and it read the larger of the browser's
+         whole IndexedDB estimate and the app's own total. Round 14166 chose the larger so the figure could never read
+         lower than the files the app can see - but the browser's estimate is every store on this origin, not those two.
+         Measured with an empty shelf and no frames: the line said "saved files and frames: 216 KB", and after one 7.5 KB
+         copy the shelf card said "Offline files: 1 - 7.5 KB of 250 MB" on the same screen as "saved files and frames:
+         220 KB". The part names the app's own bytes now, and whatever else the browser counts is named as what it is. */
+      if (own437 > 0) parts.push(T("saved files and frames: {size}").replace("{size}", fmt8127(own437)));
+      var otherIdb437 = estIdb437 - own437;
+      if (otherIdb437 > 0) parts.push(T("other browser storage for this site: {size}").replace("{size}", fmt8127(otherIdb437)));
       // Round 8128 (w2): the card could show those saved bytes and could not act on them - its Clear
       // chips only ever remove vp- keys from localStorage - so a person reading a two megabyte line had
       // nowhere to go. Both stores already have their own way to remove files: the Offline file shelf
@@ -24188,7 +24197,11 @@ function dataSizePaint() {
     }).catch(function () {});
   }
   Object.assign(TR_MSG, { "offline app and pictures: {size}": ["\u0911\u092b\u093c\u0932\u093e\u0907\u0928 \u0910\u092a \u0914\u0930 \u091a\u093f\u0924\u094d\u0930: {size}", "\u0a91\u0aab\u0ab2\u0abe\u0a87\u0aa8 \u0a8f\u0aaa \u0a85\u0aa8\u0ac7 \u0a9a\u0abf\u0aa4\u0acd\u0ab0\u0acb: {size}"] });
-  Object.assign(TR_MSG, { "saved files and frames: {size}": ["सेव की फ़ाइलें और फ़्रेम: {size}", "સાચવેલી ફાઇલો અને ફ્રેમ: {size}"] });
+  Object.assign(TR_MSG, { "saved files and frames: {size}": ["सेव की फ़ाइलें और फ़्रेम: {size}", "સાચવેલી ફાઇલો અને ફ્રેમ: {size}"] })
+  Object.assign(TR_MSG, {
+    "other browser storage for this site: {size}": ["\u0907\u0938 \u0938\u093e\u0907\u091f \u0915\u093e \u0926\u0942\u0938\u0930\u093e \u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0938\u094d\u091f\u094b\u0930\u0947\u091c: {size}", "\u0a86 \u0ab8\u0abe\u0a87\u0a9f\u0aa8\u0ac1\u0a82 \u0aac\u0ac0\u0a9c\u0ac1\u0a82 \u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c: {size}"]
+  });
+;
   Object.assign(TR_MSG, { "Cannot be read on this device: ": ["\u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u092a\u0922\u093c\u0940 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0924\u0940\u0902: ", "\u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aa4 \u0aa8\u0aa5\u0ac0: "] });
   Object.assign(TR_MSG, {
     "Not restored from the file: ": ["\u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u092c\u0939\u093e\u0932 \u0928\u0939\u0940\u0902: ", "\u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0aaa\u0ac1\u0aa8\u0ab0\u0acd\u0ab8\u0acd\u0aa5\u0abe\u0aaa\u0abf\u0aa4 \u0aa8\u0aa5\u0ac0: "],
