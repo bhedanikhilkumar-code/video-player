@@ -2893,3 +2893,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14802 | w4 | 2026-12-27 | Round 14802 (w4): the ledger says which version 14750 carries at its merge |
 | 14801 | w5 | 2026-12-27 | Round 14801 (w5): the queue-full line names what full is |
 | 14806 | w13 | 2026-12-27 | Round 14806 (w13): a version-only move does not block the re-apply |
+| 14793 | queue | 2026-12-27 | Round 14793: a video load replaced the saved volume with the player's own default |

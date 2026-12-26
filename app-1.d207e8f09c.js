@@ -9508,7 +9508,13 @@ var repl124144 = vpAddedSincePEND(snap415);
       if (playbackCovered345()) send("pauseVideo");
       skelShow(false);
       clearTimeout(loadWatchdog); showPlayerRetry(false); showPlayerYt(false); playerError.hidden = true;
+      /* Round 14793 (lane queue): the player reports its own level in its first infoDelivery, and the handler
+         below took that report as the person's choice - every video load put the slider and its label at the player's
+         default (100) while the saved volume stayed what the person picked (measured: saved 90, slider 100 on every
+         load). The push below is the app's own level going out; it marks the moment so the echo of it is not read as
+         a change either. */
       send("setVolume", [effVol()]);
+      window.__vpVolAutoT = Date.now();
       if (typeof startSoundApply === "function") startSoundApply();
       ccApply();
       if (typeof startSpeedApply === "function") startSpeedApply();
@@ -9713,7 +9719,11 @@ var repl124144 = vpAddedSincePEND(snap415);
            rather than against one cap's number: a report at the level we sent is that cap's echo, whatever produced it, and a
            list of chip values here would be a claim the code cannot keep. */
         var sentVol13096 = effVol();
-        if (!fadeActive && !(sentVol13096 < prefs.volume && volIn <= sentVol13096) && !(window.__vpVolAutoT && Date.now() - window.__vpVolAutoT < 8000)) { prefs.volume = volIn; vol.value = volIn; }
+        /* Round 14793 (lane queue): only a player that is already initialised and has been given the app's own
+           level can report a change worth adopting. Before that, the level it reports is its own default, and taking
+           it wrote the player's number over the one the person saved - the slider and its label then showed 100%
+           while vp-prefs.v1 still held 90. */
+        if (ready && !fadeActive && !(sentVol13096 < prefs.volume && volIn <= sentVol13096) && !(window.__vpVolAutoT && Date.now() - window.__vpVolAutoT < 8000)) { prefs.volume = volIn; vol.value = volIn; }
         paintVolLabel();
       }
       if (typeof i.muted === "boolean") { muted = i.muted; muteBtn.textContent = muted ? T("🔇 Unmute") : T("🔊 Mute"); if (window.__ccMuteOn) window.__ccMuteOn(muted); if (window.__vpMutePop) window.__vpMutePop(muted); }
