@@ -3921,9 +3921,15 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     cur.forEach(function (x) { if (x.id in basePos) sharedCur7474.push(x.id); });
     base.forEach(function (x) { if (x.id in curPos) sharedBase7474.push(x.id); });
     var reordered7474 = sharedCur7474.join(",") !== sharedBase7474.join(",");
+    /* Round 14694 (w2): a row this tab just inserted tied with the row it pushed down, and the tie went to the id -
+       so "Play next" put the new row one place late: cur [A,D,B,C] with stored [A,B,C] gave [A,B,D,C], because B's
+       key was min(curPos 2, storedPos 1) = 1 and D's was min(curPos 1, BIG) = 1, and B sorts before D. A row the store
+       does not have yet is this tab's own row and wins the tie at its place; rows the store already holds keep the
+       lower-of-two rule, so two tabs still settle on one identical order. */
     function keyOf7474(id) {
-      var pos = reordered7474 ? (id in curPos ? curPos[id] : BIG) : Math.min(id in curPos ? curPos[id] : BIG, id in storedPos ? storedPos[id] : BIG);
-      return [pos, reordered7474 ? 0 : 1];
+      var inCur = id in curPos, inStored = id in storedPos;
+      var pos = reordered7474 ? (inCur ? curPos[id] : BIG) : Math.min(inCur ? curPos[id] : BIG, inStored ? storedPos[id] : BIG);
+      return [pos, reordered7474 ? 0 : (inStored ? 1 : 0)];
     }
     ids.sort(function (a, b) {
       var ka = keyOf7474(a), kb = keyOf7474(b);
