@@ -1345,6 +1345,19 @@
     var oldSticky = oldIndex < 0 && failMsg5553 && sessionMsg.textContent === failMsg5553.text ? failMsg5553 : null;
     var kept = {}; list.forEach(function (f) { kept[window.__vpFileKey8857(f)] = 1; });
     var replaced = oldList.filter(function (f) { return !kept[window.__vpFileKey8857(f)]; }).length;
+    /* Round 14719 (w5): picking a file that is already in the queue said "Added 1 video" - a claim about an
+       addition the list did not take, because the row it matched was already there. Measured: the same file picked
+       twice left one row and the note still read "Added 1 video". The note counts what was already here and claims
+       only the files the list actually gained. */
+    var hereR = 0;
+    try {
+      var oldKeysR = {};
+      oldList.forEach(function (f) { oldKeysR[window.__vpFileKey8857(f)] = 1; });
+      list.forEach(function (f) { if (oldKeysR[window.__vpFileKey8857(f)]) hereR++; });
+    } catch (eR) { hereR = 0; }
+    window.__vpFreshQueue = list.length - hereR;
+    var freshR = window.__vpFreshQueue;
+    if (hereR) repeated = (repeated || 0) + hereR;
     localFiles = list;
     lpPickPaint();
     playLocalAt(0, false);
@@ -1361,8 +1374,8 @@
     // it says nothing at all, because the row's own line is the specific message and names the way out.
     var speak8862 = function (counted) {
     var said = [];
-    if (counted !== false) said.push(list.length === 1 ? T("Added 1 video") : T("Added {n} videos").replace("{n}", String(list.length)));
-    said.push(replaced === 0 ? T("nothing replaced") : (replaced === 1 ? T("1 file replaced") : T("{n} files replaced").replace("{n}", String(replaced))));
+    if (counted !== false && freshR > 0) said.push(freshR === 1 ? T("Added 1 video") : T("Added {n} videos").replace("{n}", String(freshR)));
+    if (freshR > 0) said.push(replaced === 0 ? T("nothing replaced") : (replaced === 1 ? T("1 file replaced") : T("{n} files replaced").replace("{n}", String(replaced))));
     if (repeatedNote) said.push(repeatedNote);
     if (skipNote) said.push(skipNote);
     var note = said.join(" · ");
