@@ -2751,3 +2751,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14636 | downloader | 2026-12-26 | Round 14636 (downloader): a trim of a sound-only file keeps the cut |
 | 14614 | w3-storage | 2026-12-26 | Round 14614 (w3-storage): a downloads history damaged in-session is copied before an import replaces it |
 | 14637 | w2 | 2026-12-26 | Round 14637 (w2): a bin row says yesterday for a removal at 23:00 yesterday |
+| 14639 | w17 | 2026-12-26 | Round 14639: the storage card's show-more chip keeps the keyboard |
