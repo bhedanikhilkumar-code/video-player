@@ -1281,3 +1281,20 @@ progress line back over it: \"Trimming the clip...\"", and it holds both cases: 
 
 Not changed, measured: a queue row's cancel has the same shape, but there the row settles from the server's own `cancelled` answer, and a
 lost DELETE leaves the row running because the download really is running - so the row tells the truth and the card did not.
+
+## Round 14552 (downloader lane): a trim past the end is refused, and the card says why
+
+Measured on the live server, task `99fb2be75d4a49b88724263866b74b89`: the 30-second MDN flower.mp4 asked for `from 600` to `605` came
+back `status: done`, name `flower.mp4`, container `mp4` - and the file was 261 bytes, an mp4 header with no frames. The card said "Done!
+Your download will start: flower.mp4" and the person saved a file no player opens. The server compared the range only with itself and
+with `MAX_SECONDS`, never with the length of the clip it had just downloaded.
+
+The range is checked against the duration yt-dlp read for this download now: a start at or past the end is refused with `range_past_end`
+before ffmpeg runs, an end past the clip is cut at the end, and a link that reports no duration is not refused on a guess. The card has
+its own sentence for that code - "That time is past the end of the clip. Pick a time inside it." with its Hindi and Gujarati rows - because
+a code with no sentence is its own lie: the panel said "the free server did not say why" about a server that said exactly why.
+
+Guards: `tests/round14552-a-trim-past-the-end-is-refused_test.py` through its `.test.cjs` entry point (refused with no file left, a valid
+range still decodes real frames rather than a header, an end past the clip is cut at the end - red on the base with "a range past the end
+was answered with 'Range Fixture.mp4' instead of a refusal") and `tests/round14552-a-range-past-the-end-says-why.browser.cjs` (the card
+says the time is past the end and never "did not say why" - red on the base with "Something went wrong. Please try again.").

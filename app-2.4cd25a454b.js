@@ -74,6 +74,9 @@
     unreadable: "The page loaded, but the server could not read the video on it. Try again later, or use the page's own download button.",
     // Round 14017 (downloader): the sentence for a download the person stopped themselves - the server answers this code
     // for a cancelled id, so a poll that arrives after the cancel says why it stopped rather than blaming the server.
+    // Round 14552 (downloader): the server refuses a range that starts at or past the end of the clip. Without a sentence
+    // here the card would say the free server did not say why, about a server that said exactly why.
+    range_past_end: "That time is past the end of the clip. Pick a time inside it.",
     cancelled: "You cancelled this download."
   };
   function isYT(u) {
