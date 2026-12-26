@@ -7654,8 +7654,18 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   // minute tick and whenever the tab becomes visible again, and only the text is rewritten so a chip being tapped
   // keeps its place.
   function restoreWhen13740(at) {
-    var mins13740 = Math.max(0, Math.round((Date.now() - at) / 60000));
-    var hours13740 = Math.round(mins13740 / 60);
+    /* Round 14615 (w2): this rounded, so the app said more time had passed than had. Measured on the base: a chip
+       painted 30 seconds after the action read "1 minute ago", one painted 90 minutes after it read "2 hours ago", and
+       one painted 23 hours 30 minutes after it read "24 hours ago". An age is rounded down - "just now" owns the first
+       minute, "1 hour ago" the second hour. A stamp in the future is not an age at all: the app used to clamp it to
+       "just now", which says the action just happened when its own record says it has not happened yet, so it says the
+       day instead, the same words the lists use for their own rows. */
+    var mins13740 = Math.floor((Date.now() - at) / 60000);
+    if (mins13740 < 0) {
+      var dFuture = vpDayDiff8777(at);
+      return dFuture === 0 ? T("today") : dFuture === 1 ? T("yesterday") : vpDayDate8777(at);
+    }
+    var hours13740 = Math.floor(mins13740 / 60);
     return mins13740 < 1 ? T("just now") : (mins13740 < 60 ? (mins13740 === 1 ? T("1 minute ago") : T("{n} minutes ago").replace("{n}", mins13740)) : (hours13740 === 1 ? T("1 hour ago") : T("{n} hours ago").replace("{n}", hours13740)));
   }
   function restoreChipText13740(k, rowsN, total, at) {
