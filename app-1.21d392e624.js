@@ -41175,7 +41175,14 @@ var addedPEND4 = vpAddedSincePEND(snap);
         var left9151 = m.items.length - 5;
         more7668.textContent = showAll7668 ? T("Show only the biggest 5")
           : (left9151 === 1 ? T("Show one more kind of saved data") : T("Show {n} more kinds of saved data").replace("{n}", left9151));
-        more7668.addEventListener("click", function () { showAll7668 = !showAll7668; paint(); });
+        more7668.addEventListener("click", function () {
+          /* Round w17: the card is rebuilt on every toggle, so the chip that was pressed is gone and the keyboard fell
+             to the page body - the next Tab started again at the top of the page. The rebuilt chip carries the new label
+             and takes the keyboard back, so a second press closes the list again from where the person is. */
+          showAll7668 = !showAll7668; paint();
+          var again7668 = document.getElementById("storMore7668");
+          if (again7668) { try { again7668.focus(); } catch (e7668) {} }
+        });
         panel.appendChild(more7668); }
       // Round 7650: the restore line names the lists and the stores a person would miss; the full ledger of what
       // the last restore brought back lives here, where the curious can read it.
