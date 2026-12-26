@@ -1113,3 +1113,18 @@ Five more guards name a fixture the same way (13997, 14122, 14200, 14205, 14268)
 harness on the box while this was measured and 13997 produced no verdict, so their fixture shape needs its own measurement
 before anything is claimed about them.
 
+## Round 14647 (w12): the file the player floats had no picture
+
+14205 presses q with a device file open and expects picture in picture, and it failed even after round 14633 gave it a
+fixture - because that fixture was a tone in a WAV container with no video track. A file with no picture has nothing to
+float: the app hides the PiP button for it (round 9805) and the key falls through, so the guard read as a broken promise
+while the fixture was the wrong thing.
+
+Measured: with the tone-only file, `q` left document.pictureInPictureElement null and requestPictureInPicture was never
+called (the button was hidden); with a 30 s 160x120 file that carries a picture, the button is visible, q enters PiP, and
+the guard passes.
+
+The picture file lives at tests/fixtures/video-30s.b64.js as base64 - a round patch carries text, not bytes - and
+tests/local-fixture.cjs writes it to /tmp/fixture-30s.mp4 when it is missing. The tone-only names stay tone-only: 13997
+asks what a file with no picture says about its own controls.
+

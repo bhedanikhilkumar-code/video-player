@@ -6,6 +6,7 @@
 //   - with nothing open at all, the same five keys still change nothing, q answers "Not playing from the queue - here it
 //     is." and / still reaches the search box.
 const assert = require('node:assert/strict');
+require('./local-fixture.cjs')();  // round 14653: the /tmp fixture this guard names, written if missing
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const LIB = { queue: [
     { id: 'AAAAAAAAAAA', title: 'Queue A' },
