@@ -40617,6 +40617,15 @@ var addedPEND4 = vpAddedSincePEND(snap);
       "vp-look.v1": "Picture look", "vp-zoom.v1": "Picture zoom", "vp-flip.v1": "Flip picture", "vp-focus.v1": "Focus frame", "vp-fs-rotate.v1": "Rotate in full screen", "vp-grid.v1": "Framing grid", "vp-cvd.v1": "Colour-vision assist", "vp-eqcust.v1": "Custom equaliser", "vp-keymap.v1": "Keyboard map", "vp-queue-modes.v1": "Queue modes", "vp-ctl-use.v1": "Control use counts", "vp-music-mode.v1": "Music mode", "vp-lyrics-ui.v1": "Lyrics panel", "vp-clock-ov.v1": "Clock on video", "vp-stats-ov.v1": "Stats on video", "vp-mini-corner.v1": "Mini player corner", "vp-mini-side.v1": "Mini player side", "vp-mini-size.v1": "Mini player size", "vp-pal-pins.v1": "Pinned actions", "vp-recent-hide.v1": "Recent chips hidden", "vp-sections.v1": "Folded sections", "vp-pausemarks.v1": "Pause at moments", "vp-sublook.v1": "Subtitle look", "vp-autobk.v1": "Automatic backup",
       // Downloader
       "vp-dl-mp3": "Download as MP3", "vp-dl-mp3q": "MP3 quality", "vp-dl-codec": "Audio format", "vp-dl-tags": "Write title and artist tags", "vp-dl-bulkkind": "Queue links as", "vp-dl-name": "Filename pattern", "vp-dl-names": "Names already saved", "vp-dl-url": "Last download link",
+      /* Round 14530 (w3-storage): five stores the reset clears had no name here, so the one card that promises a
+         name showed them as "Other data (vp-...)": the caption choice, the container a merged download comes out in,
+         the video format, a download running right now, and the daily pick. Round 9195 has named these five as missing
+         since the day it landed, and could not be acted on because the two other guards that ask this question were
+         stopped by their own anchor. The English words are the ones the controls already use, so the card reads the
+         same thing the row beside the control does. */
+      "vp-dl-caps": "Include subtitles", "vp-dl-merge": "Download container",
+      "vp-dl-vformat": "Video format of the saved file", "vp-dl-task.v1": "Download in progress",
+      "vp-dp.v1": "Video of the day",
       // The playlist watched marks
       "vp-plwat306.v1": "Playlist watched marks", "vp-fadein.v1": "Fade in", "vp-fadeout.v1": "Fade out",
       "vp-lock288.v1": "Screen lock", "vp-plresume.v1": "Playlist resume", "vp-land-auto.v1": "Landing choice",
@@ -40699,6 +40708,15 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Reminder report": ["रिमाइंडर रिपोर्ट", "રિમાઇન્ડર રિપોર્ટ"],
     "Sleep timer": ["स्लीप टाइमर", "સ્લીપ ટાઇમર"],
     "Break reminder count": ["ब्रेक याद दिलाने की गिनती", "બ્રેક યાદ કરાવવાની ગણતરી"],
+        /* Round 14530 (w3-storage): five stores the reset clears needs a row for each name it adds, and it found four names that were on the card and never
+       translated - so a Hindi page read them in English. The first three rows also translate the controls
+       themselves: the caption chip and the video format row read English on a Hindi page until now. */
+    "Download container": ["डाउनलोड कंटेनर", "ડાઉનલોડ કન્ટેનર"],
+    "Download in progress": ["डाउनलोड चल रहा है", "ડાઉનલોડ ચાલુ છે"],
+    "Most-watched moments": ["सबसे ज़्यादा देखे मोमेंट", "સૌથી વધુ જોયેલા મોમેન્ટ"],
+    "Names already saved": ["पहले से सेव नाम", "પહેલેથી સેવ કરેલા નામ"],
+    "Prepared pictures": ["तैयार की गई तस्वीरें", "તૈયાર કરેલા ફોટો"],
+    "Refused rows": ["अस्वीकार की गई पंक्तियां", "નકારેલી પંક્તિઓ"],
     "Break in progress": ["ब्रेक चल रहा है", "બ્રેક ચાલુ છે"]
   });
     // Round 6084 fix (w2): the subtitle timing store listed in this panel as "Other data
