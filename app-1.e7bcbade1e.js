@@ -438,6 +438,9 @@ function sayQueueLine12435(txt) {
   var qPos = -1, qPlaceRestored = false;
   var favList = $("favList"), histList = $("histList"), clearHistBtn = $("clearHistBtn"), favBtn = $("favBtn");
   var curTime = 0, curId = null, abA = null, abB = null, abEnabled = true;
+  // Round 14605 (w15): the last A-B pair handed to the device-file loop engine, so a repaint does not seek back to A
+  // every time updateAB() runs for some other reason.
+  var abLocalSent14605 = null;
   // Round 10490 (w2): a video opened from this device is a video, and the cards that hold what a person writes about it
   // were keyed on the library id alone - so they stayed shut while a file played, and the panel itself was hidden. A
   // device file gets an identity of its own from the File the person picked: name, size and lastModified. If the bytes
@@ -11918,6 +11921,23 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (abA != null && $("abFrom")) $("abFrom").value = abA;
     if (abB != null && $("abTo")) $("abTo").value = abB;
     aBtn.classList.toggle("active", abA != null);
+    /* Round 14605 (w15): A-B spoke only to the YouTube iframe. With a file from the device the readout said
+       "Repeating 0:05 to 0:08" and playback ignored it - measured: A at 5 s and B at 8 s through #aBtn and #bBtn, then
+       played from 8 s, and the element reached 12.21 s in four seconds and never came back to 5. The page already
+       carries a device-file loop engine for the practice loops (round 8857), so this hands it the same pair instead of
+       writing a second one, and stops it again when the pair is cleared or the repeat is switched off. */
+    var lpvAB14605 = document.getElementById("lpVideo");
+    var onDevice14605 = !curId && lpvAB14605 && !lpvAB14605.hidden;
+    var want14605 = (onDevice14605 && abEnabled && abA != null && abB != null) ? abA + "|" + abB : null;
+    if (want14605 !== abLocalSent14605) {
+      if (want14605 && typeof window.__vpSetLocalLoop8857 === "function") {
+        window.__vpSetLocalLoop8857(abA, abB);
+        abLocalSent14605 = want14605;
+      } else if (want14605 === null && abLocalSent14605 !== null && typeof window.__vpClearLocalLoop8857 === "function") {
+        window.__vpClearLocalLoop8857();
+        abLocalSent14605 = null;
+      }
+    }
     bBtn.classList.toggle("active", abB != null);
     if (abA == null && abB == null) abLabel.textContent = T("Off");
     else if (abB == null) abLabel.textContent = "A " + fmtAB(abA) + T(" - set B to start repeating");
@@ -11925,6 +11945,15 @@ var repl124144 = vpAddedSincePEND(snap415);
     else abLabel.textContent = (abEnabled ? T("Repeating ") : T("Paused repeat: ")) + fmtAB(abA) + T(" to ") + fmtAB(abB) + (abLoopLimit > 0 ? " · " + T("loop") + " " + abLoopCount + "/" + abLoopLimit : "");
     if (window.__vpABBand) window.__vpABBand(abA, abB);
   }
+  /* Round 14605 (w15): a loop set on one device file is not a loop on the next one. The A-B pair lives in this closure
+     and the file is loaded in another bundle, so the panel keeps the pair across a file change unless it clears it here. */
+  (function () {
+    var lpvNew14605 = document.getElementById("lpVideo");
+    if (!lpvNew14605) return;
+    ["loadstart", "emptied"].forEach(function (ev) {
+      lpvNew14605.addEventListener(ev, function () { if (abA != null || abB != null) clearAB(); });
+    });
+  })();
   function clearAB() { abA = null; abB = null; abEnabled = true; abLoopCount = 0; window.__vpLoopMinEnd298 = 0; window.__vpLoopMinVal298 = 0; if (window.__vpLoopMinPaint298) window.__vpLoopMinPaint298(); updateAB(); }
   aBtn.addEventListener("click", function () {
     abA = Math.floor(curTime); abLoopCount = 0;

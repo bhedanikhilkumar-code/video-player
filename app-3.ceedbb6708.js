@@ -5485,6 +5485,9 @@
   // ways to say no, and there was nothing to say no to.
   window.__vpLocalLoop8857 = function () { return { a: loopA, b: loopB }; };
   window.__vpSetLocalLoop8857 = function (a, b) { loopA = a; loopB = b; lpLoopCount = 0; loopText(); try { vid.currentTime = a; } catch (e) {} localPlay(); };
+  // Round 14605 (w15): the A-B panel can start a device-file loop now, so it needs the way to stop one - the practice
+  // loop's own reset, not a second engine.
+  window.__vpClearLocalLoop8857 = function () { resetLocalLoop(); };
   $("lpSetA").addEventListener("click",function(){loopUndoClose7568();var la8813=loopLen8813();if(la8813&&la8813<=0)return;loopA=vid.currentTime;loopB=null;lpLoopCount=0;loopText();});
   // Round 8802: B is the end of the passage, so it is placed against the file's length - and while that length
   // is not known the card says so instead of arming a loop it cannot place. The sentence carries the way
