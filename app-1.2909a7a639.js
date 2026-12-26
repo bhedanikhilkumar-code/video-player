@@ -22357,9 +22357,29 @@ var repl124149 = vpAddedSincePEND(snap415);
      file and nothing else - a device holding recent files of its own lost them to the import and was told nothing. The
      merge keeps the rows the device holds and adds the file's rows while there is room under the store's own cap, and
      the ones that did not fit are counted so the result line can name them. */
+    /* Round 14599 (w3-storage): the recent files had no reader of the kind the shelf got in 13999 and the media stores in 14587. The import
+     merge parsed the store inside its own try and answered a damaged value with an empty object, so a store that went bad
+     while the page was open looked like a device that had never opened a file and the import wrote the file's rows over it -
+     the bytes never copied, nothing said. Measured with two recent files on the device, the store damaged in-session and a
+     file carrying one: after the import the store held the file's row alone and vp-corrupt-vp-lphist.v1 did not exist.
+     One reader now, the same shape as the shelf's. */
+  window.__vpLpHistRead14599 = function () {
+    var raw = null;
+    try { raw = localStorage.getItem("vp-lphist.v1"); } catch (e) { return {}; }
+    if (!raw) return {};
+    try { return cleanLpHist505(JSON.parse(raw)); } catch (eP) {
+      try {
+        var copied = false;
+        if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-vp-lphist.v1", raw); copied = true; } catch (eC) {} }
+        if (!window.__vpLpHistDamaged14599) { window.__vpLpHistDamaged14599 = true;
+          if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389("vp-lphist.v1", copied); }
+      } catch (eN) {}
+      return {};
+    }
+  };
   function mergeHist14435(fromFile) {
     var held = {}, out = {}, added = 0, dropped = 0, cap = (typeof window.__vpRecentMax12836 === "number" && window.__vpRecentMax12836 > 0) ? window.__vpRecentMax12836 : 40;
-    try { held = JSON.parse(localStorage.getItem("vp-lphist.v1") || "{}") || {}; } catch (e) { held = {}; }
+    try { held = window.__vpLpHistRead14599(); } catch (e) { held = {}; }
     if (!held || typeof held !== "object" || Array.isArray(held)) held = {};
     Object.keys(held).forEach(function (k) {
       var e = held[k];
