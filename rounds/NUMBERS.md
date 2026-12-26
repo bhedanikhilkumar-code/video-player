@@ -2716,3 +2716,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14585 | downloader | 2026-12-26 | Round 14585 (downloader): the card holds its Retry for the pause its own sentence asks for |
 | 14581 | ? | 2026-12-26 | Round 14581: the copied backup names the store it left out |
 | 14592 | w5 | 2026-12-26 | Round 14592 (w5): Reset sound puts the volume back to normal too |
+| 14596 | w19 | 2026-12-26 | Round 14596 (w19): undo a playlist delete and the card says the playlist is back |

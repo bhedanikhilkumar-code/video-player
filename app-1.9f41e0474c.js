@@ -21642,6 +21642,10 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           if (playlists.length >= PL_MAX) { window.toastFail9064(T("Could not restore it: the playlist list is full at " + PL_MAX + ".")); return; }
           playlists.splice(Math.min(idx, playlists.length), 0, gone); var plOk7430f = savePlaylists(); renderPlaylists();
           if (plOk7430f !== false) toast(T("Playlist restored"));
+          /* Round 14596 (w19): the undo put the playlist back and toasted "Playlist restored", but the
+             card's own line still read "Deleted." - the last thing it said about a playlist that is here
+             again. The undo now says it in the same place the delete did, in the words the toast uses. */
+          if (plOk7430f !== false) plSay(T("Playlist restored"));
           if (plOk7430f !== false && hadRes9450 && window.__vpPlResumeKeep9450) { window.__vpPlResumeKeep9450(gone.name, hadRes9450); renderPlaylists(); }
         });
       });
