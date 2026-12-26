@@ -3018,3 +3018,14 @@ asserts separately.
 `tests/round14751-a-lrc-line-before-the-start-is-kept.browser.cjs` loads the file, reads the sentence, and checks the
 active cue at 0 s and at 4 s. On the base it stops at "all three lines of the file are loaded: Subtitles loaded:
 seam-off.lrc (2 lines)".
+
+## Round 14771 (w9-notes): Auto lyrics names a missing video name
+
+The Auto chip had one sentence for two states. With a video open but its name unknown - the oEmbed answer never came,
+because it failed or was blocked - the guard over the search term said "Load a video first, then tap Auto lyrics." to a
+user who had just loaded a video.
+
+The no-video state keeps that sentence, and the unknown-name state now says the name is the reason and that the search runs by
+itself once the name shows - which it does: the oEmbed answer that brings the name calls it again. The line says what the
+app does, not what the user should do. Measured with a link load
+whose title fetch was blocked, then with the same load after the title was known.
