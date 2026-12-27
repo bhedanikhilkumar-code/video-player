@@ -57113,15 +57113,26 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // Round 7558 (vp-car-video-fits-7558): with the video up, the controls start under it. The video's height
       // depends on the screen, so it is measured here rather than guessed in a fixed padding - capped at half the
       // screen so the controls always keep room of their own.
+      // Round 14926 (worker 8): the preview is capped at 42% of the stage so the controls keep room of their own
+      // (round 7558), but on a short landscape screen that cap leaves too little. Measured with a video up: at 480x240
+      // the content needed 158px and the preview took 101, so the stage scrolled to 259 and the Exit chip sat at 277
+      // on a 240px screen; 568x200 was the same, 214 against 200. It measures the same on the tree before the position
+      // line, so the line did not cause it. The stage now measures what its own controls need and gives the preview
+      // only what is left, dropping it when under 96px is left - on a screen that short the controls are the point,
+      // and every one of them stays on screen.
+      var need14926 = 0;
+      try { var c14926 = ov.querySelector(".car-content432"); need14926 = c14926 ? Math.round(c14926.getBoundingClientRect().height) : 0; } catch (e) {}
+      var room14926 = window.innerHeight - need14926 - 24;
+      var v = localVid();
+      var want14926 = !v && !!iframe && !controls.hidden && room14926 >= 96;
+      showCarVideo432(want14926);
       try {
-        if (ov.classList.contains("car-with-video432") && playerDock) {
+        if (want14926 && ov.classList.contains("car-with-video432") && playerDock) {
           var dr754 = playerDock.getBoundingClientRect();
-          var top754 = Math.min(Math.round(dr754.bottom + 8), Math.round(window.innerHeight * 0.42));
+          var top754 = Math.min(Math.round(dr754.bottom + 8), Math.round(window.innerHeight * 0.42), room14926);
           if (top754 > 0) ov.style.paddingTop = top754 + "px";
         } else if (ov.style.paddingTop) { ov.style.paddingTop = ""; }
       } catch (e) {}
-      var v = localVid();
-      showCarVideo432(!v && !!iframe && !controls.hidden);
       var t = v ? (v.dataset.fileName276 || "") : (infoTitle && infoTitle.textContent) || "";
       // Round 14362 (worker 8): a video opened from the player's own direct-link row plays from #lpVideo without a
       // dataset.fileName276, so the stage's title fell through to the empty-stage sentence and told a driver nothing
