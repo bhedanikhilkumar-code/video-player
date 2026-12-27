@@ -1532,3 +1532,11 @@ Round 15310 fixed sixteen committed guards that required their harness by an abs
 /home/sandbox/work/video-player, four into /tmp/vp, two into /downloads/vp - and said "ten" in its subject, its register
 heading and its file list, because the count came from my grep and not from the guard. The guard found the other six on its
 first run. Corrected in the register, with the families named.
+
+## Round 15121 (lane w27): the handoff link offers its queue
+
+The "Continue on another device" chip copies `?v=ID&from=N&q=<block>` holding the upcoming queue, and its
+own sentence says the link "offers your upcoming queue on the other device". Measured: nothing read `q=`
+(`get("q")` was zero), so the other device opened the video with the queue card still reading "Queue is empty" - the queue was silently dropped. The block is read now, and the queue card shows what the link
+carries ("This link carries 3 videos. Add them to the queue?") with one chip to add them. A link someone
+sent never changes a queue on its own.
