@@ -2972,3 +2972,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14910 | w8-14910-car-position | 2026-12-27 | Round 14910 (worker 8): car mode says where in the video the driver is |
 | 14904 | w15 | 2026-12-27 | Round 14904: Clear map keeps the map when the store refuses the write |
 | 14920 | w13 | 2026-12-27 | Round 14920 (w13): the prep contract is written where a lane reads it |
+| 14919 | w4 | 2026-12-27 | Round 14919 (w4): the page text meets AA in the dark theme too |
