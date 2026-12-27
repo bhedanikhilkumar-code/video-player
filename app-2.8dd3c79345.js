@@ -1290,6 +1290,10 @@ function render() {
       b.setAttribute("aria-disabled", p[1] ? "false" : "true");
       if (p[1]) b.removeAttribute("title"); else b.setAttribute("title", why);
     });
+    /* Round 15013 (downloader): the same sentence on the screen. A title is not shown on a phone, and this card is made for
+       one - so the reason the two video buttons are off was written somewhere the person could not read it. */
+    var hint151 = $("dlNoPicHint151");
+    if (hint151) hint151.textContent = a686.video ? "" : why;
   }
   function vformatPaint() {
     var c = $("dlVformatChips13964"), row = $("dlVformatRow13964");

@@ -1439,3 +1439,17 @@ picture to save.", with its Hindi and Gujarati rows, in the same {n} shape the Y
 Guard: `tests/round14977-a-batch-skips-a-link-with-no-picture.test.cjs`, node only, no browser - it holds the batch asking the card's own
 question, the count and the skip, and the sentence with its {n} row, and it pins the deciding function's two answers (a song is not a
 picture, a clip is).
+
+## Round 15013 (downloader lane): the reason the video buttons are off is on the screen, not only in a title
+
+Round 14913 turned "Download video" and "Video, no sound" off for a link whose formats are all sound, and put the reason in the button's
+title and aria-disabled state. A title is never shown on a phone, and this card is made for one - so a person met two greyed buttons and
+no sentence anywhere on the card explaining them. Measured on this card (browser, stubbed API, 2026-12-27): with a SoundCloud track read,
+the only text about the missing picture was inside the buttons' own attributes.
+
+The card carries a visible line under the queue row now, and the same paint that disables the buttons writes the reason into it - "This
+link carries sound only - there is no picture to save." - and clears it again when the link does carry a picture, so a clip is told
+nothing about a missing one.
+
+Guard: `tests/round15013-the-reason-is-on-the-screen.test.cjs`, node only, no browser - it holds the line in the page, the paint writing
+the sentence into it and clearing it for a link with a picture, and the deciding function's two answers.
