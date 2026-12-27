@@ -344,16 +344,21 @@ self.addEventListener("message", function(e) {
   function answer(x) { try { port.postMessage(x); } catch(ignore) {} }
   async function status() {
     var cache = await caches.open(CACHE), files = [];
+    var namedMissing = [];
     for (var path of SHELL) {
       var r = await cache.match(path);
       files.push({path:path, saved:!!(r && r.ok)});
+      /* Round NEXT (w19): only the page's scripts were named when missing, so a copy short of an icon or the manifest
+         read as a bare count and the readiness line could not say which file broke. Everything but the page itself is
+         named now. */
+      if (!(r && r.ok) && path !== "/") namedMissing.push(path);
     }
     // Round 12970 (worker 14): the page names the script it runs, and the loop below only counts app scripts the cache still
     // holds - so a bundle the browser evicted was not listed at all, the total shrank with it, and the check answered "Offline copy
     // ready" for a page that could not start. Measured: with app-1 dropped from the cache the chip said 10/10 ready and the app then
     // failed to boot with the site unreachable. The named script is checked by name here, so a missing one makes the answer
     // incomplete, and its name is not counted a second time by the cache walk below.
-    var namedShellScripts = [], namedMissing = [];
+    var namedShellScripts = [];
     var homeDoc = await cache.match("/");
     /* Round 14841 (w19): with the saved page itself gone, this list stayed empty and the answer counted only the six fixed
        shell paths - measured with the shell cache emptied, the row said "Offline copy incomplete: 0 of 6 app files saved"
