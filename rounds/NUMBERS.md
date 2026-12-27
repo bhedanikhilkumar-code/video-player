@@ -3123,3 +3123,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15131 | queue | 2026-12-28 | Round 15131: the Off away-lock says a fresh open still asks |
 | 15148 | w25 | 2026-12-28 | Round 15148: the tour hands focus to the app |
 | 15165 | w13 | 2026-12-28 | Round 15165 (w13): the requeue keeps the refusal it always ended with |
+| 15156 | w3/round-15156 | 2026-12-28 | Round 15156: the lane note for the clears the app undoes by itself |
