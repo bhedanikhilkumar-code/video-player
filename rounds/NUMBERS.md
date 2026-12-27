@@ -3221,3 +3221,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15346 | w3-storage | 2026-12-28 | Round 15346: the lane note records what landing a round from this lane takes |
 | 15344 | w17 | 2026-12-28 | Round 15344 (lane w17): the saved row's star does what its label says |
 | 15350 | downloader | 2026-12-28 | Round 15350 (downloader): round431 asks for the display name too |
+| 15348 | w19 | 2026-12-28 | Round 15348 (w19): the eleven refusals a bundle round answers, written into the lane notes |
