@@ -1077,6 +1077,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "favourites": ["पसंदीदा", "મનપસંદ"],
    " and ": [" और ", " અને "],
    "playlist": ["प्लेलिस्ट", "પ્લેલિસ્ટ"],
+   "Settings restored: ": ["सेटिंग वापस आईं: ", "સેટિંગ પાછી આવી: "],
+   "Theme": ["थीम", "થીમ"],
+   "Captions": ["कैप्शन", "કૅપ્શન"],
    "Settings restored. Reloading to apply\u2026": ["सेटिंग वापस आ गईं. लागू करने के लिए रीलोड हो रहा है\u2026", "સેટિંગ પાછી આવી. લાગુ કરવા રીલોડ થાય છે\u2026"],
    "That file could not be read. Use an .m3u playlist or a playlist file made by this app.": ["वह फ़ाइल नहीं पढ़ी जा सकी. इस ऐप की बनाई प्लेलिस्ट फ़ाइल या .m3u फ़ाइल इस्तेमाल करें.", "એ ફાઇલ વાંચી શકાઈ નહીં. આ ઍપની બનાવેલી પ્લેલિસ્ટ ફાઇલ અથવા .m3u ફાઇલ વાપરો."],
    "That file could not be read. Use a backup file made by this app.": ["वह फ़ाइल नहीं पढ़ी जा सकी. इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "તે ફાઇલ વાંચી ન શકાઈ. આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
@@ -24216,7 +24219,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         var settingsBad10114 = false;
         try {
         if (s) {
-          if (s.prefs && typeof s.prefs === "object") { Object.keys(s.prefs).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(prefs, k) && typeof s.prefs[k] === typeof prefs[k]) prefs[k] = s.prefs[k]; });
+          if (s.prefs && typeof s.prefs === "object") { /* Round 15090 (w6): the settings a restore applies were named nowhere in the line it leaves behind, so a person reading the result could not tell their theme, captions and speed came back. Snapshot the ones a reader knows by name, so the line can name the ones this file really changed. */ var setBefore15090 = { theme: prefs.theme, cc: prefs.cc, speed: prefs.speed, volume: prefs.volume }; Object.keys(s.prefs).forEach(function (k) { if (Object.prototype.hasOwnProperty.call(prefs, k) && typeof s.prefs[k] === typeof prefs[k]) prefs[k] = s.prefs[k]; });
             // Round 214 fix: imported settings were saved after only a type check, so a hand-edited or
             // corrupt backup stuck the app with values its own controls cannot represent - verified
             // locally: a backup carrying volume 500 showed "500%" beside the slider, speed 99 left no
@@ -24525,6 +24528,17 @@ var repl124149 = vpAddedSincePEND(snap415);
           }
         }
         } catch (eSet10114) { settingsBad10114 = true; }
+        /* Round 15090 (w6): compare after the range checks, so the line names a setting that really landed, not one the
+           file asked for and the checks put back. */
+        var setLine15090 = "";
+        try {
+          if (setBefore15090 && !settingsBad10114) {
+            var setLbl15090 = [["theme", "Theme"], ["cc", "Captions"], ["speed", "Speed"], ["volume", "Volume"]];
+            var setChg15090 = [];
+            setLbl15090.forEach(function (p) { if (setBefore15090[p[0]] !== prefs[p[0]]) setChg15090.push(T(p[1])); });
+            if (setChg15090.length) setLine15090 = T("Settings restored: ") + setChg15090.length + " (" + setChg15090.join(", ") + ").";
+          }
+        } catch (eSet15090) { setLine15090 = ""; }
         /* Round 10113 (found by w11): this exit returned before the shared cap block, and it read only the queue and
            recently-removed counters - so a file whose rows were all refused for a full list said "Nothing new to import
            - use a backup file made by this app.": false twice, since the file is one of this app's own backups and it
@@ -24798,6 +24812,9 @@ var repl124149 = vpAddedSincePEND(snap415);
            vp-lastrestore.v1 as {"at":..,"text":"","line":""}, so the card came back blank after the reload and a person
            could not read what had been restored. The line is now written for every restore that changed anything, it is
            the composed sentence, and it names the file it came from - so the one show names the file restored last. */
+        /* Round 15090 (w6): the sentence goes into the ledger and the visible line before it is read below, so the record a
+           person can open later carries it too - the transient "reloading" note is wiped by the reload 1.2 s later. */
+        if (setLine15090) { ledger7650.push(setLine15090); if (libBackupMsg) libBackupMsg.textContent += " " + setLine15090; }
         var line7548 = (libBackupMsg && typeof libBackupMsg.textContent === "string") ? libBackupMsg.textContent : "";
         if (!line7548 && baseLine10112) line7548 = baseLine10112;
         if (line7548 && f && f.name) line7548 = line7548 + " (" + f.name + ")";
