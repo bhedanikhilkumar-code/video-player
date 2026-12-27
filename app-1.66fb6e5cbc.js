@@ -14203,12 +14203,12 @@ var repl124144 = vpAddedSincePEND(snap415);
       else if (k === "]") { window.__vpSeekLocalTo8842(lpv319.currentTime + 30); }
       else if (k === "PageUp") { window.__vpSeekLocalTo8842(lpv319.currentTime - 60); }
       else if (k === "PageDown") { window.__vpSeekLocalTo8842(lpv319.currentTime + 60); }
-      else if (k === "ArrowUp") { lpv319.muted = false; lpv319.volume = Math.min(1, Math.round((lpv319.volume + volStep297() / 100) * 100) / 100); }
-      else if (k === "ArrowDown") { lpv319.muted = false; lpv319.volume = Math.max(0, Math.round((lpv319.volume - volStep297() / 100) * 100) / 100); }
-      else if (k === "m" || k === "M") lpv319.muted = !lpv319.muted;
+      else if (k === "ArrowUp") { lpv319.muted = false; lpv319.volume = Math.min(1, Math.round((lpv319.volume + volStep297() / 100) * 100) / 100); vpMuteChipW30(lpv319); }
+      else if (k === "ArrowDown") { lpv319.muted = false; lpv319.volume = Math.max(0, Math.round((lpv319.volume - volStep297() / 100) * 100) / 100); vpMuteChipW30(lpv319); }
+      else if (k === "m" || k === "M") { lpv319.muted = !lpv319.muted; vpMuteChipW30(lpv319); }
       // Round 43: plus, equals and minus nudge the volume like the arrow keys, for keyboards without arrows.
-      else if (k === "+" || k === "=") { lpv319.muted = false; lpv319.volume = Math.min(1, Math.round((lpv319.volume + volStep297() / 100) * 100) / 100); }
-      else if (k === "-" || k === "_") { lpv319.muted = false; lpv319.volume = Math.max(0, Math.round((lpv319.volume - volStep297() / 100) * 100) / 100); }
+      else if (k === "+" || k === "=") { lpv319.muted = false; lpv319.volume = Math.min(1, Math.round((lpv319.volume + volStep297() / 100) * 100) / 100); vpMuteChipW30(lpv319); }
+      else if (k === "-" || k === "_") { lpv319.muted = false; lpv319.volume = Math.max(0, Math.round((lpv319.volume - volStep297() / 100) * 100) / 100); vpMuteChipW30(lpv319); }
       else if (/^[0-9]$/.test(k)) { if (lpLen8849) window.__vpSeekLocalTo8842(lpLen8849 * Number(k) / 10); else toast(T("Load a video and wait for its length first."), 1600); }
       else if (k === "Home") { window.__vpSeekLocalTo8842(0); }
       else if (k === "End") { if (lpLen8849) window.__vpSeekLocalTo8842(Math.max(0, lpLen8849 - 1)); else toast(T("Load a video and wait for its length first."), 1600); }
@@ -62155,6 +62155,18 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "One key press, swipe or scroll moves the volume by this much.": ["\u090f\u0915 \u0915\u0940\u092c\u094b\u0930\u094d\u0921 \u0926\u092c\u093e\u0935, \u0938\u094d\u0935\u093e\u0907\u092a \u092f\u093e \u0938\u094d\u0915\u094d\u0930\u0949\u0932 \u0935\u0949\u0932\u094d\u092f\u0942\u092e \u0907\u0924\u0928\u093e \u092c\u0926\u0932\u0924\u093e \u0939\u0948.", "\u0a8f\u0a95 \u0a95\u0ac0 \u0aa6\u0aac\u0abe\u0ab5, \u0ab8\u0acd\u0ab5\u0abe\u0a87\u0aaa \u0a95\u0ac7 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0acb\u0ab2 \u0ab5\u0ac9\u0ab2\u0acd\u0aaf\u0ac1\u0aae \u0a86\u0a9f\u0ab2\u0ac1\u0a82 \u0aac\u0aa6\u0ab2\u0abe\u0aaf."]
   });
   function volStep297() { return prefs.volStep297 || 5; }
+  /* Round w30 (mute chip): the local player's keyboard shortcuts changed the file's muted flag behind the mute chip -
+     pressing "m" muted the sound while the chip still read "Mute" and aria-pressed="false", and the volume keys unmuted
+     it while a chip that said "Unmute" stayed saying it. The chip is painted from the element here, the same way its own
+     click handler paints it for a local file. */
+  function vpMuteChipW30(v) {
+    try {
+      var b = $("muteBtn"); if (!b || !v) return;
+      b.textContent = v.muted ? T("\ud83d\udd07 Unmute") : T("\ud83d\udd0a Mute");
+      b.setAttribute("aria-pressed", String(!!v.muted));
+      if (window.__ccMuteOn) window.__ccMuteOn(!!v.muted);
+    } catch (e) {}
+  }
   (function () {
     var lab = $("volStepLab297"), chips = $("volStepChips297"), hint = $("volStepHint297"); if (!lab || !chips) return;
     function paint297v() {
