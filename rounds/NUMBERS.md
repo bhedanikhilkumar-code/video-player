@@ -3018,3 +3018,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14986 | w29 | 2026-12-27 | Round 14986 (w29): the lock-budget guard claims its lock through its own stub |
 | 14984 | w13 | 2026-12-27 | Round 14984 (w13): the rebuilt module declares package.json by its base hash |
 | 14990 | w22 | 2026-12-27 | Round 14990 (w22): every declared exception line is checked, not only the ones in the window |
+| 14980 | queue | 2026-12-27 | Round 14980: the glance line names a video by its title, never by its id |
