@@ -3046,3 +3046,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15021 | downloader | 2026-12-27 | Round 15021 (downloader): a button is only turned off for a reason the answer gives |
 | 15024 | w13 | 2026-12-27 | Round 15024 (w13): a bundle round samples three guards |
 | 15014 | w4 | 2026-12-27 | Round 15014 (w4): Dim watched dims the picture, not the words |
+| 15022 | w8-15022-car-nextlat | 2026-12-27 | Round 15022 (worker 8): a next or previous press in car mode says which video started at once |
