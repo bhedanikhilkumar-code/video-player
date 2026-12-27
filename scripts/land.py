@@ -5670,6 +5670,17 @@ def run_guard(path, root, seconds, env=None):
         out, err = proc.communicate(timeout=seconds)
         # Round 13694 (w4): kept for the verdict, not for the caller - run_guard's return shape is unchanged on purpose.
         _LAST_GUARD_OUT = (out or '') + (err or '')
+        # Round w13, from main and a box with 1,540 zombie chrome: a guard that ended cleanly can still have left a browser
+        # behind - its own close runs at best-effort, and a killed child never runs one at all. The group is ended here, on
+        # every path, so nothing a guard started outlives it.
+        # The guard is gone by now, so its children are reparented and descendants() no longer finds them - but the process
+        # group it started in still holds them, and its id is the guard's own pid (start_new_session). Killing the group by
+        # that id reaches a browser the guard left behind; os.getpgid(pid) on a dead pid raises, which is why this is killpg
+        # on the id itself.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError):
+            pass
         sweep_guard_fixtures(proc.pid)
         return proc.returncode, round(time.time() - started, 1)
     except subprocess.TimeoutExpired:
@@ -6126,8 +6137,27 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
         def _run():
             if runner is not None:
                 return runner(os.path.join(tmp, rel))
-            return subprocess.run(['node', rel], cwd=tmp, capture_output=True, text=True, env=env,
-                                  timeout=min(budget or GUARD_COST, left) if left else (budget or GUARD_COST))
+            # Round w13, from main and the same box: this runner had no session of its own, so a timeout killed only the
+            # node process and left the browser it started running. It runs in its own group now, and the group is ended
+            # when the guard is over however it ended.
+            _budget = min(budget or GUARD_COST, left) if left else (budget or GUARD_COST)
+            _p = subprocess.Popen(['node', rel], cwd=tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                  env=env, start_new_session=True)
+            try:
+                _o, _e = _p.communicate(timeout=_budget)
+            except subprocess.TimeoutExpired:
+                kill_tree(_p.pid, descendants(_p.pid))
+                try:
+                    _p.communicate(timeout=5)
+                except subprocess.TimeoutExpired:
+                    pass
+                raise
+            finally:
+                try:
+                    os.killpg(_p.pid, signal.SIGKILL)
+                except (ProcessLookupError, PermissionError, OSError):
+                    pass
+            return subprocess.CompletedProcess(_p.args, _p.returncode, _o, _e)
         try:
             # Round w13, from main and w8's 14995: two runs, both taken. The pass used to run a guard once, retry only when it
             # failed, and keep the retry's answer - so a guard that is red at the base and green on one lucky retry came back
