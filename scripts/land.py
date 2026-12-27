@@ -6069,6 +6069,25 @@ class BaseTreeUnavailable(Exception):
     """
 
 
+def test_failure_is_environment(said):
+    """Why a test's failure is the box rather than the round, or '' when it is the round.
+
+    Round w13, from main and w24's find: a browser guard that cannot load the page in time fails with a goto timeout, and the
+    landing called that "a real conflict between the round and what landed". It is not: the same guard passes alone minutes
+    later. Only the failures that are the environment are named here, so every other red keeps the meaning it had.
+    """
+    text = str(said or '')
+    signs = (
+        (r'page\.goto: Timeout|Navigation timeout|Timeout \d+ms exceeded', 'the page did not load in time'),
+        (r'net::ERR_|ERR_CONNECTION|ERR_NAME_NOT_RESOLVED', 'the browser could not reach the page'),
+        (r'Failed to launch|browserType\.launch|Target (page, context or browser )?closed', 'the browser did not start or was closed'),
+    )
+    for pattern, why in signs:
+        if re.search(pattern, text, re.I):
+            return why
+    return ''
+
+
 def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None, wall=None, first=()):
     """The guards in `rels` that fail on the base too, measured in a worktree at that base. None when it cannot be measured.
 
@@ -12601,9 +12620,17 @@ def main():
         for _t in (args.test or []):
             _ran = subprocess.run(['node', _t], cwd=root, capture_output=True, text=True, env=dict(os.environ))
             if _ran.returncode != 0:
+                _said = ((_ran.stdout or '') + (_ran.stderr or '')).strip()[-400:] or 'no output'
+                _why = test_failure_is_environment(_said)
+                if _why:
+                    # Round w13, from main and w24's find: a page that would not load is the box, not the round. A lane that
+                    # reads "a real conflict between the round and what landed" believes it and rewrites its kit - one did
+                    # today and lost an attempt on it.
+                    stop(2, 'the round re-applied cleanly, but %s could not run on the new tree: %s. That is this box, not a '
+                            'conflict with what landed - re-run %s alone before treating it as one. Nothing was committed.'
+                         % (_t, _why, _t))
                 stop(2, 'the base moved in files this round does not touch and the round re-applied, but %s failed on the new '
-                        'tree - so this is a real conflict between the round and what landed: %s'
-                     % (_t, ((_ran.stdout or '') + (_ran.stderr or '')).strip()[-400:] or 'no output'))
+                        'tree - so this is a real conflict between the round and what landed: %s' % (_t, _said))
             print('land: %s passed again on the tree this landing will commit' % _t)
         args.base = _stale[0]
         reapplied_for_gate = bool(args.from_gate)
