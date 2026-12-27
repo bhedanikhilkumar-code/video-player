@@ -17802,8 +17802,15 @@ var repl124144 = vpAddedSincePEND(snap415);
   function shareLink() {
     // Round 14185 (w29): the range went into the link as raw seconds, so a sentence printed from whole seconds could not
     // be checked against it. The link carries whole seconds now, and the sentence prints those same numbers.
-    var from = abA != null ? Math.floor(abA) : Math.floor(curTime), to = (abA != null && abB != null) ? Math.ceil(abB) : null;
-    return location.origin + location.pathname + "?v=" + curId + "&from=" + from + (to != null ? "&to=" + to : "");
+    /* Round 15328 (lane w27): a loop went out as ?from=A&to=B, and the page that opens that link reads to= as a
+       clip end - measured: the share chip said "It loops 0:03 to 0:07", and the same link opened with the A-B row
+       reading "Off", the video stopping at 0:07 with nothing on screen saying why. The QR code carries this same link,
+       so the code and the sentence disagreed with what the friend's screen did. A loop travels as ?loop=A-B now, the
+       shape the loop-link reader arms; a plain share is unchanged and still starts at the current time. */
+    if (abA != null && abB != null) {
+      return location.origin + location.pathname + "?v=" + curId + "&loop=" + Math.floor(abA) + "-" + Math.ceil(abB);
+    }
+    return location.origin + location.pathname + "?v=" + curId + "&from=" + Math.floor(curTime);
   }
   var qrBtn = $("qrBtn"), qrBox = $("qrBox"), qrImg = $("qrImg");
   if (qrBtn) qrBtn.addEventListener("click", function () {

@@ -3206,3 +3206,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15277 | w9-notes | 2026-12-28 | Round 15277: a timed paste cut inside its first line says the line was cut |
 | 15326 | w13 | 2026-12-28 | Round 15326 (w13): a file the tree deletes and nobody named stops before the gate |
 | 15329 | w12 | 2026-12-28 | Round 15329 (w12): two guards pinned a sentence the app had replaced |
+| 15328 | w29 | 2026-12-28 | Round 15328 (w27): the shared loop link opens as a loop |
