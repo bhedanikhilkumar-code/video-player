@@ -56959,6 +56959,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // Round 3536 (worker 4): the now-playing line stayed 15px while the title and the hint
       // around it grew - it is the one line a driver glances at.
       + "html.big-text #vpCar287 #carNow287{font-size:1.0625rem}"
+      + "html.big-text #vpCar287 .car-pos{font-size:1.25rem}"
       + "html.big-text #vpCar287 .car-exit{font-size:1.1875rem}"
       + "@media (max-height:400px){html.big-text #vpCar287 .car-title{font-size:1.125rem}"
       + "html.big-text #vpCar287 .car-exit{font-size:1.0625rem}}"
@@ -56978,6 +56979,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       + "#vpCar287 .car-vol{height:44px}"
       + "#vpCar287 .car-exit{margin-top:2px;padding:10px 22px;font-size:0.9375rem}"
       + "#vpCar287 .car-hint{display:none}"
+      + "#vpCar287 .car-pos{font-size:0.9375rem}"
       // Round 3515 (worker 4): a phone held in landscape with the browser chrome up leaves this stage about
       // 240-280px tall, and the content needed more than that - at 480x240 the stage scrolled 44px and the exit
       // chip sat at 219-275, below the fold. The one screen that must never need scrolling needed it to leave.
@@ -57014,6 +57016,13 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       + "#vpCar287.car-with-video432 .car-exit{margin-top:0;padding:8px 20px;font-size:0.9375rem}"
       + "#vpCar287 .car-content432.car-content432{flex:0 0 auto;gap:12px}}"
       + "#vpCar287 .car-hint{opacity:.75;font-size:0.875rem;margin:0}"
+      // Round 14910 (worker 8): the new position line is one glance wide, so it is sized and spaced like a readout
+      // rather than like the hint paragraph under it, and its digits keep one width so the numbers do not jitter.
+      + "#vpCar287 .car-pos{margin:0;font-size:1.0625rem;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:.02em;opacity:.9}"
+      // Round 14910 (worker 8): the position sits beside the exit chip rather than in a row of its own, so the line
+      // costs the stage no height at all - round 3515's short landscape stage has 5px of room to spare at 480x240 and a
+      // separate row overflowed it (measured: the exit chip ran to 245 on a 240px screen).
+      + "#vpCar287 .car-foot{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}"
       + "#vpCar287{touch-action:none}"
       + "@media (prefers-reduced-motion:reduce){#vpCar287 .car-btn:active{transform:none}}";
     // Round 7569 (vp-car-video-compact-7569): with the video up on a 320x568 phone the transport row wrapped to
@@ -57120,6 +57129,18 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       ov.querySelector(".car-next").disabled = !next431 || next431.disabled;
       ov.querySelector(".car-prev").setAttribute("aria-label", T(v ? "Previous file" : "Previous video in queue"));
       ov.querySelector(".car-next").setAttribute("aria-label", T(v ? "Next file" : "Next video in queue"));
+      // Round 14910 (worker 8): the stage said what was playing and nothing about where in it - the only range on
+      // the stage was the volume slider and the only time controls were the +-10 buttons, so a driver on a mount could
+      // not tell 20 seconds in from 20 minutes in (measured at 320x568 over a playing 30 s file: stage text
+      // "fix8737 -10 Pause +10 ...", one input[type=range], no clock anywhere). The line mirrors the player's own time
+      // label, which is the one sentence the app already keeps current for a device file and for a YouTube video alike.
+      var pos287 = ov.querySelector("#carPos287"), tl287 = $("timeLabel");
+      if (pos287) {
+        var pt287 = tl287 && tl287.textContent ? tl287.textContent.replace(/\s+/g, " ").trim() : "";
+        var empty287 = !pt287 || /^0:00 ?\/ ?0:00$/.test(pt287);
+        if (pos287.textContent !== pt287) pos287.textContent = pt287;
+        pos287.hidden = empty287;
+      }
       var vol = ov.querySelector(".car-vol"), mv = $("vol");
       // Round 14607 (worker 8): a muted file read 0 on the stage's slider, so the slider named a level the file was
       // never at and the first swipe up started from it. A muted file keeps its own level (the app's own mute chip
@@ -57157,7 +57178,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         + '<button type="button" class="car-btn car-next" aria-label="' + T("Next video in queue") + '">⏭</button></div>'
         + '<input type="range" class="car-vol" min="0" max="100" step="1" aria-label="' + T("Volume") + '">'
         + '<p class="car-hint">' + T("Big controls for the road. Escape or the button below closes.") + '</p>'
-        + '<button type="button" class="car-btn car-exit">' + T("Exit car mode") + '</button>'
+        + '<div class="car-foot"><p class="car-pos" id="carPos287" hidden></p>'
+        + '<button type="button" class="car-btn car-exit">' + T("Exit car mode") + '</button></div>'
         + '<p class="sr-only" id="carNow287" role="status" aria-live="polite"></p></div>';
       document.body.appendChild(ov);
       ov.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
@@ -57204,8 +57226,26 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       }
       ov.querySelector(".car-prev").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } var b = $(localVid() ? "lpPrev" : "prevQueueBtn"); if (b && !b.disabled) b.click(); });
       ov.querySelector(".car-next").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } var b = $(localVid() ? "lpNext" : "nextBtn"); if (b && !b.disabled) b.click(); });
-      ov.querySelector(".car-back").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekBy(-(prefs.seekStep || 10)); });
-      ov.querySelector(".car-fwd").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekBy(prefs.seekStep || 10); });
+      // Round 14910 (worker 8): the +-10 buttons moved the file and said nothing - the live region kept whatever it
+      // last held, so a driver who pressed forward with the screen out of reach had no way to know where the file
+      // landed. They now say the same sentence the stage's position line shows, and they wait for that line to settle
+      // before saying it: the line repaints on the stage's own 700 ms tick, so a fixed wait read the old position and
+      // announced it as the new one (measured: a press from 0:03 to 0:13 announced "0:03 / 0:35").
+      function seekCar14910(d) {
+        var el = ov && ov.querySelector("#carPos287");
+        var was = el ? el.textContent : "";
+        seekBy(d);
+        var tries = 0;
+        (function settled() {
+          if (!ov) return;
+          var now = el && el.textContent ? el.textContent : "";
+          if (now && now !== was) { say553(now, 1600); return; }
+          if (++tries > 20) { if (now) say553(now, 1600); return; }
+          setTimeout(settled, 100);
+        })();
+      }
+      ov.querySelector(".car-back").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekCar14910(-(prefs.seekStep || 10)); });
+      ov.querySelector(".car-fwd").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekCar14910(prefs.seekStep || 10); });
       ov.querySelector(".car-play").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } playPause(); });
       ov.querySelector(".car-exit").addEventListener("click", close);
       // Round 7553 (vp-car-swipe-7553): a car screen is glanced at, not aimed at. Swiping the overlay's own
