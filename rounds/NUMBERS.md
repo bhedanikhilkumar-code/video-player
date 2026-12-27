@@ -2994,3 +2994,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14949 | w4 | 2026-12-27 | Round 14949 (w4): every field's boundary clears 3:1, through one token |
 | 14956 | w8-14956-browser-broker | 2026-12-27 | Round 14956 (worker 8): one browser serves a run's guards, and every test still gets a fresh context |
 | 14957 | w29 | 2026-12-27 | Round 14957 (w29): the two order guards read the calls land.py makes now |
+| 14964 | w12 | 2026-12-27 | Round 14964 (w12): a first paint gets its own budget |
+| 14915 | queue | 2026-12-27 | Round 14915: Notes at a glance counts the timestamped notes too |
