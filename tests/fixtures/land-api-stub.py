@@ -119,12 +119,19 @@ def api(method, path, body=None, tok=None):
     if '/git/ref/' in path and method == 'GET':
         if path.endswith('/heads/main'):
             return {'object': {'sha': main_sha()}}
-        # a lock ref nobody holds: the landing has to be able to take it
+        # Round w13: the lock, held when the guard says so - otherwise nobody holds it and the landing takes it.
+        if path.endswith('/git/ref/locks/land') and (os.environ.get('VP_LAND_API_STUB_LOCK') or ''):
+            return {'object': {'sha': 'e' * 40}, 'ref': 'refs/locks/land'}
         import urllib.error
         raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
     if path.endswith('/git/refs') and method == 'POST':
         # a claim that already exists answers the way GitHub does, so the caller takes the "already held" branch
         ref = (body or {}).get('ref') or ''
+        if ref == 'refs/locks/land' and (os.environ.get('VP_LAND_API_STUB_LOCK') or ''):
+            # Round w13: the lock is held, and GitHub answers a create on an existing ref with 422 - the landing then waits
+            # and, with no budget left, gives up. Without this the stand-in said the lock was held and then let it be taken.
+            import urllib.error
+            raise urllib.error.HTTPError(path, 422, 'Reference already exists', {}, None)
         if ref.startswith('refs/claims/') and ref.rsplit('/', 1)[-1] in (STATE.get('claims') or {}):
             import urllib.error
             raise urllib.error.HTTPError(path, 422, 'Reference already exists', {}, None)
@@ -163,6 +170,15 @@ def api(method, path, body=None, tok=None):
         return {'sha': STATE['merge'], 'parents': [{'sha': STATE['main']}, {'sha': STATE['commit']}],
                 'commit': {'tree': {'sha': 'f' * 40}, 'message': 'merge',
                            'verification': {'verified': True, 'reason': 'valid'}}}
+    if '/commits/' in path and method == 'GET' and path.rsplit('/', 1)[-1] == 'e' * 40 and (os.environ.get('VP_LAND_API_STUB_LOCK') or ''):
+        # the landing lock, held by a lane the guard names - the case a landing gives up on
+        # the landing reads the lock's age from the commit's committer date, so the answer has to carry one - a lock
+        # with no date read as a crash, not as a lock
+        _held = __import__('datetime').datetime.now(__import__('datetime').timezone.utc)
+        return {'sha': 'e' * 40, 'message': 'landing lock taken by %s' % os.environ['VP_LAND_API_STUB_LOCK'],
+                'committer': {'date': _held.strftime('%Y-%m-%dT%H:%M:%SZ')},
+                'commit': {'tree': {'sha': 'b' * 40}, 'message': 'landing lock taken by %s'
+                           % os.environ['VP_LAND_API_STUB_LOCK']}}
     if '/commits/' in path and method == 'GET':
         sha = path.rsplit('/', 1)[-1]
         tree = 'b' * 40 if sha == STATE['main'] else 'f' * 40   # the round's commit must not have the base's tree

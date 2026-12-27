@@ -3875,6 +3875,40 @@ def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
     return (now - held).total_seconds() > max_age
 
 
+def requeue_after_lock(wait=None):
+    """Start this landing again as a new process when the lock is the only thing that stopped it.
+
+    Round w13, from main and a night of lock aborts: the lock is held for about thirty seconds by whoever is landing, and a lane
+    that reaches it at the wrong moment waited, then aborted, and then had to run the whole cycle again - prep, tests, gate,
+    wait. The round was never wrong; only the moment was. So the landing starts itself again with a fresh budget.
+
+    One child, never a chain: the child carries VP_REQUEUED, and a child that gives up on the lock too stops the way this used
+    to. VP_REQUEUE_DRY names a file and the command is written there instead of started, which is how the guard reads it.
+    """
+    if os.environ.get('VP_REQUEUED') or os.environ.get('VP_NO_REQUEUE'):
+        return False
+    argv = [sys.executable, os.path.abspath(__file__)] + list(sys.argv[1:])
+    dry = os.environ.get('VP_REQUEUE_DRY')
+    if dry:
+        try:
+            with open(dry, 'w', encoding='utf-8') as fh:
+                fh.write(' '.join(argv) + '\n')
+        except OSError:
+            return False
+        print('land: the landing lock was the only thing in the way, so this round is requeued as a new process (dry run: '
+              'the command is written to %s)' % dry, flush=True)
+        return True
+    try:
+        child = subprocess.Popen(argv, cwd=os.environ.get('VP_REPO_DIR') or os.getcwd(),
+                                 env=dict(os.environ, VP_REQUEUED='1'), stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    except Exception:
+        return False
+    print('land: the landing lock was the only thing in the way, so this round is requeued as a new process (pid %d) with a '
+          'fresh budget instead of giving the lane a whole cycle to run again by hand' % child.pid, flush=True)
+    return True
+
+
 def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE, retook=False):
     """What a lane that gave up on the lock is told.
 
@@ -4728,6 +4762,9 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                 print('land: the retry could not take the landing lock within %d s, so this round goes back to the queue '
                       'instead of holding a lane: nothing was committed for this attempt, and the next attempt starts from '
                       'the live tip' % wait, flush=True)
+            if requeue_after_lock():
+                stop(0, 'the landing lock was held for the whole wait, so this call ends here and the requeued landing '
+                        'carries on with a fresh budget. Nothing was committed by this call.')
             stop(5, lock_sentence(holder, _lock_age(stamp[0]),
                                   waited=time.monotonic() - (wait_started or time.monotonic()),
                                   retook=holder_retook))
@@ -4904,6 +4941,9 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                           'than re-rolling this round'
                           % (LOCK_REF, age, holder or 'a lane that did not name itself', wait_deadline - now))
             if now >= wait_deadline:
+                if requeue_after_lock():
+                    stop(0, 'the landing lock was held for the whole wait, so this call ends here and the requeued landing '
+                            'carries on with a fresh budget. Nothing was committed by this call.')
                 stop(5, lock_sentence(holder, age, waited=now - wait_started if wait_started is not None else 0,
                                       retook=holder_retook))
             if wait_started is None:
