@@ -8097,6 +8097,42 @@ def wholefile_removals_unaccounted(root, base, patch_paths):
     return out
 
 
+def package_json_wholefile_in_module(patch_paths):
+    """The patch modules that carry package.json as a WHOLEFILE copy: [(module, declaration name)].
+
+    Round 153xx (w13), from main and w10/w11/w24. A module is read here the way the gate reads it - the declarations are
+    assignments of a constant string, and the first token of a WHOLEFILE value is the path.
+    """
+    import ast
+    out = []
+    for p in patch_paths or ():
+        try:
+            tree = ast.parse(open(p, encoding='utf-8').read())
+        except Exception:
+            continue
+        for node in tree.body:
+            if not isinstance(node, ast.Assign) or not isinstance(node.value, ast.Constant):
+                continue
+            for target in node.targets:
+                if not isinstance(target, ast.Name) or not target.id.startswith('WHOLEFILE_'):
+                    continue
+                parts = str(node.value.value or '').split()
+                if parts and parts[0] == 'package.json':
+                    out.append((str(p), target.id))
+    return out
+
+
+def package_json_wholefile_sentence(found, patch_paths):
+    """What a lane is told when its module carries package.json as a whole file."""
+    module, name = found
+    return ('the patch module %s declares package.json as a whole file (%s = "package.json ..."). package.json is the file '
+            'this landing writes the version into, inside the lock, after the prep - so a whole-file copy is built before that '
+            'write and puts the old version back on the re-apply pass, and the gate then refuses with a dropped-line sentence '
+            'that names no cure. Declare package.json as a BASEFILE pair instead (mkpatch --declarations-only package.json): '
+            'the base hash and no copy, and the landing writes the version itself. Nothing was committed.'
+            % (module, name))
+
+
 def declarations_only_stale(root, base, patch_paths):
     """The paths a module declares DECLARATIONS_ONLY whose pair's base sha is not what the base holds now.
 
@@ -8642,6 +8678,12 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     _stale = declarations_only_stale(root, base, patches)
     if _stale:
         stop(4, declarations_only_stale_sentence(_stale[0][0], _stale[0][1], _stale[0][2], patches))
+    # Round 153xx (w13), from main and w10/w11/w24: package.json is where this landing writes the version, so a module that
+    # carries it as a whole file is a copy from before that write - it drops the version line on the re-apply pass and the gate
+    # refuses with a dropped-line sentence that names no cure. Refused here, before the gate, with the cure in the sentence.
+    _pkg_whole = package_json_wholefile_in_module(patches)
+    if _pkg_whole:
+        stop(4, package_json_wholefile_sentence(_pkg_whole[0], patches))
     _stolen = wholefile_removals_unaccounted(root, base, patches)
     if _stolen:
         stop(4, wholefile_revert_sentence(_stolen[0][0], _stolen[0][1], patches))
