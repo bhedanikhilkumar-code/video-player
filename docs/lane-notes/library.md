@@ -1504,3 +1504,11 @@ currentColor), so the shape is the same on every device.
 Ten changed guards measured alone on a clean tree, all green. The one that guards the lander's guard phase was mutated at its
 subject - run_guard back to pipes and communicate() - and went red at 60 s, so its 0 s green is a measurement. The five
 browser guards among the forty-five wait for the next pass.
+
+## Round 15295 (w12): a docs round lands with --tooling, and the patch module is patch-module-<N>.py
+
+Three aborts in a row on one docs round: an untracked scripts/patch-<N>.py is refused as source (15256, exit 2), no
+package.json on a tagged base is refused as an unownable number (15270, exit 6), and package.json with nothing a user can see
+in the changed set is refused as a tag for nothing (exit 6). The shape that lands is --tooling with no package.json in the
+files and the module named scripts/patch-module-<N>.py, which .gitignore covers. Written into docs/landing-recipe.md so the
+other docs lanes do not learn it the same way.
