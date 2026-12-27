@@ -85498,3 +85498,36 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", all); else all();
   setTimeout(all, 500); setTimeout(all, 2000);
 })();
+
+/* Round 15048 (w19): the offline file shelf lives in IndexedDB, and an IndexedDB write fires no storage event, so a shelf
+   card already open in another tab kept its rows and its count line - measured with two tabs: one saved a file and the
+   other tab's open card still said "No offline files yet." for as long as it stayed open, while the same tab's count
+   said "Offline files: 1". A save or a remove now pings the other tabs over a BroadcastChannel, and a tab with the card
+   open repaints it from IndexedDB. */
+(function () {
+  var NAME = "vp-shelf432";
+  function card() {
+    var all = document.querySelectorAll("details");
+    for (var i = 0; i < all.length; i++) if (/Offline file shelf/i.test(all[i].textContent || "")) return all[i];
+    return null;
+  }
+  function repaint() {
+    try {
+      var d = card();
+      if (!d || !d.open) return;
+      d.open = false; d.open = true;
+      d.dispatchEvent(new Event("toggle"));
+    } catch (e) {}
+  }
+  var bc = null;
+  try { bc = new BroadcastChannel(NAME); bc.onmessage = function () { repaint(); }; } catch (e) { bc = null; }
+  function ping() { if (!bc) return; try { bc.postMessage(1); } catch (e) {} }
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.id === "offlineFiles432") { setTimeout(ping, 1200); setTimeout(ping, 3500); }
+  }, true);
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest("#offlineRows432") || t.closest("#offlineClearAll8129")) { setTimeout(ping, 1000); setTimeout(ping, 3000); }
+  }, true);
+})();
