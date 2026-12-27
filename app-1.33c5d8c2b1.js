@@ -4862,6 +4862,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
          the queue and 32 into Watch later to take one row out of one list. The favourites list is the one that changed, so
          it is the one painted, on the way out and on the way back. */
       lib.favs.splice(fIdx, 1); var okLib7434_3 = saveLib(); paintFavs10014();
+      /* Round 15017 (w2): the row is gone, so the search summary above the list is refreshed with it. */
+      if (window.__vpSearchAfterRemove15017) window.__vpSearchAfterRemove15017();
       if (okLib7434_3 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = vpRowUndo9912(snapFv, "favs", item, function () { return lib.favs; }); saveLib(); paintFavs10014(); focusRow9009(favList, findIn(lib.favs, item.id)); }, T("Favourites restored"));
     }, null, [{ label: "\ud83d\udccc", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinFav(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why a favourite"); }, cls: "why-chip", fn: async function (item) {
       /* Round 284 new 5: a saved reason on a favourite - Watch later rows can carry a "why I
@@ -4904,6 +4906,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var lIdx = findIn(lib.later, item.id); if (lIdx < 0) return;
       var snapLat = lib.later.slice();
       lib.later.splice(lIdx, 1); var okLib7434_1 = saveLib(); renderLib();
+      /* Round 15017 (w2): the row is gone, so the search summary above the list is refreshed with it. */
+      if (window.__vpSearchAfterRemove15017) window.__vpSearchAfterRemove15017();
       if (okLib7434_1 !== false) toastUndo(T("Removed from Watch later."), function () { // Round 9914 (w18): this undo wrote the whole Watch later list back as it was when the row was removed, so a row
       // added from another tab in between was dropped - measured: one row, this tab removing it, another tab adding
       // one, and the undo leaving only the restored row. Same line 9912 fixed for the favourites row.
@@ -4959,7 +4963,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       the strength of it - so with the device refusing the removal the row went, the note said "Removed from history.", and
       the Continue card stayed on screen still offering the video the person had just deleted, with nothing saying why. The
       card is hidden only when the record is really gone, and a refusal is named. */
-      try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; } if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } } resGoneH = !resKeptH; if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderHistOnly13380(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+      try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; } if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } } resGoneH = !resKeptH; if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderHistOnly13380();
+      /* Round 15017 (w2): the row is gone, so the search summary above the list is refreshed with it. */
+      if (window.__vpSearchAfterRemove15017) window.__vpSearchAfterRemove15017(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
       toastUndo(T("Removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
       // Round 9971 (w18): this undo wrote the whole history back as it was when the row was removed, so a row another
       // tab removed in between came back - "History restored" restored more than it removed. Measured: this tab
@@ -20643,6 +20649,16 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
   // longer on screen. It refreshes the summary through this hook - a full re-render on every
   // keystroke in that box would be wasted work.
   window.__libSearchRefresh = applyLibSearch;
+  /* Round 15017 (w2): a row removed while the search box had text repainted its own list and left the summary above it
+     counting the row it had just taken - measured: "Showing 6 of 9 \u00b7 Favourites 3" over two favourite rows after
+     one of the three was removed, and the count only caught up when the next keystroke or chip repainted everything.
+     The removal paths call this after their paint; it does nothing unless the box has text. */
+  window.__vpSearchAfterRemove15017 = function () {
+    try {
+      var box15017 = document.getElementById("libSearch");
+      if (box15017 && String(box15017.value || "").trim() && typeof window.__libSearchRefresh === "function") window.__libSearchRefresh();
+    } catch (e15017) {}
+  };
   (function () {
     var allBtn = $("libSearchAllBtn5551"); if (!allBtn) return;
     allBtn.addEventListener("click", function () {
