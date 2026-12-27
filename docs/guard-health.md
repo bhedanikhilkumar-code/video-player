@@ -226,6 +226,29 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## Flask on the box: four of the six go green, and two are a fixture that never learned about stderr
+
+The six download guards above were called the box, and that was right for four of them. Flask 3.1.3 was installed on this box
+at 05:30 on 2026-12-27 and the six were re-run alone on `origin/main` d62c68780:
+
+| guard | before flask | with flask |
+| --- | --- | --- |
+| round13953 (a fourth download waits its turn) | ModuleNotFoundError | OK, 2 tests, 2.0 s |
+| round13964 (a video format is made and reported) | ModuleNotFoundError | OK, 8 tests, 0.2 s |
+| round13990 (the same request is the same task) | ModuleNotFoundError | OK, 7 tests, 0.0 s |
+| round14017 (a cancelled download stops and says so) | ModuleNotFoundError | OK, 7 tests, 0.3 s |
+| round13940 (captions travel with the file) | ModuleNotFoundError | FAILED (errors=7) |
+| round13951 (a trim is measured after the cut) | ModuleNotFoundError | 1 pass, 4 errors |
+
+The two that stay red fail the same way, and it is not the download's fault:
+`AttributeError: 'types.SimpleNamespace' object has no attribute 'stderr'`. The fake result these guards hand the downloader
+has no `stderr`, and the downloader reads it now. That is a fixture that never learned about a call the app already makes -
+the guard's claim about caps and captions is untested, not disproved.
+
+So a missing dependency can hide a real fixture defect behind a red: with flask absent, all six looked like one kind of
+trouble, and only four of them were. Every guard in this register now carries the sha it was last run at, so the next pass
+re-runs the guards whose batch changed instead of all 53.
+
 ## The fifty-three, re-run on a tree that has moved
 
 The 53 red guards from the 03:32 list were all re-run alone at 05:28 on `origin/main` d62c68780, on the same box with no live

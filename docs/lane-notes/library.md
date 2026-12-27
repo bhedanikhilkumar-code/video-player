@@ -1381,3 +1381,10 @@ All 53 re-run alone on origin/main d62c68780: 9 pass, 44 fail. Six of the 44 are
 13953, 13964, 13990, 14017) and one printed PASS then never exited (13733). Two of the nine were fixed since the list (14818,
 14830); seven went green because the ledger, the lane notes or land.py moved under them. A red here is a verdict about the
 tree at that minute - quote the sha with the count.
+
+## Round 14895 (w12): flask on the box, four of six
+
+Flask 3.1.3 installed on the box; the six download guards re-run alone at d62c68780: 13953, 13964, 13990, 14017 pass
+(unittest OK, 2 to 8 tests each), 13940 and 13951 stay red with `AttributeError: 'types.SimpleNamespace' object has no
+attribute 'stderr'` - a fake result that never learned about a call the app makes now. A missing dependency hid a fixture
+defect behind a red. Guards carry their last-run sha from here.
