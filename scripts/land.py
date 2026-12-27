@@ -6048,11 +6048,14 @@ def guards_failing_on_base(root, base, rels, env=None, budget=None, runner=None,
             return subprocess.run(['node', rel], cwd=tmp, capture_output=True, text=True, env=env,
                                   timeout=min(budget or GUARD_COST, left) if left else (budget or GUARD_COST))
         try:
-            first = _run()
-            # the same retry the sample itself does: a guard that passes on a second try is flaky, not red, and reading
-            # it as red here would turn noise into an inherited waiver - or into a caused refusal.
-            if first.returncode != 0:
-                first = _run()
+            # Round w13, from main and w8's 14995: two runs, both taken. The pass used to run a guard once, retry only when it
+            # failed, and keep the retry's answer - so a guard that is red at the base and green on one lucky retry came back
+            # "passes on the base", and the landing was refused for breaking a guard that main already breaks.
+            # round3291-jump-toast-lang.browser.cjs is red at b9737ec5 on 2 of 2 runs and at 95193410 on 1 of 1, and it was
+            # named as caused. A guard is red on the base when ANY of its runs fails there, and one green run is not evidence
+            # that main is green.
+            _runs = [_run(), _run()]
+            first = next((r for r in _runs if r.returncode != 0), _runs[-1])
         except subprocess.TimeoutExpired:
             # Round 13453 (w9): this used to return the guard as red on the base, and red on the base is the waived list -
             # so a guard too slow for its own declared budget was inherited as if main were red, and its failure on the
