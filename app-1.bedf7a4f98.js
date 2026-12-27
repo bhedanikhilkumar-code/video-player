@@ -2703,9 +2703,28 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       // portrait or beside it on a landscape phone; Round 3353 moved that measurement to
       // the start of this block so it no longer waits for the first toast.
   }
+  /* Round 15212 (w16): a note raised by a dock chip answers the press the person just made, and it queued behind the note
+     before it (round 9283) - measured: captions then cinema 120 ms apart left "Captions need a YouTube video." on the
+     line while the cinema chip had already done its work, and the other order held "Cinema mode on" for over two
+     seconds. The press is marked in the capture phase, so every chip under the dock is covered without touching each
+     call site, and the note it raises takes the line. A note that carries a live Undo is untouched: those are raised by
+     the lists, not by these chips. */
+  (function () {
+    var tools = document.getElementById("miniTools") || document.body;
+    if (!tools) return;
+    tools.addEventListener("click", function () {
+      var t = window.__vpDockPressW16;
+      window.__vpDockPressW16 = { seq: ((t && t.seq) || 0) + 1, at: Date.now(), used: false };
+    }, true);
+  })();
   function toast(msg, ms, opts) {
     if (!msg) return;
     var keep = !!(opts && opts.keep), now = !!(opts && opts.now), kind = (opts && opts.kind) || "";
+    /* Round 15212 (w16): the dock chip's own answer takes the line, so what a person reads is the answer to what they did.
+       The press token is spent by the first note that takes the line, so a note that arrives late is not lost to a timer;
+       a token older than three seconds is stale and no longer promotes anything. */
+    var press = window.__vpDockPressW16;
+    if (press && !press.used && !now && Date.now() - press.at < 3000) { now = true; press.used = true; }
     // Round 9283 (w2): a live Undo no longer jumps the queue. It used to, and the note that jumped in carried the
     // chip with it, so an Undo that restores a list sat under "Audio, 1x". The Undo note keeps the screen for its
     // own ten seconds and the new note waits its turn; the chip is reachable the whole time.
