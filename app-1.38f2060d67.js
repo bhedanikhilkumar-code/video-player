@@ -23896,6 +23896,10 @@ var repl124149 = vpAddedSincePEND(snap415);
           // remembered speed or its chapters made it. Both are counted from the stored copy after the
           // write, so a refused write cannot claim them.
           var vmN7642 = 0, vmTotal8259 = 0, chN7642 = 0, chTotal8258 = 0, chBefore7642 = {};
+          // Round 14998 (lane queue): chN7642 counts the videos a chapter set arrived for, and the result line called that number
+          // "Chapters restored" - three chapters over two videos read "Chapters restored: 2". The chapters are counted too, so
+          // the sentence can name what it counts; the files/backup line keeps its own unit.
+          var chCount7642 = 0;
           if (s.vmem && typeof s.vmem === "object" && !Array.isArray(s.vmem)) {
             // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
             var vmIds7642 = [];
@@ -24091,7 +24095,13 @@ var repl124149 = vpAddedSincePEND(snap415);
             var chAfter7642 = JSON.parse(localStorage.getItem("vp-chapters.v1") || "null");
             var chFile7642 = window.__vpCleanChapters3301(s["vp-chapters.v1"]); /* Round 8220: count the file chapters this cleaner accepts, not the raw file, so a file whose rows cannot be shown is not counted as restored. */
             if (chAfter7642 && typeof chAfter7642 === "object" && !Array.isArray(chAfter7642) && chFile7642 && typeof chFile7642 === "object" && !Array.isArray(chFile7642)) {
-              Object.keys(chAfter7642).forEach(function (k) { if (!chBefore7642[k] && Object.prototype.hasOwnProperty.call(chFile7642, k)) chN7642++; });
+              Object.keys(chAfter7642).forEach(function (k) {
+                if (!chBefore7642[k] && Object.prototype.hasOwnProperty.call(chFile7642, k)) {
+                  chN7642++;
+                  var chSet7642 = chFile7642[k];
+                  if (Array.isArray(chSet7642)) chCount7642 += chSet7642.length;
+                }
+              });
               /* Round 8258: what the device holds after the merge, so the line can say both numbers. */ chTotal8258 = Object.keys(chAfter7642).length;
             }
           } catch (eChA7642) {}
@@ -24337,7 +24347,7 @@ var repl124149 = vpAddedSincePEND(snap415);
           }
         }
         /* Round 8258: the store is merged now, so a bare count reads as a total. When the device holds more than the file brought, the line says both. */
-        if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + chN7642 + ".", true);
+        if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + (chCount7642 || chN7642) + ".", true);
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
         if (sn) add7650(T("Watch stats restored."), false);
         if (nl) add7650(vpTotal8260("vp-lyrics.v1") > nl ? T("Lyrics: {n} videos on this device, {m} of them from the backup.").replace("{n}", vpTotal8260("vp-lyrics.v1")).replace("{m}", nl) : T("Lyrics restored: ") + nl + ".", false);
