@@ -2959,3 +2959,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14901 | queue | 2026-12-27 | Round 14901: the lander may write the version line, and only the version line |
 | 14902 | w29 | 2026-12-27 | Round 14902 (w29): round13940's fake site hands back real bytes |
 | 14857 | w8-14857-car-idle-truth | 2026-12-27 | Round 14857 (worker 8): car mode's five big controls and its play glyph answer the same question |
+| 14890 | w6 | 2026-12-27 | Round 14890 (w6): the toast stays readable while the device dock is up |
