@@ -41924,6 +41924,9 @@ var addedPEND4 = vpAddedSincePEND(snap);
    "and one more kind of saved data": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
     "Damaged copy:": ["खराब कॉपी:", "બગડેલી કોપી:"],
+   /* Round 15028 (w22): the one name above that had no row yet ("Practice loops" already has one), in the the card paints in - in this map, not a
+      runtime add, so the coverage check that reads every T() key finds them. */
+   "Hidden from the shelf": ["शेल्फ़ से स्हिपाए गए", "શેલ્ફમાંથી છુપાવેલા"],
     "YouTube cue sheets": ["YouTube क्यू शीट", "YouTube ક્યૂ શીટ"],
     "Offline sessions": ["ऑफ़लाइन सेशन", "ઓફલાઇન સેશન"],
     "Per-video memory": ["हर वीडियो की याददाश्त", "દરેક વીડિયોની યાદદાસ્ત"],
@@ -42025,7 +42028,12 @@ var addedPEND4 = vpAddedSincePEND(snap);
       "vp-goal-cheer.v1": "Goal celebration", "vp-remind517.v1": "Reminder report", "vp-sleep-clock.v1": "Sleep timer",
       // Round 12754 (w3-storage): the two stores the break reminder keeps were written by the page and named
       // nowhere, so the one card that shows a person what is stored listed them as "Other data (vp-...)".
-      "vp-breakwatch.v1": "Break reminder count", "vp-break301.v1": "Break in progress" };
+      "vp-breakwatch.v1": "Break reminder count", "vp-break301.v1": "Break in progress",
+      /* Round 15028 (w22): two stores a person builds and the card showed as raw keys, measured as three of the top
+         five rows: the A-B practice loops kept per video (round 65, backed up with the library) and the files hidden
+         from the shelf (round 505, up to forty, device only). The small flags around them stay unnamed on purpose -
+         these two grow with the library, so the unnamed bucket was where the biggest rows landed. */
+      "vp-practice-loops.v1": "Practice loops", "vp-lp-hidden.v1": "Hidden from the shelf" };
     try { window.__vpStoreNames = NAMES; } catch (eNames13245) {}
     // Round 9462 (w2): the same names, for the Manage app storage card, which listed every entry by its raw
     // key - so the one place a person can permanently delete their notes offered a row reading "vp-notes.v1".
