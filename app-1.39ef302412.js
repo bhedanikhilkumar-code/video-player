@@ -33210,13 +33210,13 @@ $("plPasteAdd").addEventListener("click", function () {
       // Round 7364 fix: the guard above reads the stored history, but the file is built from the filtered view,
       // so a filter hiding every row (Only unwatched, Hide shorts, a length filter) downloaded an empty file
       // while the toast still said the history was saved. The view itself is checked now.
-      var hv7364 = histView();
+      var hv7364 = libSearchNarrow5638(histView(), histList);
       if (!hv7364.length) { window.toastFail9064(T("Nothing to save - the filters hide every video in history.")); return; }
       dl(hv7364.map(function (x, i) {
         var s = (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id;
         if (x.ts) { var d = new Date(x.ts); var hxLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined; s += "\n" + T("Watched") + " " + d.toLocaleDateString(hxLoc) + ", " + d.toLocaleTimeString(hxLoc, { hour: "2-digit", minute: "2-digit" }); if (x.done) s += " - " + T("Finished"); }
         return s;
-      }).join("\n\n") + "\n", "video-player-history.txt", "History saved as a text file");
+      }).join("\n\n") + "\n", "video-player-history.txt", T("History saved as a text file") + (lib.hist.length > hv7364.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", hv7364.length).replace("{m}", lib.hist.length) : ""));
     });
     var sb = $("surpriseBtn");
     if (sb) sb.addEventListener("click", function () {
