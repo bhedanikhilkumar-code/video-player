@@ -109,3 +109,12 @@ Two more things a prep owes, for the same reason:
 - idempotence: it runs more than once, and a second run must leave no orphan bundle and no stale module;
 - the plan on stdout, in the lines the landing reads: `base <40-hex>`, `files <paths>`, `delete <paths>`, and `patch <paths>`
   when it regenerated the module.
+
+A prep that hands a module `package.json` owes it one more thing: `--declarations-only package.json`. The landing writes the
+version line into that file inside the lock, so a module that carries a COPY of it is built before that write, and the copy puts
+the old version back - the gate refuses it as a dropped line, and a landing that refuses its own module is the hardest kind to
+read. `--declarations-only` writes the base hash and no copy, and the landing writes the version itself.
+
+The same holds for a fixture guard that builds a module: if it puts `package.json` in the mkpatch file list, it has to pass
+`--declarations-only package.json` too, or it is staging a shape no round may use (round 12708's stack was red on main for
+exactly that).
