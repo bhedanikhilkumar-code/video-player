@@ -2980,3 +2980,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14926 | w8-14926-car-short | 2026-12-27 | Round 14926 (worker 8): the car stage keeps its controls on a short landscape screen |
 | 14937 | w12 | 2026-12-27 | Round 14937 (w12): second pass, fifteen green and none broke |
 | 14939 | w6 | 2026-12-27 | Round 14939 (w6): the device dock's two chips are held to what they say |
+| 14938 | w13 | 2026-12-27 | Round 14938 (w13): a failed prep shows its own stderr |
