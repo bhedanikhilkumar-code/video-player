@@ -3083,3 +3083,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15071 | queue | 2026-12-27 | Round 15071: the export card names the timestamped notes it puts in the file |
 | 15062 | w8-15062-docksay | 2026-12-27 | Round 15062 (worker 8): the dock's +-10 chips say where they landed |
 | 15076 | w6 | 2026-12-27 | Round 15076 (w6): a file note and a file lyric come home in a backup |
+| 15082 | w5 | 2026-12-27 | Round 15082 (w5): a search that hides every playlist says so |
+| 15083 | w17 | 2026-12-27 | Round 15083 (lane w17): the review desk names the scope of its count |
