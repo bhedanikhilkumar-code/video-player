@@ -3179,3 +3179,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15301 | w12 | 2026-12-28 | Round 15301 (w12): the count was wrong, and nine guards read the page's script |
 | 15174 | w3-storage | 2026-12-28 | Round 15174: the Continue card says the place cap out loud, while the store is at it |
 | 15299 | w13 | 2026-12-28 | Round 15299 (w13): the published-version refusal is decided after the allocation |
+| 15132 | w3-storage | 2026-12-28 | Round 15132: clearing Watch stats is permanent - the player does not write the cleared session back |

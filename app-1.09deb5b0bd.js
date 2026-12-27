@@ -26102,6 +26102,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   var STATS_KEY = "vp-stats.v1";
   var stats = { total: 0, plays: 0, videos: {} };
   try { var sIn = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); if (sIn && typeof sIn.total === "number" && sIn.videos) stats = sIn; } catch (e) {}
+  var statsCleared15600 = false;
   if (!stats.days || typeof stats.days !== "object") stats.days = {};
   if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
   if (!stats.vday || typeof stats.vday !== "object") stats.vday = {};
@@ -26318,6 +26319,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   }
   function saveStats() {
     try {
+      if (statsCleared15600 && !(stats.total > 0)) { try { localStorage.removeItem(STATS_KEY); } catch (eS15600) {} return; }
       var raw9992 = null; try { raw9992 = localStorage.getItem(STATS_KEY); } catch (eRaw9992) { raw9992 = null; }
       var mine9992 = !!(raw9992 && statsSigLast9992 && statsSig9992(raw9992) === statsSigLast9992);
       var stored = null;
@@ -62098,6 +62100,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var cleared8244 = false;
           try { localStorage.removeItem(it[0]); cleared8244 = localStorage.getItem(it[0]) === null; } catch (eC8244) { cleared8244 = false; }
           if (!cleared8244) { window.toastFail9064(T("Could not clear that entry - it is still stored. Clear this site's data in your browser settings.")); paint298s(); return; }
+          if (it[0] === "vp-stats.v1") { stats = { total: 0, plays: 0, videos: {}, days: {}, hours: {} }; statsCleared15600 = true; }
           if (it[0] === "vp-restorepoints.v1") { prefs.rpOff = true; savePrefs(); }
           toast(T("Cleared - reloading\u2026"));
           setTimeout(function () { location.reload(); }, 700);
