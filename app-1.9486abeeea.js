@@ -31035,7 +31035,7 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
     // first. The card's own empty sentence says it instead, and the queued/full sentence stays for the case it describes.
     if (!add.length) {
       var anyEligible12534 = contVisible().some(function (h) { return continueEligible266(h); });
-      if (!anyEligible12534) { window.toastFail9064(T("Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.")); return; }
+      if (!anyEligible12534) { window.toastFail9064(T(lib.hist.filter(continueEligible266).length ? "The filters hide every video - nothing to save." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.")); return; }
       var queued12537 = 0;
       contVisible().forEach(function (h) { if (continueEligible266(h) && findIn(lib.queue, h.id) >= 0) queued12537++; });
       window.toastFail9064(contQueueWhy12537(queued12537, full7404));
@@ -31139,7 +31139,7 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
       if (!continueEligible266(h)) return;
       hit.push(h);
     });
-    if (!hit.length) { window.toastFail9064(T("Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.")); return; }
+    if (!hit.length) { window.toastFail9064(T(lib.hist.filter(continueEligible266).length ? "The filters hide every video - nothing to save." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.")); return; }
     var text = hit.map(function (h, i) { return (i + 1) + ". " + (h.title || h.id) + " (" + T("left at ") + fmt(h.t) + ")\nhttps://youtu.be/" + h.id; }).join("\n\n") + "\n";
     try {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-continue.txt";
