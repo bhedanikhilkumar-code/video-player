@@ -1685,6 +1685,10 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  'Clear the search': ['खोज खाली करें', 'શોધ ખાલી કરો'],
+  'No playlist matches this search.': ['इस खोज से कोई प्लेलिस्ट नहीं मिली.', 'આ શોધ સાથે કોઈ પ્લેલિસ્ટ મળી નહીં.']
+});
+  Object.assign(TR_MSG, {
   "({n} hidden by search)": ["({n} खोज में छिपे)", "({n} શોધમાં છુપાયેલા)"],
 });
   Object.assign(TR_MSG, {
@@ -85698,4 +85702,52 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
     if (!t || !t.closest) return;
     if (t.closest("#offlineRows432") || t.closest("#offlineClearAll8129")) { setTimeout(ping, 1000); setTimeout(ping, 3000); }
   }, true);
+})();
+
+/* Round 15082 (w5): a search that hid every playlist left the playlists card blank - no rows and no word about
+   why, while a library that really holds no playlists says how to make one. Two states, one silence. The card names
+   the search now, and offers the chip that clears it. */
+(function () {
+  function plHiddenNote5839() {
+    var list = document.getElementById('plList');
+    var inp = document.getElementById('libSearch');
+    if (!list || !inp) return;
+    var q = String(inp.value || '').trim();
+    var all = Array.prototype.filter.call(list.children, function (li) {
+      return !li.classList.contains('lib-empty-note5839') && (li.classList.contains('pl-item') || li.dataset.playlistIndex !== undefined);
+    });
+    var vis = all.filter(function (li) { return li.style.display !== 'none'; });
+    var note = list.querySelector('.lib-empty-note5839');
+    var need = !!(q && all.length && !vis.length);
+    if (!need) { if (note) note.remove(); return; }
+    if (note) {
+      var sp0 = note.querySelector('span'), b0 = note.querySelector('button');
+      if (sp0) sp0.textContent = T('No playlist matches this search.');
+      if (b0) b0.textContent = T('Clear the search');
+      return;
+    }
+    var li = document.createElement('li');
+    li.className = 'lib-empty-note5839';
+    var span = document.createElement('span');
+    span.textContent = T('No playlist matches this search.');
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip';
+    b.textContent = T('Clear the search');
+    b.addEventListener('click', function () {
+      inp.value = '';
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    li.appendChild(span); li.appendChild(b);
+    list.appendChild(li);
+  }
+  window.__vpPlHiddenNote5839 = plHiddenNote5839;
+  function arm5839() {
+    var list = document.getElementById('plList');
+    var inp = document.getElementById('libSearch');
+    if (!list || !inp) return;
+    inp.addEventListener('input', function () { setTimeout(plHiddenNote5839, 0); });
+    try { new MutationObserver(function () { plHiddenNote5839(); }).observe(list, { childList: true }); } catch (e) {}
+    plHiddenNote5839();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm5839); else arm5839();
 })();
