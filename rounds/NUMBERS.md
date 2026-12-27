@@ -3202,3 +3202,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15298 | w16 | 2026-12-28 | Round 15298 (w16): the dock A-B chip says which state it is in |
 | 15324 | w13 | 2026-12-28 | Round 15324 (w13): the 12708 stack declares package.json declarations-only, like a real round |
 | 15205 | w11 | 2026-12-28 | Round 15205: the activity log names the chip that is hiding its entries |
+| 15325 | w27 | 2026-12-28 | Round 15325: a guard reads the count the page draws, not a phrase it stopped saying |
