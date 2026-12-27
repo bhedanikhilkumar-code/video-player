@@ -12639,7 +12639,12 @@ var repl124144 = vpAddedSincePEND(snap415);
   });
   var abBEndBtn = $("abBEndBtn");
   if (abBEndBtn) abBEndBtn.addEventListener("click", function () {
-    if (!curId || !(duration > 0)) { abLabel.textContent = T("Load a video and wait for its length first."); return; }
+    /* Round 15207 (w15): this gated on curId, which a device file never has - measured with a 60 s file loaded and A at 5 s,
+       the chip answered "Load a video and wait for its length first." and no loop started. A file whose element reports a
+       length is a file whose end is known; the YouTube path still needs its video. */
+    var lpvBE15207 = $("lpVideo");
+    var beLocal15207 = !!(lpvBE15207 && !lpvBE15207.hidden && isFinite(lpvBE15207.duration) && lpvBE15207.duration > 0);
+    if ((!curId && !beLocal15207) || !(duration > 0)) { abLabel.textContent = T("Load a video and wait for its length first."); return; }
     var end = Math.floor(duration);
     if (abA != null && end <= abA) { abLabel.textContent = T("B must be after A"); return; }
     abB = end; abLoopCount = 0; updateAB();
