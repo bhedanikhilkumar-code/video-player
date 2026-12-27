@@ -3499,13 +3499,21 @@ def check_version_step(root, base, fix=False, on_write=None):
         except Exception:
             _published = False
         if _published and not globals().get('_CLAIMED_VERSION'):
-            stop(6, 'this landing declares no package.json, and the version its base carries (%s) is already published as v%s - '
-                    'so the merge would carry a number another merge already owns, and no tag could be cut for it. Declare '
-                    'package.json in the round, or land it on a base whose version is not tagged yet. Nothing was committed.'
-                 % (base_v, _name))
-        print('land: WARNING this landing does not declare package.json, so the merge carries its base version (%s) and that '
-              'version cannot be released - its tag is already somebody else\'s. Fine for a probe; a real round should write '
-              'the version.' % base_v)
+            # Round 15295 (w13), from main and w5's 15292: this call runs inside the gate, the gate runs outside the lock, and
+            # the version is allocated inside it - so whether this merge carries the published number is not knowable here.
+            # Record it and decide where the number exists, after allocate_version_if_needed.
+            globals()['_PUBLISHED_BASE_VERSION'] = (base_v, _name)
+            print('land: the version its base carries (%s) is already published as v%s, so a merge that carried it would own a '
+                  'number another merge already owns. The decision waits for the version allocation: a landing that takes a '
+                  'number of its own does not carry the published one, and a landing that takes none is judged by whether it '
+                  'publishes anything at all.' % (base_v, _name))
+        if globals().get('_CLAIMED_VERSION'):
+            print('land: this landing declares no package.json but took %s of its own, so the merge carries that number and not '
+                  'the base\'s %s' % (globals()['_CLAIMED_VERSION'], base_v))
+        else:
+            print('land: WARNING this landing does not declare package.json, so the merge carries its base version (%s) and that '
+                  'version cannot be released - its tag is already somebody else\'s. Fine for a probe; a real round should write '
+                  'the version.' % base_v)
         return have
     if have != want_file and not fix:
         # Round 14580 (lane w13), from main and tonight's two rounds (14496, 14558): this refused a round whose prep carried
@@ -13463,6 +13471,24 @@ def main():
             args.files = _keep_ledger_row(args.files)
             print('land: the version was allocated after the row and the file list were settled, so both are re-established with '
                   'it now - the commit this landing makes carries %s' % globals()['_CLAIMED_VERSION'], flush=True)
+
+    # Round 15295 (w13), from main and w5's 15292: the published-base-version refusal is decided HERE, where the number exists.
+    # The gate recorded it (check_version_step) and could not judge it: it runs outside the lock and the allocation runs inside.
+    _published_base = globals().get('_PUBLISHED_BASE_VERSION')
+    if _published_base:
+        globals()['_PUBLISHED_BASE_VERSION'] = None
+        _pv_base, _pv_name = _published_base
+        if globals().get('_CLAIMED_VERSION'):
+            print('land: the base carries %s and v%s is already published, but this landing took %s of its own, so the merge does '
+                  'not carry the published number' % (_pv_base, _pv_name, globals()['_CLAIMED_VERSION']), flush=True)
+        elif not carries_app_code(_FILES):
+            print('land: the base carries %s and v%s is already published, and this landing takes no version and carries no app '
+                  'code - it publishes nothing, so it cannot cut that tag a second time' % (_pv_base, _pv_name), flush=True)
+        else:
+            stop(6, 'this landing carries app code and took no version of its own, so the commit would carry %s, the version its '
+                    'base carries, and that version is already published as v%s - the merge would own a number another merge '
+                    'already owns, and no tag could be cut for it. Nothing was committed. Declare package.json in the round, or '
+                    'land it on a base whose version is not tagged yet.' % (_pv_base, _pv_name))
 
     # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
     # committed. 13248 merged at 12:01 and then aborted on "the tag v46.8 is already on origin", so origin/main
