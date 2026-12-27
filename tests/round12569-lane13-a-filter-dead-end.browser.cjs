@@ -46,7 +46,7 @@ await boot();
   await p.waitForTimeout(900);
   const after = await read();
   assert.deepEqual(after.favs, ['aaaaaaaaaaa'], 'which turns the filter off and shows the row: ' + JSON.stringify(after.favs));
-  assert.equal(after.msg, 'Showing 1 of 2 · Favourites 1', 'the line counts it: ' + after.msg);
+  assert.equal(after.msg, 'Showing 1 of 2 videos · Favourites 1', 'the line counts it: ' + after.msg);
   assert.equal(after.chipShown, false, 'and the offer goes, because it is no longer needed');
 
   assert.deepEqual(thrown, [], 'the page throws nothing through any of this: ' + JSON.stringify(thrown));

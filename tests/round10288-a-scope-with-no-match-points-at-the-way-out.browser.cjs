@@ -65,7 +65,7 @@ const root = path.resolve(__dirname, '..');
     const widened = await state();
     assert.equal(widened.scope, 'All', 'the chip widens the scope: "' + widened.scope + '"');
     assert.equal(widened.favRows, 1, 'the match it promised is on screen: ' + widened.favRows);
-    assert.match(widened.msg, /Showing 1 of 2 · Favourites 1/, 'and the line reports it: "' + widened.msg + '"');
+    assert.match(widened.msg, /Showing 1 of 2 videos · Favourites 1/, 'and the line reports it: "' + widened.msg + '"');
     assert.equal(widened.chipShown, false, 'the way-out chip goes away once there is nothing to escape: ' + widened.chipShown);
 
     console.log('ok: Queue scope + "kite" -> "' + dead.msg + '" with the chip shown; the tap widened to ' + widened.scope + ' and showed ' + widened.favRows + ' favourite row');

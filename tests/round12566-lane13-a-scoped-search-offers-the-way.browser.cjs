@@ -48,7 +48,7 @@ await boot();
   await p.waitForTimeout(900);
   const after = await read();
   assert.deepEqual(after.hist, ['hhhhhhhhhhh'], 'which finds the row in the list that has it: ' + JSON.stringify(after.hist));
-  assert.equal(after.msg, 'Showing 1 of 8 · History 1', 'and the line counts it: ' + after.msg);
+  assert.equal(after.msg, 'Showing 1 of 8 videos · History 1', 'and the line counts it: ' + after.msg);
   assert.equal(after.chipShown, false, 'with the way out gone, because it is no longer needed');
 
   await p.evaluate(() => {
