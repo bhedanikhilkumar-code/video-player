@@ -19791,8 +19791,12 @@ function decorateQueue() {
     };
     ["queueTime", "laterTime", "contTime"].forEach(function (id8952) {
       var el8952 = $(id8952); if (!el8952) return;
-      var kept14906 = !!q && timeKeep14906[id8952] === true;
-      el8952.hidden = q && !kept14906 ? true : !String(el8952.textContent || "").trim();
+      /* Round 14912 (w2): round 14906 kept the line only when the search box had text, so the filters the library
+         already owns went on lying - "Total length: ~ 34 min" over the one 30-minute row that Only unwatched left, and
+         "3 videos in queue" over the one row the queue's own Filter box left. The line now steps aside whenever the rows
+         it counts are not all on screen, whatever narrowed them, and comes back when they are. */
+      var kept14912 = timeKeep14906[id8952] === true;
+      el8952.hidden = kept14912 ? !String(el8952.textContent || "").trim() : true;
     });
     // Round 5623: the pass above hands every list its plain rows back, but a list folded
     // into channel groups keeps that plain list hidden and shows the group box instead -
@@ -60289,7 +60293,35 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     // search (which hides queue rows through the other filter) left it stale - one row on
     // screen under "3 of 3 shown". The search now refreshes it, the same way this box already
     // refreshes the search summary in the other direction.
+    /* Round 14912 (w2): the queue's own Filter box paints its rows and never runs the library's pass, so the heading
+       "Up next (queue)(N)" and the line "N videos in queue" beside it kept the whole-queue numbers over the one row the
+       box left. Both are refreshed from here, on the box's own path: the input listener calls applyQFilter297 by name, so
+       the refresh rides on that function - wrapping the window handle alone was never called when a person typed. */
+    var queueLines14912 = function () {
+      var ulQ14912 = $("queueList");
+      var rowsQ14912 = ulQ14912 ? Array.prototype.filter.call(ulQ14912.children, function (r14912) {
+        return r14912 && r14912.tagName === "LI";
+      }) : [];
+      var visQ14912 = rowsQ14912.filter(function (r14912) {
+        return r14912.style.display !== "none" && r14912.offsetParent !== null;
+      }).length;
+      var lhQ14912 = $("lhQueue");
+      var cQ14912 = lhQ14912 && lhQ14912.parentNode ? lhQ14912.parentNode.querySelector(".lib-count") : null;
+      if (cQ14912 && libQueueFilterOn5634()) cQ14912.textContent = visQ14912 ? "(" + visQ14912 + ")" : "";
+      var qtQ14912 = $("queueTime");
+      if (qtQ14912) {
+        var allVisQ14912 = rowsQ14912.length ? visQ14912 === rowsQ14912.length : true;
+        qtQ14912.hidden = allVisQ14912 ? !String(qtQ14912.textContent || "").trim() : true;
+      }
+    };
+    window.__vpQueueLines14912 = queueLines14912;
+    applyQFilter297 = (function (orig14912) { return function () {
+      var r14912 = orig14912.apply(this, arguments);
+      queueLines14912();
+      return r14912;
+    }; })(applyQFilter297);
     window.__qfFilterRefresh297 = applyQFilter297;
+    queueLines14912();
   })();
   // Pin queue rows (round 297 new 3): Watch later rows have a pin, but the queue had
   // none, so tidying a long evening queue - Clear upcoming, Keep next 10, Drop 30+ min,
