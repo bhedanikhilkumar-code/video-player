@@ -944,7 +944,21 @@ function render() {
       if (w === "lost") {
         clearWake();
         statusEl.textContent = T("The connection dropped while the server was working. Trying again...");
-        if (retryFn) retryBtn.hidden = false;
+        /* Round 15208 (downloader): the chip has to do what it says. Measured: pressing Retry inside this window did
+           nothing at all - download() returns while the card is busy, so the press was swallowed and the person was
+           left watching the same line and pressing a chip that answers nothing. The press abandons this attempt and
+           starts a fresh one: the old task is marked cancelled so its poll can never paint over the new one (14493),
+           and a DELETE asks the server to stop it. */
+        retryFn = function () {
+          var rec = dlTaskRead13970();
+          if (rec && rec.id) {
+            window.__vpCancelAsked14017 = rec.id;
+            try { fetch(API + "/tasks/" + rec.id, { method: "DELETE" }).catch(function () {}); } catch (e) {}
+          }
+          setBusy(false, "");
+          download(kind);
+        };
+        retryBtn.hidden = false;
         return;
       }
       dlWakeMsg(statusEl);
