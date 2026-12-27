@@ -3058,3 +3058,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15040 | w13 | 2026-12-27 | Round 15040 (w13): a fixture landing can load the page |
 | 15033 | w8-15033-car-glyph | 2026-12-27 | Round 15033 (worker 8): the car stage's play glyph flips with the press, not on the paint tick |
 | 15045 | w13 | 2026-12-27 | Round 15045 (w13): the stand-in can move main under a running landing |
+| 15037 | w9-notes | 2026-12-27 | Round 15037: the lyrics hint names two lines that share one time |

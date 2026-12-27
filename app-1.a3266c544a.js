@@ -33612,7 +33612,14 @@ $("plPasteAdd").addEventListener("click", function () {
     var t = (typeof lyrSync === "object" && lyrSync && curId) ? lyrSync[curId] : null;
     var dur = duration > 0 ? duration : 0;
     var over = !!(dur > 5 && Array.isArray(t) && t.length && t[t.length - 1] > dur + 5);
-    h.textContent = over ? base + " " + T("The last line is timed past the end of this video, so it may never show.") : base;
+    /* Round 15037 (w9-notes): two lines stamped at the same time leave one of them invisible - the later line wins and
+       the earlier can never be current - and the card said nothing. */
+    var dup = false;
+    if (Array.isArray(t) && t.length > 1) { for (var di = 1; di < t.length; di++) { if (t[di] === t[di - 1]) { dup = true; break; } } }
+    var extra = "";
+    if (over) extra += " " + T("The last line is timed past the end of this video, so it may never show.");
+    if (dup) extra += " " + T("Two lines share the same time, so only the later one shows.");
+    h.textContent = extra ? base + extra : base;
   }
   function renderLyrics() {
     var b = $("lyricsBox"); if (!b || !lyrics) return; // guard: auto-load can call this before the lyrics store is set up
@@ -33816,6 +33823,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Load a video first, then tap Auto lyrics.": ["पहले वीडियो चलाएं, फिर ऑटो लिरिक्स दबाएं.", "પહેલા \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb ચલાવો, પછી ઓટો લિરિક્સ દબાવો."],
     "The video's name could not be found yet, so the lyrics search could not run. It searches by itself once the name shows.": ["वीडियो का नाम अभी नहीं मिला, इसलिए लिरिक्स खोज नहीं हो सकी. नाम आते ही खुद खोज हो जाएगी.", "વીડિયોનું નામ હજી મળ્યું નહીં, તેથી લિરિક્સ શોધી શકાઈ નહીં. નામ આવતાં જ જાતે શોધ થશે."],
         "The last line is timed past the end of this video, so it may never show.": ["आखिरी लाइन इस वीडियो के अंत के बाद के समय पर है, इसलिए वह कभी नहीं दिख सकती.", "છેલ્લી લાઇન આ વીડિયોના અંત પછીના સમય પર છે, તેથી તે કદી દેખાશે નહીં."],
+    "Two lines share the same time, so only the later one shows.": ["दो लाइनों का समय एक ही है, इसलिए सिर्फ बाद वाली दिखती है.", "બે લાઇનનો સમય એક જ છે, તેથી ફક્ત પછીની દેખાય છે."],
 "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
     "Lines later": ["लाइनें थोड़ा बाद", "લાઇનો થોડી પછી"],
     "Shift every lyric line by half a second": ["हर लाइन आधा सेकंड आगे-पीछे करें", "દરેક લાઇન અડધી સેકન્ડ આગળ-પાછળ કરો"],
