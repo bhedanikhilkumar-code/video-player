@@ -3824,7 +3824,15 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var go = document.createElement("button"); go.type = "button"; go.className = "chip"; go.id = "vpAwayGo"; go.textContent = T("Got it");
     // Escape closes it too, so a keyboard user dismisses it without tabbing to it - the case the focus exception leaves
     // open. Deliberately not preventDefault'd: this is a notice, not a modal, so the key keeps whatever else it does.
-    function awayClose() { try { document.removeEventListener("keydown", awayKey, true); } catch (eAw413072) {} card.remove(); }
+    function awayClose() { try { document.removeEventListener("keydown", awayKey, true); } catch (eAw413072) {} card.remove();
+      /* Round w30 (away card focus): the card took focus onto its button when it opened, and closing it removed that button
+         and stopped - so focus was left on nothing and the browser dropped it to the page body. It hands focus back to the
+         element that had it when the card opened (the one it already remembers to stay quiet while typing), and to the link
+         box when there was nothing real to go back to. */
+      var backW30 = (awayBack && awayBack.focus && awayBack !== document.body && awayBack !== document.documentElement)
+        ? awayBack : document.getElementById("linkInput");
+      if (backW30 && backW30.focus) { try { backW30.focus(); } catch (eW30) {} }
+    }
     function awayKey(e) { if (e && (e.key === "Escape" || e.key === "Esc")) awayClose(); }
     go.addEventListener("click", awayClose);
     document.addEventListener("keydown", awayKey, true);
@@ -3835,6 +3843,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // worse than one you reach with Tab - so the move happens only when focus is not in an editable field.
     var ae = document.activeElement;
     var typing = !!(ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.isContentEditable));
+    var awayBack = ae;
     if (!typing) { try { go.focus(); } catch (e) {} }
   }
   window.__vpAwayCard = awayCard;
