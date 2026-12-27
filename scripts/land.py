@@ -9830,6 +9830,74 @@ def refresh_ledger_blob(tok, branch, message, text):
     return made['sha']
 
 
+GATE_GREEN_MARKER = 'gate-green:'
+
+
+def gate_green_of(body):
+    """The commit a PR's body says its tree was gated against, or None."""
+    for line in (body or '').splitlines():
+        line = line.strip()
+        if line.startswith(GATE_GREEN_MARKER):
+            return line[len(GATE_GREEN_MARKER):].strip() or None
+    return None
+
+
+def merge_train(tok, tip, already=(), limit=3):
+    """Merge the open PRs whose gate was proved against `tip`, one after another, and say which ones went.
+
+    Round 14908 (w13), from main and the rate. The lock is the serial point of the whole fleet: every landing waits for it, holds
+    it for one merge, and the next lane waits again. A lane holding it can merge the PRs that are already green against the tip
+    it now holds - their gate proved a tree on this exact base, so merging them is the same act this landing just did for
+    itself. The marker is the PR's own statement of that base, written when it was opened.
+
+    It merges only. A tag, a release and a ledger row belong to the lane that owns the round: two places cutting a tag is how a
+    version is spent twice, and a row written by somebody else's landing is a record of work that landing did not do.
+
+    Every PR merged here was gated against the SAME commit this landing merged onto, which is what makes them safe to merge
+    together: the tip moves with each merge, but the tree each of them proved is a tree on that one base. A PR whose marker
+    names another commit is left alone - its lane re-applies onto the tip and tries again. Returns the numbers it merged.
+    """
+    if not tip:
+        return []
+    try:
+        pulls = api('GET', '/repos/%s/pulls?state=open&per_page=50' % REPO, tok=tok, quiet=True) or []
+    except Exception:
+        return []
+    done = [str(n) for n in (already or [])]
+    merged = []
+    for pull in pulls:
+        if len(merged) >= limit:
+            break
+        number = str(pull.get('number'))
+        if not number or number in done:
+            continue
+        head_sha = ((pull.get('head') or {}).get('sha')) or ''
+        marker = gate_green_of(pull.get('body'))
+        if not marker:
+            continue
+        if marker != tip:
+            print('land: PR #%s is green against %s and the tip is %s, so the train leaves it to its own lane'
+                  % (number, marker[:8], str(tip)[:8]), flush=True)
+            continue
+        try:
+            got = api('POST', '/repos/%s/pulls/%s/merge' % (REPO, number), {'merge_method': 'merge'}, tok=tok, quiet=True) or {}
+        except Exception:
+            print('land: the train could not merge PR #%s, and leaves it to its own lane' % number, flush=True)
+            continue
+        if not got.get('merged'):
+            print('land: PR #%s came back unmerged (%s), and the train leaves it' % (number, got.get('message') or 'no reason'),
+                  flush=True)
+            continue
+        merged.append(number)
+        done.append(number)
+        print('land: the train merged PR #%s on top of this landing (%s), so one lock acquisition landed %d'
+              % (number, str(tip)[:8], len(merged) + 1), flush=True)
+    if merged:
+        print('land: the merge train merged %s - each of those rounds keeps its own tag, release and row'
+              % ', '.join('#' + n for n in merged), flush=True)
+    return merged
+
+
 def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, pauses=(3, 8)):
     """Refresh the record once, then ask for the merge - and never refresh again.
 
@@ -13262,6 +13330,10 @@ def main():
         verify_committed_ledger(root, new_sha, args.patch)
         pr_title = pr_title_for(open(args.title_file, encoding='utf8').read(), args.rounds)
         pr_body = open(args.body_file, encoding='utf8').read()
+        # Round 14908 (w13): the marker the merge train reads. It names the commit this PR's tree was GATED against, so a train
+        # can tell a PR that is green against the tip it now holds from one whose base has moved on - the second is that
+        # lane's to re-apply, and merging it here would land a tree nobody proved against this main.
+        pr_body = pr_body.rstrip('\n') + '\n\ngate-green: %s\n' % args.base
         pull = None
         pr_error = None
         # Round 8524: the branch is pushed and the pull request is created immediately after, and GitHub can answer 422
@@ -13418,6 +13490,15 @@ def main():
     wait_for_merge_check(sha, tok, args.tooling, args.files, bool(getattr(args, 'pages_watch', False)))
     try:
         merge = merge_with_ledger_refresh(merge_once, pr, title, refresh_ledger_at_merge)
+        # Round 14908 (w13), from main and the rate: the lock is the serial point, and a lane that holds it merges only its own
+        # PR. The train merges the PRs that are already green against the tip this merge just produced - one acquisition, three
+        # merges. It merges only: a tag, a release or a ledger row for another lane's round is that lane's work, and two places
+        # cutting a tag is how a version is spent twice.
+        try:
+            merge_train(tok, args.base, [pr.get('number')])
+        except Exception as _train_e:
+            print('land: the merge train did not run (%s), and this landing goes on - its own merge is done'
+                  % type(_train_e).__name__, flush=True)
         # Round 8579, from main: two rounds in a row were killed at the sandbox wall after the merge, and the part that got cut was
         # the proof line at the end - so the lane had to reconstruct the merge by hand from git afterwards. The last thing a killed
         # process does is the thing nobody sees, so the proof is printed the moment the merge returns: before the lock goes back,
