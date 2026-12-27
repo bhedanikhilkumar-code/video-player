@@ -751,7 +751,14 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
   /* Round 481 new 1: Dim watched rows - videos you already watched fade so the unwatched
      ones stand out. Hover/focus brings a row back for tapping. High contrast keeps full
      opacity: fading fights readability there. */
-  body.vp-dimw481 li.vp-watched481 { opacity: .48; }
+  body.vp-dimw481 li.vp-watched481 { opacity: 1; }
+  /* Round 15014 (w4): the row used to fade as a whole - .48 on the row, and the meta line already sits at .6 inside it, so a
+     watched row's words measured 1.85:1 in the light theme and 2.4:1 in the dark one. A setting that makes a list
+     unreadable is not dimming, it is hiding. The picture steps back now and the words stay whole: the thumbnail takes
+     the fade, the row's words stay whole, and the watched badge still says which row it is. */
+  body.vp-dimw481 li.vp-watched481 * { opacity: 1; }
+  body.vp-dimw481 li.vp-watched481 :is(img, .lib-thumb, [class*="thumb"], [class*="cover"]) { opacity: .45; }
+
   body.vp-dimw481 li.vp-watched481:hover, body.vp-dimw481 li.vp-watched481:focus-within { opacity: .85; }
   html.high-contrast body.vp-dimw481 li.vp-watched481 { opacity: 1; }
   /* Round 150: the queue's current row gets a soft accent wash, so the place the app

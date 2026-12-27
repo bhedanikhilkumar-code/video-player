@@ -2164,3 +2164,34 @@ selector, and require the element to be on screen (display, visibility, opacity,
 than trusting that a matched node means a note a person can see. Two rounds died on this shape before it was written
 down: a "silent" save path and a "missing" badge, both of them the instrument.
 
+## 86. A colour the page resolves from a var() arrives as color(srgb ...), and a gradient is not a background-color
+
+Two sweeps in round 14974's hour read five teal buttons as white-on-white at 1.03:1 and were wrong twice over. Chrome
+resolves `background: var(--teal)` to `color(srgb 0.18 0.43 0.37)`, which a parser that only knows `rgb()` and `rgba()`
+returns null for; and a button painted with `linear-gradient` has `background-color: transparent`, so a stack that
+composites background-color alone falls through to the page and compares white text against white paper. Read the
+computed colour in both forms, and read the pixel where a gradient is in play.
+
+## 87. An ancestor's opacity composites the text too
+
+A contrast sweep that reads `color` and the background behind an element reports a faded row as healthy, because it
+never multiplies the element's opacity into the colour it measured. Round 15002's dim-watched defect hid behind exactly
+that for two passes: the row sat at `opacity: .48` with its meta line already at `.6` inside, so the words composited to
+`.288` and measured 1.85:1 in the light theme and 2.4:1 in the dark one while the sweep read them as fine. Walk the
+ancestors and fold every opacity in before computing the ratio.
+
+## 88. A seed written once into localStorage is gone by the harness's second pass
+
+The harness runs a second pass in a fresh context at phone widths, so a library written into `localStorage` before the
+first `goto` is not there for the second one - and a sweep over an empty list passes without measuring anything. Round
+15002 was claimed on a guard that did exactly this and reported green over zero rows. Put the seed in the URL and plant
+it from `addInitScript`, so every navigation in every pass gets it, and assert the population (`rows >= 2`) so an empty
+list fails loudly.
+
+## 89. Wait for the element the sweep measures, not for a fixed time
+
+A list that paints after `domcontentloaded` will not be there at 1400ms on a loaded box. Round 15002's guard measured a
+watched row that had not been rendered yet and read `null` for its picture; the same guard passed the contrast assertion
+in the same run because a sweep over nothing returns no failures. `waitForSelector` on the row itself, then a short
+settle, and an assertion that the row count is what the round expects.
+
