@@ -76,7 +76,7 @@ function scratch({ bundles = ['app-1.aaaaaaaaaa.js'], glob = 'app-1.*.js', name 
       // delete glob is checked against the tree before the commit, and a file the prep left behind fails that check.
       "if (now !== named) { try { fs.unlinkSync(p); } catch (e) {} }",
       "const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();",
-      "execFileSync('python3', ['scripts/mkpatch.py', 'scripts/patch-" + ("1266" + (n - 1)) + ".py', head, 'index.html', named, now, 'scripts/bundles.manifest', 'tests/round1.cjs', 'tests/round2.cjs', 'rounds/NUMBERS.md', 'package.json'], { cwd: root, stdio: 'inherit' });",
+      "execFileSync('python3', ['scripts/mkpatch.py', '--declarations-only', 'package.json', 'scripts/patch-" + ("1266" + (n - 1)) + ".py', head, 'index.html', named, now, 'scripts/bundles.manifest', 'tests/round1.cjs', 'tests/round2.cjs', 'rounds/NUMBERS.md', 'package.json'], { cwd: root, stdio: 'inherit' });",
       "console.log('patch scripts/patch-" + ("1266" + (n - 1)) + ".py');",
       "console.log('base ' + head);",
       "console.log('files index.html " + glob + " scripts/bundles.manifest tests/round" + n + ".cjs rounds/NUMBERS.md package.json');",
