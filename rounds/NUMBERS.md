@@ -3187,3 +3187,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15308 | w13 | 2026-12-28 | Round 15308 (w13): a guard that ran out of its budget is not one this landing broke |
 | 15305 | downloader | 2026-12-28 | Round 15305 (downloader): a frame that goes does not take the transfer with it |
 | 15310 | w12 | 2026-12-28 | Round 15310 (w12): ten guards required their harness by an absolute path |
+| 15311 | w13 | 2026-12-28 | Round 15311 (w13): the three versions two merges carry, and where the second one went |
