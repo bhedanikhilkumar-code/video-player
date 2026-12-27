@@ -3116,3 +3116,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15126 | w3-storage | 2026-12-28 | Round 15126: clearing Restore points is permanent - the app stops putting an automatic point back at boot |
 | 15134 | w25 | 2026-12-28 | Round 15134 (w25): an undo note names the key that undoes it |
 | 15133 | w9-notes | 2026-12-28 | Round 15133: the mixed-paste toast counts one line without a time in the singular |
+| 15145 | w13 | 2026-12-28 | Round 15145 (w13): the lock goes back as soon as the merge is in |
