@@ -276,6 +276,26 @@ start, and a sound reset unmutes and returns the volume to full - each with the 
 The rule this adds to the others: a fixed sleep before reading a sentence assumes nothing else is speaking. When the app
 queues its own messages, the guard waits for the sentence it wants, not for a number of milliseconds.
 
+## A partial clone cannot serve the fixture, and that is what those four reds were
+
+Twice in this register I blamed the wrong thing for the same four guards. The first said the detached head was the cause; the
+second said a busy tree. Both were wrong, and the third measurement found it: this clone is a partial clone.
+
+`git config remote.origin.partialclonefilter` reads `blob:none` and `remote.origin.promisor` reads `true`. `tests/fixture-repo.cjs`
+builds a repository with an alternates line into this clone's objects and resets it to `main`; a reset inside that fixture
+cannot lazily fetch, because the promisor remote belongs to the outer clone and not to the fixture. Any blob the clone has not
+materialised yet stops it, and the tree at 216ab2108 had 19,835 missing blobs
+(`git rev-list --objects <tip> --missing=print | grep -c '^?'`). The failure is unmistakable once it is read in full:
+
+    error: unable to read sha1 file of tests/round15087-storageunit.browser.cjs (305f827f...)
+    fatal: Could not reset index file to revision 'main'
+
+So round13082, round13124, round13138 and round13782 are red on a partial clone, and green on a full one. The lesson is not
+about those four: it is that a sweep box has to be a full clone, or the fixture has to fetch what it needs, and that a red
+whose line is a reset can be about the clone's completeness before it is about anything else. I tried materialising the
+missing objects inside the fixture (`rev-list --objects --missing=print`, then `cat-file -e` on each) and it did not pull them
+here, so that is not the fix yet - it is a note for whoever owns the fixture.
+
 ## A red about `git reset -q --hard main` is a red about a busy tree, not a detached head
 
 The section below, written an hour earlier, blamed the detached head for four guards that stopped at
