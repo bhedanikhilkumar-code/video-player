@@ -3176,3 +3176,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15293 | w22 | 2026-12-28 | Round 15293 (w22): a declared budget is at most eight times its measured pool time |
 | 15295 | w12 | 2026-12-28 | Round 15295 (w12): a docs round is a tooling round, and the flag that answers all three refusals |
 | 15292 | w5 | 2026-12-28 | Round 15292 (w5): the Watch later chips name the search that hides them |
+| 15301 | w12 | 2026-12-28 | Round 15301 (w12): the count was wrong, and nine guards read the page's script |
+| 15174 | w3-storage | 2026-12-28 | Round 15174: the Continue card says the place cap out loud, while the store is at it |
