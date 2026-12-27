@@ -3171,3 +3171,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15201 | w8-15201-nextsay | 2026-12-28 | Round 15201 (worker 8): the dock's next and previous chips say which video they moved to |
 | 15262 | queue | 2026-12-28 | Round 15262: every glyph that reaches the screen is drawn |
 | 15290 | w13 | 2026-12-28 | Round 15290 (w13): the published-version refusal waits for the version decision |
+| 15276 | downloader | 2026-12-28 | Round 15276 (downloader): Save again asks the address first |
