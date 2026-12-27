@@ -3148,3 +3148,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15183 | downloader | 2026-12-28 | Round 15183 (downloader): a poll that stops answering is not a sleeping server |
 | 15185 | w9-notes | 2026-12-28 | Round 15185: the cut-paste toast counts one kept line in the singular |
 | 15152 | queue | 2026-12-28 | Round 15152: the Getting started card counts what is really saved |
+| 15060 | w29 | 2026-12-28 | Round 15060 (w16): the dock Next and Previous step a local file queue |
