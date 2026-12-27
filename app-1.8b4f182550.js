@@ -86374,3 +86374,133 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm5839); else arm5839();
 })();
+
+/* Round 15262 (lane w27): fifteen glyphs the UI leaned on (arrow, tick, the two stars, pencil, plus, play, checkbox,
+   calendar, lock, cross, bookmark, bell, inbox, die) are emoji: on a device without an emoji font every one of them
+   draws as the missing-glyph box. Measured on the tip - queue chips, "Mix the rest", "Search on YouTube" and the
+   Getting started card all showed empty boxes. They are drawn here instead, one icon set, one stroke width, in
+   currentColor, so the shape is the same on every device. */
+(function () {
+  var P = {};
+  P['\u2192'] = '<path d="M4 12h13"></path><path d="M12 6l6 6-6 6"></path>';
+  P['\u2191'] = '<path d="M12 20V5"></path><path d="M6 11l6-6 6 6"></path>';
+  P['\u2193'] = '<path d="M12 4v15"></path><path d="M6 13l6 6 6-6"></path>';
+  P['\u2197'] = '<path d="M6 18L18 6"></path><path d="M10 6h8v8"></path>';
+  P['\u2705'] = '<circle cx="12" cy="12" r="9"></circle><path d="M8 12.4l2.6 2.6 5-5.2"></path>';
+  P['\u2714'] = '<path d="M5 13l4 4L20 6"></path>';
+  P['\u2605'] = '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z" fill="currentColor" stroke="none"></path>';
+  P['\u2606'] = '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"></path>';
+  P['\u2B50'] = P['\u2605'];
+  P['\u270f'] = '<path d="M4 20l4-1 9.5-9.5a2 2 0 0 0-2.8-2.8L5 16z"></path><path d="M14 6.5l3.5 3.5"></path>';
+  P['\u270e'] = P['\u270f'];
+  P['\u2795'] = '<path d="M12 5v14"></path><path d="M5 12h14"></path>';
+  P['\u25b6'] = '<path d="M8 5.5l10 6.5-10 6.5z" fill="currentColor" stroke="none"></path>';
+  P['\u23ed'] = '<path d="M6 5.5l8 6.5-8 6.5z" fill="currentColor" stroke="none"></path><path d="M18 5v14"></path>';
+  P['\u2611'] = '<rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 12.2l2.6 2.6 5.2-5.4"></path>';
+  P['\u{1F4C5}'] = '<rect x="4" y="6" width="16" height="14" rx="2"></rect><path d="M8 3.5v4"></path><path d="M16 3.5v4"></path><path d="M4 10.5h16"></path>';
+  P['\u{1F512}'] = '<rect x="5" y="10.5" width="14" height="9.5" rx="2"></rect><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"></path>';
+  P['\u2715'] = '<path d="M6 6l12 12"></path><path d="M18 6L6 18"></path>';
+  P['\u{1F516}'] = '<path d="M7 4h10v16l-5-3.5L7 20z"></path>';
+  P['\u{1F514}'] = '<path d="M6.5 17h11l-1.4-2.6V10a4.1 4.1 0 0 0-8.2 0v4.4z"></path><path d="M10.3 19.5a1.8 1.8 0 0 0 3.4 0"></path>';
+  P['\u{1F4E5}'] = '<path d="M4 13.5V19h16v-5.5"></path><path d="M12 4v9"></path><path d="M8.5 9.5L12 13l3.5-3.5"></path>';
+  P['\u{1F4E4}'] = '<path d="M4 13.5V19h16v-5.5"></path><path d="M12 13V4"></path><path d="M8.5 7.5L12 4l3.5 3.5"></path>';
+  P['\u{1F3B2}'] = '<rect x="4" y="4" width="16" height="16" rx="4"></rect><circle cx="9" cy="9" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="15" cy="15" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="15" cy="9" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="9" cy="15" r="1.4" fill="currentColor" stroke="none"></circle>';
+  P['\u{1F4C1}'] = '<path d="M3 7h6l2 2h10v10H3z"></path>';
+  P['\u{1F4C2}'] = '<path d="M3 6h6l2 2h10v3H3z"></path><path d="M3 11h18l-2 8H5z"></path>';
+  P['\u{1F5C2}'] = '<rect x="3" y="7" width="18" height="12" rx="2"></rect><path d="M3 11h18"></path><path d="M10 7v4"></path>';
+  P['\u{1F4E6}'] = '<rect x="4" y="7" width="16" height="12" rx="2"></rect><path d="M4 11h16"></path><path d="M10 7V4h4v3"></path>';
+  P['\u{1F4FA}'] = '<rect x="3" y="6" width="18" height="12" rx="2"></rect><path d="M8 21h8"></path>';
+  P['\u{1F5BC}'] = '<rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10" r="1.5"></circle><path d="M4 18l5-5 4 4 3-3 4 4"></path>';
+  P['\u23f1'] = '<circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l3 2"></path><path d="M9 3h6"></path>';
+  P['\u23f0'] = P['\u23f1'];
+  P['\u23f3'] = '<path d="M7 3h10"></path><path d="M7 21h10"></path><path d="M8 3c0 4 8 6 8 9s-8 5-8 9"></path><path d="M16 3c0 4-8 6-8 9s8 5 8 9"></path>';
+  P['\u{1F4CC}'] = '<path d="M12 21v-6"></path><circle cx="12" cy="10" r="5"></circle>';
+  P['\u{1F4CD}'] = P['\u{1F4CC}'];
+  P['\u{1F697}'] = '<rect x="4" y="10" width="16" height="5" rx="2"></rect><path d="M4 15h16"></path><circle cx="7.5" cy="17.5" r="1.5"></circle><circle cx="16.5" cy="17.5" r="1.5"></circle>';
+  P['\u25d0'] = '<circle cx="12" cy="12" r="8"></circle><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"></path>';
+  P['\u{1F50E}'] = '<circle cx="10.5" cy="10.5" r="6"></circle><path d="M15 15l5 5"></path>';
+  P['\u{1F4BF}'] = '<circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2"></circle>';
+  P['\u266b'] = '<path d="M9 17V6l8-2v11"></path><circle cx="7" cy="18" r="2"></circle><circle cx="15" cy="16" r="2"></circle>';
+  P['\u{1F464}'] = '<circle cx="12" cy="8.5" r="3.8"></circle><path d="M4.5 20c0-4 3.5-6 7.5-6s7.5 2 7.5 6"></path>';
+  P['\u{1F3AE}'] = '<rect x="3" y="8" width="18" height="9" rx="4"></rect><path d="M8 12.5h3"></path><path d="M9.5 11v3"></path><circle cx="15.5" cy="11.5" r="1"></circle><circle cx="17.5" cy="13.5" r="1"></circle>';
+  P['\u{1F501}'] = '<path d="M4 12a8 8 0 0 1 13.6-5.6"></path><path d="M18 3v5h-5"></path><path d="M20 12a8 8 0 0 1-13.6 5.6"></path><path d="M6 21v-5h5"></path>';
+  P['\u2702'] = '<circle cx="6" cy="7" r="2"></circle><circle cx="6" cy="17" r="2"></circle><path d="M8 8l11 9"></path><path d="M8 16L19 7"></path>';
+  P['\u{1F500}'] = '<path d="M4 7h4l8 10h4"></path><path d="M4 17h4l3-3.7"></path><path d="M16 4l3 3-3 3"></path><path d="M16 14l3 3-3 3"></path>';
+  P['\u{1F9F9}'] = '<path d="M6 21l6-6"></path><path d="M11 5l7 7-4 4-7-7z"></path><path d="M11 5l2-2 7 7-2 2"></path>';
+  P['\u{1F9E9}'] = '<rect x="4" y="4" width="7" height="7" rx="1"></rect><rect x="13" y="4" width="7" height="7" rx="1"></rect><rect x="4" y="13" width="7" height="7" rx="1"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect>';
+  P['\u26a1'] = '<path d="M13 3L5 14h6l-1 7 8-11h-6z" fill="currentColor" stroke="none"></path>';
+  P['\u{1F3AF}'] = '<circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="3"></circle>';
+  P['\u{1F306}'] = '<path d="M3 21V9h5v12"></path><path d="M8 21V4h8v17"></path><path d="M11 8h2"></path><path d="M11 12h2"></path><path d="M11 16h2"></path>';
+  P['\u{1F4CB}'] = '<rect x="6" y="4" width="12" height="17" rx="2"></rect><rect x="9" y="2.5" width="6" height="4" rx="1"></rect>';
+  P['\u2728'] = '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor" stroke="none"></path>';
+  P['\u{1F4BE}'] = '<rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="4" width="8" height="5"></rect><rect x="8" y="13" width="8" height="7"></rect>';
+  P['\u{1F3AC}'] = '<rect x="3" y="10" width="18" height="10" rx="2"></rect><path d="M3 10l3-6 4 2"></path><path d="M10 10l3-6 4 2"></path><path d="M17 10l3-6"></path>';
+  P['\u{1F525}'] = '<path d="M12 3c4 5 6 7 6 11a6 6 0 0 1-12 0c0-3 2-5 4-7 0 2 1 3 2 4 1-3 0-5 0-8z"></path>';
+  P['\u{1F3C6}'] = '<path d="M8 4h8v4a4 4 0 0 1-8 0z"></path><path d="M8 6H5v2a3 3 0 0 0 3 3"></path><path d="M16 6h3v2a3 3 0 0 1-3 3"></path><path d="M10 16h4"></path><path d="M9 20h6"></path>';
+  P['\u{1F4DA}'] = '<rect x="4" y="6" width="4" height="14"></rect><rect x="9" y="4" width="4" height="16"></rect><rect x="14" y="7" width="4" height="13"></rect>';
+  P['\u{1F634}'] = '<path d="M15 3a9 9 0 1 0 6 15 7 7 0 0 1-6-15z"></path>';
+  P['\u{1F648}'] = '<path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"></path><path d="M4 4l16 16"></path>';
+  P['\u{1FA7A}'] = '<path d="M6 4v6a5 5 0 0 0 10 0V4"></path><path d="M11 15v2a3 3 0 0 0 3 3"></path><circle cx="17" cy="18" r="2.5"></circle>';
+  P['\u{1FA73}'] = '<path d="M7 3h10l-1 8-2 9h-2l-1-6-1 6H8L7 11z"></path>';
+  P['\u{1F17F}'] = '<rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M10 16V8h3a2.5 2.5 0 0 1 0 5h-3"></path>';
+  P['\u{1F305}'] = '<circle cx="12" cy="10" r="4"></circle><path d="M3 18h18"></path><path d="M12 2v2"></path><path d="M4.5 6.5l1.5 1.5"></path><path d="M19.5 6.5L18 8"></path>';
+  P['\u{1F3D4}'] = '<path d="M3 19l6-9 4 5 3-4 5 8z"></path>';
+  P['\u{1F989}'] = '<circle cx="12" cy="11" r="6"></circle><circle cx="9.5" cy="10" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="14.5" cy="10" r="1.2" fill="currentColor" stroke="none"></circle><path d="M12 13l1.5 2h-3z" fill="currentColor" stroke="none"></path>';
+  P['\u{1F51F}'] = '<rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M11 9l1.5-1v8"></path>';
+  P['\u{1F4AF}'] = '<rect x="4" y="4" width="16" height="16" rx="4"></rect><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"></circle>';
+  P['\u{1F3B0}'] = '<rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M8 15l2-6 2 4 2-4 2 6"></path>';
+  P['\u2b1c'] = '<rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="2 2.5"></rect>';
+  P['\u{1F50A}'] = '<path d="M4 9.5h3.5L12 5.5v13L7.5 14.5H4z"></path><path d="M15.5 9a4 4 0 0 1 0 6"></path><path d="M18 6.5a7.5 7.5 0 0 1 0 11"></path>';
+  var keys = Object.keys(P);
+  var re = new RegExp('(' + keys.join('|') + ')', 'g');
+  function box(ch) {
+    return '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-0.125em">' + P[ch] + '</svg>';
+  }
+  function sweep(root) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n, todo = [];
+    while ((n = walker.nextNode())) {
+      var t = n.nodeValue || '';
+      if (!t) continue;
+      var p = n.parentElement;
+      if (!p || p.closest('script,style,textarea,svg,.vp-ic')) continue;
+      if (t.indexOf('\ufe0f') >= 0) { n.nodeValue = t.replace(/\ufe0f/g, ''); t = n.nodeValue; }
+      re.lastIndex = 0;
+      if (re.test(t)) todo.push(n);
+    }
+    for (var i = 0; i < todo.length; i++) {
+      var node = todo[i], text = node.nodeValue, frag = document.createDocumentFragment(), last = 0, m;
+      re.lastIndex = 0;
+      while ((m = re.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var holder = document.createElement('span');
+        holder.className = 'vp-ic';
+        holder.innerHTML = box(m[1]);
+        frag.appendChild(holder);
+        last = m.index + m[1].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    }
+  }
+  var queued = false;
+  function run() {
+    if (queued) return;
+    queued = true;
+    setTimeout(function () { queued = false; try { sweep(document.body); } catch (e) {} }, 16);
+  }
+  function arm() {
+    try { new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
+    run();
+    /* Round 15262: some panels paint their labels a second or two after the first sweep (measured on the tip: four
+       arrows appeared around the 2 s mark and stayed), and an observer alone can be beaten by a paint that lands between
+       its callback and the next read. The sweep therefore also runs on a short burst after boot and then on a slow
+       interval for the first minute, so a late label is never left as a font fallback. */
+    [400, 1200, 2500, 5000].forEach(function (ms) { setTimeout(run, ms); });
+    var ticks = 0;
+    var iv = setInterval(function () {
+      run();
+      if (++ticks >= 15) clearInterval(iv);
+    }, 4000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
+})();
