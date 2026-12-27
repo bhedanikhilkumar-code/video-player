@@ -1,4 +1,4 @@
-// Round __N__ (w12): a first paint gets its own budget.
+// Round 14964 (w12): a first paint gets its own budget.
 //
 // Measured on 2026-12-27: round14672, a guard on tests/round445-harness.cjs, went red three times in 14-17 s with
 // `page.goto: Timeout 10000ms exceeded` when it shared the box with one other browser guard, and passed in 20 s alone. The

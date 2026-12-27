@@ -1,5 +1,5 @@
 // GUARD-BUDGET: 120 s - two child runs of the harness, one that skips and one that must fail
-// Round __N__ (w12): a pass that dies on a handle an earlier pass closed is not judged, and a real failure still fails.
+// Round 14776 (w12): a pass that dies on a handle an earlier pass closed is not judged, and a real failure still fails.
 //
 // From main and w4's 14758: a guard that keeps a page from one pass and uses it in the next dies with "Target page, context
 // or browser has been closed" after the first pass finished every assertion. The run read as HARNESS-FAIL, so a sound guard

@@ -2996,3 +2996,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14957 | w29 | 2026-12-27 | Round 14957 (w29): the two order guards read the calls land.py makes now |
 | 14964 | w12 | 2026-12-27 | Round 14964 (w12): a first paint gets its own budget |
 | 14915 | queue | 2026-12-27 | Round 14915: Notes at a glance counts the timestamped notes too |
+| 14968 | w12 | 2026-12-27 | Round 14968 (w12): two guards name the round they landed in |
