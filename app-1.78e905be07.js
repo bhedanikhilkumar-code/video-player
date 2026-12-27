@@ -48485,7 +48485,9 @@ var addedPEND5 = vpAddedSincePEND(snap);
       /* Round 15044 (lane w17): record what this press sets before the store changes, so a repaint during the change cannot
          report the card's next step as if it were this press's result. */
       if(!practice){var stepW17=x.step;lastW17=good?{key:x.key,days:days[stepW17]}:{key:x.key,days:null};}
-      if(!practice&&!recall261.change(function(a){var c=a.find(function(c){return c.key===x.key;});if(!c)return;c.due=Date.now()+(good?days[c.step]*86400000:600000);c.step=good?Math.min(6,c.step+1):0;}))return;session.shift();index++;revealed=false;completed=!session.length;paint();if(!completed)$("rvReveal261").focus();}
+      if(!practice&&!recall261.change(function(a){var c=a.find(function(c){return c.key===x.key;});if(!c)return;c.due=Date.now()+(good?days[c.step]*86400000:600000);c.step=good?Math.min(6,c.step+1):0;}))return;session.shift();index++;revealed=false;/* Round 15063 (lane w17): a review takes at most fifty cards, so the end of the session is not the end of
+      the work - with fifty-five due, rating the fifty in the session said "Review complete" while five were still due. The
+      desk now says that only when nothing is left due. */completed=!session.length&&!filtered().some(function(c){return c.due<=Date.now();});paint();if(!completed)$("rvReveal261").focus();}
     $("rvStart261").addEventListener("click",function(){start(false);});$("rvAll261").addEventListener("click",function(){start(true);});$("rvReveal261").addEventListener("click",function(){lastW17=null;revealed=true;paint();$("rvGood261").focus();});$("rvAgain261").addEventListener("click",function(){rate(false);});$("rvGood261").addEventListener("click",function(){rate(true);});$("rvEnd261").addEventListener("click",function(){session=[];completed=false;paint();});$("rvSource261").addEventListener("click",function(){var x=current();if(x)recall261.source(x);});$("rvOnly261").addEventListener("change",function(){session=[];completed=false;paint();});card.addEventListener("toggle",function(){if(card.open)paint();});recall261.listen(paint);(window.__relang=window.__relang||[]).push(paint);paint();
   })();
 
