@@ -22509,6 +22509,16 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           }, 60);
         });
       })();
+      /* Round 14985 (w2): a playlist with no videos drew its card and said "0 videos", and the one chip that fills it
+         from the queue sat inside the collapsed More menu - measured on the base, "Add the queue to this playlist" was
+         on the page, inside its own card, not disabled, with a 0x0 box. On an empty card that chip moves into the head
+         row, where it is the one thing the card needs and now the one thing it offers. */
+      if (!pl.items.length) {
+        var addQ14985 = Array.prototype.filter.call(acts.querySelectorAll("button"), function (b14985) {
+          return /^Add the queue to this playlist$/.test((b14985.textContent || "").trim());
+        })[0];
+        if (addQ14985) top.appendChild(addQ14985);
+      }
       li.appendChild(top); if (typeof pl.note === "string" && pl.note) { var plNoteEl = document.createElement("div"); plNoteEl.className = "pl-note"; plNoteEl.textContent = pl.note; li.appendChild(plNoteEl); } li.appendChild(acts); plList.appendChild(li);
     });
     if (window.__plPickRender) window.__plPickRender();
