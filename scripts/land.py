@@ -4762,9 +4762,12 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                 print('land: the retry could not take the landing lock within %d s, so this round goes back to the queue '
                       'instead of holding a lane: nothing was committed for this attempt, and the next attempt starts from '
                       'the live tip' % wait, flush=True)
+            # Round w13, from main and two guards 15110 turned red: the requeue does not replace the refusal. A new process
+            # carries the next attempt, and this one still ends with the exit code and the sentence that say a lock was held.
             if requeue_after_lock():
-                stop(0, 'the landing lock was held for the whole wait, so this call ends here and the requeued landing '
-                        'carries on with a fresh budget. Nothing was committed by this call.')
+                print('land: the landing lock was held for the whole wait, so a new process of this landing was started with '
+                      'a fresh budget. This call still ends with the refusal below, because that is what happened here.',
+                      flush=True)
             stop(5, lock_sentence(holder, _lock_age(stamp[0]),
                                   waited=time.monotonic() - (wait_started or time.monotonic()),
                                   retook=holder_retook))
@@ -4942,8 +4945,9 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                           % (LOCK_REF, age, holder or 'a lane that did not name itself', wait_deadline - now))
             if now >= wait_deadline:
                 if requeue_after_lock():
-                    stop(0, 'the landing lock was held for the whole wait, so this call ends here and the requeued landing '
-                            'carries on with a fresh budget. Nothing was committed by this call.')
+                    print('land: the landing lock was held for the whole wait, so a new process of this landing was started '
+                          'with a fresh budget. This call still ends with the refusal below, because that is what happened '
+                          'here.', flush=True)
                 stop(5, lock_sentence(holder, age, waited=now - wait_started if wait_started is not None else 0,
                                       retook=holder_retook))
             if wait_started is None:
