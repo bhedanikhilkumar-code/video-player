@@ -57495,21 +57495,30 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // landed. They now say the same sentence the stage's position line shows, and they wait for that line to settle
       // before saying it: the line repaints on the stage's own 700 ms tick, so a fixed wait read the old position and
       // announced it as the new one (measured: a press from 0:03 to 0:13 announced "0:03 / 0:35").
-      function seekCar14910(d) {
-        var el = ov && ov.querySelector("#carPos287");
-        var was = el ? el.textContent : "";
-        seekBy(d);
-        var tries = 0;
-        (function settled() {
-          if (!ov) return;
-          var now = el && el.textContent ? el.textContent : "";
-          if (now && now !== was) { say553(now, 1600); return; }
-          if (++tries > 20) { if (now) say553(now, 1600); return; }
-          setTimeout(settled, 100);
-        })();
+      // Round 14995 (worker 8): the press announced where the file landed only after the stage's own position line
+      // had repainted, so it came a tick late or not at all - measured on 14910: silent on 2 of 3 runs, and between
+      // 100 and 700 ms late on the runs it did speak, because the line repaints on the stage's own 700 ms tick and the
+      // old code waited for that. A press knows where it is sending the file, so it says that at once, in the same
+      // "m:ss / m:ss" sentence the line shows, built from the player's own seek field - which the player keeps current
+      // for a device file and for a YouTube video alike.
+      function carClock14995(x) {
+        x = Math.max(0, Math.floor(x || 0));
+        var h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, sec = x % 60;
+        return (h > 0 ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(sec).padStart(2, "0");
       }
-      ov.querySelector(".car-back").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekCar14910(-(prefs.seekStep || 10)); });
-      ov.querySelector(".car-fwd").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekCar14910(prefs.seekStep || 10); });
+      function seekCar14995(d) {
+        var sk = $("seek"), to = null, max = 0;
+        if (sk) {
+          max = Number(sk.max) || 0;
+          to = Math.max(0, (Number(sk.value) || 0) + d);
+          if (max > 0) to = Math.min(to, max);
+        }
+        seekBy(d);
+        if (to == null) return;
+        say553(carClock14995(to) + " / " + carClock14995(max), 1600);
+      }
+      ov.querySelector(".car-back").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekCar14995(-(prefs.seekStep || 10)); });
+      ov.querySelector(".car-fwd").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekCar14995(prefs.seekStep || 10); });
       ov.querySelector(".car-play").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } playPause(); });
       ov.querySelector(".car-exit").addEventListener("click", close);
       // Round 7553 (vp-car-swipe-7553): a car screen is glanced at, not aimed at. Swiping the overlay's own
