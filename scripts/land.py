@@ -12015,6 +12015,10 @@ def main():
                     help='Round 13295 (w12): delete the refs/versions/* the old claim rule left behind. Keeps a version that '
                          'merged and has no tag yet, because a backfill still has to cut it, and never touches refs/tags/* '
                          'or refs/claims/*. Prints the list and the count before and after.')
+    ap.add_argument('--check-token', action='store_true',
+                    help='Round w13, from main and w22\'s box: say whether this box has a GitHub token at all, in one line, and '
+                         'exit 0 when it does and 1 when it does not. A box without one cannot land, and a lane should learn '
+                         'that in a second rather than after a whole cycle. Nothing is claimed or committed.')
     ap.add_argument('--sweep-untagged', action='store_true',
                     help='Round w13, from main and 14962: publish the version of any recent merge on main that no tag names - '
                          'the tag, its ref and the release dispatch. A landing runs this first, in its own process, so a merge '
@@ -12120,6 +12124,27 @@ def main():
         return 0
     # Round 13318 (w12): the claim sweep is the same kind of question, and it reads the branches and the log as well as the
     # refs, so it runs before any base is read too.
+    if args.check_token:
+        # the same three places token() reads, asked in the same order, and answered without stopping
+        _where = os.environ.get('VP_GITHUB_TOKEN') or os.environ.get('GITHUB_TOKEN')
+        if _where:
+            print('land: token ok - the environment has one (%s), so this box can land'
+                  % ('VP_GITHUB_TOKEN' if os.environ.get('VP_GITHUB_TOKEN') else 'GITHUB_TOKEN'))
+            raise SystemExit(0)
+        _path = os.environ.get('VP_GH_TOKEN_FILE') or DEFAULT_TOKEN_FILE
+        try:
+            with open(_path) as _fh:
+                if _fh.read().strip():
+                    print('land: token ok - %s has one, so this box can land' % _path)
+                    raise SystemExit(0)
+        except OSError as _e:
+            print('land: no GitHub token on this box - VP_GITHUB_TOKEN and GITHUB_TOKEN are unset and %s could not be read '
+                  '(%s). A landing here would abort at "no GitHub token" after the whole cycle, so prepare nothing until this '
+                  'box has one or the work goes to a lane that does.' % (_path, _e.strerror or _e))
+            raise SystemExit(1)
+        print('land: no GitHub token on this box - %s is there but empty, and VP_GITHUB_TOKEN and GITHUB_TOKEN are unset. A '
+              'landing here would abort at "no GitHub token" after the whole cycle.' % _path)
+        raise SystemExit(1)
     if args.sweep_untagged:
         for tag, sha in sweep_untagged_merges(token(), publish=not args.dry_run):
             print('land: %s %s %s' % ('would publish' if args.dry_run else 'published', tag, sha[:8]), flush=True)
