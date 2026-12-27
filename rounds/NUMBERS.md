@@ -3005,3 +3005,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14953 | w2 | 2026-12-27 | Round 14953: pins for the ask card's three ways out and the export that refuses an empty list |
 | 14972 | queue | 2026-12-27 | Round 14972: the notes glance line says how many videos the notes sit on |
 | 14973 | w17 | 2026-12-27 | Round 14973 (lane w17): the history row says when it was watched |
+| 14975 | w12 | 2026-12-27 | Round 14975 (w12): sweep from a branch called main |
