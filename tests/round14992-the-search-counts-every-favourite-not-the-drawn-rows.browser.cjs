@@ -1,6 +1,10 @@
 // Round 14992 (w31): the library search counts every favourite that matches, not the 150 rows the list draws.
 //
-// Measured on the base at 390x844: the summary's per-list parts counted drawn rows, and the favourites list draws at most
+// Measured on the base at 390x844 - and since round 15035 this guard sets that width itself. Until then the harness
+// gave it its default window (1280x720), so the guard measured a width its header did not name; at 390 the harness
+// also runs a second coarse-pointer pass, which the budget below covers.
+//
+// The base measurement, unchanged: the summary's per-list parts counted drawn rows, and the favourites list draws at most
 // FAV_MATCH_CAP10014 (150) at a time. 149 and 150 matching favourites read right; 151, 200 and 400 all read
 // "Favourites 150". A search over a big library therefore under-reported every time the cap was hit, and the only
 // sentence explaining the gap said "a video can be in more than one list", which was not the reason.
@@ -8,7 +12,7 @@
 // The guard pins the count to the store: it seeds a known number of matching favourites, reads the line, and compares the
 // number on screen with the number the store holds - at 149, 150, 151, 200 and 400 - then clears the box and checks the
 // line goes back to its usual state.
-// GUARD-BUDGET: 120 s
+// GUARD-BUDGET: 240 s
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const harness = require('./round538-harness.cjs');
@@ -23,6 +27,7 @@ const seed = (matches, others) => Array.from({ length: matches + others }, (_, i
 (async () => {
   await harness(async ({ p, boot }) => {
     await boot();
+    await p.setViewportSize({ width: 390, height: 844 });
     await p.waitForTimeout(1000);
     const line = () => p.evaluate(() => {
       const el = document.getElementById('libSearchMsg');
