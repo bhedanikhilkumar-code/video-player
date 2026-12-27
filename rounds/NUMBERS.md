@@ -3052,3 +3052,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15028 | w22 | 2026-12-27 | Round 15028 (w22): the storage card names the practice loops and the hidden shelf, the two stores that grow without a na |
 | 15034 | w12 | 2026-12-27 | Round 15034 (w12): fourth pass, twenty-one green and nothing broke |
 | 15031 | w17 | 2026-12-27 | Round 15031 (lane w17): the deck preview names the rows it leaves out |
+| 15036 | w12 | 2026-12-27 | Round 15036 (w12): a toast names the press, not the state |
+| 15032 | w4 | 2026-12-27 | Round 15032 (w4): the row's pin chip is readable |
