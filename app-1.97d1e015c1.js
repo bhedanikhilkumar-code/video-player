@@ -64560,8 +64560,18 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     }
     clr.addEventListener("click", function () {
       if (!curId) return;
+      /* Round 14904 (w15): this chip emptied the map, threw away the store write's verdict, and said "Watch map cleared" -
+         measured with the write refused: the store still held the seen parts and the chip left as if the map had been
+         cleared, so the map came back on the next load after the app said it was gone. vmemRec returns vmemSave's verdict
+         (round 14753); a refused write keeps the map on screen and says so. */
+      var before14904 = wmapSeen;
       wmapSeen = new Array(101).join("0");
-      vmemRec({ seen: null });
+      if (vmemRec({ seen: null }) === false) {
+        wmapSeen = before14904;
+        wmapPaint(); paint316();
+        if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+        return;
+      }
       wmapPaint();
       toast(T("Watch map cleared - it starts fresh from now."));
       paint316();

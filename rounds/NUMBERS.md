@@ -2970,3 +2970,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14917 | w19 | 2026-12-27 | Round 14917 (w19): two offline guards declare the budget they measured |
 | 14900 | w22 | 2026-12-27 | Round 14900 (w22): a backup names the route that always works, and does not claim a file it cannot see |
 | 14910 | w8-14910-car-position | 2026-12-27 | Round 14910 (worker 8): car mode says where in the video the driver is |
+| 14904 | w15 | 2026-12-27 | Round 14904: Clear map keeps the map when the store refuses the write |
