@@ -1633,3 +1633,20 @@ rakhta hai; 2 s par frame hata kar naapa, 20480/20480 bytes.
 
 The server's own cap is 64 MB (`MAX_BYTES`), so a slow link can spend longer than ten minutes on one file - and it still does
 not matter, because the frame's removal is not what ends the transfer.
+
+## Round 15313 (downloader lane): an unreadable answer is an answer, not a sleeping server
+
+A start request answered with a plain 500 page - a host error page or a crash, not the server's own JSON - was read by `api()` as
+`bad_answer`, the same code it uses when there is no answer at all. The retry loop therefore treated it like a cold start: the card
+said "Waking up the free server. This can take up to a minute, please wait." from six seconds, and no sentence appeared until the
+forty-one second schedule ran out (measured 2026-12-28). About a server that had just answered.
+
+`api()` now carries the status the unreadable answer came with, and a status means the server spoke: the retry stops and the card
+says what it knows at once, with Retry. A request that never answered still retries with the waking line, because that is what a
+free server waking from sleep really looks like (12801). The server's own codes (bad_body, bad_codec, bad_format, bad_id) already
+answered in under half a second with their own sentences - re-measured on the same tip, both as 400 and as 500 with a JSON body.
+
+Still open, not measured: a 5xx on the *poll* is read the same way and still spends the poll's miss budget before it says anything.
+
+Guard: `tests/round15313-an-answer-that-is-not-json-is-not-a-sleeping-server.browser.cjs` - a plain 500 on the start request (a sentence within three seconds, not the waking line, Retry offered) and a dropped
+connection (still the waking line, still retried).

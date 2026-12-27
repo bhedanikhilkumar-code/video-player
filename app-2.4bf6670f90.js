@@ -280,7 +280,7 @@
       // that as a dropped connection and asked the same dead id ten more times, and the person was told to check a
       // connection that was working. A 404 is the server saying it does not have this task: no retry brings it back.
       if (r.status === 404) { var gone = new Error("no_task"); gone.code = "no_task"; throw gone; }
-      return r.json().catch(function () { var bad = new Error("bad_answer"); bad.code = "bad_answer"; throw bad; });
+      return r.json().catch(function () { var bad = new Error("bad_answer"); bad.code = "bad_answer"; bad.status = r.status; throw bad; });
     });
   }
   // Round 534 new 1: automatic wake-retry. The free server sleeps and a cold start can
@@ -312,6 +312,11 @@
           // Round 11945 (w2): a rate-limited answer is the server asking for a minute, not a dropped connection - asking
           // again 6, 12 and 18 seconds later is the opposite of what it asked for.
           if (e && e.code === "rate_limited") throw e;
+          /* Round 15313 (downloader): an answer that is not the server's own JSON is still an answer - a 5xx page
+             from the host or a crash, not a cold start. api() carries the status it came with, and a status means
+             the server spoke: the card says what it knows at once instead of promising a waking server for the
+             forty-one seconds the retry schedule runs (measured 2026-12-28). */
+          if (e && e.status) throw e;
           if (++tries > 3) throw e;
           if (onWake) onWake(tries);
           // Round 12801 (w2): 6 + 12 + 18 is thirty-six seconds, and the line above promises a minute. Measured
