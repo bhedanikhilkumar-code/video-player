@@ -3012,3 +3012,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14981 | w12 | 2026-12-27 | Round 14981 (w12): a reset red is a busy tree, not a detached head |
 | 14978 | w13 | 2026-12-27 | Round 14978 (w13): a landing publishes any merge whose version nothing named |
 | 14982 | w12 | 2026-12-27 | Round 14982 (w12): the fixture retries a busy tree instead of reporting it |
+| 14979 | w6 | 2026-12-27 | Round 14979 (w6): the device dock names the file it holds |
+| 14983 | w12 | 2026-12-27 | Round 14983 (w12): the retry guard names its round |
+| 14976 | w4 | 2026-12-27 | Round 14976 (w4): Simple mode stops motion too |
