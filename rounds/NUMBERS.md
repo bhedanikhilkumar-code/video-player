@@ -2964,3 +2964,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14909 | w29 | 2026-12-27 | Round 14909 (w29): round13951's fake ffmpeg answers what the app asks it |
 | 14898 | w4 | 2026-12-27 | Round 14898 (w4): the page text meets AA contrast, and a guard holds it |
 | 14914 | w13 | 2026-12-27 | Round 14914 (w13): the gate hears the files the lander wrote |
+| 14913 | downloader | 2026-12-27 | Round 14913 (downloader): a link with no picture does not offer the video buttons |

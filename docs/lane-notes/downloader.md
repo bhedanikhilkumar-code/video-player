@@ -1409,3 +1409,18 @@ drift apart without a red guard.
 Guard: `tests/round14873-smaller-says-its-cap.test.cjs`, node only, no browser - it lifts the hint function out of the bundle, reads the
 cap from the server, and holds all three sides: the cap named, the plain sentence for other choices, and nothing about a cap when the file
 is kept as the site made it.
+
+## Round 14913 (downloader lane): a link with no picture does not offer the video buttons
+
+The card offers four downloads for every link: video, MP3, the sound as it is, and the video with no sound. A link whose formats are all
+sound has no picture to save, so two of those four could only ever be answered with the server's own refusal - and the card already knew
+that before the press. Measured on this card (browser, stubbed API, 2026-12-27): a SoundCloud track, every format audio, still showed
+"Download video" and "Video, no sound" beside the two that work.
+
+The card reads its buttons from the answer now: a link with no picture disables the two video buttons, on the card and in the queue row,
+and says why in their title and aria-disabled state - "This link carries sound only - there is no picture to save." - with its Hindi and
+Gujarati rows. A link with a picture keeps all four, and a plain direct file keeps them too: yt-dlp calls its one format "other", and that
+is a picture, so only "audio" counts as sound here.
+
+Guard: `tests/round14913-a-sound-only-link-offers-no-video-button.test.cjs`, node only, no browser - it lifts the deciding function out of
+the bundle and holds three sides: a song offers neither video button, a clip offers both, and a direct file keeps both.
