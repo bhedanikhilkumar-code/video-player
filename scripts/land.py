@@ -5662,12 +5662,21 @@ def run_guard(path, root, seconds, env=None):
     Returns (exit code or None, seconds it ran) - None when the guard was killed for running over its budget.
     """
     import signal
+    import tempfile
     started = time.time()
-    proc = subprocess.Popen(['node', path], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    # Round w13, from main and w4's measured hang: the output goes to files, not pipes. communicate() waits for EOF on a pipe,
+    # and a browser grandchild holds the write end long after the guard itself has exited - w4 measured land.py blocked in
+    # do_poll for 11 minutes with every guard defunct and no live child of its own. A file has no write end to wait on.
+    _out_file = tempfile.TemporaryFile(mode='w+')
+    _err_file = tempfile.TemporaryFile(mode='w+')
+    proc = subprocess.Popen(['node', path], cwd=root, stdout=_out_file, stderr=_err_file, text=True,
                             env=guard_env(env), start_new_session=True)
     global _LAST_GUARD_OUT
     try:
-        out, err = proc.communicate(timeout=seconds)
+        proc.wait(timeout=seconds)
+        _out_file.seek(0)
+        _err_file.seek(0)
+        out, err = _out_file.read(), _err_file.read()
         # Round 13694 (w4): kept for the verdict, not for the caller - run_guard's return shape is unchanged on purpose.
         _LAST_GUARD_OUT = (out or '') + (err or '')
         # Round w13, from main and a box with 1,540 zombie chrome: a guard that ended cleanly can still have left a browser
@@ -5682,6 +5691,8 @@ def run_guard(path, root, seconds, env=None):
         except (ProcessLookupError, PermissionError, OSError):
             pass
         sweep_guard_fixtures(proc.pid)
+        _out_file.close()
+        _err_file.close()
         return proc.returncode, round(time.time() - started, 1)
     except subprocess.TimeoutExpired:
         # Round 13592 (w4), from main: the tree is read before the group is killed, because the parent links that make a
@@ -5691,7 +5702,7 @@ def run_guard(path, root, seconds, env=None):
         kill_tree(proc.pid, kids)
         kill_tree(proc.pid, descendants(proc.pid))
         try:
-            proc.communicate(timeout=5)
+            proc.wait(timeout=5)
         except subprocess.TimeoutExpired:
             pass
         sweep_guard_fixtures(proc.pid)
