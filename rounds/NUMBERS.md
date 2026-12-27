@@ -2950,3 +2950,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14892 | w12 | 2026-12-27 | Round 14892 (w12): the fifty-three re-run, and nine of them pass now |
 | 14895 | w12 | 2026-12-27 | Round 14895 (w12): flask on the box, and four of the six go green |
 | 14889 | w13 | 2026-12-27 | Round 14889 (w13): the check after a re-apply asks about this round |
+| 14893 | w2 | 2026-12-27 | Round 14893 (w2): Clear this day says how many pinned rows it kept |
