@@ -10208,9 +10208,19 @@ var repl124144 = vpAddedSincePEND(snap415);
   // Round 456 fix 1: the resume card kept the English word "at" on Hindi and
   // Gujarati pages - "जहां छोड़ा था...: Title at 2:19". It now uses T("at").
   Object.assign(TR_MSG, { "at": ["पर", "પર"] });
+  Object.assign(TR_MSG, {
+    "Open the file again to continue": ["फ़ाइल फिर से खोलें, वहीं से चलेगा", "ફાઇલ ફરી ખોલો, ત્યાંથી ચાલશે"],
+    "Open file": ["फ़ाइल खोलें", "ફાઇલ ખોલો"]
+  });
   function resumeRender() {
     if (!resumeRec) return;
-    $("resumeText").textContent = T("Continue where you left off") + ": " + (customName480(resumeRec.id) || resumeRec.title || T("your last video")) + " " + T("at") + " " + fmt(resumeRec.t);
+    /* Round 15006 (lane w17): a saved point for a device file promised "Continue where you left off", and Continue built
+       "https://youtu.be/file:gone.mp4|111|222" out of the file's identity and opened nothing - measured with the file no
+       longer on the device. A file has to be opened again, so the card says that and its button offers the file picker;
+       a YouTube id keeps the sentence and the link it always had. */
+    var isFileW17 = String(resumeRec.id || "").indexOf("file:") === 0;
+    $("resumeText").textContent = (isFileW17 ? T("Open the file again to continue") : T("Continue where you left off")) + ": " + (customName480(resumeRec.id) || resumeRec.title || T("your last video")) + " " + T("at") + " " + fmt(resumeRec.t);
+    var goW17 = $("resumeGo"); if (goW17) goW17.textContent = isFileW17 ? T("Open file") : T("Continue");
   }
   (function showResume() {
     var r; try { r = JSON.parse(localStorage.getItem(RK) || "null"); } catch (e) {}
@@ -10254,6 +10264,14 @@ var repl124144 = vpAddedSincePEND(snap415);
        pressed. */
     goBtn.addEventListener("click", function () {
       var r = resumeRec; if (!r || !r.id) return;
+      if (String(r.id).indexOf("file:") === 0) {
+        /* Round 15006 (lane w17): a file's saved point is not a YouTube id - the card opens the file picker for it and
+           leaves the record alone, so cancelling loses nothing. */
+        box.hidden = true;
+        var pickW17 = document.getElementById("lpFile");
+        if (pickW17) pickW17.click();
+        return;
+      }
       box.hidden = true; linkInput.value = "https://youtu.be/" + r.id;
       var rqi = findIn(lib.queue, r.id);
       loadVideo(resumeStart(r.t), null, rqi >= 0 ? rqi : undefined, true);
