@@ -19726,9 +19726,28 @@ function decorateQueue() {
     // Round 8953: the Continue watching card's "Total left: 28 min · 3 videos · done by ..." counts the
     // card's rows, so beside a search that showed one of the three it promised a finish time for videos
     // that were not on screen. It joins the other list-describing lines.
+    /* Round 14906 (w2): rounds 8952 and 8953 hid these three lines whenever the search box held any text, because a
+       whole-list count beside a search reads as the search's own count. But a word that matches every row leaves the
+       whole list on screen, and the line went quiet anyway - "3 videos in queue \u00b7 about 30 min" over the same three
+       rows was still true, and the person lost it for nothing. The line now steps aside only when the search really
+       narrowed the rows it counts; a word that keeps them all keeps the line. */
+    var timeAllRows14906 = function (ul14906) {
+      if (!ul14906) return true;
+      var rows14906 = Array.prototype.filter.call(ul14906.children || [], function (c14906) {
+        return c14906 && c14906.tagName === "LI";
+      });
+      if (!rows14906.length) return true;
+      return rows14906.every(function (c14906) { return !c14906.hidden && c14906.offsetParent !== null; });
+    };
+    var timeKeep14906 = {
+      queueTime: timeAllRows14906($("queueList")),
+      laterTime: timeAllRows14906($("laterList")),
+      contTime: timeAllRows14906($("continueList"))
+    };
     ["queueTime", "laterTime", "contTime"].forEach(function (id8952) {
       var el8952 = $(id8952); if (!el8952) return;
-      el8952.hidden = q ? true : !String(el8952.textContent || "").trim();
+      var kept14906 = !!q && timeKeep14906[id8952] === true;
+      el8952.hidden = q && !kept14906 ? true : !String(el8952.textContent || "").trim();
     });
     // Round 5623: the pass above hands every list its plain rows back, but a list folded
     // into channel groups keeps that plain list hidden and shows the group box instead -
