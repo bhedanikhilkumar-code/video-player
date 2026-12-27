@@ -13957,7 +13957,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     var miniMark320 = $("miniMark320");
     if (miniMark320) {
       miniMark320.addEventListener("click", function () {
-        if (!curId) { toastFail9064(window.__vpNoVideo10490("Load a video first, then save a moment.")); return; }
+        if (!curId) { toastFail9064(T("Moments need a YouTube video.")); return; }
         var t = Math.floor(curTime || 0);
         var arr = marks[curId] = marks[curId] || [];
         if (arr.some(function (x) { return x.t === t; })) { toast(T("This video already has that moment.")); return; }
@@ -14006,7 +14006,7 @@ var repl124144 = vpAddedSincePEND(snap415);
         miniAb324.title = miniAb324.getAttribute("aria-label");
       }
       miniAb324.addEventListener("click", function () {
-        if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+        if (!curId) { window.toastFail9064(T("A-B repeat needs a YouTube video.")); return; }
         if (abA != null && abB != null) { clearAB(); toast(T("Loop cleared.")); miniAbPaint324(); return; }
         var t = Math.floor(curTime || 0);
         if (abA == null) {
@@ -14165,7 +14165,10 @@ var repl124144 = vpAddedSincePEND(snap415);
   /* The chips whose job over a local file this round proves are the ones left visible: the grip, Play, Back, Forward,
      Mute, the queue chips (round 15060) and Close. Everything else the dock can show acts on the link player or on a
      link's own facts, and each comes back with its own proof rather than sitting there doing nothing. */
-  var LINKONLY_W16 = ["miniVol", "miniCopy", "miniFav", "miniLater", "miniSide", "miniMark320", "miniAb324", "miniSizeBtn304", "miniSleepBtn304", "miniSpeedBtn305", "miniCcBtn473", "miniCine474", "miniWatched476", "miniEnd474", "miniYt474", "miniPl477", "miniSum477", "miniUpNext", "miniUpNext291", "miniUndo", "miniTap7636", "miniBar"];
+  /* Round 15211 (w16): round 15100 hid every chip that is not about the player, so none could sit there doing nothing. Four
+     of them really work over a local file - measured: size changes the dock's own class, cinema and side change the page,
+     sleep arms a timer - so they are back. What stays hidden is what only acts on a link. */
+  var LINKONLY_W16 = ["miniVol", "miniCopy", "miniFav", "miniLater", "miniMark320", "miniAb324", "miniCcBtn473", "miniWatched476", "miniEnd474", "miniYt474", "miniPl477", "miniSum477", "miniUpNext", "miniUpNext291", "miniUndo", "miniTap7636", "miniBar"];
   function paintLocalDockW16() {
     var localW16 = window.__vpSourceLocal12980 === true;
     LINKONLY_W16.forEach(function (id) {
@@ -63751,16 +63754,43 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     var tools = $("miniTools");
     if (!tools || !speedChips) return;
     var STEPS = [1, 1.25, 1.5, 2];
+    /* Round 15211 (w16): three chips said "Load a YouTube video first" over a local file, where a video IS loaded - only not
+       a YouTube one. The sentence now names what the chip needs. */
+    Object.assign(TR_MSG, {
+      "Captions need a YouTube video.": ["\u0915\u0948\u092a\u094d\u0936\u0928 \u0915\u0947 \u0932\u093f\u090f YouTube \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u093e\u0939\u093f\u092f\u0947.", "\u0a95\u0ac7\u0aaa\u0acd\u0ab6\u0aa8 \u0aae\u0abe\u0a9f\u0ac7 YouTube \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a9c\u0acb\u0a88\u0a8f \u0a9b\u0ac7."],
+      "Moments need a YouTube video.": ["\u092e\u094b\u092e\u0947\u0902\u091f \u0915\u0947 \u0932\u093f\u090f YouTube \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u093e\u0939\u093f\u092f\u0947.", "\u0aae\u0acb\u0aae\u0ac7\u0a82\u0a9f \u0aae\u0abe\u0a9f\u0ac7 YouTube \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a9c\u0acb\u0a88\u0a8f \u0a9b\u0ac7."],
+      "A-B repeat needs a YouTube video.": ["A-B \u0930\u093f\u092a\u0940\u091f \u0915\u0947 \u0932\u093f\u090f YouTube \u0935\u0940\u0921\u093f\u092f\u094b \u091a\u093e\u0939\u093f\u092f\u0947.", "A-B \u0ab0\u0ac0\u0aaa\u0ac0\u0a9f \u0aae\u0abe\u0a9f\u0ac7 YouTube \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a9c\u0acb\u0a88\u0a8f \u0a9b\u0ac7."]
+    });
     var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = "miniSpeedBtn305";
     tools.insertBefore(b, $("miniBack") || null);
     function paint() {
-      var v = prefs.speed || 1;
+      /* Round 15211 (w16): this read the link player's speed only, so over a local file it named a rate the file was not
+         playing at. The local file's own rate is the truth while it is the source. */
+      var lvP = $("lpVideo");
+      var v = (window.__vpSourceLocal12980 === true && lvP && lvP.playbackRate > 0) ? lvP.playbackRate : (prefs.speed || 1);
       b.textContent = "⏩ " + (Math.round(v * 100) / 100) + "x";
       b.classList.toggle("active", v !== 1);
       b.setAttribute("aria-pressed", v !== 1 ? "true" : "false");
       b.setAttribute("aria-label", T("Speed in the mini player") + ": " + (Math.round(v * 100) / 100) + "x. " + T("Tap to step the playback speed."));
     }
+    (function () {
+      /* Round 15211 (w16): the other direction - the app's own chips change the local rate, and the dock chip has to say the
+         same thing. One listener on the element covers every path that sets it. */
+      var lvR = $("lpVideo");
+      if (lvR) lvR.addEventListener("ratechange", function () { if (window.__vpSourceLocal12980 === true) paint(); });
+    })();
     b.addEventListener("click", function () {
+      /* Round 15211 (w16): the app changes a local file's speed through its own chips (app-3 sets lpVideo.playbackRate), so
+         the dock's chip was dead over a local file. It steps the same list of speeds and tells the app's chips, so the
+         two places never hold two speeds. */
+      if (window.__vpSourceLocal12980 === true && $("lpVideo")) {
+        var lvS = $("lpVideo"), curS = lvS.playbackRate || 1, tgtS = 1;
+        for (var iS = 0; iS < STEPS.length; iS++) { if (STEPS[iS] > curS + 0.001) { tgtS = STEPS[iS]; break; } }
+        lvS.playbackRate = tgtS;
+        if (window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(tgtS);
+        paint();
+        return;
+      }
       if (!curId) { toast(T("Load a YouTube video first, then change the speed.")); return; }
       var v = prefs.speed || 1, target = 1;
       for (var i = 0; i < STEPS.length; i++) { if (STEPS[i] > v + 0.001) { target = STEPS[i]; break; } }
@@ -63820,7 +63850,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       b.setAttribute("aria-label", T("CC in the mini player") + ": " + T(on ? "CC on" : "CC off") + ". " + T("Tap to turn YouTube captions on or off."));
     }
     b.addEventListener("click", function () {
-      if (!curId) { toast(T("Load a YouTube video first, then change captions.")); return; }
+      if (!curId) { toast(T("Captions need a YouTube video.")); return; }
       cardBtn.click(); paint();
     });
     // Attached after the card chip's own handler, so prefs.cc is already flipped when
