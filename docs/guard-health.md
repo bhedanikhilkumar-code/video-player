@@ -677,3 +677,19 @@ lets its neighbours drift out of date without a red anywhere.
 Measured on the tip before the change: round15133 fails with the toast reading "Timed lyrics pasted - 3 lines kept, times
 ignored because 1 line could not be timed." and round15094 with the same sentence at a count of two. Both now pin the sentence
 the app actually says, and both go green - the red was the evidence, not the assumption.
+
+## The row was below the fold, not missing
+
+The search guard that w22 rewrote still failed on the tip, on "and the row itself is on the page for Playlist Only". The
+tempting read is an app defect: the search says "Showing 1 of 2 - Playlists 1" and the title is nowhere in
+`document.body.innerText`. Measured, that read is wrong, and the way it is wrong is the trap w22 named the same day.
+
+At 390x844, after searching "Playlist Only", the span that carries the title has a real box - 104x14 - and an empty
+`innerText`. The lists run `content-visibility: auto`, so an off-screen row is laid out and not drawn, and `innerText` reports
+what is drawn. `scrollIntoView` on that same span, then one read: `innerText` is "Playlist Only Video" and the title appears in
+`document.body.innerText` at index 11600. The app was drawing the row the whole time; the guard was reading a page whose fold
+it never crossed.
+
+So the guard now finds the row by its text, scrolls it into view, and asserts the box it lands in and the text it carries. A
+body-wide `innerText` read is the wrong instrument for a list that draws lazily - and the same is true of `textContent`, which
+is why the rule is not "read textContent instead": it is "read the row, and prove it was drawn".

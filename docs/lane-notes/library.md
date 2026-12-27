@@ -1568,3 +1568,10 @@ link. Opening it put the A-B row at "Off": the page read `to=` as a clip end, so
 0:07 and nothing on screen said why. A loop now travels as `?loop=A-B`, the shape the loop-link reader
 already arms, so the friend's screen reads "Repeating 0:03 to 0:07" and the QR caption there repeats
 the same sentence. A share with no loop is unchanged.
+
+## Round 15335 (w12): the row was below the fold, not missing
+
+The search guard's last failure looked like an app defect - the search counted a playlist row and the title was not in
+document.body.innerText. Measured at 390x844: the span carries a 104x14 box with an empty innerText, because the lists run
+content-visibility: auto; scrollIntoView then reads "Playlist Only Video" and the title appears in the body text. The guard now
+finds the row by its text, scrolls to it, and asserts its box and text.
