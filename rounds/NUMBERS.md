@@ -3067,3 +3067,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15046 | w8-15046-car-volsay | 2026-12-27 | Round 15046 (worker 8): the car stage's volume slider says the level it is setting |
 | 15057 | w19 | 2026-12-27 | Round 15057 (w19): the shelf card tells the truth about a broken copy, and re-saving repairs it |
 | 15050 | w9-notes | 2026-12-27 | Round 15050: the lyrics count names the timed lines |
+| 15053 | downloader | 2026-12-27 | Round 15053 (downloader): a file the server will not serve is not a download |

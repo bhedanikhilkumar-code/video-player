@@ -1484,3 +1484,25 @@ turns the video controls off with the no-picture reason, and a link that carries
 
 Guard: `tests/round15021-only-off-for-a-reason-the-answer-gives.test.cjs`, node only, no browser - four shapes, plus the pin that the
 visible line only speaks when the answer knows.
+
+## Round 15053 (downloader lane): a file the server will not serve is not a download
+
+The card's Download button ended by handing the browser an address it had never looked at: `API + s.file`, clicked as an anchor. Measured
+on this card with a stubbed server (browser, 2026-12-27) and a finished task whose file the file route then answers 404 with - the answer
+the live server gives for a file it has swept, which it does fifteen minutes after the task - the press produced no download, no sentence,
+and the browser put its own error page where the app had been. The queue row's Save chip was fixed for exactly this in 12984; the card's
+own button was left with the hole.
+
+The finished download is asked for first now (HEAD, twelve seconds), and nothing claims it arrived until the file answers: the done line,
+the height sentence, the toasts, the history row, the play button and the hand-over all sit after that answer. A file that is not there
+(404 or 410) says so in the card's own error line with the Retry chip, and the page stays where it is. A check that cannot run at all is
+not a file that is gone - 11810 measured that this app cannot always look at the server's files - so that answer saves the file, because
+the file was just made and the save is the one thing that works.
+
+Measured, same probe, the other three shapes: a file that answers hands the browser 4112 bytes with the done line and a history row; a done
+answer with no file still takes the existing extract_failed path; and a 0-byte file still arrives as a 0-byte download with the done line,
+which the card cannot see from here (the check reads a status, and content-length is not readable cross-origin) - that shape belongs to the
+server, which does not check that the file it produced holds anything.
+
+Guard: `tests/round15053-a-file-that-is-not-there-is-not-a-download.browser.cjs` - two finished answers against a stubbed server, the file
+there and the file not there, plus the pin that the sentence has its Hindi and Gujarati rows.
