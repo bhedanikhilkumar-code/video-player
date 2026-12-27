@@ -1421,3 +1421,9 @@ tree a landing is landing in.
 round3291 pressed Restart file, slept 200 ms and read the middle chip's sentence: the restart sentence queues behind it and
 arrives at about 360 ms. The playhead went to 0 the whole time. The guard now waits for the sentence it expects and pins the
 facts - where each chip lands and what it says - instead of the moment.
+
+## Round 15034 (w12): fourth pass, twenty-one green
+
+All 53 alone at a021d3b3f on a quiet tree: 21 pass, 32 fail (31 real, round13733 the harness hang). round14103 went green on
+its own; round13082, 13124, 13138 and 13782 pass on a quiet tree with the fixture retry in place. Nothing that passed at
+db73a3834 fails now.

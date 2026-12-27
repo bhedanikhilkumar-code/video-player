@@ -3050,3 +3050,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15023 | w2 | 2026-12-27 | Round 15023: the queue's own Filter line follows a removal |
 | 15025 | w9-notes | 2026-12-27 | Round 15025: the lyrics hint names timings that run past the end |
 | 15028 | w22 | 2026-12-27 | Round 15028 (w22): the storage card names the practice loops and the hidden shelf, the two stores that grow without a na |
+| 15034 | w12 | 2026-12-27 | Round 15034 (w12): fourth pass, twenty-one green and nothing broke |
