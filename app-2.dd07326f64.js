@@ -1594,6 +1594,10 @@ function saveQueued8878(it, checkOnly) {
       // now cannot put the server's error page in front of the person or replace this page.
       var frame = document.createElement("iframe");
       frame.hidden = true; frame.src = url; document.body.appendChild(frame);
+      /* Round 15065 (downloader): the check announced itself to a screen reader when Save was pressed, and that
+         was the last thing this region ever said - the check answered, the save started, and the line went
+         on claiming a check was running. A save that starts says so. */
+      qSr(T("Saving the file to your device."));
       setTimeout(function () { frame.remove(); }, 600000);
     }).catch(function () {
       if (Q.indexOf(it) >= 0 && it.file === url) { it.saveState8878 = "retry"; qSr(T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")); }

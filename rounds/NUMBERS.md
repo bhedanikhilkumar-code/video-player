@@ -3076,3 +3076,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15067 | w22 | 2026-12-27 | Round 15067: the mute chip follows the keyboard, on a local file too |
 | 15064 | w9-notes | 2026-12-27 | Round 15064: a timed .lrc pasted into the lyrics box keeps the words and takes its times |
 | 15072 | w6 | 2026-12-27 | Round 15072 (w6): a refused write is never called a save |
+| 15065 | downloader | 2026-12-27 | Round 15065 (downloader): the queue's live region says what is happening now |
