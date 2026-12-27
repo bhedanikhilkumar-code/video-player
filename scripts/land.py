@@ -8954,6 +8954,72 @@ def tag_name_for(version):
     return 'v%s.%s' % (m.group(1), m.group(2)) if m else None
 
 
+def recent_merge_shas(tok, limit=6):
+    """The last `limit` commits on main, newest first - the merges a landing can have left untagged."""
+    try:
+        got = api('GET', '/repos/%s/commits?sha=main&per_page=%d' % (REPO, limit), tok=tok) or []
+    except urllib.error.HTTPError:
+        return []
+    return [c.get('sha') for c in got if c.get('sha')]
+
+
+def sweep_untagged_merges(tok, limit=6, publish=True):
+    """Publish the version of any recent merge on main that nothing has named.
+
+    Round w13, from main and 14962: the merge 535b46819 carried 124.8.0 and no tag v124.8 existed. A landing publishes its tag
+    only when its file list declares package.json, and a call killed between the merge and the publish leaves nothing behind at
+    all - the resume path needs that same round to be landed again, and rounds/needs-tag.md only records publishes that were
+    attempted. So the question is asked of main: which of the last merges carries a version no tag names?
+
+    Returns the (tag, merge) pairs it published, and prints each one whether or not it could be published.
+    """
+    try:
+        named = {str(v).lstrip('v') for v in tags_on_origin(os.environ.get('VP_REPO_DIR') or os.getcwd())}
+    except Exception:
+        return []
+    done = []
+    for sha in recent_merge_shas(tok, limit):
+        version = version_in_commit(tok, sha)
+        if not version:
+            continue
+        tag = tag_name_for(version)
+        if not tag or tag.lstrip('v') in named:
+            continue
+        print('land: the merge %s carries %s and no tag names it - %s is owed to it'
+              % (sha[:8], version, tag), flush=True)
+        if not publish:
+            done.append((tag, sha))
+            continue
+        try:
+            got = publish_release(tok, sha)
+        except SystemExit:
+            print('land: %s could not be published for %s, so the sweep leaves it and goes on' % (tag, sha[:8]), flush=True)
+            got = None
+        if got:
+            done.append((got, sha))
+    return done
+
+
+def run_untagged_sweep(root, timeout=30):
+    """The sweep every landing starts with, in its own process.
+
+    A landing that has not merged yet still owes main this look: the merges before it are the ones a dead call left behind. It
+    runs as a child so that a sweep which cannot publish - a spent allowance, a tag that will not read back - cannot take this
+    landing with it, and its lines come back prefixed so a lane can see what it did.
+    """
+    if os.environ.get('VP_NO_SWEEP'):
+        return
+    try:
+        run = subprocess.run([sys.executable, os.path.abspath(__file__), '--sweep-untagged', '--repo-dir', root],
+                             cwd=root, capture_output=True, text=True, timeout=timeout, env=dict(os.environ))
+    except Exception:
+        return
+    for line in (run.stdout or '').splitlines():
+        text = line[len('land: '):] if line.startswith('land: ') else line
+        if text.strip():
+            print('land: sweep: %s' % text, flush=True)
+
+
 def version_in_commit(tok, sha):
     """The version package.json carries in a commit, read from GitHub so a tree that has not fetched the merge still knows."""
     try:
@@ -11810,6 +11876,10 @@ def main():
                     help='Round 13295 (w12): delete the refs/versions/* the old claim rule left behind. Keeps a version that '
                          'merged and has no tag yet, because a backfill still has to cut it, and never touches refs/tags/* '
                          'or refs/claims/*. Prints the list and the count before and after.')
+    ap.add_argument('--sweep-untagged', action='store_true',
+                    help='Round w13, from main and 14962: publish the version of any recent merge on main that no tag names - '
+                         'the tag, its ref and the release dispatch. A landing runs this first, in its own process, so a merge '
+                         'whose call died before it could tag is published by the next one. --dry-run lists without publishing.')
     ap.add_argument('--sweep-claims', action='store_true',
                     help='Round 13318 (w12): delete the claims no lane can be holding - no commit on main, no branch on '
                          'the remote, and below the live window floor. Prints the list, the floor and the count before and '
@@ -11911,6 +11981,10 @@ def main():
         return 0
     # Round 13318 (w12): the claim sweep is the same kind of question, and it reads the branches and the log as well as the
     # refs, so it runs before any base is read too.
+    if args.sweep_untagged:
+        for tag, sha in sweep_untagged_merges(token(), publish=not args.dry_run):
+            print('land: %s %s %s' % ('would publish' if args.dry_run else 'published', tag, sha[:8]), flush=True)
+        return 0
     if args.sweep_claims:
         sweep_stale_claims(token(), os.path.abspath(args.repo_dir or '.'), floor=args.claim_floor,
                            dry_run=bool(args.dry_run))
@@ -12650,6 +12724,7 @@ def main():
     # Round 14003 (w4), from w11: before anything is gated, the files the tree's own tests read are made present. A sparse
     # worktree that has never checked out .gitleaks.toml reports four reds on a clean base, and those reds are the checkout's.
     ensure_test_files_present(root)
+    run_untagged_sweep(root)
 
     # 1. The gate. Its verdict is the condition for everything after it. Round 8578: it gates a tree it is handed, and it says
     # which tree, because a tree produced later inside the lock has to be gated again before it is committed.
