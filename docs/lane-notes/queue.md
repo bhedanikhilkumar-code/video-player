@@ -780,3 +780,11 @@ The confirmation dialog counts what the file would add. Round 15076 gave it note
 Measured on 8ca3685cd2 (/tmp/probe-preview.cjs): the dialog reads "This backup file would add: Notes +1, Lyrics +1. Nothing changes until you confirm." and after confirming the same file lands eight stores. Each is counted here the way the import merges it - rows this device does not hold - so the dialog, the result line and the store agree.
 
 Guard tests/round15171-...browser.cjs: seeds the eight stores, exports, imports into an empty device, reads the dialog, confirms, and asserts every store that landed is named in the dialog. Base: six of eight missing. With the counts: all eight named.
+
+## 02:16 IST - round15181: the import preview names the ratings, the notes and the points
+
+Round 15171 gave the confirmation dialog the moments, timestamped notes, chapters, tags, saved searches and scratch pad. Measured again on 6be9701f01 (/tmp/probe-preview2.cjs) with a file carrying the remaining stores: the dialog reads "Queue +1, Favourites +1, Playlists +1, Archived +1, Media shelf +1, Media positions +1, Media collections +1" and the same file then restores the ratings, the voice notes, the photo notes and the restore points as well - four more stores it never named.
+
+Each is counted the way the import merges it (rows this device does not hold), so the dialog, the result line and the store agree. Round 9203's kept list gains vp-restorepoints.v1, which the preview now reads by name.
+
+Guard tests/round15181-...browser.cjs: seeds the four stores, exports, imports into an empty device, reads the dialog, confirms, and asserts all four are named. Base: all four missing. With the counts: all four named.
