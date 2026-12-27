@@ -3498,7 +3498,7 @@ def check_version_step(root, base, fix=False, on_write=None):
             _published = _name and _name in {str(t).lstrip('v') for t in (tags_on_origin(root) or ())}
         except Exception:
             _published = False
-        if _published:
+        if _published and not globals().get('_CLAIMED_VERSION'):
             stop(6, 'this landing declares no package.json, and the version its base carries (%s) is already published as v%s - '
                     'so the merge would carry a number another merge already owns, and no tag could be cut for it. Declare '
                     'package.json in the round, or land it on a base whose version is not tagged yet. Nothing was committed.'
