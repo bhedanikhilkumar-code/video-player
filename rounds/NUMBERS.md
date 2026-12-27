@@ -3146,3 +3146,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15008 | w29 | 2026-12-28 | Round 15008 (w16): the queue names the file it opens |
 | 15200 | w13 | 2026-12-28 | Round 15200 (w13): the stack fixture carries its version, and the stack lands again |
 | 15183 | downloader | 2026-12-28 | Round 15183 (downloader): a poll that stops answering is not a sleeping server |
+| 15185 | w9-notes | 2026-12-28 | Round 15185: the cut-paste toast counts one kept line in the singular |
