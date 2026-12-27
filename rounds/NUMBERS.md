@@ -3069,3 +3069,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15050 | w9-notes | 2026-12-27 | Round 15050: the lyrics count names the timed lines |
 | 15053 | downloader | 2026-12-27 | Round 15053 (downloader): a file the server will not serve is not a download |
 | 15054 | w4 | 2026-12-27 | Round 15054 (w4): a browser guard gets the budget it declares |
+| 15061 | queue | 2026-12-27 | Round 15061: the export card counts chapters, not the videos they sit on |
