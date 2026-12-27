@@ -1,8 +1,8 @@
-// Round __N__ (w12, Hindi and Gujarati coverage): five labels index.html writes in English and nothing ever translates.
+// Round 13175 (w12, Hindi and Gujarati coverage): five labels index.html writes in English and nothing ever translates.
 // Three are painted once by a function that runs before the language pack lands, and three are static HTML with no T() call
 // at all, so they stay English on a Hindi or Gujarati phone even after the pack is loaded. Measured on the tip by rendering
 // the page three times and comparing every visible and hidden text node: these five were the only real sentences left.
-// Run: NODE_PATH=/tmp/vp-test-tools/node_modules node tests/round__N__-six-labels-never-translated.browser.cjs
+// Run: node tests/round13175-five-labels-never-translated.browser.cjs
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const harness = require('./round538-harness.cjs');
