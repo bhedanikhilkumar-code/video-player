@@ -1,4 +1,8 @@
 // Round 11238: the backup file carries the archived shelf - since round 10153 an import merges those rows back into the
+// w31 round NUM: the backup sentence now reads "Backup download started" instead of "Backup saved" because the app
+// cannot see whether the download landed. This guard pins the facts it used to read off that wording (the counts in the
+// line, and that a swallowed click leaves no saved claim), not the wording itself.
+
 // shelf - and the summary shown when the file is saved named the queue, favourites, history, Watch later, the bin, the
 // moments, the notes, the media shelf and a dozen other stores, and never the shelf. A person saving a backup could not
 // read whether the videos they had parked were in it, and the shelf holds up to 200 of them.
@@ -25,7 +29,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const msg = await p.evaluate(() => (document.getElementById('libBackupMsg') || {}).textContent.replace(/\s+/g, ' ').trim());
   const inFile = (file.settings && Array.isArray(file.settings['vp-archive388.v1'])) ? file.settings['vp-archive388.v1'].length : 0;
   assert.equal(inFile, 2, 'the file really carries the two parked videos: ' + inFile);
-  assert.match(msg, /^Backup saved/, 'the summary is the backup line: ' + msg.slice(0, 80));
+  assert.match(msg, /^Backup download started/, 'the summary is the backup line: ' + msg.slice(0, 80));
   assert.match(msg, /Archive included: 2\./, 'and it names the shelf it carries: ' + msg);
   assert.deepEqual(errors, []);
   console.log('PASS the export names the archive it carries');

@@ -1,4 +1,8 @@
 // Round 14010 (w9-notes): the backup names the store it could not read.
+// w31 round NUM: the backup sentence now reads "Backup download started" instead of "Backup saved" because the app
+// cannot see whether the download landed. This guard pins the facts it used to read off that wording (the counts in the
+// line, and that a swallowed click leaves no saved claim), not the wording itself.
+
 //
 // The backup writes moments, notes and lyrics from the in-memory maps, and those maps are read by their own loaders, not
 // by the loop that counts unreadable stores (round 11327). So a refused read of one of them left it out of the file while
@@ -71,7 +75,7 @@ function serve() {
   // ---- healthy: every one of the three is in the file, and nothing claims otherwise
   const h = await run(null);
   assert.equal(h.clicked, 'clicked', 'the export chip is on screen and enabled');
-  assert.ok(h.line && h.line.indexOf('Backup saved') >= 0, 'the card says the backup was saved (' + JSON.stringify(h.line) + ')');
+  assert.ok(h.line && h.line.indexOf('Backup download started') >= 0, 'the card says the backup was saved (' + JSON.stringify(h.line) + ')');
   for (const k of Object.keys(NAMES)) {
     if (h.line.indexOf(NAMES[k]) < 0) problems.push('healthy: the line does not name ' + NAMES[k] + ' (' + JSON.stringify(h.line) + ')');
   }
@@ -81,7 +85,7 @@ function serve() {
   // ---- refused, one store at a time: the line must say so, and name the one that is missing
   for (const k of Object.keys(NAMES)) {
     const r = await run(k);
-    if (!r.line || r.line.indexOf('Backup saved') < 0) problems.push(k + ' refused: the card does not even say the backup was saved (' + JSON.stringify(r.line) + ')');
+    if (!r.line || r.line.indexOf('Backup download started') < 0) problems.push(k + ' refused: the card does not even say the backup was saved (' + JSON.stringify(r.line) + ')');
     if (r.line.indexOf(UNREADABLE) < 0) problems.push(k + ' refused: the line says nothing about the store it could not read (' + JSON.stringify(r.line) + ')');
     if (r.line.indexOf(NAMES[k]) >= 0) problems.push(k + ' refused: the line still claims ' + NAMES[k] + ' for a store it could not read (' + JSON.stringify(r.line) + ')');
     const others = Object.keys(NAMES).filter(x => x !== k);

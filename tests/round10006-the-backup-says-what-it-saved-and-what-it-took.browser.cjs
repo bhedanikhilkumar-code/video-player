@@ -1,4 +1,8 @@
 // Run: node tests/round10006-the-backup-says-what-it-saved-and-what-it-took.browser.cjs
+// w31 round NUM: the backup sentence now reads "Backup download started" instead of "Backup saved" because the app
+// cannot see whether the download landed. This guard pins the facts it used to read off that wording (the counts in the
+// line, and that a swallowed click leaves no saved claim), not the wording itself.
+
 // Round 10006 (playlists lane, the export/import pair sweep): the backup is the pair that carries the most, so its two
 // sentences have the most to describe. This pins the round trip: the export names what the file holds, the import names
 // what it took, and the stores hold exactly that. Measured with the app's own file, exported and imported back.
@@ -28,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal((file.favourites || []).length, 1, 'and the one favourite');
   assert.equal((file.playlists || []).length, 1, 'and the one playlist');
   const exported = await p.evaluate(() => (document.getElementById('libBackupMsg') || {}).textContent || '');
-  assert.match(exported, /Backup saved \(2 queued, 1 favourite, 1 playlist\)\./,
+  assert.match(exported, /Backup download started \(2 queued, 1 favourite, 1 playlist\)\./,
     'the export names what the file holds: ' + JSON.stringify(exported));
 
   // 2. a fresh device, then the same file back in

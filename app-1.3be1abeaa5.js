@@ -23179,7 +23179,7 @@ var repl124149 = vpAddedSincePEND(snap415);
       return false;
     }
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-    libBackupMsg.textContent = T("Backup saved") + " (" + data.queue.length + T(" queued, ") + data.favourites.length + " " + (data.favourites.length === 1 ? T("favourite") : T("favourites")) + ", " + data.playlists.length + " " + (data.playlists.length === 1 ? T("playlist") : T("playlists")) + ").";
+    libBackupMsg.textContent = T("Backup download started") + " (" + data.queue.length + T(" queued, ") + data.favourites.length + " " + (data.favourites.length === 1 ? T("favourite") : T("favourites")) + ", " + data.playlists.length + " " + (data.playlists.length === 1 ? T("playlist") : T("playlists")) + "). " + T("If no file appears, use Copy backup - it copies the same backup to your clipboard.");
     libBackupMsg.textContent += vpUnreadableLine13245(data);
     var nLoops = Object.keys(practiceLoops).reduce(function (n, id) { return n + practiceLoops[id].length; }, 0);
     if (nLoops) libBackupMsg.textContent += " " + T("Practice loops included: ") + nLoops + ".";
@@ -23290,6 +23290,11 @@ var repl124149 = vpAddedSincePEND(snap415);
   });
   Object.assign(TR_MSG, {
     "Copy this backup": ["यह बैकअप कॉपी करें", "આ બેકઅપ કોપી કરો"],
+    /* Round 14900 (w31): the sentence that follows a backup names the fallback, and the chip it names sits in the same row.
+       A browser that swallows the download click (no throw, no file) used to leave a confident "Backup saved" over an
+       empty downloads folder. */
+    "Backup download started": ["बैकअप डाउनलोड शुरू हुआ", "બેકઅપ ડાઉનલોડ શરૂ થયું"],
+    "If no file appears, use Copy backup - it copies the same backup to your clipboard.": ["अगर फ़ाइल न दिखे तो बैकअप क्लिपबोर्ड पर कॉपी करें दबाएँ - वही बैकअप क्लिपबोर्ड पर कॉपी हो जाएगा.", "જો ફાઇલ ન દેખાય તો બેકઅપ ક્લિપબોર્ડ પર કોપી કરો દબાવો - એ જ બેકઅપ ક્લિપબોર્ડ પર કોપી થશે."],
     "That backup is larger than 10 MB, so this app cannot import it.": ["वह बैकअप 10 MB से बड़ा है, इसलिए यह ऐप उसे आयात नहीं कर सकता।", "એ બેકઅપ 10 MB થી મોટું છે, તેથી આ ઐપ તેને આયાત કરી શકતું નથી."],
     "Backup copied - paste it anywhere to keep it safe.": ["\u092c\u0948\u0915\u0905\u092a \u0915\u0949\u092a\u0940 \u0939\u0941\u0906 - \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0915\u0939\u0940\u0902 \u092d\u0940 \u092a\u0947\u0938\u094d\u091f \u0915\u0930\u0947\u0902.", "\u0aac\u0ac7\u0a95\u0a85\u0aaa \u0a95\u0ac9\u0aaa\u0ac0 \u0aa5\u0aaf\u0acb - \u0ab8\u0ac1\u0ab0\u0a95\u0acd\u0ab7\u0abf\u0aa4 \u0ab0\u0abe\u0a96\u0ab5\u0abe \u0a97\u0aae\u0ac7 \u0aaa\u0ac7\u0ab8\u0acd\u0a9f \u0a95\u0ab0\u0acb."],
     "Ratings included: ": ["\u0930\u0947\u091f\u093f\u0902\u0917 \u0936\u093e\u092e\u093f\u0932: ", "\u0ab0\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0ab8\u0abe\u0aae\u0ac7\u0ab2: "],

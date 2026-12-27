@@ -1,4 +1,8 @@
 // Round 13619 (w11): the automatic backup says when it could not save one.
+// w31 round NUM: the backup sentence now reads "Backup download started" instead of "Backup saved" because the app
+// cannot see whether the download landed. This guard pins the facts it used to read off that wording (the counts in the
+// line, and that a swallowed click leaves no saved claim), not the wording itself.
+
 //
 // The 4 s automatic backup (vp-autobk.v1 = "7" or "30", at least three saved videos, no backup newer than that window) ran
 // vpSaveBackup282() inside a bare try/catch and then toasted "Backup downloaded automatically." whether or not a file left
@@ -77,7 +81,7 @@ process.chdir(path.join(__dirname, '..'));
     assert.ok(badToast.length > 0 && badToast !== '[no toast]', 'an automatic backup that cannot start has to say something: ' + JSON.stringify(badToast));
     assert.doesNotMatch(badToast, /Backup downloaded automatically/, 'an automatic backup that never left must not say it downloaded: ' + JSON.stringify(badToast));
     assert.match(badToast, /Could not save an automatic backup/, 'the toast names the refusal: ' + JSON.stringify(badToast));
-    assert.doesNotMatch(badCard, /Backup saved/, 'the card must not claim a backup either: ' + JSON.stringify(badCard));
+    assert.doesNotMatch(badCard, /Backup download started/, 'the card must not claim a backup either: ' + JSON.stringify(badCard));
     assert.equal(badMarked, false, 'a backup that never left is not recorded as made');
 
     // The PASS line names what was proved, not just that something ran.
