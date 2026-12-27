@@ -50,7 +50,14 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.equal(await vis('#laterList'), 1, 'the Watch later short the filter hid is on screen (' + await vis('#laterList') + ')');
   assert.equal(await vis('#favList'), 1, 'and the favourite short');
   assert.equal(await vis('#histList'), 1, 'and the watched history row');
-  assert.match(await msg(), /Showing 3 of 5 matching rows/, 'the summary counts them (' + await msg() + ')');
+  // Round 15325 (lane w27): the sentence is "Showing 3 of 5 . Watch later 1 . Favourites 1 . History 1" since
+  // round 14486 - "matching rows" is in no drawn label any more, so the old expectation tested a phrase the page
+  // never says. The count and the breakdown are both checked now, which is stricter than the phrase was.
+  const summary = await msg();
+  assert.match(summary, /Showing 3 of 5\b/, 'the summary counts them (' + summary + ')');
+  assert.match(summary, /Watch later 1\b/, 'and breaks the count down by list: Watch later (' + summary + ')');
+  assert.match(summary, /Favourites 1\b/, 'and Favourites (' + summary + ')');
+  assert.match(summary, /History 1\b/, 'and History (' + summary + ')');
   assert.equal((await chip()).hidden, true, 'the way out goes away once the matches show');
 
   // A word nothing matches still gets no way out: turning chips off would show nothing.
@@ -73,7 +80,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   assert.equal(c2.text, 'Turn off length filters', 'and still names the length filters (' + c2.text + ')');
   await p.locator('#libSearchLenOffBtn5556').click();
   await p.waitForTimeout(600);
-  assert.match(await msg(), /Showing 1 of 5 matching rows/, 'turning the length filter off shows the match (' + await msg() + ')');
+  assert.match(await msg(), /Showing 1 of 5\b/, 'turning the length filter off shows the match (' + await msg() + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS the way out of a filter dead end covers the row filters too');

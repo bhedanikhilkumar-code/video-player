@@ -1540,3 +1540,15 @@ own sentence says the link "offers your upcoming queue on the other device". Mea
 (`get("q")` was zero), so the other device opened the video with the queue card still reading "Queue is empty" - the queue was silently dropped. The block is read now, and the queue card shows what the link
 carries ("This link carries 3 videos. Add them to the queue?") with one chip to add them. A link someone
 sent never changes a queue on its own.
+
+## Round 15325 (lane w27): a guard reads the count the page draws, not a phrase it stopped saying
+
+`tests/round5626-way-out-of-a-filter-dead-end.browser.cjs` was red on main and blocked every landing that sampled it.
+The app was right: since round 14486 the search line reads "Showing 3 of 5 · Watch later 1 · Favourites 1 ·
+History 1", and "matching rows" is in no drawn label any more - the guard was still matching a sentence the page had
+stopped saying, so the failure named the round that changed the wording as if it were the defect.
+
+The guard reads the count and the breakdown now: it requires "Showing 3 of 5" and each list part (Watch later 1,
+Favourites 1, History 1), which is stricter than the phrase it replaced, and the second dead end requires "Showing 1
+of 5". Proven red first on the base, green on the fix, and red again against a mutated bundle that draws "Showing 2 of
+5" - so the count itself is what the guard holds, not the wording around it.
