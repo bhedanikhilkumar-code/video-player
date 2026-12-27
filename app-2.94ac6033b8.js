@@ -1147,7 +1147,19 @@ function render() {
       btn.type = "button";
       btn.id = "dlSaveAgainBtn";
       btn.className = "chip";
-      btn.addEventListener("click", function () { saveFrame15176(lastFile); });
+      /* Round 15276 (downloader): the chip asks the address first, the way the download itself does. Measured: a card
+         left open past the server's fifteen minutes offered Save again, and pressing it saved an address the server no
+         longer serves - a GET went out, no file arrived, no sentence appeared, and the done line above it went on saying
+         the download would start. A file the server refuses (404/410) says so in the card's own sentence with Retry; a
+         check that cannot run from here still saves, because the file was just made and the save is what works (11810). */
+      btn.addEventListener("click", function () {
+        var againUrl = lastFile;
+        if (!againUrl) return;
+        oneThere14700(againUrl).then(function (there) {
+          if (!there) { fail({ code: "file_gone" }); return; }
+          saveFrame15176(againUrl);
+        }).catch(function () { saveFrame15176(againUrl); });
+      });
       play.parentNode.appendChild(btn);
     }
     btn.textContent = T("Save");

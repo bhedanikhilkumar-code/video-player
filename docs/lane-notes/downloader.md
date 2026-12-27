@@ -1604,3 +1604,17 @@ the new one (14493's rule), a DELETE asks the server to stop it, and the card is
 
 Guard: `tests/round15208-the-retry-chip-in-the-wait-does-what-it-says.browser.cjs` - a stubbed server whose polls drop until the chip appears, then a press with the server answering: a second task starts,
 exactly one file is saved, and the abandoned task is asked to stop.
+
+## Round 15276 (downloader lane): Save again asks the address first
+
+The server sweeps a file fifteen minutes after the task, and the card can sit open longer than that. Measured: the chip was still
+offered, and pressing it saved an address the server no longer serves - a GET went out, no file arrived, no sentence appeared, and the
+done line above went on saying the download would start. A visible control that answers nothing, and a line that stopped being true
+without anyone noticing.
+
+The chip asks the address first now (the same HEAD the download itself uses, 15053): a file the server refuses (404/410) says so in the
+card's own sentence with Retry, and nothing is saved from it. A check that cannot run from here still saves - the file was just made and
+the save is the thing that works (11810).
+
+Guard: `tests/round15276-save-again-asks-the-address-first.browser.cjs` - one boot, two presses: the file there (a file arrives, nothing bad said) and the file swept (the sentence, Retry, and no
+file saved).
