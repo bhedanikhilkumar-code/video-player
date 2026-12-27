@@ -10792,6 +10792,65 @@ def version_after_reapply(root, base, files, delete, patches, claimed):
     return rewritten or 'package.json'
 
 
+def settle_version_before_commit(root, base):
+    """Make the tree's version one nobody else holds, just before the commit is built. Returns the path it wrote, or None.
+
+    Round w13, from main and three duplicates tonight (14774/14775, 14917/14855, 14876/15006): a landing picks its number early
+    in its cycle, the fleet lands twenty times while it gates, and two rounds end up carrying one version - the tag goes to
+    whichever merged first and the other merge is a release nobody can cut. The claim is made when the number is taken and the
+    write bumps past tags and claims, but neither is asked again where the commit is built.
+
+    The question here is the one that matters: is the version this tree carries still free? A tag names it, another lane holds
+    it in a claim, or the base already carries it - any of the three means this landing takes the next free version, writes it,
+    and claims it, so the tree it commits and the ref it holds agree.
+    """
+    if not _CLAIMED_VERSION:
+        return None
+    have = version_in_tree(root)
+    if not have:
+        return None
+    # the tag's shape is v<major>.<minor> and the file's is <major>.<minor>.0, so the question is asked in the tag's shape
+    name = '.'.join(str(have).strip().lstrip('v').split('.')[:2])
+    tok = token()
+    try:
+        taken = version_is_taken(root, tok, name)
+    except Exception:
+        taken = False
+    _base_v = package_version_key_at(root, base)
+    if _base_v and name.startswith(str(_base_v).lstrip('v') + '.'):
+        taken = True
+    if not taken:
+        return None
+    try:
+        fresh = next_version(root, tok)
+    except Exception:
+        fresh = None
+    if not fresh:
+        return None
+    fresh_file = (str(fresh)[1:] if str(fresh).startswith('v') else str(fresh)) + '.0'
+    package = os.path.join(root, 'package.json')
+    try:
+        with open(package, encoding='utf-8', newline='') as fh:
+            text = fh.read()
+        new_text, count = re.subn(r'("version"\s*:\s*")[^"]*(")',
+                                  lambda m: m.group(1) + fresh_file + m.group(2), text, count=1)
+        if count != 1:
+            return None
+        with open(package, 'w', encoding='utf-8', newline='') as fh:
+            fh.write(new_text)
+    except OSError:
+        return None
+    globals()['_CLAIMED_VERSION'] = fresh
+    try:
+        reserve_accepted_version(root, base, fresh)
+    except Exception:
+        pass
+    print('land: %s was taken by a tag or another lane by the time this commit was built, so this landing writes %s instead '
+          'and claims it - two merges on one version is a release nobody can cut for the second one' % (name, fresh_file),
+          flush=True)
+    return 'package.json'
+
+
 def reserve_accepted_version(root, base, version):
     """Create the ref for a version the tree already carries, or move to the next free one.
 
@@ -13594,6 +13653,11 @@ def main():
     for _msg_file, _title_file in round_title_pairs(args.rounds, args.message_file, args.title_file):
         check_round_number(root, open(_msg_file, encoding='utf8').read(), allow=args.allow_taken_round,
                            title_text=open(_title_file, encoding='utf8').read())
+    # Round w13, from main and three duplicates in one night: the version this tree carries is asked about the live tags and
+    # claims one last time, here, at the moment the commit is built - not when the number was picked, twenty base moves ago.
+    _settled = settle_version_before_commit(root, args.base)
+    if _settled and _settled not in (args.files or []):
+        args.files = _keep_ledger_row(list(args.files or []) + [_settled])
     # Round 11215: the row this landing wrote has to travel with the landing, in both paths.
     # Round 13578 (w4), from main and w20's five-at-once measurement: a landing that starts on a starved box produces a
     # verdict nobody can trust, and today it produced several - guards killed at the budgets they declare, on a box where four

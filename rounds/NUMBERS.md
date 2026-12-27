@@ -3040,3 +3040,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15016 | downloader | 2026-12-27 | Round 15016 (downloader): a link with a picture and no sound offers no sound button |
 | 15017 | w2 | 2026-12-27 | Round 15017: the search summary follows a row removal |
 | 14995 | w8-14995-car-say | 2026-12-27 | Round 14995 (worker 8): a +-10 press in car mode says where it landed at once, not a tick later |
+| 15019 | w13 | 2026-12-27 | Round 15019 (w13): the version is settled before the commit |
