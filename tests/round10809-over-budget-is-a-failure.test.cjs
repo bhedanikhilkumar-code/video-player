@@ -31,7 +31,10 @@ const drive = (runner_body) => {
       // Round 10809 (w29): the match reads the source with its comments removed (round w13's rule), so a mention that lives
       // only in a comment is not a match key and this fixture was never a candidate - the guard measured an empty sample
       // and called it a selection failure. The mention is real code now, which is what a guard that reads a file looks like.
-      'const page = require("node:path").join(__dirname, "..", "page.html");\n' +
+      // Round 15214 (w22): the fixture named "page.html" - a file no landing ever touches - so guard_match_keys(["index.html"])
+      // matched nothing and the selection was empty, which is the failure this guard then reported. It names index.html, the
+      // key the selection is driven with.
+      'const page = require("node:path").join(__dirname, "..", "index.html");\n' +
       'module.exports = page;\n');
   }
   const program = [
