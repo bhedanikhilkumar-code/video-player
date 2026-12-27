@@ -17,7 +17,8 @@ const suite = fs.readFileSync(path.join(root, 'scripts', 'ci-static.test.cjs'), 
 assert.ok(/require\('\.\/inline-block-parse\.cjs'\)/.test(suite), 'the static suite parses the blocks through scripts/inline-block-parse.cjs, not one child per block');
 assert.ok(!/execFileSync\(process\.execPath, \['--check'/.test(suite), 'and the per-block `node --check` child is gone from the suite');
 const { parseAll, blocks } = require(path.join(root, 'scripts', 'inline-block-parse.cjs'));
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// Round 15069 (w4): the blocks are numbered on the page as it sits on disk, read through the helper
+const html = require('./page-source.cjs').raw(root);
 
 const started = Date.now();
 const all = parseAll(html);
