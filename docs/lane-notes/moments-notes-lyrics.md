@@ -3131,3 +3131,24 @@ Round 15169's sentence put a plural noun on a count of one. Measured: one timed 
 said "Timed lyrics pasted - the box holds the first 1 lines, so the times were left out." A box that keeps a single line now
 says so in its own words ("the box holds only the first line"); two or more keep the counted sentence. The kept line, the
 line-boundary cut and the no-times decision are unchanged.
+
+## Round 15277 (w9-notes): a timed paste cut inside its first line says the line was cut
+
+A cut between lines loses whole lines, and round 15169's counted sentence names how many the box kept. A first line longer
+than the box is different: the box holds 4000 characters of that one line, so the end of the line is cut. Measured on the
+base, one timed line of 5000 characters said "Timed lyrics pasted - the box holds only the first line, so the times were left
+out." over a line whose words had been cut, and nothing said so - a plain paste names that cut ("Pasted text was longer than
+the 4000-character limit - the end was cut off."), and round 15064 replaced that sentence for timed pastes.
+
+A cut inside the first line now says "the first line was cut at the 4000-character limit, so the times were left out." A cut
+between lines keeps the sentence it has, because no line was cut there. The kept words and the no-times decision are unchanged.
+
+Version and guard notes carried from this round's landing:
+- The repo numbers `major.minor.0` and the minor rolls after `.9` (`153.3.0` -> `153.4.0`), so a round that declares
+  package.json bumps the minor and sets the patch to `0`. A patch step (`153.3.1`) has no tag shape and the gate refuses it.
+- A base whose version is already tagged refuses a round that declares no package.json - "the merge would carry a number
+  another merge already owns, and no tag could be cut for it" - so such a round declares package.json and lets the landing
+  write its own number into it.
+- A guard reads a rendered sentence from its own element with `innerText`, polling for it. Never from
+  `document.body.textContent`: that carries the page's inline `<script>` source too, so the bundle's own string makes a silent
+  chip look green.
