@@ -34335,6 +34335,7 @@ $("plPasteAdd").addEventListener("click", function () {
   Object.assign(TR_MSG, {"Subtitle background style": ["सबटाइटल बैकग्राउंड स्टाइल", "સબટાઇટલ બેકગ્રાઉન્ડ સ્ટાઇલ"]});
   Object.assign(TR_MSG, {"Watch stats as spreadsheet": ["देखने के आंकड़े स्प्रेडशीट में", "જોવાના આંકડા સ્પ્રેડશીટમાં"]});
   Object.assign(TR_MSG, {"Skip to the player": ["प्लेयर पर सीधे जाएं", "પ્લેયર પર સીધા જાઓ"]});
+  Object.assign(TR_MSG, {"Skip to your videos": ["अपने वीडियो पर सीधे जाएं", "તમારા વીડિયો પર સીધા જાઓ"]});
   Object.assign(TR_MSG, {});
   Object.assign(TR_MSG, {"15 min": ["15 मिनट", "15 મિનિટ"]});
   Object.assign(TR_MSG, {});
