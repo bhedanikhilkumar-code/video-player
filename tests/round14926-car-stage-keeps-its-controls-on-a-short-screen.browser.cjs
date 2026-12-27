@@ -17,14 +17,16 @@ require('./round445-harness.cjs')(async({p,origin})=>{
  await p.route('**youtube-nocookie.com/embed/**',route=>route.fulfill({status:200,contentType:'text/html',
   body:'<script>var n=0,t=setInterval(function(){parent.postMessage(JSON.stringify({event:"onReady"}),"*");parent.postMessage(JSON.stringify({event:"infoDelivery",info:{currentTime:10,duration:100,playerState:1}}),"*");if(++n>=20)clearInterval(t);},300);</script>'}));
  await p.goto(origin+'/?cb=14926-carfit');
- await p.waitForFunction(()=>window.__vpMainOk325);await p.waitForTimeout(900);
+ await p.waitForFunction(()=>window.__vpMainOk325);
+ await p.waitForFunction(()=>document.getElementById('loadBtn'));
  await p.fill('#linkInput','https://www.youtube.com/watch?v=dQw4w9WgXcQ');
  await p.click('#loadBtn');
  await p.waitForFunction(()=>Number(document.getElementById('seek').value)>=9,null,{timeout:20000});
- await p.waitForTimeout(900);
+ await p.waitForFunction(()=>/\d/.test((document.getElementById('timeLabel')||{}).textContent||''));
  await p.click('#carBtn287');
  await p.waitForSelector('#vpCar287');
- await p.waitForTimeout(1400);
+ // poll for the stage's first paint instead of a fixed wait
+ await p.waitForFunction(()=>{const e=document.querySelector('#vpCar287 .car-exit');return !!e&&e.getBoundingClientRect().height>0;});
  const read=()=>p.evaluate(()=>{const o=document.getElementById('vpCar287');
   const box=el=>{const r=el.getBoundingClientRect();return {t:Math.round(r.top),b:Math.round(r.bottom),l:Math.round(r.left),r:Math.round(r.right),h:Math.round(r.height)};};
   const btns=[...o.querySelectorAll('.car-row button')].map(b=>({cls:b.className.split(' ').pop(),...box(b)}));
@@ -39,13 +41,14 @@ require('./round445-harness.cjs')(async({p,origin})=>{
   assert.ok(b.h>=44,'the '+b.cls+' button is still a 44px target ('+JSON.stringify(b)+')');});
  // the same on the 568x200 screen round 3515 was written for
  await p.setViewportSize({width:568,height:200});
- await p.waitForTimeout(900);
+ await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const thin=await read();
  assert.equal(thin.scrolls,false,'on a 568x200 screen with a video up the stage fits without scrolling ('+JSON.stringify(thin)+')');
  assert.ok(thin.exit.b<=thin.vh,'the Exit chip is fully on a 568x200 screen ('+JSON.stringify(thin)+')');
  // and a portrait phone keeps the preview, so this is a short-screen tradeoff and not the preview switched off
  await p.setViewportSize({width:320,height:568});
- await p.waitForTimeout(900);
+ // the preview comes back only after the stage's own tick has re-measured the screen
+ await p.waitForFunction(()=>{const o=document.getElementById('vpCar287');return !!o&&o.classList.contains('car-with-video432');},null,{timeout:8000});
  const tall=await read();
  assert.equal(tall.withVideo,true,'a portrait phone still shows the video preview ('+JSON.stringify(tall)+')');
  assert.equal(tall.scrolls,false,'a portrait phone still fits ('+JSON.stringify(tall)+')');
