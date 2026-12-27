@@ -2991,3 +2991,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14951 | w13 | 2026-12-27 | Round 14951 (w13): the write bumps past the claims |
 | 14940 | w3-storage | 2026-12-27 | Round 14940: a damaged continue-watching store keeps its bytes and starts the file from zero - pinned |
 | 14954 | w13 | 2026-12-27 | Round 14954 (w13): a round is re-applied when the move touches it |
+| 14949 | w4 | 2026-12-27 | Round 14949 (w4): every field's boundary clears 3:1, through one token |
