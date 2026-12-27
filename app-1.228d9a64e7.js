@@ -72472,6 +72472,14 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   (function lpMini447() {
     var dismissed447 = false, docked447 = false, ph447 = null, bar447 = null, raf447 = 0, backLock448 = false;
     function vid447() { return $("lpVideo"); }
+    /* curTitle lives in another closure, so the dock reads the name the page already shows for the picked file. */
+    function name447() {
+      var pn = document.getElementById("lpPickName");
+      var nm = pn ? (pn.textContent || "").trim() : "";
+      if (!nm) { var fi = document.getElementById("lpFile"); nm = (fi && fi.files && fi.files[0]) ? fi.files[0].name : ""; }
+      if (!nm) { var vv = vid447(); if (vv && vv.currentSrc) { try { nm = decodeURIComponent(vv.currentSrc.split("/").pop() || ""); } catch (e) {} } }
+      return nm;
+    }
     function wrap447() { return document.getElementById("lpViewWrap"); }
     function active447() {
       var v = vid447(), w = wrap447();
@@ -72500,6 +72508,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         p.textContent = T(playing ? "Pause" : "Play");
         p.setAttribute("aria-label", T(playing ? "Pause the file" : "Play the file"));
       }
+      var t447 = document.getElementById("lpMiniT447");
+      if (t447) { var nm447 = name447(); if (t447.textContent !== nm447) { t447.textContent = nm447; t447.setAttribute("title", nm447); } }
       if (c) { c.textContent = T("\u2715 Pause"); c.setAttribute("aria-label", T("Close mini player and pause")); }
     }
     function dock447() {
@@ -72532,6 +72542,10 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
           relabel447();
         });
         bar447.appendChild(back); bar447.appendChild(play); bar447.appendChild(close);
+        /* The dock never named the file it holds, so two files looked alike while one was docked. */
+        var ttl447 = document.createElement("span"); ttl447.className = "lpMiniT447"; ttl447.id = "lpMiniT447";
+        ttl447.textContent = name447(); ttl447.setAttribute("title", ttl447.textContent);
+        bar447.insertBefore(ttl447, bar447.firstChild);
         (window.__relang = window.__relang || []).push(relabel447);
       }
       wrap.appendChild(bar447);
@@ -72548,7 +72562,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         var vPlay447 = vid447();
         if (vPlay447) ["play", "pause", "ended"].forEach(function (ev) { vPlay447.addEventListener(ev, function () { relabel447(); }); });
         var stPlay447 = document.createElement("style");
-        stPlay447.textContent = ".lpMiniBar447{flex-wrap:wrap}";
+        stPlay447.textContent = ".lpMiniBar447{flex-wrap:wrap;align-items:center}"
+          + ".lpMiniT447{flex:1 1 100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;line-height:1.3;color:#fff;opacity:.85;padding:2px 6px 0}";
         document.head.appendChild(stPlay447);
       }
       docked447 = true; relabel447();
