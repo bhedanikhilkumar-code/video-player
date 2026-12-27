@@ -27729,6 +27729,14 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ccBtn.setAttribute("aria-pressed", prefs.cc ? "true" : "false");
     markActive(ccLangChips, prefs.ccLang);
   }
+  /* Measured: open a device file with no captions and the chip still read "CC off" with no aria-disabled, an enabled
+     toggle over nothing, until something else repainted it. It reads the file own tracks as soon as the file is ready. */
+  (function () {
+    var vCC = $("lpVideo");
+    if (!vCC || window.__vpCcReady447) return;
+    window.__vpCcReady447 = 1;
+    ["loadedmetadata", "canplay", "emptied"].forEach(function (ev) { vCC.addEventListener(ev, function () { ccRender(); }); });
+  })();
   if (ccBtn) {
     ccBtn.addEventListener("click", function () { if (ccLocalNoTracks()) { ccRender(); return; } prefs.cc = !prefs.cc; savePrefs(); ccRender(); ccApply(); vmemRec({ cc: prefs.cc, ccLang: prefs.ccLang }); if (typeof ccMuteAuto !== "undefined") ccMuteAuto = false; });
     CC_LANGS.forEach(function (o) {
