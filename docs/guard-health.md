@@ -661,3 +661,19 @@ found ten. The guard I wrote to keep the shape from coming back found the other 
 the round fixed all sixteen while saying ten. The fix is right and the record was wrong, which is the failure this register
 exists to catch, so it is corrected here rather than in a passing sentence: the guard is the measurement, the grep is the
 guess, and a count written before the guard ran is a guess.
+
+## A dead guard hid a wording change from its two neighbours
+
+Reviving the sixteen absolute-path guards turned four reds. Two of them - round15133 and round15094, both about the mixed-paste
+toast - are the same cause, and it is the dead family's fault rather than the app's.
+
+Round 15149 changed the app's sentence on purpose: the toast now says "times ignored because 1 line could not be timed",
+because the app does not know whether a line had no time or a time it could not read, and the old "had none" claimed a reason
+it did not have. Its own guard pins the new sentence and passes. The two sibling guards kept asserting "had none" - and all
+three were in the sixteen that required the harness by an absolute path, so none of them ran. The app's change could not be
+seen by the guards that disagree with it, because those guards were dead. A dead guard does not only fail to catch the app; it
+lets its neighbours drift out of date without a red anywhere.
+
+Measured on the tip before the change: round15133 fails with the toast reading "Timed lyrics pasted - 3 lines kept, times
+ignored because 1 line could not be timed." and round15094 with the same sentence at a count of two. Both now pin the sentence
+the app actually says, and both go green - the red was the evidence, not the assumption.
