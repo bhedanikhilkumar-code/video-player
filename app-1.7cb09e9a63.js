@@ -58122,6 +58122,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       + "#vpLockGo288{min-height:46px;font-weight:700}.vp-lock-no .vp-lock-card{animation:vpLockShake .35s ease}"
       + "@keyframes vpLockShake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}"
       + "html.calm-motion .vp-lock-no .vp-lock-card,html.low-fx .vp-lock-no .vp-lock-card{animation:none}");
+    /* Round w30 (placeholder room): the two PIN boxes state the rule in their placeholder and were narrower than it -
+       130px with ~33px of padding each side, so the text area was 64px and "New PIN (4-6 digits)" showed as
+       "New PIN (4-6" while the 4-6 digit rule the app enforces was never on screen. They take the panel width now. */
+    __vpAddStyle("#lockIn1,#lockIn2{flex:1 1 100%;width:auto !important;min-width:0;padding-left:10px;padding-right:10px}");
     Object.assign(TR_MSG, {
     // Round 12405: a refused write of the app lock said "Could not update app lock. Device storage is unavailable." and
     // stopped - true, and a dead end. Nothing said the two things that let the write through: permission for this site
