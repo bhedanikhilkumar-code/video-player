@@ -232,6 +232,21 @@ window.vpReducedMotion = function () {
   .skip { position: absolute; left: -999px; top: 8px; background: var(--card); color: var(--ink); padding: 10px 14px; border-radius: 8px; z-index: 10; }
   .skip:focus { left: 8px; }
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+  /* Round 14949 (w4): a field's own boundary clears 3:1, in both themes, through one token. Measured before this:
+     .input-row input drew its 1px teal at 30% alpha - 1.28:1 on its fill in the light theme, 1.89:1 in the dark one - and
+     every other field used the hairline, the same story. WCAG 1.4.11 asks 3:1 of the thing that identifies the control.
+     The two values are the dimmest brand-hue teals that clear 3:1 on each fill (#329b83 = 3.04:1 light, #31977f = 3.1:1
+     dark), so the page keeps its teal hairline rather than turning into grey boxes. Focus, disabled and the controls the
+     browser draws itself (checkbox, radio, range, file, colour) are left exactly as they were. The !important is load
+     bearing: the app sets this colour from an ID-level rule listing the field ids, which outranks any selector that also
+     has to exclude the focus and disabled states. */
+  :root { --field-line: #329b83; }
+  :root[data-theme="dark"] { --field-line: #31977f; }
+  html body :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not(:disabled):not(:focus):not(:focus-visible) {
+    border-color: var(--field-line) !important;
+  }
+
   /* Round 8922 (worker 4): measured with the census sampler, #dlUrl showed one of four ring edges - top 0.00, left 0.00,
      right 0.00, bottom 0.25 - with a computed `outline: solid 3px ... off 1px`. The ring was painted and then clipped by
      the section body (`.sec-body-in { overflow: hidden }`), which is exactly as wide as these controls (324 px), so a ring
