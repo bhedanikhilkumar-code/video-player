@@ -1,3 +1,6 @@
+// GUARD-NEEDS-FREE-LOCK: this guard drives the real entry path, which takes the landing lock. Inside a landing the
+// lock is already held by the landing itself, so the guard either skips (a skip is not a check) or measures a lock
+// somebody else is holding. It belongs to the sweep, on a box where nothing is landing.
 // Round 11522 (worker 4), from main and my own leaked lock: the early acquire in 11506 takes the lock before the prep, but the
 // atexit that gives it back was only registered at the main-flow acquire, further down. A call that stops between the two - a
 // prep that fails, any refusal in that window - exited holding the lock, and every other lane waited out the stale threshold.
