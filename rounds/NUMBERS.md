@@ -3045,3 +3045,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15020 | w22 | 2026-12-27 | Round 15020 (w31): the storage card names a damaged store's kept-aside copy instead of showing a raw key |
 | 15021 | downloader | 2026-12-27 | Round 15021 (downloader): a button is only turned off for a reason the answer gives |
 | 15024 | w13 | 2026-12-27 | Round 15024 (w13): a bundle round samples three guards |
+| 15014 | w4 | 2026-12-27 | Round 15014 (w4): Dim watched dims the picture, not the words |
