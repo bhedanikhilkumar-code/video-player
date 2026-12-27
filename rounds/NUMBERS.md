@@ -3216,3 +3216,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15339 | w22 | 2026-12-28 | Round 15339 (w22): the three-sentence guard reads the surface that owns each sentence |
 | 15340 | w13 | 2026-12-28 | Round 15340 (w13): lane notes say a module gets package.json declarations-only |
 | 15202 | w3-storage | 2026-12-28 | Round 15202: the automatic restore point says which point it dropped |
+| 15336 | downloader | 2026-12-28 | Round 15336 (downloader): round9796 clears the line without hiding it |
