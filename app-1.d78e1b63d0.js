@@ -61267,6 +61267,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
        they hold. The row says so before the first tap, and the card stops counting them as space a person can
        reclaim - which is what its "nearly full, clear an entry" advice was pointing at. */
     Object.assign(TR_MSG, {
+      "Sizes are counted in characters - the same unit the browser's 5 MB limit uses.": ["आकार अक्षरों में गिना जाता है - वही इकाई जो ब्राउज़र की 5 MB सीमा में है.", "સાઇઝ અક્ષરોમાં ગણાય છે - એ જ એકમ જે બ્રાઉઝરની 5 MB મર્યાદામાં છે."],
       "Settings, player controls and the tip of the day are written back when the app reloads, so clearing them frees no space.": ["\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938, \u092a\u094d\u0932\u0947\u092f\u0930 \u0915\u0902\u091f\u094d\u0930\u094b\u0932 \u0914\u0930 \u0906\u091c \u0915\u093e \u0938\u0941\u091d\u093e\u0935 \u0910\u092a \u0915\u0947 \u092b\u093f\u0930 \u0938\u0947 \u0916\u0941\u0932\u0928\u0947 \u092a\u0930 \u0935\u093e\u092a\u0938 \u0932\u093f\u0916 \u0926\u093f\u090f \u091c\u093e\u0924\u0947 \u0939\u0948\u0902, \u0907\u0938\u0932\u093f\u090f \u0909\u0928\u094d\u0939\u0947\u0902 \u092e\u093f\u091f\u093e\u0928\u0947 \u0938\u0947 \u0915\u094b\u0908 \u091c\u0917\u0939 \u0928\u0939\u0940\u0902 \u091b\u0942\u091f\u0924\u0940.", "\u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8, \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0a95\u0a82\u0a9f\u0acd\u0ab0\u0acb\u0ab2 \u0a85\u0aa8\u0ac7 \u0a86\u0a9c\u0aa8\u0ac0 \u0a9f\u0abf\u0aaa \u0a8f\u0aaa \u0aab\u0ab0\u0ac0 \u0a96\u0ac1\u0ab2\u0ac7 \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aaa\u0abe\u0a9b\u0abe\u0a82 \u0ab2\u0a96\u0abe\u0aaf \u0a9b\u0ac7, \u0aa4\u0ac7\u0aa5\u0ac0 \u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0a95\u0abe\u0aa2\u0ab5\u0abe\u0aa5\u0ac0 \u0a95\u0acb\u0a88 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a9b\u0ac2\u0a9f\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0."],
       "frees nothing": ["\u0915\u0941\u091b \u091c\u0917\u0939 \u0928\u0939\u0940\u0902 \u091b\u0942\u091f\u0924\u0940", "\u0a95\u0a82\u0a88 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a9b\u0ac2\u0a9f\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0"]
     });
@@ -61408,7 +61409,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       else if (hint) hint.textContent = (total - rewriteTotal298) >= 4160000
         ? T("Nearly full: a browser gives this app about 5 MB and this device is close to it. Clear an entry or export a backup first.")
         : T("The biggest entries, biggest first. Clearing is permanent - export a backup first.");
-      if (hint && !blockedNEXT && rewriteTotal298 > 0) hint.textContent += " " + T("Settings, player controls and the tip of the day are written back when the app reloads, so clearing them frees no space.");
+      if (hint && !blockedNEXT && rewriteTotal298 > 0) hint.textContent += " " + T("Settings, player controls and the tip of the day are written back when the app reloads, so clearing them frees no space.")
+  hint.textContent += " " + T("Sizes are counted in characters - the same unit the browser's 5 MB limit uses.");
       // Round 9489 (w2): at phone width the separator before the size dangled at the line break - "8 entries ·" then
       // "7.8 KB" alone - and a dot at the end of a line reads like a cut-off list. The count and the size are one
       // unit in brackets now, and the unit wraps whole rather than splitting at its own dot.
