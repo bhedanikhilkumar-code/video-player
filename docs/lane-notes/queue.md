@@ -734,3 +734,9 @@ A video with no title is now not named: the clause is left out and the rest of t
 The line said "Chapters restored: 2" after a backup that carried three chapters over two videos, because the number was the count of videos a chapter set arrived for - the same number the files/backup line uses on purpose, since that one counts files. Measured on main (probe /tmp/probe-import.cjs): export a backup with two videos holding 3 chapters between them, import it back, and the result reads "Chapters restored: 2" while the store ends up with 3 chapters.
 
 The chapters are counted as they land now, so the sentence names what it counts: "Chapters restored: 3". A set that arrives empty falls back to the set count, so the line never reads zero when a set came back. The guard exports a backup with three chapters over two videos, imports it, and compares the sentence with the store it just wrote.
+
+## round15012 - the import result names the timestamped notes it restored
+
+A backup carrying three timestamped notes over two videos came back with the store holding all three and the result saying only "Imported 0 queued, 0 favourites and 0 playlists." - the same silence rounds 7647 and 7648 closed for tags, saved searches, the scratch pad and the palette picks. Measured on main (probe /tmp/probe-notes-import.cjs): typed notes get "Notes restored: 2", timestamped notes get nothing.
+
+The per-video counts are taken before the merge and compared with the store after it, so the line counts what this import added rather than what the device already held, and it is composed from the app's own words ("Timestamped notes" and "restored: "). The guard exports a backup with three timestamped notes over two videos, imports it into a clean device, and reads the result against the store.

@@ -23942,6 +23942,11 @@ var repl124149 = vpAddedSincePEND(snap415);
           // Round 7642: remember what chapters the device held before the import, so the result counts only
           // what this import actually stored.
           try { var chB7642 = JSON.parse(localStorage.getItem("vp-chapters.v1") || "null"); if (chB7642 && typeof chB7642 === "object" && !Array.isArray(chB7642)) Object.keys(chB7642).forEach(function (k) { chBefore7642[k] = 1; }); } catch (eChB7642) {}
+          // Round 15012 (lane queue): timestamped notes ride the backup and came back with no word in the result - a person who
+          // writes only those read "Imported ..." and nothing about them. The per-video counts are taken before the merge so
+          // the line can count what this import actually added.
+          var tnBefore7642 = {};
+          try { var tnB7642 = JSON.parse(localStorage.getItem("vp-tnotes306.v1") || "null"); if (tnB7642 && typeof tnB7642 === "object" && !Array.isArray(tnB7642)) Object.keys(tnB7642).forEach(function (k) { tnBefore7642[k] = Array.isArray(tnB7642[k]) ? tnB7642[k].length : 0; }); } catch (eTnB7642) {}
           // Round 7647: video tags, saved searches and the scratch pad ride the backup and came back silently.
           // Snapshot them before the import so the result counts only what this import actually landed.
           // Round 7648: the palette picks, the restore points and the offline inbox ride the backup and came
@@ -24373,6 +24378,17 @@ var repl124149 = vpAddedSincePEND(snap415);
           }
         }
         /* Round 8258: the store is merged now, so a bare count reads as a total. When the device holds more than the file brought, the line says both. */
+        var tnn7642 = 0;
+        try {
+          var tnA7642 = JSON.parse(localStorage.getItem("vp-tnotes306.v1") || "null");
+          if (tnA7642 && typeof tnA7642 === "object" && !Array.isArray(tnA7642)) {
+            Object.keys(tnA7642).forEach(function (k) {
+              var nowN7642 = Array.isArray(tnA7642[k]) ? tnA7642[k].length : 0;
+              tnn7642 += Math.max(0, nowN7642 - (tnBefore7642[k] || 0));
+            });
+          }
+        } catch (eTnA7642) {}
+        if (tnn7642) add7650(T("Timestamped notes") + " " + T("restored: ") + tnn7642 + ".", true);
         if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + (chCount7642 || chN7642) + ".", true);
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
         if (sn) add7650(T("Watch stats restored."), false);
