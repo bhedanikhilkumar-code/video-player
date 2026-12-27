@@ -84,7 +84,14 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
     const e = document.getElementById('dlError');
     return e && !e.hidden ? e.textContent.trim() : '';
   });
-  const clearErr = () => p.evaluate(() => { const e = document.getElementById('dlError'); e.hidden = true; e.textContent = ''; });
+  // Round 15312 (w4): the reset clears the sentence, and leaves `hidden` where the app put it. Setting hidden = true here was the
+// guard breaking the page it measures: the app writes its sentence and unhides the line on the way out of a failed
+// request, but it does not unhide a line somebody else hid, so every code after the first read as silence - 20 s of
+// waiting per code, 32 codes, three paths, and the guard died at its budget without ever naming the thing it was
+// looking for. Measured with the reset fixed: bad_body 640 ms, bad_codec 1,094 ms, bad_format 1,022 ms, each with its
+// own sentence. The same lesson as round 8446: an instrument that changes the page it measures will report on its own
+// change.
+  const clearErr = () => p.evaluate(() => { const e = document.getElementById('dlError'); if (e) e.textContent = ''; });
 
   // One info lookup, then every code goes through the download button the card offers.
   await p.locator('#dlUrl').fill('https://vimeo.com/111111111');
