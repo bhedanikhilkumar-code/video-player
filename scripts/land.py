@@ -8150,7 +8150,15 @@ def package_json_wholefile_in_module(patch_paths):
                     continue
                 parts = str(node.value.value or '').split()
                 if parts and parts[0] == 'package.json':
-                    out.append((str(p), target.id))
+                    # Round 153xx (w13), from main and w15's 15304: a PAIR is not a COPY. mkpatch writes the pair for
+                    # `--declarations-only package.json`, and land.py writes it itself to authorise the version line it just
+                    # wrote - neither carries a body. A copy is the shape that drops the version line, and a module that carries
+                    # one writes the file (io.open('<path>'...) and a decoded F<n>). Only that is refused.
+                    _text = open(p, encoding='utf-8').read()
+                    _copies = ("io.open('package.json'" in _text or 'io.open("package.json"' in _text
+                               or "os.remove('package.json')" in _text)
+                    if _copies:
+                        out.append((str(p), target.id))
     return out
 
 
