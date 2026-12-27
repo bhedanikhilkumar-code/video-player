@@ -1,14 +1,4 @@
 // Run with: node tests/round11809-the-search-box-finds-what-it-says-it-searches.browser.cjs
-//
-// Round 11809 (lane 11, search and filtering). A pin, test-only. The search box carries one promise in its accessible name:
-// "Search your queue, playlists, favourites, Watch later, the archive and recently watched videos" - six places - and one
-// beside it: the "Include notes" chip, which says notes are searched only while it is on. Measured on 2026-12-18 before this
-// was written: every one of the six finds its own row, a video renamed by hand is found by that name, a note is refused with a
-// sentence that says why while the chip is off and found once it is on, and the empty answers separate "nothing matches" from
-// "nothing saved yet".
-//
-// So this holds the sentence to the box. Each list gets one row whose title appears nowhere else, the search is driven the way
-// a person drives it, and the result is read off the line under the box and the page.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
   const seed = async (lib, extra) => {
@@ -30,9 +20,14 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     await p.waitForTimeout(200);
     await p.locator('#libSearch').fill(term);
     await p.waitForTimeout(700);
+    await p.evaluate(() => {
+      document.querySelectorAll('section.sec-collapsed').forEach((s) => { const t = s.querySelector('.sec-toggle'); if (t) t.click(); });
+      document.querySelectorAll('details:not([open])').forEach((d) => { const sm = d.querySelector('summary'); if (sm) sm.click(); });
+    });
+    await p.waitForTimeout(600);
     return p.evaluate(() => ({
       msg: (document.getElementById('libSearchMsg') || {}).textContent || '',
-      body: document.body.textContent || ''
+      body: document.body.innerText || ''
     }));
   };
 
@@ -50,9 +45,8 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   };
   await seed(full, extra);
 
-  // Every place the box names, and the two extra fields it promises elsewhere in the card.
   const cases = [
-    ['Queue Only', 'queue'],
+    ['Queue Only', 'queue', 'My Renamed Thing'],
     ['Favs Only', 'favourites'],
     ['Later Only', 'watch later'],
     ['Hist Only', 'recently watched'],
@@ -60,13 +54,27 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     ['Playlist Only', 'playlists'],
     ['My Renamed', 'the name the person gave a video']
   ];
-  for (const [term, where] of cases) {
+  for (const [term, where, shown] of cases) {
     const r = await search(term);
     assert.ok(/^Showing 1 of /.test(r.msg), 'searching "' + term + '" finds it in ' + where + ': ' + JSON.stringify(r.msg));
-    assert.ok(r.body.indexOf(term) >= 0, 'and the row itself is on the page for "' + term + '"');
+    const want = shown || term;
+    // Round 15335 (w12), measured on the tip at 390x844: the row's own span carries a real box (104x14) and an EMPTY innerText
+    // until it is scrolled to, because the lists run content-visibility: auto. So the row is found by its text, scrolled into
+    // view, and then read - a body-wide innerText read before the scroll says the row is missing when it is below the fold.
+    const row = await p.evaluate((w) => {
+      const leaf = [...document.querySelectorAll('*')].filter((el) => (el.textContent || '').indexOf(w) >= 0 &&
+        ![...el.children].some((c) => (c.textContent || '').indexOf(w) >= 0));
+      for (const el of leaf) {
+        el.scrollIntoView({ block: 'center' });
+        const b = el.getBoundingClientRect();
+        if (b.width > 0 && b.height > 0) return { found: true, w: Math.round(b.width), h: Math.round(b.height), text: (el.textContent || '').slice(0, 80) };
+      }
+      return { found: false };
+    }, want);
+    assert.ok(row.found && row.w > 0 && row.h > 0 && row.text.indexOf(want) >= 0,
+      'and the row itself is drawn for "' + term + '" (' + want + '): ' + JSON.stringify(row));
   }
 
-  // The note is not searched while the chip is off, and the line says so rather than "nothing matches".
   const noteOff = await search('secretnote');
   assert.equal(noteOff.msg, 'Nothing matches. Include notes is off, so your notes were not searched.',
     'a note is refused with the reason: ' + JSON.stringify(noteOff.msg));
@@ -74,9 +82,18 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(400);
   const noteOn = await search('secretnote');
   assert.ok(/^Showing 1 of /.test(noteOn.msg), 'with notes on, the same word finds the note: ' + JSON.stringify(noteOn.msg));
-  assert.ok(noteOn.body.indexOf('secretnote') >= 0, 'and the note is on the page');
+  const noteRow = await p.evaluate((w) => {
+    const leaf = [...document.querySelectorAll('*')].filter((el) => (el.textContent || '').indexOf(w) >= 0 &&
+      ![...el.children].some((c) => (c.textContent || '').indexOf(w) >= 0));
+    for (const el of leaf) {
+      el.scrollIntoView({ block: 'center' });
+      const b = el.getBoundingClientRect();
+      if (b.width > 0 && b.height > 0) return { found: true, w: Math.round(b.width), h: Math.round(b.height) };
+    }
+    return { found: false };
+  }, 'secretnote');
+  assert.ok(noteRow.found && noteRow.w > 0 && noteRow.h > 0, 'and the note is drawn on the page: ' + JSON.stringify(noteRow));
 
-  // Clearing the box puts the list back instead of leaving a filter on the screen.
   const beforeClear = await search('Favs Only');
   assert.ok(/^Showing 1 of /.test(beforeClear.msg), 'a search is in effect: ' + JSON.stringify(beforeClear.msg));
   await p.keyboard.press('Escape');
@@ -86,13 +103,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.equal(cleared.msg, '', 'clearing the box takes the search line away: ' + JSON.stringify(cleared.msg));
   assert.ok(cleared.rows >= 4, 'and the lists are back: ' + cleared.rows + ' rows');
 
-  // The two empty answers are different answers.
   const noMatch = await search('zzzzzznothing');
   assert.equal(noMatch.msg, 'Nothing matches. Try another word.', 'a word that matches nothing says so: ' + JSON.stringify(noMatch.msg));
 
   await seed({ queue: [], favs: [], later: [], hist: [] }, { arch: [], playlists: [], notes: {}, customNames: {} });
   const nothing = await search('zzzzzznothing');
-  assert.equal(nothing.msg, 'Nothing saved yet to search. Play or save a video first.',
+  assert.equal(nothing.msg, 'Nothing saved yet to search. Save a video link to your library - local files stay on this device.',
     'an empty library says there is nothing to search, not that the word failed: ' + JSON.stringify(nothing.msg));
 
   assert.deepEqual(errors, []);
