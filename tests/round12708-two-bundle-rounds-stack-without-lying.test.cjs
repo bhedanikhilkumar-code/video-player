@@ -48,6 +48,9 @@ function scratch({ bundles = ['app-1.aaaaaaaaaa.js'], glob = 'app-1.*.js', name 
   fs.writeFileSync(path.join(work, 'rounds', 'NUMBERS.md'),
     '# Round numbers\n\nOne line per number, added by the landing that took it.\n\n| number | lane | date | round |\n'
     + '| --- | --- | --- | --- |\n');
+  // Round w13: a landing allocates a version and reads it back from the tree it commits, so the fixture carries the
+  // file - without it every stack stopped at "carries no version at all".
+  fs.writeFileSync(path.join(work, 'package.json'), JSON.stringify({ name: 'probe', version: '36.2.0' }, null, 2));
 
   // Each round: append its own marker to the bundle the page currently names, relink, print the plan. No reset - a stack's
   // rounds are cumulative and a resetting prep is refused for round two.
@@ -61,14 +64,22 @@ function scratch({ bundles = ['app-1.aaaaaaaaaa.js'], glob = 'app-1.*.js', name 
       "const named = (page.match(/app-\\d+\\.[0-9a-f]{10}\\.js/g) || [])[0];",
       "if (!named) { console.error('no bundle named in index.html'); process.exit(2); }",
       "const p = path.join(root, named);",
+      // Round w13: the landing writes a version into package.json and the commit has to carry it, so the round
+      // declares it the way every lane's prep does.
+      "const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));",
+      "pkg.version = '36." + (9 + n) + ".0';",
+      "fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify(pkg, null, 2));",
       "fs.appendFileSync(p, 'var MARK_" + marker + " = 1;\\n');",
       "execFileSync('node', ['scripts/vp-relink.cjs', named], { cwd: root, stdio: 'inherit' });",
       "const now = (fs.readFileSync(path.join(root, 'index.html'), 'utf8').match(/app-\\d+\\.[0-9a-f]{10}\\.js/g) || [])[0];",
+      // Round w13: the relink writes the new bundle and names the old one for deletion, so the prep removes it here - the
+      // delete glob is checked against the tree before the commit, and a file the prep left behind fails that check.
+      "if (now !== named) { try { fs.unlinkSync(p); } catch (e) {} }",
       "const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();",
-      "execFileSync('python3', ['scripts/mkpatch.py', 'scripts/patch-" + ("1266" + (n - 1)) + ".py', head, 'index.html', named, now, 'scripts/bundles.manifest', 'tests/round1.cjs', 'tests/round2.cjs', 'rounds/NUMBERS.md'], { cwd: root, stdio: 'inherit' });",
+      "execFileSync('python3', ['scripts/mkpatch.py', 'scripts/patch-" + ("1266" + (n - 1)) + ".py', head, 'index.html', named, now, 'scripts/bundles.manifest', 'tests/round1.cjs', 'tests/round2.cjs', 'rounds/NUMBERS.md', 'package.json'], { cwd: root, stdio: 'inherit' });",
       "console.log('patch scripts/patch-" + ("1266" + (n - 1)) + ".py');",
       "console.log('base ' + head);",
-      "console.log('files index.html " + glob + " scripts/bundles.manifest tests/round" + n + ".cjs rounds/NUMBERS.md');",
+      "console.log('files index.html " + glob + " scripts/bundles.manifest tests/round" + n + ".cjs rounds/NUMBERS.md package.json');",
     ].join('\n'));
     fs.writeFileSync(path.join(work, 'tests', 'round' + n + '.cjs'),
       "const assert = require('assert'); const fs = require('fs'); const path = require('path');\n"
@@ -90,7 +101,7 @@ function scratch({ bundles = ['app-1.aaaaaaaaaa.js'], glob = 'app-1.*.js', name 
     const spec = path.join(tmp, 'round' + n + '.json');
     fs.writeFileSync(spec, JSON.stringify({
       message_file: msg, title_file: t, body_file: b,
-      files: ['index.html', glob, 'scripts/bundles.manifest', 'tests/round' + n + '.cjs', 'rounds/NUMBERS.md'],
+      files: ['index.html', glob, 'scripts/bundles.manifest', 'tests/round' + n + '.cjs', 'rounds/NUMBERS.md', 'package.json'],
       // Round 13411 (w17): round 13155's rule refuses a module that declares a path absent unless the path travels in the
       // commit's --delete, and the bundle each round replaces is only named once its prep has relinked. That is exactly what
       // the delete glob is for - "the bundles this round's prep replaced" - so the stack resolves it per round instead of
@@ -138,6 +149,7 @@ const decode = (additions, re) => additions.find((a) => re.test(a.path));
 const ok = scratch({ name: 'ok' });
 const okRun = runStack(ok);
 const okOut = String(okRun.stdout || '') + String(okRun.stderr || '');
+require('node:fs').writeFileSync('/tmp/g-12708-full.txt', okOut);
 assert.equal(okRun.status, 0, 'a stack of two bundle rounds should land: ' + okOut.slice(-900));
 const steps = commits(ok.log);
 assert.equal(steps.length, 2, 'the stack should make one commit per round, got ' + steps.length);
