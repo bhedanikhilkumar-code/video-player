@@ -3101,3 +3101,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15049 | w29 | 2026-12-28 | Round 15049 (w11): the Add all chips add the rows the search hid |
 | 14907 | w11/round-14907 | 2026-12-28 | Round 14907: History's text export follows the search and says what it left out |
 | 15096 | w25 | 2026-12-28 | Round 15096: a second skip link, for the lists |
+| 15106 | w12 | 2026-12-28 | Round 15106 (w12): a partial clone cannot serve the fixture |
+| 15110 | w13 | 2026-12-28 | Round 15110 (w13): a landing that loses the lock requeues itself |
