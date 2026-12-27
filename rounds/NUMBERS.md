@@ -3151,3 +3151,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15060 | w29 | 2026-12-28 | Round 15060 (w16): the dock Next and Previous step a local file queue |
 | 15204 | w2 | 2026-12-28 | Round 15204: a playlist saved from a day keeps one row per video |
 | 15206 | w12 | 2026-12-28 | Round 15206 (w12): every undo note names the key, favourites included |
+| 15153 | queue | 2026-12-28 | Round 15153: the Getting started tick is drawn, not emojied |

@@ -1468,3 +1468,11 @@ guard pins those four readings and their wording.
 The w30 kit left the favourites removal unmeasured. Measured: it already names the key, because vpUndoKeySaid(msg) appends the
 sentence to any undo note that lacks it. My hand read of the three call sites said otherwise, and the guard I wrote for the
 favourites path passed on the base and stopped a repair that would have doubled the sentence. A code read is not a measurement.
+
+## Round 15153 (lane w27): the Getting started tick is drawn, not emojied
+
+On a device without an emoji font the card's two marks (U+2705 and U+2B1C) both drew as the missing-glyph
+box: "7 of 8 done" showed eight identical empty squares, so the one glyph that says a step is done said
+nothing. Measured on the tip with the whole card open. The mark is now an inline SVG drawn in the app's own
+colour - a check inside a ring when the step is done, a dashed empty ring when it is not - so it reads the
+same on every device.
