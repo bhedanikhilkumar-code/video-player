@@ -1441,3 +1441,9 @@ The four `git reset -q --hard main` reds were neither the detached head nor a bu
 (blob:none, promisor true), tests/fixture-repo.cjs resets through an alternates line into it, and 19,835 blobs of the tip's
 tree were missing - "error: unable to read sha1 file of ..." then "fatal: Could not reset index file to revision 'main'".
 Round13082, 13124, 13138 and 13782 are red on a partial clone and green on a full one. Sweep boxes must be full clones.
+
+## Round 15147 (w12): fifth pass, fifteen green
+
+All 53 alone at cf6c5baf0: 15 pass, 37 fail. The four partial-clone guards (13082, 13124, 13138, 13782) pass now because the
+blobs were materialised since - the same fact 15106 records, from the other side. round13739 and round14103 went red on
+land.py's current lock behaviour, and round13733 was killed on its re-run (exit 137, out of memory).
