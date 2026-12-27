@@ -12237,9 +12237,19 @@ def main():
     reapplied_for_gate = False
     _stale = stale_base(root, args.base)
     _ours = list(args.files or []) + list(args.delete or [])
-    if _stale and args.prep and not move_touches_ours(root, args.base, _stale[0], _ours):
-        print('land: origin/main moved %s commit(s) in files this round does not touch, so this round is re-applied on the new '
-              'tip, its test is run again on that tree, and its row goes back on top' % _stale[1])
+    _reapply_seen = []
+    _reapply_tries = 0
+    while _stale and args.prep and _reapply_tries < 3:
+        _reapply_tries += 1
+        _touched = move_touches_ours(root, args.base, _stale[0], _ours)
+        if _touched and _stale[0] in _reapply_seen:
+            stop(2, 'origin/main moved again onto %s, the same commit this round was already re-applied onto, and the move '
+                    'still touches files this round changes - so this is a real conflict between the round and what landed, '
+                    'not a base that moved under it. Nothing was committed.' % _stale[0][:8])
+        _reapply_seen.append(_stale[0])
+        print('land: origin/main moved %s commit(s) in files this round %s, so this round is re-applied on the new tip, its '
+              'test is run again on that tree, and its row goes back on top (attempt %d of 3)'
+              % (_stale[1], 'also touches' if _touched else 'does not touch', _reapply_tries))
         subprocess.run(['git', 'reset', '--hard', '-q', _stale[0]], cwd=root, check=False)
         _again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
                                 env=prep_env(_title, _message_text))
@@ -12255,6 +12265,7 @@ def main():
             print('land: %s passed again on the tree this landing will commit' % _t)
         args.base = _stale[0]
         reapplied_for_gate = bool(args.from_gate)
+        _stale = stale_base(root, args.base)
     # Round 8980: a base that was already behind origin/main when the prep ran lands work the repo has moved past.
     stale = stale_base(root, args.base)
     if stale:
