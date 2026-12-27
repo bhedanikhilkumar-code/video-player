@@ -241,6 +241,26 @@ sample still runs its guards on a tree that names one file"), the version guards
 wrote itself"), the whole-file gate ("the gate did not name the unauthored removal") and round13959 ("a round that set its own
 number gets the landing's").
 
+## A toast names the press, not the state - and the Hindi surface is complete
+
+Two measurements taken while the jump toasts were being fixed, both worth having before a guard reads a toast as if it were
+the state.
+
+The first: on a Hindi phone, at 390 wide with every section opened, the only text nodes still in English are the app title
+(`HD Video Player`) and the four storage keys the storage card prints on purpose (`vp-prefs.v1`, `vp-lp.v1`, `vp-tips.v1`,
+`vp-tour.v1`). The translation surface is complete - there is no untranslated sentence left on the main page or in the panels,
+so a guard that finds one has found a regression, not a gap.
+
+The second: press Restart file and then Jump to the middle thirty milliseconds later. The playhead goes to the middle at once
+(1.0 of 2.0), and the toast keeps saying "वापस शुरुआत पर" for about 600 ms before the middle chip's sentence arrives. In the
+other order - middle, then restart - the playhead is back at 0 at once and the restart sentence arrives about 360 ms late.
+So a toast is a sentence about the press that raised it, queued behind the one before, and it can be describing a position the
+playhead has already left.
+
+What that means for guards: read a toast to check the sentence a chip says, and read the playhead, the store or the DOM to
+check the state. A guard that treats the toast as the state will be wrong for a few hundred milliseconds in either direction,
+which is exactly how round3291 was red for two days.
+
 ## A toast that queues behind another is not a red
 
 round3291 was red on the base, on w8's two shas and on its own tree, always at the same line: it pressed Restart file and
