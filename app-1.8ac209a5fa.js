@@ -8287,7 +8287,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     "Continue watching list copied": ["जारी देखने की सूची कॉपी हुई", "ચાલુ જોવાની યાદી કોપી થઈ"],
     "Copy the continue watching list": ["जारी देखने की सूची कॉपी करें", "ચાલુ જોવાની યાદી કોપી કરો"]
   });
-  if (contCopyBtn) contCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(typeof continueItems !== "undefined" && continueItems ? continueItems : [], $("continueList")), "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.", "Continue watching list copied", contCopyBtn, function (x) { return typeof x.t === "number" && x.t >= 10 ? " (" + T("left at ") + fmt(x.t) + ")" : ""; }, null, $("continueList")); });
+  if (contCopyBtn) contCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(typeof continueItems !== "undefined" && continueItems ? continueItems : [], $("continueList")), (lib.hist.filter(continueEligible266).length ? "The filters hide every video - nothing to save." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here."), "Continue watching list copied", contCopyBtn, function (x) { return typeof x.t === "number" && x.t >= 10 ? " (" + T("left at ") + fmt(x.t) + ")" : ""; }, null, $("continueList")); });
   // Round 228 fix: Copy list scanned raw lib.later, so with the Only-unwatched or the length
   // filter on, or a view sort picked, the clipboard held videos the card was not showing (and
   // missed the on-screen order) - the same class of bug the Continue watching chips had.
@@ -39490,12 +39490,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     // list has no rows yet, so a chip never quietly adds nothing.
     if (!libSearchOn5638() || !ul) return null;
     var seen = Object.create(null), any = false;
-    Array.prototype.forEach.call(ul.querySelectorAll("li[data-vid]"), function (li) {
-      if (!li.dataset || !li.dataset.vid) return;
-      any = true;
-      if (li.style.display === "none") return;
-      seen[li.dataset.vid] = 1;
-    });
+    Array.prototype.forEach.call(ul.querySelectorAll("li[data-vid], li[data-libvid]"), function (li) { var rid15009 = li.dataset && (li.dataset.vid || li.dataset.libvid); if (!rid15009) return; any = true; if (li.style.display === "none") return; seen[rid15009] = 1; });
     return any ? seen : null;
   }
   function libSearchNarrow5638(arr, ul) {
@@ -39510,12 +39505,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
   function libVisibleRows9457(ul) {
     if (!ul) return null;
     var seen = Object.create(null), any = false;
-    Array.prototype.forEach.call(ul.querySelectorAll("li[data-vid]"), function (li) {
-      if (!li.dataset || !li.dataset.vid) return;
-      any = true;
-      if (li.style.display === "none") return;
-      seen[li.dataset.vid] = 1;
-    });
+    Array.prototype.forEach.call(ul.querySelectorAll("li[data-vid], li[data-libvid]"), function (li) { var rid15009 = li.dataset && (li.dataset.vid || li.dataset.libvid); if (!rid15009) return; any = true; if (li.style.display === "none") return; seen[rid15009] = 1; });
     return any ? seen : null;
   }
   var favQueueBtn = $("favQueueBtn");
