@@ -3075,3 +3075,18 @@ lines through the whole song.
 A paste that carries timestamps now keeps the words and takes the times: the box holds "LINE ONE / LINE TWO", the times go
 to the sync store, the count says "timed lines: 2" (round 15050) and a toast says how many lines came with their times. A
 paste with no timestamps is unchanged, and the length warning still fires for a long paste.
+
+## Round 15094 (w9-notes): a mixed lyrics paste
+
+The most common real lyric file has some lines timed and a chorus with none. Pasting
+"[00:00.00]LINE ONE / PLAIN TWO / [00:05.00]LINE THREE / PLAIN FOUR" on the base left only the two timed lines in the box -
+the words of the untimed lines were gone - and the toast said "Timed lyrics pasted - 2 lines now follow the video", which
+never mentioned them. Round 15064 had read the whole paste as timed.
+
+A mixed paste now keeps every line's words in file order, writes no times (a sync needs one time per line, so the times a
+few lines carried are dropped rather than half-applied) and says both things: "Timed lyrics pasted - 4 lines kept, times
+ignored because 2 lines had none." A fully timed paste and a paste with no timestamps at all behave as before.
+
+Probe lesson, for every lane that measures a paste: a synthetic ClipboardEvent only inserts text when the handler calls
+preventDefault. A plain-paste control through a synthetic event reads empty and looks like a defect; measure the plain case
+with typing or p.fill, and trust a synthetic paste only where the handler takes it over.

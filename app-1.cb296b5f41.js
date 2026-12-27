@@ -25451,6 +25451,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           var pLrc15064 = lrcParse(txt);
           if (pLrc15064 && pLrc15064.lines && pLrc15064.lines.length) {
             e.preventDefault();
+            /* Round 15094 (w9-notes): the mixed file - a few timed lines and a chorus with none - is the most common
+               real lyric file. Round 15064 read the whole paste as timed, so every untimed line's words were dropped
+               from the box and the toast counted only the survivors. A mixed paste keeps every line's words, writes
+               no times (a sync needs one time per line) and says both things out loud. */
+            var pMix15094 = typeof lrcRows15094 === "function" ? lrcRows15094(txt) : null;
+            if (pMix15094 && pMix15094.untimed && pMix15094.lines.length) {
+              box.value = pMix15094.lines.join("\n").slice(0, max);
+              box.dispatchEvent(new Event("input", { bubbles: true }));
+              if (curId) { try { delete lyrSync[curId]; lyrSyncSave(); } catch (eM) {} if (typeof lyricsCounter === "function") lyricsCounter(); }
+              toast(T("Timed lyrics pasted - {n} lines kept, times ignored because {m} lines had none.").replace("{n}", pMix15094.lines.length).replace("{m}", pMix15094.untimed));
+              return;
+            }
             box.value = pLrc15064.lines.join("\n").slice(0, max);
             box.dispatchEvent(new Event("input", { bubbles: true }));
             if (pLrc15064.times && pLrc15064.times.length === pLrc15064.lines.length && curId) { lyrSync[curId] = pLrc15064.times; lyrSyncSave(); if (typeof lyricsCounter === "function") lyricsCounter(); }
@@ -33962,6 +33974,7 @@ $("plPasteAdd").addEventListener("click", function () {
         "The last line is timed past the end of this video, so it may never show.": ["आखिरी लाइन इस वीडियो के अंत के बाद के समय पर है, इसलिए वह कभी नहीं दिख सकती.", "છેલ્લી લાઇન આ વીડિયોના અંત પછીના સમય પર છે, તેથી તે કદી દેખાશે નહીં."],
     "Two lines share the same time, so only the later one shows.": ["दो लाइनों का समय एक ही है, इसलिए सिर्फ बाद वाली दिखती है.", "બે લાઇનનો સમય એક જ છે, તેથી ફક્ત પછીની દેખાય છે."],
     "timed lines: ": ["समय वाली लाइनें: ", "સમય વાળી લાઇન: "],
+    "Timed lyrics pasted - {n} lines kept, times ignored because {m} lines had none.": ["समय वाले लिरिक्स पेस हुए - {n} लाइनें रखी गईं, समय छोड़े गए क्योंकि {m} लाइनों के पास समय नहीं था।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - {n} લાઇન રાખી, સમય છોડ્યા કારણ કે {m} લાઇન પાસે સમય નહોતો."],
     "Timed lyrics pasted - {n} lines now follow the video.": ["समय वाले लिरिक्स पेस हुए - अब {n} लाइनें वीडियो के साथ चलेंगी.", "સમય વાળા લિરિક્સ પેસ્ટ થયા - હવે {n} લાઇન વીડિયો સાથે ચાલશે."],
 "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
     "Lines later": ["लाइनें थोड़ा बाद", "લાઇનો થોડી પછી"],
@@ -33992,6 +34005,32 @@ $("plPasteAdd").addEventListener("click", function () {
   // picked their lyrics file was told "No readable subtitle lines found". The parser below already knows the
   // format, so it is exposed once and both subtitle readers use it instead of growing a second copy.
   window.__vpLrcParse = function (lrc) { return lrcParse(lrc); };
+  /* Round 15094 (w9-notes): lrcParse drops every row without a timestamp - right for a fully timed file, wrong for the
+     mixed one a person actually has (a few timed lines and a chorus with none). This keeps every row's words in file order
+     and marks the rows that carry no time, so the paste handler can keep the words and leave the times alone. */
+  function lrcRows15094(lrc) {
+    var rows = [], offSec = 0, raw = String(lrc || "");
+    var om = /^\s*\[offset:\s*([+-]?\d+)\s*\]/im.exec(raw);
+    if (om) offSec = (parseInt(om[1], 10) || 0) / 1000;
+    raw.replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").split(/\r?\n/).forEach(function (row) {
+      var line = row.trim();
+      if (!line) return;
+      if (/^\[[a-zA-Z]+:[^\]]*\]$/.test(line)) return;
+      var m = /^\s*((?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/.exec(row);
+      if (!m) { rows.push({ t: null, x: line }); return; }
+      var words = m[2].trim(), t = null;
+      if (!words) return;
+      m[1].replace(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g, function (_, mm, ss, fr) {
+        var v = Number(mm) * 60 + Number(ss) + (fr ? Number("0." + fr) : 0) - offSec;
+        if (t === null && v >= 0) t = Math.round(v * 10) / 10;
+        return "";
+      });
+      rows.push({ t: t, x: words });
+    });
+    var untimed = 0;
+    rows.forEach(function (r) { if (r.t === null) untimed++; });
+    return { lines: rows.map(function (r) { return r.x; }), times: rows.map(function (r) { return r.t; }), untimed: untimed };
+  }
   function lrcParse(lrc) {
     var rows = [], offSec = 0, raw = String(lrc || "");
     var om = /^\s*\[offset:\s*([+-]?\d+)\s*\]/im.exec(raw);
