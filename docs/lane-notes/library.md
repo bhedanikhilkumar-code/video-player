@@ -1388,3 +1388,10 @@ Flask 3.1.3 installed on the box; the six download guards re-run alone at d62c68
 (unittest OK, 2 to 8 tests each), 13940 and 13951 stay red with `AttributeError: 'types.SimpleNamespace' object has no
 attribute 'stderr'` - a fake result that never learned about a call the app makes now. A missing dependency hid a fixture
 defect behind a red. Guards carry their last-run sha from here.
+
+## Round 14937 (w12): second pass, fifteen green
+
+All 53 re-run alone at cb63e6db2: 15 pass, 38 fail (37 the guards' own, round13733 the harness exit hole). None broke since
+d62c68780. Six went green: round13940 and round13951 by w29's 14902 and 14909, which fixed the fakes rather than the guards,
+and four by flask. The 37 that remain are the lander's own lock, wait, sample, version and whole-file guards, with the same
+failure lines as the 05:28 pass.
