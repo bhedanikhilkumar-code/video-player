@@ -67,6 +67,10 @@ def fake_git(root):
     reads[0] += 1
     return 'held', 'holder-' + str(reads[0])
 land.lock_ref_via_git = fake_git
+# Round 14986 (w29): the claim is a git push now and push_lock_ref takes the stub path only when api_stub() says a stub is
+# installed. This probe replaces the API by hand, so the marker has to be set too - without it the push went to the real
+# repository with the stub's token and the wait ended in a refusal instead of the free lock this case stages.
+land.api_stub = lambda: True
 land.start_heartbeat = lambda *a, **k: None
 land.install_term_release = lambda *a, **k: None
 
