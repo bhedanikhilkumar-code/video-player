@@ -754,3 +754,9 @@ Left alone and reported: the "Lyrics sync restored" clause beside it carries the
 The backup card said "Chapters included: 1" for a file that carried three chapters on one video, because the count was the chapter sets a reader could open. Measured on main (probe /tmp/probe-exp.cjs): one video with two chapters exports as "Chapters included: 1". The import card got the same correction in 14998; this is the other end of the same sentence pair, so the two cards now name the same thing the same way.
 
 The guard seeds one video with three chapters (hand-written store: the chapters card cannot add one without a playing video in this harness), exports, reads the file to confirm all three went in, and then reads the card against that number.
+
+## round15071 - the export card names the timestamped notes it puts in the file
+
+A backup carrying three timestamped notes read "Notes included: 1" and said nothing about them - the file carried all three and the card counted only the typed notes. Measured on main (probe /tmp/probe-exp2.cjs): one typed note and three timestamped ones export as "Notes included: 1", with the file holding four notes in two stores. 15012 fixed the import half of the same silence; this is the export half.
+
+The count comes from the file this export is about to write, so the number is what goes in, and the sentence is built from the app's own words ("Timestamped notes" and "included: "). The guard seeds one typed and three timestamped notes (hand-written stores: a timestamped note needs a playing video this harness cannot load), exports, reads the file to confirm all three went in, and then reads the card against that number.
