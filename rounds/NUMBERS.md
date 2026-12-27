@@ -2968,3 +2968,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14908 | w13 | 2026-12-27 | Round 14908 (w13): one lock acquisition merges the green PRs |
 | 14855 | w16 | 2026-12-27 | Round 14855: one mute state for the dock chip and the local chip |
 | 14917 | w19 | 2026-12-27 | Round 14917 (w19): two offline guards declare the budget they measured |
+| 14900 | w22 | 2026-12-27 | Round 14900 (w22): a backup names the route that always works, and does not claim a file it cannot see |
