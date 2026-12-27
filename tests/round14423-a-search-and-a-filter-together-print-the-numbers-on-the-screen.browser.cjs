@@ -4,8 +4,8 @@
 //
 // Measured on the tip (2026-12-26, app-1.cf48fbebe5.js): six saved videos, three of them watched, one search word that
 // matches all six. With "Only unwatched" on, Watch later draws its three unwatched rows and History draws the three
-// watched ones - six videos are still on the screen, and the summary reads "Showing 6 of 6 · Watch later 3 · History 3".
-// Narrowed to Watch later, it reads "Showing 3 of 3 · Watch later 3": the three the filter left, and nothing claimed
+// watched ones - six videos are still on the screen, and the summary reads "Showing 6 of 6 videos · Watch later 3 · History 3".
+// Narrowed to Watch later, it reads "Showing 3 of 3 videos · Watch later 3": the three the filter left, and nothing claimed
 // that is not drawn.
 //
 // The guard counts the rows each list actually draws and compares that with the two numbers the line prints.
@@ -62,7 +62,7 @@ const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
     let s = await state();
     assert.equal(s.later, 3, 'the filter leaves three rows in Watch later: ' + JSON.stringify(s));
     assert.equal(s.hist, 3, 'and History still draws its three: ' + JSON.stringify(s));
-    assert.equal(s.summary, 'Showing 6 of 6 · Watch later 3 · History 3', 'the line counts the six videos that are on the screen, and each list its own: ' + s.summary);
+    assert.equal(s.summary, 'Showing 6 of 6 videos · Watch later 3 · History 3', 'the line counts the six videos that are on the screen, and each list its own: ' + s.summary);
 
     // narrowed to Watch later: the first number is what that list drew, not the whole library
     await p.evaluate(() => { const btns = Array.from(document.querySelectorAll('#libScope button, #libScope [role="radio"]'));
@@ -70,7 +70,7 @@ const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
     await p.waitForTimeout(1100);
     s = await state();
     assert.equal(s.later, 3, 'Watch later still draws three: ' + JSON.stringify(s));
-    assert.equal(s.summary, 'Showing 3 of 3 · Watch later 3', 'and the line says three of three, with no list it is not showing: ' + s.summary);
+    assert.equal(s.summary, 'Showing 3 of 3 videos · Watch later 3', 'and the line says three of three, with no list it is not showing: ' + s.summary);
     rows.push('"clip" + Only unwatched: 6 of 6 · Watch later 3 · History 3, then scoped to Watch later 3 of 3');
 
     console.log('PASS a search and a row filter together print the numbers the screen holds\n  ' + rows.join('\n  '));

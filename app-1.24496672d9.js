@@ -1710,6 +1710,10 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
 });
   Object.assign(TR_MSG, {
   "Showing {a} of {m}": ["{m} में से {a} दिख रहे हैं", "{m} માંથી {a} દેખાય છે"],
+  /* Round 15347 (w15): the headline counts videos (round 9872) and the parts count rows, so the sentence has to
+     say which it counts - "Showing 3 of 5" sat over five drawn rows and read as a row count that did not add up. */
+  "Showing {a} of {m} videos": ["{m} में से {a} वीडियो", "{m} માંથી {a} વીડિયો"],
+  "Showing {a} of {m} video": ["{m} में से {a} वीडियो", "{m} માંથી {a} વીડિયો"],
 });
   Object.assign(TR_MSG, {
   "{n} video in queue": ["कतार में {n} वीडियो", "કતારમાં {n} વીડિયો"],
@@ -20535,7 +20539,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? showCountOrder(T("Showing {a} of {m}").replace("{a}", String(Object.keys(shownIds9872).length)).replace("{m}", String(Object.keys(totalIds9872).length))) + /* Round 14486 (w4): the parts are rows per list and the headline is distinct videos, so with one video in three
+    libSearchMsg.textContent = q ? (shown ? showCountOrder(T(Object.keys(totalIds9872).length === 1 ? "Showing {a} of {m} video" : "Showing {a} of {m} videos").replace("{a}", String(Object.keys(shownIds9872).length)).replace("{m}", String(Object.keys(totalIds9872).length))) + /* Round 14486 (w4): the parts are rows per list and the headline is distinct videos, so with one video in three
        lists a reader who adds them up gets more than the headline says and the line looks like a bad sum. It says why
        now, in brackets at the end, and only when the parts really do add up to more than the headline - a scoped search
        and a query that matches rows in one list only already agree, and get no note. */

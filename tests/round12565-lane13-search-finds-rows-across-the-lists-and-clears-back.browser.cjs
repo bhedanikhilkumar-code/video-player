@@ -42,7 +42,7 @@ await boot();
   await p.waitForTimeout(700);
   const found = await read();
   assert.deepEqual([found.queue.length, found.favs.length, found.later.length, found.hist.length], [1, 1, 1, 1], 'the search finds rows in all four lists, not just the library: ' + JSON.stringify([found.queue, found.favs, found.later, found.hist]));
-  assert.equal(found.sMsg, 'Showing 4 of 8 · Queue 1 · Watch later 1 · Favourites 1 · History 1', 'and says what it found: ' + found.sMsg);
+  assert.equal(found.sMsg, 'Showing 4 of 8 videos · Queue 1 · Watch later 1 · Favourites 1 · History 1', 'and says what it found: ' + found.sMsg);
 
   await p.locator('#libSearch').fill('ALPHA');
   await p.waitForTimeout(600);
@@ -72,7 +72,7 @@ await boot();
   const both = await read();
   assert.deepEqual(both.queue, [], 'a search on top of the filter leaves the queue empty: ' + JSON.stringify(both.queue));
   assert.equal(both.qMsg, '0 of 2 shown', 'the queue still counts against its own two rows: ' + both.qMsg);
-  assert.equal(both.sMsg, 'Showing 3 of 8 · Watch later 1 · Favourites 1 · History 1', 'and the headline counts only the lists that matched: ' + both.sMsg);
+  assert.equal(both.sMsg, 'Showing 3 of 8 videos · Watch later 1 · Favourites 1 · History 1', 'and the headline counts only the lists that matched: ' + both.sMsg);
 
   await p.locator('#libSearch').fill('');
   await p.waitForTimeout(700);
