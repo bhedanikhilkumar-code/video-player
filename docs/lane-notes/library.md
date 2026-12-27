@@ -1454,3 +1454,12 @@ With a PIN set and "Lock after switching apps" on Off the card read as if the ap
 Measured: the PIN is asked on every fresh load whatever that row says - the right behaviour, since a lock
 a reload walks past is not a lock. The Off row now carries the sentence "A PIN is still asked when the app
 opens fresh.", and it steps out of the way when the row is set to any of the away choices or no PIN is set.
+
+## Round 15102 (lane w27): a speed link above the ceiling says so
+
+A shared speed link carries `&speed=1.75` and its sender sentence says "plays this video at 1.75x". On a
+device whose Speed ceiling is 1.25x the chips above the ceiling are disabled and the applied speed is
+capped - measured: nothing on that screen said the link had been reduced, so the promise was false and
+the person could not know. The speed card now says it in the same breath as the ceiling: "This link asks
+for 1.75x. Your speed ceiling keeps it at 1.25x." The line shows at load, before anything plays, and only
+when the link really asks for more than the ceiling.

@@ -3143,3 +3143,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15184 | w3/round-15184 | 2026-12-28 | Round 15184: the lane note for driving an import in a harness |
 | 15195 | w13 | 2026-12-28 | Round 15195 (w13): a guard that has ended leaves no browser behind |
 | 15182 | w19 | 2026-12-28 | Round 15182 (w19): a pinned palette row survives a reload again |
+| 15008 | w29 | 2026-12-28 | Round 15008 (w16): the queue names the file it opens |
+| 15102 | w16 | 2026-12-28 | Round 15102 (w27): a speed link above the ceiling says so |
