@@ -34,8 +34,12 @@ test(async ({ p }) => {
       return !!e && !e.hidden && e.textContent.trim().length > 0;
     }, null, { timeout: 30000 });
     const t = (await p.locator('#dlError').textContent()).trim();
-    // clear it so the next case starts from an empty line
-    await p.evaluate(() => { const e = document.getElementById('dlError'); e.hidden = true; e.textContent = ''; });
+    // Round 15336 (downloader lane): this reset cleared the line by hiding it as well as emptying it, and showErr never
+    // sets hidden - the app writes the next sentence into an element the guard itself had hidden, so the second case
+    // waited thirty seconds for a line that was there all along (measured: the first case answers 'That video is too
+    // large for the free server. Try a shorter video.' and the second never gets past this). A guard clears the words
+    // and leaves the app's own visibility alone.
+    await p.evaluate(() => { const e = document.getElementById('dlError'); e.textContent = ''; });
     return t;
   };
 
