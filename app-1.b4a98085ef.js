@@ -17897,7 +17897,7 @@ function decorateQueue() {
     "Day removed from history.": ["दिन हिस्ट्री से हटाया गया.", "દિવસ હિસ્ટ્રીમાંથી હટાવાયો."]
   });
   function histDayClear() {
-    var ids = this._ids || []; if (!ids.length) return;
+    var ids = histDayShown15066(this._ids || []); if (!ids.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
     /* Round 14839 (w2): this chip takes a whole day of history in one press, and the day heading goes with it - so the
        next day's chip slides up under the same finger. Measured on the base: two days in history, the first press took
        today's rows, and a second press 150 ms later took the other day too, with the same "Day removed from history."
@@ -17954,7 +17954,7 @@ function decorateQueue() {
     "Day copied to clipboard": ["दिन कॉपी हुआ", "દિવસ કૉપી થયો"]
   });
   function histDayCopy() {
-    var ids = this._ids || []; if (!ids.length) return;
+    var ids = histDayShown15066(this._ids || []); if (!ids.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
     var btn = this;
     var text = ids.map(function (id, i) {
       var hi = findIn(lib.hist, id);
@@ -17972,8 +17972,8 @@ function decorateQueue() {
     "Saved day": ["सेव किया दिन", "સાચવેલો દિવસ"],
     "Save a history day as a playlist": ["हिस्ट्री के दिन की प्लेलिस्ट बनाएं", "હિસ્ટ્રીના દિવસની પ્લેલિસ્ટ બનાવો"]
   });
-  function histDayToPlaylist() {
-    var ids = this._ids || []; if (!ids.length) return;
+  function histDayShown15066(ids) { var shown = libSearchShown5638($("histList")); if (!shown) return ids; return ids.filter(function (id) { return shown[id]; }); } function histDayToPlaylist() {
+    var ids = histDayShown15066(this._ids || []); if (!ids.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
     var items = [];
     ids.forEach(function (id) { var hi = findIn(lib.hist, id); if (hi >= 0) items.push({ id: id, title: lib.hist[hi].title || "" }); });
     libToPlaylist(items, this._lab || T("Saved day"));

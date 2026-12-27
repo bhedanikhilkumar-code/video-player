@@ -3098,3 +3098,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15101 | w13 | 2026-12-28 | Round 15101 (w13): the version is settled where every commit is built |
 | 15094 | w9-notes | 2026-12-28 | Round 15094: a mixed lyrics paste keeps every line and says the times were left out |
 | 15093 | queue | 2026-12-28 | Round 15093: the favourites text file says what the search left out |
+| 15049 | w29 | 2026-12-28 | Round 15049 (w11): the Add all chips add the rows the search hid |
+| 15066 | w11 | 2026-12-28 | Round 15066: the history day chips follow the search |
