@@ -3002,3 +3002,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14961 | w15 | 2026-12-27 | Round 14961: the A-B chips ask for a video instead of recording 0:00 |
 | 14970 | w12 | 2026-12-27 | Round 14970 (w12): round13175 names itself |
 | 14966 | w9-notes | 2026-12-27 | Round 14966: the sleep timer offers a 5 min chip |
+| 14953 | w2 | 2026-12-27 | Round 14953: pins for the ask card's three ways out and the export that refuses an empty list |
