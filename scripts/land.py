@@ -7082,6 +7082,21 @@ def restore_stack_tree():
             % (len(restored), (', %d untracked removed' % len(removed)) if removed else ''))
 
 
+def prep_failure_lines(run, keep=50):
+    """The prep's own stderr, as much of it as a lane needs to see why it failed.
+
+    Round w13, from main and w3: every prep abort printed (stdout + stderr)[-12:], and a prep that fails says why near the
+    TOP of its stderr - a traceback, a git refusal, a missing module - while the last twelve lines are the tail of whatever
+    it printed after that. The reason was cut off, and the lane was left reading a message that named nothing. So the
+    prep's stderr comes back whole, its last `keep` lines, and stdout is the fallback only when stderr said nothing.
+    """
+    err = (run.stderr or '').strip().splitlines()
+    if err:
+        return err[-keep:]
+    out = (run.stdout or '').strip().splitlines()
+    return ['(the prep printed nothing on stderr - its stdout, last lines)'] + out[-keep:] if out else []
+
+
 def stop(code, msg, extra=None):
     said = restore_stack_tree()
     # Round 13781 (w4): a landing that does not merge gives its allocated version back, whatever the reason it stopped. It is
@@ -12394,7 +12409,7 @@ def main():
         if prep_first.returncode != 0:
             stop(5, 'the --prep command failed (exit %d), so the round was not applied and nothing was committed. '
                     'Its last lines:' % prep_first.returncode,
-                 (prep_first.stdout + prep_first.stderr).strip().splitlines()[-12:])
+                 prep_failure_lines(prep_first))
         plan_first = parse_prep_output(prep_first.stdout)
         if not plan_first['base'] or not plan_first['files']:
             stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
@@ -12463,7 +12478,7 @@ def main():
                                      env=dict(os.environ, VP_STACK='1', VP_STACK_ROUND=str(n)))
                 if run.returncode != 0:
                     stop(5, 'round %d of the stack: its prep failed (exit %d), so nothing was committed. Its last lines:'
-                         % (n, run.returncode), (run.stdout + run.stderr).strip().splitlines()[-12:])
+                         % (n, run.returncode), prep_failure_lines(run))
                 plan_n = parse_prep_output(run.stdout)
                 if plan_n['base'] and plan_n['files']:
                     last_plan = plan_n
@@ -12971,7 +12986,7 @@ def main():
             if again.returncode != 0:
                 stop(5, 'the --prep command failed inside the lock (exit %d), so the round was not re-applied and nothing '
                         'was committed. Its last lines:' % again.returncode,
-                     (again.stdout + again.stderr).strip().splitlines()[-12:])
+                     prep_failure_lines(again))
             plan_again = parse_prep_output(again.stdout)
             if not plan_again['base'] or not plan_again['files']:
                 stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs when '
@@ -13621,7 +13636,7 @@ def main():
                                       env=prep_env(_title, _message_text, env))
                 if prep.returncode != 0:
                     stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
-                         % prep.returncode, (prep.stdout + prep.stderr).strip().splitlines()[-12:])
+                         % prep.returncode, prep_failure_lines(prep))
                 plan = parse_prep_output(prep.stdout)
                 if not plan['base'] or not plan['files']:
                     stop(5, 'the --prep command did not print the "base <sha>" and "files <paths>" lines this script needs, so '
