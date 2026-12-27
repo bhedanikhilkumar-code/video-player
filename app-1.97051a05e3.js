@@ -17983,6 +17983,26 @@ function decorateQueue() {
     if (!histList) return;
     Array.prototype.forEach.call(histList.querySelectorAll(".hist-day"), function (n) { n.remove(); });
     if (typeof histSort !== "undefined" && histSort && histSort.mode && histSort.mode() !== "new") return;
+    /* Round 15130 (w2): the store keeps a day's finished rows before its in-progress ones, so the walk below met the same
+       day label again after another day and put a heading over every row - four day headings for two days, each day's two
+       rows under different headings. Measured on the base with two days of one finished and one in-progress row each: a
+       plain load and a "Clear this day" Undo both painted Today / Today done / Yesterday / Yest done / Today / Today open /
+       Yesterday / Yest open. The rows are gathered under their day first, in the order the days already appear. */
+    var vpDayRowsN = Array.prototype.slice.call(histList.children).filter(function (li) { return li.getAttribute && li.getAttribute("data-vid"); });
+    if (vpDayRowsN.length > 1) {
+      var vpDayMapN = histRowById11368(), vpDayOrderN = [], vpDayGroupsN = {};
+      vpDayRowsN.forEach(function (li) {
+        var rowN = vpDayMapN[li.getAttribute("data-vid")];
+        if (!rowN) return;
+        var labN = histDayLabel(rowN.ts);
+        if (!vpDayGroupsN[labN]) { vpDayGroupsN[labN] = []; vpDayOrderN.push(labN); }
+        vpDayGroupsN[labN].push(li);
+      });
+      var vpDayMarkN = document.createComment("days");
+      histList.insertBefore(vpDayMarkN, vpDayRowsN[0]);
+      vpDayOrderN.forEach(function (labN) { vpDayGroupsN[labN].forEach(function (li) { histList.insertBefore(li, vpDayMarkN); }); });
+      if (vpDayMarkN.parentNode) vpDayMarkN.parentNode.removeChild(vpDayMarkN);
+    }
     var last = null, curIds = null;
     Array.prototype.slice.call(histList.children).forEach(function (li) {
       var id = li.getAttribute && li.getAttribute("data-vid"); if (!id) return;
