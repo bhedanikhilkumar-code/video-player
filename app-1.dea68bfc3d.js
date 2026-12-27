@@ -57405,6 +57405,20 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       if (t && window.__vpName13207) t = window.__vpName13207(t);
       return t || T("Nothing is playing yet - start a video first.");
     }
+    // Round 15033 (worker 8): the play/pause glyph and its name were painted only by the stage's own paint, which
+    // runs on a 700 ms tick - measured on 15022's tree at 320x568: a play press flipped the glyph at 365 ms and the
+    // next one at 698 ms, so for most of a second the stage showed the state the driver had just left (a Pause glyph
+    // still naming Pause after a press). That is also how a driver presses twice and stops the video again.
+    function carPaintGlyph15033() {
+      if (!ov) return;
+      var btn = ov.querySelector(".car-play");
+      if (!btn) return;
+      btn.textContent = isPlaying() ? "⏸" : "▶";
+      // Round 3507 (worker 4): the play control only said "Play or pause", so a screen reader user had no way
+      // to know whether the video was running - the state lived in the glyph alone. It names the action it will
+      // take now, the way the player's own button does.
+      btn.setAttribute("aria-label", isPlaying() ? T("Pause") : T("Play"));
+    }
     function carPaintTitle15022(v) {
       if (!ov) return;
       var titleEl = ov.querySelector(".car-title");
@@ -57462,11 +57476,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         } else if (ov.style.paddingTop) { ov.style.paddingTop = ""; }
       } catch (e) {}
       carPaintTitle15022(v);
-      ov.querySelector(".car-play").textContent = isPlaying() ? "⏸" : "▶";
-      // Round 3507 (worker 4): the play control only said "Play or pause", so a screen reader user had no way
-      // to know whether the video was running - the state lived in the glyph alone. It names the action it will
-      // take now, the way the player's own button does.
-      ov.querySelector(".car-play").setAttribute("aria-label", isPlaying() ? T("Pause") : T("Play"));
+      carPaintGlyph15033();
       var step421 = prefs.seekStep || 10, back421 = ov.querySelector(".car-back"), forward421 = ov.querySelector(".car-fwd");
       back421.textContent = "−" + step421; forward421.textContent = "+" + step421;
       back421.setAttribute("aria-label", T("Back {n} seconds").replace("{n}", step421));
@@ -57603,7 +57613,18 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       }
       ov.querySelector(".car-back").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekCar14995(-(prefs.seekStep || 10)); });
       ov.querySelector(".car-fwd").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } seekCar14995(prefs.seekStep || 10); });
-      ov.querySelector(".car-play").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } playPause(); });
+      ov.querySelector(".car-play").addEventListener("click", function () {
+        if (idle8702()) { sayIdle8702(); return; }
+        var was15033 = isPlaying();
+        playPause();
+        var started15033 = performance.now();
+        (function watch15033() {
+          if (!ov) return;
+          if (isPlaying() !== was15033) { carPaintGlyph15033(); return; }
+          if (performance.now() - started15033 > 1500) return;
+          requestAnimationFrame(watch15033);
+        })();
+      });
       ov.querySelector(".car-exit").addEventListener("click", close);
       // Round 7553 (vp-car-swipe-7553): a car screen is glanced at, not aimed at. Swiping the overlay's own
       // background now goes to the previous or next video, and up or down changes the volume, with the hint
