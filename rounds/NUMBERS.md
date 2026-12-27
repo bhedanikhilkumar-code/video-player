@@ -3173,3 +3173,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15290 | w13 | 2026-12-28 | Round 15290 (w13): the published-version refusal waits for the version decision |
 | 15276 | downloader | 2026-12-28 | Round 15276 (downloader): Save again asks the address first |
 | 15291 | w12 | 2026-12-28 | Round 15291 (w12): the changed-guards pass since 15147 measures ten, and the lander's pipe guard is real |
+| 15293 | w22 | 2026-12-28 | Round 15293 (w22): a declared budget is at most eight times its measured pool time |
