@@ -760,3 +760,9 @@ The guard seeds one video with three chapters (hand-written store: the chapters 
 A backup carrying three timestamped notes read "Notes included: 1" and said nothing about them - the file carried all three and the card counted only the typed notes. Measured on main (probe /tmp/probe-exp2.cjs): one typed note and three timestamped ones export as "Notes included: 1", with the file holding four notes in two stores. 15012 fixed the import half of the same silence; this is the export half.
 
 The count comes from the file this export is about to write, so the number is what goes in, and the sentence is built from the app's own words ("Timestamped notes" and "included: "). The guard seeds one typed and three timestamped notes (hand-written stores: a timestamped note needs a playing video this harness cannot load), exports, reads the file to confirm all three went in, and then reads the card against that number.
+
+## round15086 - the export card names the voice notes and photo notes it puts in the file
+
+A backup carrying two voice memos and one photo note read only the lists and the typed notes - the file had both stores and the card named neither. Measured on main (probe /tmp/probe-exp3.cjs): the file holds `vp-vnotes.v1` with two keys and `vp-vphotos.v1` with one, and the card says nothing about either.
+
+They are named now, in the words the storage card already uses for those two stores ("Voice notes", "Photo notes") and with the same "included: " phrasing as their neighbours. The guard seeds two memos and one photo note (hand-written stores: both are made by the recorder and the camera on a playing video, which this harness cannot load), exports, reads the file to confirm what went in, and then reads the card against it.

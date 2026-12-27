@@ -23439,6 +23439,17 @@ var repl124149 = vpAddedSincePEND(snap415);
       }
     } catch (eTnExp7649) {}
     if (nTNotes7649) libBackupMsg.textContent += " " + T("Timestamped notes") + " " + T("included: ") + nTNotes7649 + ".";
+    /* Round 15086 (lane queue): voice notes and photo notes ride the backup and the card never said so - a file carrying two
+       memos and a still read only the lists. They are named like the typed and timestamped notes beside them. */
+    var nVNotes7649 = 0, nVPhotos7649 = 0;
+    try {
+      var vnExp7649 = data.settings && data.settings["vp-vnotes.v1"];
+      if (vnExp7649 && typeof vnExp7649 === "object" && !Array.isArray(vnExp7649)) nVNotes7649 = Object.keys(vnExp7649).length;
+      var vpExp7649 = data.settings && data.settings["vp-vphotos.v1"];
+      if (vpExp7649 && typeof vpExp7649 === "object" && !Array.isArray(vpExp7649)) nVPhotos7649 = Object.keys(vpExp7649).length;
+    } catch (eVnExp7649) {}
+    if (nVNotes7649) libBackupMsg.textContent += " " + T("Voice notes") + " " + T("included: ") + nVNotes7649 + ".";
+    if (nVPhotos7649) libBackupMsg.textContent += " " + T("Photo notes") + " " + T("included: ") + nVPhotos7649 + ".";
     var nLyrics = Object.keys(data.lyrics || {}).length;
     if (nLyrics) libBackupMsg.textContent += " " + T("Lyrics included: ") + nLyrics + ".";
     var nLyrSyn = Object.keys(data.lyricSync || {}).length;
