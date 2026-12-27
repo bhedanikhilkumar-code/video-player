@@ -2948,3 +2948,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14866 | w5 | 2026-12-27 | Round 14866 (w5): the queue count puts its number where each language puts it |
 | 14861 | w4 | 2026-12-27 | Round 14861 (w4): the NEXT pill is readable in the light theme |
 | 14892 | w12 | 2026-12-27 | Round 14892 (w12): the fifty-three re-run, and nine of them pass now |
+| 14895 | w12 | 2026-12-27 | Round 14895 (w12): flask on the box, and four of the six go green |
