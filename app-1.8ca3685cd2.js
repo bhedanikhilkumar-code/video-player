@@ -58131,6 +58131,20 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       $("autoLockDesc345").textContent = T("Ask for the PIN again when you return after switching tabs or apps. The page must stay open. YouTube pauses when the lock appears.");
       $("lockAwayLabel345").textContent = T("Lock after switching apps");
       $("lockAway345").disabled = !has; $("lockAway345").value = String(prefs.lockAway345);
+      /* Round 15131 (lane w27): with "Lock after switching apps" on Off the card read as if the app never asks for
+         the PIN, and a fresh open does ask - measured: a PIN set, the setting Off, and the PIN was asked on every load.
+         The behaviour is right (a lock that a reload walks past is not a lock); the Off row says what it means now. */
+      var offNote345 = document.getElementById("lockOffNote345");
+      if (!offNote345) {
+        offNote345 = document.createElement("p");
+        offNote345.className = "hint"; offNote345.id = "lockOffNote345";
+        offNote345.setAttribute("role", "note");
+        var awaySel345 = $("lockAway345");
+        awaySel345.parentNode.insertBefore(offNote345, awaySel345.nextSibling);
+        awaySel345.addEventListener("change", function () { try { paint(); } catch (e) {} });
+      }
+      offNote345.textContent = T("A PIN is still asked when the app opens fresh.");
+      offNote345.hidden = !(has && prefs.lockAway345 === -1);
       $("lockIdleLabel345").textContent = T("Lock an idle paused session");
       $("lockIdleDesc345").textContent = T("Locks after no touch, typing, scrolling or playback. Watching or listening never counts as idle. Checked about every 15 seconds while this page is visible.");
       $("lockIdle345").disabled = !has; $("lockIdle345").value = String(prefs.lockIdle345);
@@ -58196,6 +58210,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       "After 1 minute away": ["1 मिनट बाहर रहने पर", "1 મિનિટ બહાર રહ્યા પછી"],
       "After 5 minutes away": ["5 मिनट बाहर रहने पर", "5 મિનિટ બહાર રહ્યા પછી"],
       "Set a PIN above to use automatic locking.": ["अपने आप लॉक करने के लिए ऊपर PIN सेट करें.", "આપમેળે લૉક કરવા ઉપર PIN સેટ કરો."],
+      "A PIN is still asked when the app opens fresh.": ["ऐप फिर से खुलने पर भी PIN पूछा जाता है.", "એપ ફરી ખૂલે ત્યારે પણ PIN પૂછાય છે."],
       "The lock stays on this device. Clearing site data removes it.": ["लॉक इसी डिवाइस पर रहता है. साइट डेटा मिटाने से यह हट जाता है.", "લૉક આ ડિવાઇસ પર રહે છે. સાઇટ ડેટા કાઢવાથી તે દૂર થાય છે."]
     });
     TR_MSG["Locking pauses playback. Unlock, then press Play to continue."] = ["लॉक करने पर प्लेबैक रुकता है. अनलॉक करके जारी रखने के लिए चलाएं दबाएँ.", "લૉક કરતાં પ્લેબેક અટકે છે. અનલૉક કર્યા પછી ચાલુ રાખવા ચલાવો દબાવો."];

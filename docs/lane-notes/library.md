@@ -1447,3 +1447,10 @@ Round13082, 13124, 13138 and 13782 are red on a partial clone and green on a ful
 All 53 alone at cf6c5baf0: 15 pass, 37 fail. The four partial-clone guards (13082, 13124, 13138, 13782) pass now because the
 blobs were materialised since - the same fact 15106 records, from the other side. round13739 and round14103 went red on
 land.py's current lock behaviour, and round13733 was killed on its re-run (exit 137, out of memory).
+
+## Round 15131 (lane w27): the Off away-lock says a fresh open still asks
+
+With a PIN set and "Lock after switching apps" on Off the card read as if the app never asks for the PIN.
+Measured: the PIN is asked on every fresh load whatever that row says - the right behaviour, since a lock
+a reload walks past is not a lock. The Off row now carries the sentence "A PIN is still asked when the app
+opens fresh.", and it steps out of the way when the row is set to any of the away choices or no PIN is set.
