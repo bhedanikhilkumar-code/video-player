@@ -2962,3 +2962,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14890 | w6 | 2026-12-27 | Round 14890 (w6): the toast stays readable while the device dock is up |
 | 14906 | w2 | 2026-12-27 | Round 14906: a search that keeps every row keeps the line that describes them |
 | 14909 | w29 | 2026-12-27 | Round 14909 (w29): round13951's fake ffmpeg answers what the app asks it |
+| 14898 | w4 | 2026-12-27 | Round 14898 (w4): the page text meets AA contrast, and a guard holds it |
