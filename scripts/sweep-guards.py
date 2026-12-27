@@ -588,8 +588,10 @@ def main(argv=None):
     ap.add_argument('--browser-jobs', type=int, default=None,
                     help='run this many browser guards at once (default: one per CPU, capped at %d; a browser launch is '
                          'heavy, so this is capped)' % MAX_JOBS)
-    ap.add_argument('--browser-timeout', type=int, default=120,
-                    help='kill a browser guard after this many seconds (default 120)')
+    ap.add_argument('--browser-timeout', type=int, default=None,
+                    help='kill a browser guard after this many seconds (default: the budget the guard declares in its own '
+                         'GUARD-BUDGET line, else 60 for a .browser.cjs - the same rule a landing uses; pass a number only '
+                         'to override it)')
     ap.add_argument('--browser-offset-file', default=None,
                     help='where the browser slice counter lives (default %s, or VP_BROWSER_OFFSET_FILE) - a file, so the '
                          'slice survives a restart' % DEFAULT_BROWSER_OFFSET_FILE)
@@ -721,7 +723,16 @@ def main(argv=None):
                      bslice['total'], bslice['next'], bslice['path']),
                   file=sys.stderr if args.json else sys.stdout)
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, browser_jobs)) as pool:
-            bfutures = [pool.submit(run_one, args.root, name, args.browser_timeout, args.browser_timeout) for name in bsample]
+            # Round 15054 (w4): the sample used to run every browser guard against one wall, the caller's or a flat 120,
+            # so a guard that declares its own GUARD-BUDGET was measured against somebody else's number - a 79 s guard
+            # declared 110 and was cut at the 60 a caller passed, and recorded as unfinished rather than measured. The
+            # landing already gives a guard the budget it declares; the sweep does the same now, and a number on the
+            # command line is an override rather than the rule.
+            def browser_wall(name):
+                if args.browser_timeout is not None:
+                    return float(args.browser_timeout)
+                return declared_budget(os.path.join(args.root, 'tests', name))
+            bfutures = [pool.submit(run_one, args.root, name, browser_wall(name), browser_wall(name)) for name in bsample]
             for name, fut in zip(bsample, bfutures):
                 r = fut.result()
                 browser_results.append(r)
@@ -840,7 +851,7 @@ def main(argv=None):
     for r in b_timeout:
         print('sweep: BROWSER TIMEOUT %s was still running at %.0fs against the %ds wall, with %d job(s) on %d CPU(s) - it '
               'did not finish, so it is not red and it is not passing. Re-run it alone before believing anything about it.'
-              % (r['guard'], r['seconds'], args.browser_timeout, browser_jobs, os.cpu_count() or 1))
+              % (r['guard'], r['seconds'], r.get('budget') or args.browser_timeout or 0, browser_jobs, os.cpu_count() or 1))
     if red:
         print('sweep: fix a red guard where it belongs - it is rot on main, not a landing\'s to route around')
     # Round 11130, from main: the grouping is the part that gets acted on. A red that is named but unowned is the shape
