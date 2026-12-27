@@ -8790,6 +8790,7 @@ def resume(pr_number):
         print('land: PR #%s was already merged as %s - the call that merged it died before it could finish, so this one '
               'does the two things it left: delete the branch and read the Pages check' % (pr_number, merge_sha[:8] or '?'))
         print('LANDED commit=%s merge=%s version=%s' % (sha, merge_sha, landed_version_line(tok, merge_sha)))
+        print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
         print('  proof: GitHub says this pull request is merged; the merge commit is its merge_commit_sha')
         # Round 11236: the claim goes with the round on this path too, not only on the merge path.
         clear_claims_after_resume(tok, title)
@@ -8852,6 +8853,7 @@ def resume(pr_number):
     print_fast_merge_line()
     print('LANDED commit=%s merge=%s version=%s'
           % (sha, merge['sha'], landed_version_line(tok, merge['sha'])))
+    print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
     # the claim on the remote, which is the defect the round that added the cleanup was written to prevent.
@@ -8975,7 +8977,7 @@ def tag_name_for(version):
     return 'v%s.%s' % (m.group(1), m.group(2)) if m else None
 
 
-def recent_merge_shas(tok, limit=6):
+def recent_merge_shas(tok, limit=20):
     """The last `limit` commits on main, newest first - the merges a landing can have left untagged."""
     try:
         got = api('GET', '/repos/%s/commits?sha=main&per_page=%d' % (REPO, limit), tok=tok) or []
@@ -8984,7 +8986,7 @@ def recent_merge_shas(tok, limit=6):
     return [c.get('sha') for c in got if c.get('sha')]
 
 
-def sweep_untagged_merges(tok, limit=6, publish=True):
+def sweep_untagged_merges(tok, limit=20, publish=True):
     """Publish the version of any recent merge on main that nothing has named.
 
     Round w13, from main and 14962: the merge 535b46819 carried 124.8.0 and no tag v124.8 existed. A landing publishes its tag
@@ -13886,6 +13888,7 @@ def main():
     _PHASE['last'] = 'merged'
     print('LANDED commit=%s merge=%s version=%s'
           % (sha, merge['sha'], landed_version_line(tok, merge['sha'])))
+    print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
     drop_branch(tok, args.branch, root)
