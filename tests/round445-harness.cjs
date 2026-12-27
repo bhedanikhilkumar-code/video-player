@@ -23,6 +23,11 @@ module.exports=async function run(test){
   return chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox']});
  };
  try{b=await getBrowser();let c=await b.newContext({serviceWorkers:'block'}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(10000);
+ // Navigation gets its own budget: three browsers at once push a first paint past the ten-second default above, and a
+ // guard that cannot reach the page is not a guard that found anything. Actions keep the tight default.
+ const nav=p.goto.bind(p),rel=p.reload.bind(p);
+ p.goto=(u,o)=>nav(u,{waitUntil:'domcontentloaded',timeout:60000,...(o||{})}).catch(e=>{throw new Error('the page did not load within its own budget: '+String((e&&e.message)||e).split('\n')[0]);});
+ p.reload=(o)=>rel({waitUntil:'domcontentloaded',timeout:60000,...(o||{})}).catch(e=>{throw new Error('the page did not reload within its own budget: '+String((e&&e.message)||e).split('\n')[0]);});
  await c.route('**/*',r=>r.request().url().includes('youtube-nocookie.com/embed/')?r.fulfill({contentType:'text/html',body:'<!doctype html><title>Component video frame</title>'}):r.request().url().startsWith(origin)?r.continue():r.abort());
  await c.addInitScript(()=>{if(!['localhost','vp-player.pages.dev'].includes(location.hostname))return;localStorage.setItem('vp-tour.v1','1');if(!localStorage.getItem('vp-prefs.v1'))localStorage.setItem('vp-prefs.v1',JSON.stringify({lang:'en',langPick360:true,lowFxHinted:true}));});
  const boot=async()=>{await p.goto(origin+'/?cb=445-test');await p.waitForFunction(()=>window.__vpMainOk325&&window.__vpLocalQueue443);await p.waitForTimeout(400);};

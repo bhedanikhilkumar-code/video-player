@@ -1395,3 +1395,9 @@ All 53 re-run alone at cb63e6db2: 15 pass, 38 fail (37 the guards' own, round137
 d62c68780. Six went green: round13940 and round13951 by w29's 14902 and 14909, which fixed the fakes rather than the guards,
 and four by flask. The 37 that remain are the lander's own lock, wait, sample, version and whole-file guards, with the same
 failure lines as the 05:28 pass.
+
+## Round 14964 (w12): a first paint gets its own budget
+
+round14672 reds in 14-17 s beside one other browser guard and passes in 20 s alone: the harness gave the first paint the same
+ten seconds as a click. Navigation now has its own sixty-second budget on goto and reload, actions keep the ten-second
+default, and the same guard passes in 63 s beside two others. The guard pins both harnesses.

@@ -226,6 +226,17 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## A first paint gets its own budget
+
+round14672 went red three times in 14-17 s with `page.goto: Timeout 10000ms exceeded` when it shared the box with one other
+browser guard, and passed in 20 s alone. Its harness set one blanket ten-second default, so the first paint of the page and
+the click on a chip waited exactly as long. Two fixes were measured: giving `boot` its own budget moved the failure to the
+guard's own reload, and giving navigation its own budget - `goto` and `reload`, sixty seconds, `domcontentloaded` - made the
+same guard pass in 63 s beside two others. Actions keep the ten-second default, so a missing element still fails fast.
+
+The guard round14964 pins it for both harnesses: round445's navigation budgets on `goto` and `reload`, round538's boot budgets on
+the first paint and on the app saying it is ready, and the finite action default that keeps a missing element a fast failure.
+
 ## Second pass at cb63e6db2: fifteen green, thirty-eight red, and none broke
 
 All 53 were re-run alone at 06:27 on 2026-12-27 on `origin/main` cb63e6db2, the sha this pass ran at: **15 pass, 38 fail**.
