@@ -18,10 +18,38 @@
    What this cannot see: any error path nobody thought to drive. It proves these three and claims only these three. */
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot, openSource }) => {
-  const body = () => p.evaluate(() => document.body.textContent || '');
-  const fired = async (now, gone, what) => {
-    const t = await body();
-    assert.ok(t.includes(now), what + ': the app should say "' + now + '"');
+  /* Round 15339 (w22): this guard read document.body.textContent, and a whole-page read is a false instrument twice
+     over - it carries the page's own inline script source, and it cannot tell a line that is drawn from one that is
+     only in the markup. It now reads the surface that owns each sentence, and asks the box whether that surface is
+     actually drawn (the new fleet rule: a text read plus a box size, never the whole page, never innerText alone -
+     innerText comes back empty on a row that content-visibility or an offscreen box has parked, which is what made
+     the broken-circuit case fail on a tree that was fine). The retired sentence is still searched across the page,
+     but through a text-node walk that skips script and style, so the page's own source cannot answer for the app. */
+  const pageText = () => p.evaluate(() => {
+    let out = '';
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = walk.nextNode())) {
+      const el = n.parentElement;
+      if (!el || el.closest('script,style,noscript')) continue;
+      out += ' ' + (n.nodeValue || '');
+    }
+    return out;
+  });
+  const surface = (kind) => p.evaluate((kind) => {
+    const el = kind === 'toast'
+      ? [...document.querySelectorAll('[class*="vp-toast-text"]')].pop()
+      : document.querySelector(kind);
+    if (!el) return null;
+    const b = el.getBoundingClientRect();
+    return { text: el.textContent || '', w: b.width, h: b.height };
+  }, kind);
+  const fired = async (now, gone, what, kind) => {
+    const s = await surface(kind);
+    assert.ok(s, what + ': the surface that carries the sentence (' + kind + ') is not on the page');
+    assert.ok(s.text.includes(now), what + ': the app should say "' + now + '" - that surface says ' + JSON.stringify(s.text.slice(0, 120)));
+    assert.ok(s.w > 0 && s.h > 0, what + ': the sentence is in the markup but its surface is not drawn (' + Math.round(s.w) + 'x' + Math.round(s.h) + ')');
+    const t = await pageText();
     assert.ok(!t.includes(gone), what + ': the retired sentence "' + gone + '" is on screen too');
   };
 
@@ -36,13 +64,13 @@ require('./round538-harness.cjs')(async ({ p, boot, openSource }) => {
     b.click(); await new Promise((r) => setTimeout(r, 400)); return 'clicked';
   });
   assert.equal(ab, 'clicked', 'the A-B loop-minutes chip was not found');
-  await fired('Set A and B first.', 'Set B after A - play a little more first.', 'A-B refusal');
+  await fired('Set A and B first.', 'Set B after A - play a little more first.', 'A-B refusal', 'toast');
 
   // 2. A broken circuit file is refused with the sentence the app carries now.
   await p.evaluate(() => { const d = document.getElementById('circuitExchange422'); if (d) d.open = true; });
   await p.locator('#ceFile422').setInputFiles({ name: 'broken.json', mimeType: 'application/json', buffer: Buffer.from('{not json') });
   await p.waitForTimeout(900);
-  await fired('This is not a valid circuit file. Nothing was added.', 'Could not read that circuit file.', 'broken circuit file');
+  await fired('This is not a valid circuit file. Nothing was added.', 'Could not read that circuit file.', 'broken circuit file', '#ceStatus422');
 
   // 3. Reversing a queue of three says so.
   await p.evaluate(() => {
@@ -56,7 +84,7 @@ require('./round538-harness.cjs')(async ({ p, boot, openSource }) => {
     b.click(); await new Promise((r) => setTimeout(r, 500)); return 'clicked';
   });
   assert.equal(rev, 'clicked', 'the reverse-order control was not found');
-  await fired('Queue order reversed', 'Queue reversed - last is next now.', 'queue reverse');
+  await fired('Queue order reversed', 'Queue reversed - last is next now.', 'queue reverse', 'toast');
 
   console.log('PASS three retired error sentences are not on screen and the sentences the app uses now are');
 });
