@@ -7443,6 +7443,19 @@ def move_touches_ours(root, base, upstream, ours, git=None):
     return bool(move_overlaps_ours(root, base, upstream, ours, git))
 
 
+def claim_version_for_round(root, base, number):
+    """The version this round's number maps to, reserved before any landing writes it.
+
+    Round 14903 (w13), from main and tonight's 118.7.0 on three merges (14893, 14891, 14897). The number was read here and
+    written by put_version_in_tree with no ref ever created for it, so two rounds that derived the same number both wrote it.
+    Reading the number and reserving it are one step, so the write is the second half of a claim rather than a guess.
+    """
+    derived = version_for_number(root, number)
+    if not derived:
+        return derived
+    return reserve_accepted_version(root, base, derived) or derived
+
+
 def stale_base_sentence(base, upstream, behind):
     """The refusal a landing gets when its base is already behind origin/main."""
     return ('this landing is written against %s and origin/main is at %s, %s commit(s) further on: fetch, reset the '
@@ -12018,7 +12031,11 @@ def main():
     # is a ref on origin and the landing is a different process from the --number call, so it is read back, not remembered;
     # version_for_number fetches the version refs (git, not the API), which is why it is not left to the commit step.
     if _number:
-        globals()['_CLAIMED_VERSION'] = version_for_number(root, _number)
+        # Round 14903 (w13), from main and tonight's 118.7.0 on three merges: the number this round's number maps to was read
+        # here and written below with no ref ever created for it, so two rounds that derive the same one both write it. It is
+        # reserved here - and a number already taken moves the landing to the next free one - so the write is the second half
+        # of a claim rather than a guess.
+        globals()['_CLAIMED_VERSION'] = claim_version_for_round(root, args.base, _number)
         # Round w13v, from main and the audit lane: a version allocated HERE is allocated before the lock, so two lanes that
         # prep on one base derive the same number, the first claim wins, and the second round refuses and has to be run
         # again. main's audit of main's own history shows the result: 14405 carried 92.0.0 at 00:46, 14269 carried 91.6.0 at
