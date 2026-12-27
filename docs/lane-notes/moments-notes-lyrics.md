@@ -3057,3 +3057,11 @@ goes back to its own words when the times are all different.
 
 Probe trap for this card, worth keeping: seeding vp-lyrics.v1 before boot does not survive (the app writes an empty map at
 boot). Seed vp-lyr-sync.v1 and type the lyrics into #lyricsBox instead.
+
+## Round 15050 (w9-notes): the lyrics count names the timed lines
+
+The count under the lyrics box read "8 / 4000" for a file whose timings arrived and for plain words alike, so the only way
+to tell whether the lines follow the video was to tap Copy this line and watch for "No synced line at this moment."
+
+The count now ends with "· timed lines: N" when every line in the box carries a time, and says nothing extra otherwise - a
+box edited after its timings were saved keeps the plain count rather than a stale number.
