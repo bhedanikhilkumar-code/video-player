@@ -11,3 +11,4 @@ cut later from this file rather than reconstructed from reports.
 | v129.4 | 129.4.0 | 3fdc5ad3 | the tag could not be published (http 422) | 2026-12-27 |
 | v133.2 | 133.2.0 | 916e7508 | the tag could not be published (http 422) | 2026-12-27 |
 | v152.4 | 152.4.0 | 83f30dce | the tag could not be published (http 422) | 2026-12-27 |
+| v153.3 | 153.3.0 | 3fc58626 | the tag could not be published (http 422) | 2026-12-27 |
