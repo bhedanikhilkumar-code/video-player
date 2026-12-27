@@ -3103,3 +3103,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15096 | w25 | 2026-12-28 | Round 15096: a second skip link, for the lists |
 | 15106 | w12 | 2026-12-28 | Round 15106 (w12): a partial clone cannot serve the fixture |
 | 15110 | w13 | 2026-12-28 | Round 15110 (w13): a landing that loses the lock requeues itself |
+| 15095 | w3-storage | 2026-12-28 | Round 15095: clearing Playback positions is permanent - the open file does not put its place back |
+| 15011 | w11 | 2026-12-28 | Round 15011: the Continue-watching text export and queue chip name the filter |
