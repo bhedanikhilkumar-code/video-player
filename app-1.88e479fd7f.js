@@ -44307,6 +44307,8 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     "Saved by you": ["आपने सेव किया", "તમે સેવ કર્યું"],
     "Before a restore": ["रिस्टोर से पहले", "રિસ્ટોર પહેલાં"],
     "Restore point saved.": ["रिस्टोर पॉइंट सेव हुआ.", "રિસ્ટોર પોઇન્ટ સેવ થયો."],
+      "Automatic restore point saved. The oldest point was dropped: this card keeps {n}.": ["अपने आप रिस्टोर पॉइंट सेव हुआ. सबसे पुराना पॉइंट हट गया: यह कार्ड {n} ही रखता है.", "આપઓઆપ રિસ્ટોર પોઇન્ટ સેવ થયો. સૌથી જૂનો પોઇન્ટ કાઢી નાખ્યો: આ કાર્ડ {n} જ રાખે છે."],
+      "Automatic restore point saved. The oldest unpinned point was dropped.": ["अपने आप रिस्टोर पॉइंट सेव हुआ. सबसे पुराना पिन न किया पॉइंट हट गया.", "આપઓઆપ રિસ્ટોર પોઇન્ટ સેવ થયો. સૌથી જૂનો પિન ન કરેલો પોઇન્ટ કાઢી નાખ્યો."],
     "Nothing changed since the last restore point.": ["पिछले रिस्टोर पॉइंट के बाद कुछ नहीं बदला.", "છેલ્લા રિસ્ટોર પોઇન્ટ પછી કંઈ બદલાયું નથી."],
     "No restore points yet.": ["अभी कोई रिस्टोर पॉइंट नहीं.", "હજુ કોઈ રિસ્ટોર પોઇન્ટ નથી."],
     "Restore the lists from this point? Your current lists are saved as a restore point first.": ["इस पॉइंट की लिस्ट वापस लाएँ? आपकी मौजूदा लिस्ट पहले रिस्टोर पॉइंट में सेव हो जाएँगी.", "આ પોઇન્ટની યાદી પાછી લાવો? તમારી હાલની યાદી પહેલાં રિસ્ટોર પોઇન્ટમાં સેવ થશે."],
@@ -44655,7 +44657,11 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   document.addEventListener('vp-restorepoints483-change',function(){paint();});
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
-  try{var al=load().filter(function(p){return p.kind==='auto';})[0];if((!al||Date.now()-al.ts>20*3600*1000)&&prefs.rpOff!==true)add('auto',false);}catch(e){}
+  try{var al=load().filter(function(p){return p.kind==='auto';})[0];if((!al||Date.now()-al.ts>20*3600*1000)&&prefs.rpOff!==true){/* Round 15202 (w3-storage): the automatic point taken on the first open of a day drops the oldest point once the card
+   holds six, and the card said nothing about it - the save chip has named its drop since round 7344, this path never
+   did. Measured on the base: six points seeded, first open, the oldest one gone and #rpMsg empty. The sentence is
+   built by comparing what was there before the save with what survived it, exactly as the chip does, and the number
+   it names is MAXP, the one place the cap is written. */var preAD15202=load(),rAD15202=add('auto',false);if(rAD15202===1){var postAD15202=load(),goneAD15202=preAD15202.filter(function(p9){return !postAD15202.some(function(q9){return q9.ts===p9.ts;});});if(goneAD15202.length){var unpAD15202=goneAD15202.every(function(p9){return p9.pin!==true;})&&postAD15202.some(function(q9){return q9.pin===true;});$('rpMsg').textContent=unpAD15202?T('Automatic restore point saved. The oldest unpinned point was dropped.'):T('Automatic restore point saved. The oldest point was dropped: this card keeps {n}.').replace('{n}',String(MAXP));}}}}catch(e){}
   })();
   // Round 244 fix 1: the playlist QR code (round 242 new 5) built its More-menu chip, its image
   // description and its 'could not copy' toast from two sentences that had no Hindi/Gujarati
