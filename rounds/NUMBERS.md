@@ -3022,3 +3022,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14974 | w19 | 2026-12-27 | Round 14974 (w19): the readiness line names a missing icon, not just the page scripts |
 | 14985 | w2 | 2026-12-27 | Round 14985: an empty playlist shows the way to fill it |
 | 14987 | w13 | 2026-12-27 | Round 14987 (w13): the LANDED line carries the version the merge carries |
+| 14992 | w22 | 2026-12-27 | Round 14992 (w31): the library search counts every favourite that matches, not the 150 rows the list draws |

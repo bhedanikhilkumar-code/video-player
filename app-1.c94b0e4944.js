@@ -1147,6 +1147,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "No notes match.": ["कोई नोट नहीं मिला.", "કોઈ નોંધ ન મળી."],
    "Video ": ["वीडियो ", "વીડિયો "],
    "Showing ": ["दिख रहे ", "દેખાય છે "],
+   "the favourites list shows {n} at a time": ["पसंदीदा सूची एक बार में {n} ही दिखाती है.", "પસંદીદા યાદી એક સાથે {n} જ બતાવે છે."],
    "Playlists": ["प्लेलिस्ट", "પ્લેલિસ્ટ"],
    "History": ["इतिहास", "ઇતિહાસ"],
    "Change watch-later order": ["बाद में देखें का क्रम बदलें", "પછી જુઓ ક્રમ બદલો"],
@@ -19540,7 +19541,17 @@ function decorateQueue() {
         /* the summary line was written from the rows the list held before the redraw, so its favourites count is replaced
            with the rows the list holds now - the sentence under the rows and the summary must not disagree. */
         if (parts.length > partsBefore11325) parts.length = partsBefore11325;
-        parts.push(part5555(favList, "Favourites", favsShown5651));
+        parts.push(part5555(favList, "Favourites", fvShow9882.length));
+      }
+    }
+    /* Round 14992 (w31): the favourites part counted the rows the list drew, and that list draws at most
+       FAV_MATCH_CAP10014 (150) at a time - so a word matching 400 favourites read "Favourites 150", and every search
+       over a big library under-reported as soon as the cap was hit (measured: 151, 200 and 400 matches all read 150).
+       fvShow9882 already holds every favourite the word matched, built in one pass over the store, so the part counts
+       that: the exact number, not the drawn rows and not an "at least". */
+    if (q && inScope("favs")) {
+      for (var pf = 0; pf < parts.length; pf++) {
+        if (parts[pf].el === favList) { parts[pf] = part5555(favList, "Favourites", fvShow9882.length); break; }
       }
     }
     /* Round 11324 (w15): the sentence under the rows is rebuilt here, after the pass above has hidden the rows that do not
@@ -20001,7 +20012,15 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
        and a query that matches rows in one list only already agree, and get no note. */
       (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "")
       + (function () { var rows5555 = 0; for (var i5555 = 0; i5555 < parts.length; i5555++) rows5555 += (parts[i5555].n || 0);
-           return rows5555 > Object.keys(shownIds9872).length ? " (" + T("a video can be in more than one list") + ")" : ""; })() : (libAnySaved5633() ? T((libUnknownOp27436(q) ? (libUnknownOp27436(q) + " " + T("is not a filter. The filters are is:fav, is:later, is:queued, is:new, is:played, is:short, is:long, has:note, has:moment, is:rated, is:snoozed, is:pinned, has:reason, has:loop, has:lyrics, has:photo, has:voice, has:timed, is:archived, channel:name, tag:name, has:tag, is:finished, is:unfinished.")) : libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Save a video link to your library - local files stay on this device."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
+           if (rows5555 <= Object.keys(shownIds9872).length) return "";
+           /* Round 14992 (w31): the note gave one reason for the parts adding up to more than the headline, and with the
+              favourites part now counting every match it has a second one: that list draws at most FAV_MATCH_CAP10014
+              rows, so a word matching 400 favourites reads "Favourites 400" beside "Showing 150". Saying "a video can be
+              in more than one list" there was the wrong reason; the cap gets its own sentence. */
+           if (q && inScope("favs") && fvShow9882.length > FAV_MATCH_CAP10014) {
+             return " (" + T("the favourites list shows {n} at a time").replace("{n}", FAV_MATCH_CAP10014) + ")";
+           }
+           return " (" + T("a video can be in more than one list") + ")"; })() : (libAnySaved5633() ? T((libUnknownOp27436(q) ? (libUnknownOp27436(q) + " " + T("is not a filter. The filters are is:fav, is:later, is:queued, is:new, is:played, is:short, is:long, has:note, has:moment, is:rated, is:snoozed, is:pinned, has:reason, has:loop, has:lyrics, has:photo, has:voice, has:timed, is:archived, channel:name, tag:name, has:tag, is:finished, is:unfinished.")) : libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Save a video link to your library - local files stay on this device."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
