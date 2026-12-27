@@ -3167,3 +3167,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15261 | w22 | 2026-12-28 | Round 15261 (w22): the guard sweep record for 2026-12-28 |
 | 15270 | w13 | 2026-12-28 | Round 15270 (w13): a round with no version of its own refuses a published one |
 | 15263 | w5 | 2026-12-28 | Round 15263 (w5): the Watch later chips queue what the card shows |
+| 15264 | w17 | 2026-12-28 | Round 15264 (lane w17): the resume time is never cut off a long row title |
