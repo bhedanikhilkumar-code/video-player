@@ -1,0 +1,9 @@
+# Versions a landing merged without a tag
+
+A row here is a merge whose version nothing named: the landing could not publish its tag. The tag is
+cut later from this file rather than reconstructed from reports.
+
+| tag | version | merge | why | day |
+| --- | --- | --- | --- | --- |
+| v55.7 | 55.7.0 | 804837c0 | the tag could not be published (http 404) | 2026-12-23 |
+| v58.8 | 58.8.0 | bc3b165e | the tag could not be published (http 404) | 2026-12-23 |
