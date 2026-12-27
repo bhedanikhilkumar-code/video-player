@@ -1483,3 +1483,10 @@ Round 15152 read a step as done by the character U+2705 at the start of the row,
 character with an inline SVG, so the landed guard read no ticks at all on the tip and failed two of its
 checks while the card itself was right. It reads the drawn mark now (span.gs-tick.is-done) and still
 understands the old character, so it holds on both bundles.
+
+## Round 15160 (lane w27): the Getting started rows hold their line
+
+On a narrow screen the "Show me" pill took so much of the row that the step's own words wrapped onto a
+second line - measured at 320 px, "Make a favourite" and "Save a video for later" broke in two while the
+other six stayed whole. The pill is compact below 430 px and drops below the words when it still cannot
+share the line, so every label reads on one line and no button leaves its row.
