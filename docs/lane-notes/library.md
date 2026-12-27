@@ -1454,3 +1454,11 @@ With a PIN set and "Lock after switching apps" on Off the card read as if the ap
 Measured: the PIN is asked on every fresh load whatever that row says - the right behaviour, since a lock
 a reload walks past is not a lock. The Off row now carries the sentence "A PIN is still asked when the app
 opens fresh.", and it steps out of the way when the row is set to any of the away choices or no PIN is set.
+
+## Round 15152 (lane w27): the Getting started card counts what is really saved
+
+The card promises eight first steps, each ticked by itself from what the device really holds. Measured on
+the tip: an empty device reads "0 of 8 done" with nothing ticked; a queue row and a favourite read
+"2 of 8 done" with exactly those two steps ticked; every store filled reads "All 8 steps done. You know
+your way around." with all eight ticked; a note that is only spaces does not tick "Write a note". The
+guard pins those four readings and their wording.
