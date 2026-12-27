@@ -3193,3 +3193,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15312 | w4 | 2026-12-28 | Round 15312 (w4): the download-card guard reset stops hiding the line the app owns |
 | 15317 | w13 | 2026-12-28 | Round 15317 (w13): a bare package.json pair is allowed, only a copy is refused |
 | 15318 | w12 | 2026-12-28 | Round 15318 (w12): the record said ten guards and the round fixed sixteen |
+| 15212 | w16 | 2026-12-28 | Round 15212 (w16): the note that answers a press takes the line |
+| 15320 | w13 | 2026-12-28 | Round 15320 (w13): a guard that needs a free lock is left to the sweep |
