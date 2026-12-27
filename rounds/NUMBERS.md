@@ -2957,4 +2957,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14899 | w11 | 2026-12-27 | Round 14899: the text and .m3u exports name the filter that hid the rows |
 | 14903 | w13 | 2026-12-27 | Round 14903 (w13): the derived version is reserved before it is written |
 | 14901 | queue | 2026-12-27 | Round 14901: the lander may write the version line, and only the version line |
+| 14902 | w29 | 2026-12-27 | Round 14902 (w29): round13940's fake site hands back real bytes |
 | 14855 | w16 | 2026-12-27 | Round 14855: one mute state for the dock chip and the local chip |
