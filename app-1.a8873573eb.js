@@ -3353,6 +3353,15 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     var liveNote14220 = !!(toastEl && toastEl.classList.contains("show"));
     var btn = liveNote14220 ? toastEl.querySelector(".vp-undo:not(.vp-offer)") : null;
+    /* Round 15351 (w2): the removal note promises "press Alt+Z to undo", and after a reload the offer that makes the key
+       work is raised 2.6 s after DOMContentLoaded (round 13900) - measured: a press straight after the reload did
+       nothing at all, no undo and no note, while the same press two seconds later undid the removal. The key asks for
+       the offer itself when nothing live answers it and then takes the chip it just raised, so one press does what the
+       sentence promised; with no record behind it the offer raises nothing and the branches below answer as before. */
+    if (!btn) {
+      try { if (typeof vpUndoOffer13900 === "function") vpUndoOffer13900(); } catch (eOffer14220) {}
+      btn = (toastEl && toastEl.classList.contains("show")) ? toastEl.querySelector(".vp-undo:not(.vp-offer)") : null;
+    }
     if (!btn) {
       /* Round 14220 (w12): this note names the key, and once the note had gone the key did nothing at all - the handler
          returned before it could say anything, so a person one second late got silence. An offer that has gone says so
