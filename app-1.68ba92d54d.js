@@ -284,8 +284,15 @@ function sayQueueLine12435(txt) {
          (14603) already got. A value that parses to anything but a plain object is damage for
          vp-offline-links.v1, vp-restorepoints.v1 and vp-pal-pins.v1 too: bytes copied, key dropped, an empty
          map in its place, one sentence from announce9388. */
-      if (!bad && (k === "vp-offline-links.v1" || k === "vp-pal-pins.v1")
+      if (!bad && (k === "vp-offline-links.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 15182 (w19): the palette stores are lists, not maps - readPins() parses vp-pal-pins.v1 and requires
+         an array, and the recent picks are the same shape - but round 14609 put the pins in the plain-object group
+         and round 14642 put the recent picks there, so at boot the app called its own list damage, copied the bytes
+         and dropped the key. Measured on main with tests/round9203-a-pinned-row-survives-a-reload.browser.cjs: pin a
+         row, reload, and vp-pal-pins.v1 read back as [] before the finder had even opened, so the Pinned group was
+         gone. A list is what these two hold; anything that is not an array is the damage. */
+      if (!bad && (k === "vp-pal-pins.v1" || k === "vp-pal-recent.v1") && !Array.isArray(parsed9388)) bad = true;
       /* Round 14680 (w5): the restore points are a list - the card that shows them reads them with
          load().filter(...) and every writer pushes into an array - but round 14609 put the store in the
          plain-object group, so the app called its own list damage on the next load: measured, remove a
@@ -299,7 +306,7 @@ function sayQueueLine12435(txt) {
          (14603) and the offline-links/restore-points/palette-pins stores (14609) already got. A value that
          parses to anything but a plain object is damage for vp-pal-recent.v1, vp-playback-cues.v1 and
          vp-ytcues.v1 too: bytes copied, key dropped, an empty map in its place, one sentence from announce9388. */
-      if (!bad && (k === "vp-pal-recent.v1" || k === "vp-playback-cues.v1" || k === "vp-ytcues.v1")
+      if (!bad && (k === "vp-playback-cues.v1" || k === "vp-ytcues.v1")
           && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
       /* Round 14645 (w16): the same gap the eighteen stores before this one already got (14370, 14409, 14434,
          14477, 14510, 14576, 14595, 14603, 14609, 14642). A value that parses to anything but a plain object is
