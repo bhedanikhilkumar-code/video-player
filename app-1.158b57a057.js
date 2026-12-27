@@ -22989,9 +22989,9 @@ var repl124149 = vpAddedSincePEND(snap415);
   });
   function histPlPaint202() { var b = $("histPlBtn"); if (b) b.textContent = T("Save unfinished as playlist"); }
   $("histPlBtn").addEventListener("click", function () {
-    var items = lib.hist.filter(function (x) { return x && !x.done && typeof x.t === "number" && x.t >= 10; });
-    if (!items.length) { window.toastFail9064(T("No unfinished videos with a saved position yet.")); return; }
-    libToPlaylist(items, T("Continue watching"));
+    var items = libSearchNarrow5638(histView(), histList).filter(function (x) { return x && !x.done && typeof x.t === "number" && x.t >= 10; });
+    if (!items.length) { var unfin15003 = lib.hist.filter(function (x) { return x && !x.done && typeof x.t === "number" && x.t >= 10; }).length; window.toastFail9064(T(unfin15003 ? "The filters hide every video - nothing to save." : "No unfinished videos with a saved position yet.")); return; }
+    libToPlaylist(items, T("Continue watching"), histList);
   });
   (window.__relang = window.__relang || []).push(histPlPaint202); histPlPaint202();
 
