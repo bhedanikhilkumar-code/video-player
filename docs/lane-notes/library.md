@@ -1552,3 +1552,12 @@ The guard reads the count and the breakdown now: it requires "Showing 3 of 5" an
 Favourites 1, History 1), which is stricter than the phrase it replaced, and the second dead end requires "Showing 1
 of 5". Proven red first on the base, green on the fix, and red again against a mutated bundle that draws "Showing 2 of
 5" - so the count itself is what the guard holds, not the wording around it.
+
+## Round 15328 (lane w27): the shared loop link opens as a loop
+
+With an A-B loop repeating, the share chip said "Copied. The link opens this video at 0:03. It loops
+0:03 to 0:07." and handed out a link ending `&from=3&to=7`; the QR code beside it carries that same
+link. Opening it put the A-B row at "Off": the page read `to=` as a clip end, so the video stopped at
+0:07 and nothing on screen said why. A loop now travels as `?loop=A-B`, the shape the loop-link reader
+already arms, so the friend's screen reads "Repeating 0:03 to 0:07" and the QR caption there repeats
+the same sentence. A share with no loop is unchanged.
