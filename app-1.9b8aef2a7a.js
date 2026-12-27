@@ -86278,3 +86278,22 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm5839); else arm5839();
 })();
+
+/* Round 15259 (w5): Clear repaints the queue alone, and the queue's own Filter line is written by the library pass -
+   so clearing with the box holding text left "2 of 6 shown" sitting over an empty queue. The line is refreshed here,
+   whenever the queue's rows change and the box has text, so it goes quiet with the queue and comes back with the undo. */
+(function () {
+  function qfAfterClear5839() {
+    var box = document.getElementById('qFilter297');
+    if (!box || !String(box.value || '').trim()) return;
+    if (typeof window.__qfFilterRefresh297 === 'function') window.__qfFilterRefresh297();
+  }
+  window.__vpQfAfterClear5839 = qfAfterClear5839;
+  function arm5839() {
+    var ul = document.getElementById('queueList');
+    if (!ul) return;
+    try { new MutationObserver(function () { qfAfterClear5839(); }).observe(ul, { childList: true }); } catch (e) {}
+    qfAfterClear5839();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm5839); else arm5839();
+})();
