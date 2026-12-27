@@ -57352,6 +57352,48 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       if (!(duration > 0)) return;
       manualSeek(Math.max(0, Math.min(duration, curTime + d)), curTime);
     }
+    // Round 15022 (worker 8): the stage learned which video had started from its own paint, which runs on a 700 ms
+    // tick - so after a next or previous press the title and the "Now playing" sentence arrived at 720 ms (measured on
+    // 14995's tree), while the app's own value for the new file was already there at 120 ms. On a mount that is a
+    // driver pressing next and hearing nothing for most of a second. The title is read and painted by functions now,
+    // so a press can follow the app's own value frame by frame and say it the moment it changes.
+    function carTitleNow15022(v) {
+      var t = v ? (v.dataset.fileName276 || "") : (infoTitle && infoTitle.textContent) || "";
+      if (!t && v && v.currentSrc) { try { t = decodeURIComponent(v.currentSrc.split("?")[0].split("#")[0].split("/").pop() || ""); } catch (e) { t = ""; } }
+      if (t && window.__vpName13207) t = window.__vpName13207(t);
+      return t || T("Nothing is playing yet - start a video first.");
+    }
+    function carPaintTitle15022(v) {
+      if (!ov) return;
+      var titleEl = ov.querySelector(".car-title");
+      titleEl.textContent = carTitleNow15022(v);
+      // Round 3514 (worker 4): the title is the dialog's description, so a screen reader hears it once when the stage
+      // opens. Next and previous change that title without reopening the dialog, so the stage says the new title
+      // through a polite status region - and only on a change, so opening the stage is still announced once.
+      var now287 = ov.querySelector("#carNow287");
+      if (now287) {
+        var shown287 = titleEl.textContent;
+        if (now287.getAttribute("data-last287") === null) now287.setAttribute("data-last287", shown287);
+        else if (now287.getAttribute("data-last287") !== shown287) {
+          now287.setAttribute("data-last287", shown287);
+          now287.textContent = T("Now playing: {t}").replace("{t}", shown287);
+        }
+      }
+    }
+    function carStep15022(dir) {
+      var b = $(localVid() ? (dir < 0 ? "lpPrev" : "lpNext") : (dir < 0 ? "prevQueueBtn" : "nextBtn"));
+      if (!b || b.disabled) return;
+      var was = carTitleNow15022(localVid());
+      b.click();
+      var started = performance.now();
+      (function watch() {
+        if (!ov) return;
+        var now = carTitleNow15022(localVid());
+        if (now && now !== was) { carPaintTitle15022(localVid()); return; }
+        if (performance.now() - started > 1500) return;
+        requestAnimationFrame(watch);
+      })();
+    }
     function paint() {
       if (!ov) return;
       // Round 7558 (vp-car-video-fits-7558): with the video up, the controls start under it. The video's height
@@ -57377,27 +57419,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           if (top754 > 0) ov.style.paddingTop = top754 + "px";
         } else if (ov.style.paddingTop) { ov.style.paddingTop = ""; }
       } catch (e) {}
-      var t = v ? (v.dataset.fileName276 || "") : (infoTitle && infoTitle.textContent) || "";
-      // Round 14362 (worker 8): a video opened from the player's own direct-link row plays from #lpVideo without a
-      // dataset.fileName276, so the stage's title fell through to the empty-stage sentence and told a driver nothing
-      // was playing over a playing picture (measured at 320x568: t 4.99 -> 8.00 -> 12.86, paused false, title still
-      // "Nothing is playing yet - start a video first."). While there is a source at all, its file name is the fallback.
-      if (!t && v && v.currentSrc) { try { t = decodeURIComponent(v.currentSrc.split("?")[0].split("#")[0].split("/").pop() || ""); } catch (e) { t = ""; } }
-      if (t && window.__vpName13207) t = window.__vpName13207(t);
-      ov.querySelector(".car-title").textContent = t || T("Nothing is playing yet - start a video first.");
-      // Round 3514 (worker 4): the title is the dialog's description, so a screen reader hears it once when the
-      // stage opens. Next and previous change that title without reopening the dialog, so a screen reader user
-      // moved through a queue with no idea which file was playing. The stage says the new title through a polite
-      // status region - and only on a change, so opening the stage is still announced once.
-      var now287 = ov.querySelector("#carNow287");
-      if (now287) {
-        var shown287 = ov.querySelector(".car-title").textContent;
-        if (now287.getAttribute("data-last287") === null) now287.setAttribute("data-last287", shown287);
-        else if (now287.getAttribute("data-last287") !== shown287) {
-          now287.setAttribute("data-last287", shown287);
-          now287.textContent = T("Now playing: {t}").replace("{t}", shown287);
-        }
-      }
+      carPaintTitle15022(v);
       ov.querySelector(".car-play").textContent = isPlaying() ? "⏸" : "▶";
       // Round 3507 (worker 4): the play control only said "Play or pause", so a screen reader user had no way
       // to know whether the video was running - the state lived in the glyph alone. It names the action it will
@@ -57508,8 +57530,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         say553(msg, 2600);
         var now = ov.querySelector("#carNow287"); if (now) now.textContent = msg;
       }
-      ov.querySelector(".car-prev").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } var b = $(localVid() ? "lpPrev" : "prevQueueBtn"); if (b && !b.disabled) b.click(); });
-      ov.querySelector(".car-next").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } var b = $(localVid() ? "lpNext" : "nextBtn"); if (b && !b.disabled) b.click(); });
+      ov.querySelector(".car-prev").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } carStep15022(-1); });
+      ov.querySelector(".car-next").addEventListener("click", function () { if (idle8702()) { sayIdle8702(); return; } carStep15022(1); });
       // Round 14910 (worker 8): the +-10 buttons moved the file and said nothing - the live region kept whatever it
       // last held, so a driver who pressed forward with the screen out of reach had no way to know where the file
       // landed. They now say the same sentence the stage's position line shows, and they wait for that line to settle
