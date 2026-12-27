@@ -10524,6 +10524,15 @@ def version_after_reapply(root, base, files, delete, patches, claimed):
     rewritten = reestablish_version_after_prep(root, base, files)
     want = claimed[1:] if str(claimed).startswith('v') else str(claimed)
     have = version_in_tree(root)
+    # Round 14905 (w13), from main and w16's 14855: the in-lock re-apply resets package.json to the new base, and the step
+    # above declines to write when the allocated and the claimed version differ - a guard about WHICH number, not about
+    # writing at all. The tree then sat at its base's version and the landing stopped for a write nobody made. It is made here.
+    if not (have and have.startswith(want + '.')) and have and have == package_version_key_at(root, base):
+        put_version_in_tree(root, base)
+        have = version_in_tree(root)
+        if have and have.startswith(want + '.'):
+            print('land: the tree was back on its base\'s version and the reestablish step declined to write, so this landing '
+                  'wrote %s itself on the tree the commit is built from' % have, flush=True)
     if not (have and have.startswith(want + '.')):
         # Round 14901 (w13), from main and w11's shape (C) on 14805: a tree carrying a number of its own is the round's own
         # choice - a prep that derived 118.7.0 from a newer base - and the commit carries that number. The stop belongs to

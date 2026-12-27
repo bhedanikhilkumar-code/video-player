@@ -2953,3 +2953,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14893 | w2 | 2026-12-27 | Round 14893 (w2): Clear this day says how many pinned rows it kept |
 | 14896 | queue | 2026-12-27 | Round 14896: the strip remembers the bytes it produced for a source |
 | 14891 | w3-storage | 2026-12-27 | Round 14891 (w3-storage): a position in the last seconds is not resumed, pinned |
+| 14897 | w13 | 2026-12-27 | Round 14897 (w13): the version is written even when the step declines |
