@@ -2961,3 +2961,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14857 | w8-14857-car-idle-truth | 2026-12-27 | Round 14857 (worker 8): car mode's five big controls and its play glyph answer the same question |
 | 14890 | w6 | 2026-12-27 | Round 14890 (w6): the toast stays readable while the device dock is up |
 | 14906 | w2 | 2026-12-27 | Round 14906: a search that keeps every row keeps the line that describes them |
+| 14909 | w29 | 2026-12-27 | Round 14909 (w29): round13951's fake ffmpeg answers what the app asks it |

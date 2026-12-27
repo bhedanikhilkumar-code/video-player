@@ -62,9 +62,21 @@ def download(payload, source_size=350, cut_size=None):
         task = {'id': 'trim-%d' % download.n}
 
         def fake_ffmpeg(cmd, **kw):
+            # Round 14909 (w29): the app probes with this same binary, so one fake has to answer three different questions -
+            # what the file carries, how many frames the cut really kept, and the cut itself. It used to answer none of them
+            # (no stderr at all), which is why this guard died on a missing attribute and then on a missing frame count.
+            if 'null' in cmd:
+                return types.SimpleNamespace(returncode=0, stdout='',
+                                             stderr='frame=   12 fps=0.0 q=-1.0 size=N/A time=00:00:01.00 bitrate=N/A speed=1x\n')
+            if '-i' in cmd and not any(a.startswith('-c') for a in cmd):
+                return types.SimpleNamespace(returncode=0, stdout='', stderr=(
+                    'Input #0, mov,mp4,m4a,3gp,3g2,mj2, from \'source.mp4\':\n'
+                    '  Duration: 00:00:30.00, start: 0.000000, bitrate: 128 kb/s\n'
+                    '  Stream #0:0[0x1](und): Video: h264 (High), yuv420p(progressive), 32x32, 25 fps\n'
+                    '  Stream #0:1[0x2](und): Audio: aac (LC), 44100 Hz, mono, fltp\n'))
             with open(cmd[-1], 'wb') as fh:
                 fh.write(b'y' * (source_size if cut_size is None else cut_size))
-            return types.SimpleNamespace(returncode=0)
+            return types.SimpleNamespace(returncode=0, stdout='', stderr='')
 
         with patch.object(b, 'WORK', root), patch.object(b, 'SafeYoutubeDL', FakeDownloader), \
                 patch.object(b, 'MAX_BYTES', 100), patch.object(b, 'MAX_TRIM_BYTES', 400), \
