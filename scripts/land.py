@@ -1893,12 +1893,16 @@ _CLAIMED_VERSION = None
 # `cycles` counts the re-applies onto a moved tip, `bytes_moved` is whether the round's own bytes changed in one (that is what
 # decides whether the round's tests run again), and `retested` is whether they did.
 _CHURN = {'cycles': 0, 'bytes_moved': False, 'retested': False}
+# Round 153xx (w13), from main and w19's four attempts: how long this landing waited for the landing lock. It is on the LANDED
+# line because a wait that long is the difference between a landing that fits a lane's call and one that does not.
+_LOCK_WAIT = {'seconds': 0.0}
 
 
 def churn_note():
     """One clause for the LANDED line: how much the base moved under this landing and what that cost."""
-    return ('re-apply cycles: %d, round bytes moved: %s, re-test ran: %s'
-            % (_CHURN['cycles'], 'yes' if _CHURN['bytes_moved'] else 'no', 'yes' if _CHURN['retested'] else 'no'))
+    return ('re-apply cycles: %d, round bytes moved: %s, re-test ran: %s, waited %d s for the lock'
+            % (_CHURN['cycles'], 'yes' if _CHURN['bytes_moved'] else 'no', 'yes' if _CHURN['retested'] else 'no',
+               int(_LOCK_WAIT['seconds'])))
 # Round 13781 (w4), from main and the refs: the version this landing ALLOCATED, as against one a round was named by. Only the
 # allocated one is the landing's to give back - a named ref belongs to the round that claimed it.
 _ALLOCATED_VERSION = None
@@ -13059,7 +13063,12 @@ def main():
                         ' committed nothing and pushed nothing. The %d s it kept back is the prep, a %d s round test and the'
                         ' merge: a lane that waits that long and then preps lands outside its wall. Retry when the lock is free.'
                         % (int(_budget), WAIT_RESERVE, ROUND_TEST))
-            _early = acquire_lock(tok, args.branch, root=root, units=_units)
+            # Round 153xx (w13), from main and w19's four lost attempts: wait_for_lock_free() above waits, and then this call
+            # asked for the ref with no wait at all - so a lane that lost the race by a few milliseconds aborted after paying its
+            # whole gate and guard sample. The lock's own hold is 15-36 s, so a bounded retry here saves the round; the seconds
+            # are reported on the LANDED line.
+            _early = acquire_lock(tok, args.branch, root=root, units=_units, wait=LOCK_RETRY_WAIT)
+            _LOCK_WAIT['seconds'] = round(time.time() - _wait_from, 1)
             _held_early = _early is not None
             # Round 11508 (w4), from my own leaked lock: the atexit that gives the lock back was registered only at the
             # main-flow acquire below, so a call that stopped between the two - a prep that fails, any refusal in that window
@@ -14380,6 +14389,14 @@ def main():
                             'Nothing else was attempted.' % (plan['base'], main_now))
                 files2 = dedupe_paths(carry_bundle_pointers(root, plan['files'], plan['base']))
                 delete2 = plan['delete'] if plan['delete'] is not None else args.delete
+                # Round 153xx (w13), from main and w14's measurement: the in-lock prep is idempotent, so the bundle names agree -
+                # but its delete list can still name a bundle the base retired, and the tree no longer has it. A delete target
+                # that is not in the tree deletes nothing, and stopping the landing on it is what killed 15202 and 15251.
+                _gone_already = [p for p in delete2 if not os.path.exists(os.path.join(root, p))]
+                if _gone_already:
+                    delete2 = [p for p in delete2 if p not in _gone_already]
+                    print('land: the re-applied tree no longer has %s, so those deletions are already done and are dropped from '
+                          'the plan rather than stopping the landing' % ', '.join(_gone_already[:4]), flush=True)
                 patches2 = plan['patch'] if plan['patch'] is not None else args.patch
                 preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers, deletes=delete2)
                 # Round 8503: with the prep outside the lock, the round's own test can run on the re-applied tree at no
