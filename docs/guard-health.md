@@ -559,3 +559,34 @@ The modules live in /tmp/pw/node_modules, so a browser sweep runs with:
 
 With that set, the same guards pass. A sweep that records MODULE_NOT_FOUND as a guard failure poisons docs/sweeps/<date>.json for
 every reader of it, so the run is repeated with NODE_PATH before anything is recorded.
+
+## The changed-guards pass since 15147: forty-five test files moved, ten measured, and the lander's own pipe guard is real
+
+Forty-five files under tests/ changed between 15147 (e73bfde60) and 9c2514cc4. None of them is on the fifty-three, so no red
+changed hands - the reds are where they were. Ten of the changed guards were run alone on a clean tree at 9c2514cc4, with
+NODE_PATH unset and no landing in the tree:
+
+    round15250-the-guard-phase-does-not-wait-on-a-pipe      rc=0   0 s
+    round15270-a-round-with-no-version-refuses-a-published-one  rc=0  35 s
+    round15203-a-new-patch-module-does-not-go-in-the-tree   rc=0   1 s
+    round15155-a-page-that-will-not-load-is-not-a-conflict  rc=0   6 s
+    round12708-two-bundle-rounds-stack-without-lying        rc=0   1 s
+    round10809-over-budget-is-a-failure                     rc=0   0 s
+    round11608-a-free-round-never-waits-for-the-lock        rc=0   8 s
+    round12602-a-corpse-lock-is-broken-from-the-wait        rc=0  12 s
+    round9203-every-store-is-cleared-or-kept-on-purpose     rc=0   0 s
+    round15195-a-guard-leaves-no-browser-behind             rc=0   0 s
+
+Green says nothing until the subject is broken, and the one worth breaking is 15250: it is the guard over the lander's own
+guard phase, the thing that stopped every lane whose gate samples browser guards. Its subject was mutated, not its guard:
+`run_guard` in scripts/land.py was put back to `stdout=subprocess.PIPE, stderr=subprocess.PIPE` with `proc.communicate()` -
+the shape w4 measured hanging for 11 minutes - and the guard went red at its own 60 s probe timeout, with "the probe has to
+run through land.py's own run_guard" and no probe output at all, because the probe never came back. Restored from git, the
+tree clean, the same guard green again in 0 s.
+
+That 0 s is the guard working as intended, not a guard that does nothing: the child it launches exits at once and the
+grandchild it leaves holding stdout is what the file-backed output refuses to wait for. The mutation is what proves the
+0 s is a measurement of the lander rather than of nothing.
+
+The five browser guards among the forty-five were not measured this pass; they cost 20-50 s each and none of them is on the
+fifty-three either. They are the next pass.

@@ -1498,3 +1498,9 @@ lock, cross, bookmark, bell, inbox, die - are emoji: on a device without an emoj
 missing-glyph box. Measured on the tip: queue chips, "Mix the rest", "Clear queue", "Search on YouTube" and
 the Getting started card all showed empty boxes. They are drawn now as one inline SVG set (24x24, stroke 2,
 currentColor), so the shape is the same on every device.
+
+## Round 15291 (w12): the changed-guards pass since 15147
+
+Ten changed guards measured alone on a clean tree, all green. The one that guards the lander's guard phase was mutated at its
+subject - run_guard back to pipes and communicate() - and went red at 60 s, so its 0 s green is a measurement. The five
+browser guards among the forty-five wait for the next pass.
