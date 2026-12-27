@@ -49398,7 +49398,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       STEPS.forEach(function (s) {
         var ok = false; try { ok = !!s[1](); } catch (e) {} if (ok) n++;
         var li = document.createElement("li"); li.style.cssText = "display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(128,128,128,.18)";
-        var mark = document.createElement("span"); mark.setAttribute("aria-hidden", "true"); mark.textContent = ok ? "\u2705" : "\u2B1C"; li.appendChild(mark);
+        var mark = document.createElement("span"); mark.className = "gs-tick" + (ok ? " is-done" : ""); mark.setAttribute("aria-hidden", "true"); mark.innerHTML = ok
+          ? '<svg viewBox="0 0 16 16" width="16" height="16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M4.6 8.4l2.3 2.3 4.4-4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+          : '<svg viewBox="0 0 16 16" width="16" height="16" focusable="false" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2.5"></circle></svg>'; li.appendChild(mark);
         var txt = document.createElement("span"); txt.style.flex = "1"; txt.textContent = T(s[0]); if (ok) txt.style.opacity = ".6"; li.appendChild(txt);
         if (ok) { var d = document.createElement("span"); d.className = "hint"; d.textContent = T("Done"); li.appendChild(d); }
         else { var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = T("Show me"); b.setAttribute("aria-label", T("Show me") + ": " + T(s[0])); b.addEventListener("click", function () { show(s[2]); }); li.appendChild(b); }
