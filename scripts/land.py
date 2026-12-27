@@ -1118,6 +1118,24 @@ LOCK_WAIT_TYPICAL = int(os.environ.get('VP_LOCK_WAIT_TYPICAL', '30'))  # a landi
 BUNDLE_FILE = re.compile(r'^app-\d+\.[0-9a-f]{10}\.js$')
 
 
+BUNDLE_SAMPLE = int(os.environ.get('VP_BUNDLE_SAMPLE', '3'))
+BUNDLE_NAME = re.compile(r'^app-\d+\.[0-9a-f]{10}\.js$')
+
+
+def guard_sample_cap(files, per_round=None):
+    """How many guards this landing samples.
+
+    Round w13, from main and w3's bundle rounds: eight guards that name an app bundle cost up to 85 s of a 116 s shell, on top of
+    the gate, the round test and the merge - so a bundle round took about 200 s and a shell that kills at 116 s never saw one
+    land. The risk a bundle rename carries is the NAME, so a round that renames one samples three guards that depend on it and
+    leaves the rest to the rotation; every other round keeps the eight-per-round cap.
+    """
+    rounds = list(per_round or [])
+    if any(BUNDLE_NAME.match(os.path.basename(str(f))) for f in list(files or ())):
+        return BUNDLE_SAMPLE
+    return max(GUARD_SAMPLE, GUARDS_PER_ROUND * max(1, len(rounds)))
+
+
 def prep_for_files(files):
     """The preparation a landing should size its call from: the bundle figure when it rewrites a bundle, else the floor.
 
@@ -6538,7 +6556,7 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
     touched = guard_match_keys(files)
     # Round 13789 (w4): the rounds this landing carries, so the budget can scale with them and each one can be counted.
     _per_round = [list(r.get('files') or []) + list(r.get('delete') or []) for r in (rounds or [])] or [list(files)]
-    _cap = max(GUARD_SAMPLE, GUARDS_PER_ROUND * len(_per_round))
+    _cap = guard_sample_cap(files, _per_round)
     ran, skipped, failed = [], [], []
     over = []                                   # round 10809: guards that could not finish inside their own budget
     candidates = []
