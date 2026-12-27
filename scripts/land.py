@@ -12025,6 +12025,43 @@ def declare_ledger_for_stack(rounds, base, root='.'):
     module = rounds[-1].get('patch') or []
     return declare_ledger_in_module(module, base, root)
 
+def refuse_in_tree_module(args, root=None):
+    """Round 15203 (w22): a patch module is scratch, not source, and a new one does not go in the tree.
+
+    Measured on origin/main, 2026-12-28: 1,210 committed scripts/patch-*.py, 973.9 MB together - 32 of them 2 MB or
+    bigger, the largest 4.44 MB - and the working tree is 1.1 GB while .git is 614 MB. Every lane clones that, and no
+    round reads another round's module again: only scripts/prep-<n>.py names its own patch-<n>.py. Module size does not
+    slow a landing (ast.parse of the 4.44 MB one takes 0.02 s, and land.py loads only the module it is given), so the
+    cost is the clone, the checkout and the disk on sixteen boxes.
+
+    A module already tracked keeps working - the 1,210 are history and are not this round's to move. What is refused is
+    a NEW module inside the tree that is not gitignored: it goes to a path outside the repo, or under the ignored
+    `patch-module-*.py` name, and either way `git clean` leaves it alone because an ignored file is not swept.
+    """
+    root = os.path.abspath(root or os.environ.get('VP_REPO_DIR') or os.getcwd())
+    for path in list(getattr(args, 'patch', None) or []):
+        if not path:
+            continue
+        full = os.path.abspath(path)
+        try:
+            inside = os.path.commonpath([full, root]) == root
+        except ValueError:
+            inside = False
+        if not inside:
+            continue
+        rel = os.path.relpath(full, root)
+        tracked = subprocess.run(['git', 'ls-files', '--error-unmatch', rel], cwd=root,
+                                 capture_output=True)
+        if tracked.returncode == 0:
+            continue
+        ignored = subprocess.run(['git', 'check-ignore', '-q', rel], cwd=root, capture_output=True)
+        if ignored.returncode == 0:
+            continue
+        stop(2, 'the patch module %s is inside the tree and is not gitignored, so it would be committed as source. A\n'
+                'module is scratch: write it outside the repository, or name it patch-module-<round>.py so .gitignore\n'
+                'covers it and git clean leaves it alone. Nothing was committed.' % rel)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -12204,6 +12241,11 @@ def main():
     ap.add_argument('--from-gate', help='finish a landing whose gate already passed: read the report, recompute the tree '
                                        'hash from this tree, and refuse if it is not the tree the gate saw')
     args = ap.parse_args()
+
+    # Round 15203 (w22): before anything is claimed or locked - a module that would be committed as source is a decision to
+    # make before the landing spends its window.
+    if not getattr(args, 'run_guard', None):
+        refuse_in_tree_module(args)
 
     # Round 13906 (w4): one guard, the landing's runner, no landing. It sits above the scratch sweep, the re-exec and every
     # read of a token: a lane bisecting a guard must not need a claim, a lock, or a clean box.
