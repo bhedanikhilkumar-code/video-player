@@ -5650,7 +5650,10 @@ def run_guard_cli(root, rel, seconds=None):
 # and the same holds for VP_BROWSER_SAMPLE below. The two used to disagree: 0 ran almost every node guard (the rotation room
 # went negative and ordered[:-1] is everything but the last) while 0 browser guards ran none. Someone will type 0 meaning
 # "skip this", so both flags now read 0 the same way and the sentence is here where the flag is read.
-GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '24'))
+# Round w13, from main and w8's measurement: 24 guards at 20-25 s each is 8-10 minutes of a landing whose gate is 8 s,
+# and the sample is a smoke test rather than coverage - the rotation and the nightly sweep carry the rest. Eight is the
+# cap the per-round term already used, so a single-round landing runs at most eight and a stack scales from there.
+GUARD_SAMPLE = int(os.environ.get('VP_GUARD_SAMPLE', '8'))
 # Round 13381: two defaults, because a browser guard is not the same shape of work as a node guard. A browser guard launches
 # Chrome and drives the page before it asserts anything: the census measured five undeclared ones at 28.5, 36.1, 36.6, 36.8
 # and 47.0 s, all passing. Node guards keep 30, which is where the old number came from - the sweep's tail there tops out
