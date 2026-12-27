@@ -33507,7 +33507,19 @@ $("plPasteAdd").addEventListener("click", function () {
     for (var i = 0; i < nodes.length; i++) { var on = i === idx; nodes[i].classList.toggle("on", on); if (on) cur = nodes[i]; }
     if (lyricsUi.scroll && cur && prefs.lyricsBig !== true) lyrOv.scrollTop = Math.max(0, cur.offsetTop - lyrOv.clientHeight / 2 + cur.clientHeight / 2);
   }
-  function lyricsCounter() { var b = $("lyricsBox"), c = $("lyricsCount"); if (b && c) c.textContent = b.value.length + " / 4000"; lyrHintFit(); }
+  function lyricsCounter() {
+    var b = $("lyricsBox"), c = $("lyricsCount");
+    /* Round 15050 (w9-notes): the count read "8 / 4000" for a file whose timings arrived and for plain words alike, so the
+       only way to tell whether the lines follow the video was to tap Copy this line. The count names the timed lines when
+       every line in the box carries one; a box edited after its timings were saved says nothing rather than a stale number. */
+    if (b && c) {
+      var linesN = String(b.value || "").split(/\r?\n/).filter(function (x) { return x.trim(); }).length;
+      var tArr = (typeof lyrSync === "object" && lyrSync && curId) ? lyrSync[curId] : null;
+      var timedN = (Array.isArray(tArr) && linesN && tArr.length === linesN) ? tArr.length : 0;
+      c.textContent = b.value.length + " / 4000" + (timedN ? " \u00b7 " + T("timed lines: ") + timedN : "");
+    }
+    lyrHintFit();
+  }
   function lyricsFlush() {
     if (lyricsTimer) { clearTimeout(lyricsTimer); lyricsTimer = null; }
     var b = $("lyricsBox"); if (!b || !lyricsShown) return;
@@ -33834,6 +33846,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "The video's name could not be found yet, so the lyrics search could not run. It searches by itself once the name shows.": ["वीडियो का नाम अभी नहीं मिला, इसलिए लिरिक्स खोज नहीं हो सकी. नाम आते ही खुद खोज हो जाएगी.", "વીડિયોનું નામ હજી મળ્યું નહીં, તેથી લિરિક્સ શોધી શકાઈ નહીં. નામ આવતાં જ જાતે શોધ થશે."],
         "The last line is timed past the end of this video, so it may never show.": ["आखिरी लाइन इस वीडियो के अंत के बाद के समय पर है, इसलिए वह कभी नहीं दिख सकती.", "છેલ્લી લાઇન આ વીડિયોના અંત પછીના સમય પર છે, તેથી તે કદી દેખાશે નહીં."],
     "Two lines share the same time, so only the later one shows.": ["दो लाइनों का समय एक ही है, इसलिए सिर्फ बाद वाली दिखती है.", "બે લાઇનનો સમય એક જ છે, તેથી ફક્ત પછીની દેખાય છે."],
+    "timed lines: ": ["समय वाली लाइनें: ", "સમય વાળી લાઇન: "],
 "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
     "Lines later": ["लाइनें थोड़ा बाद", "લાઇનો થોડી પછી"],
     "Shift every lyric line by half a second": ["हर लाइन आधा सेकंड आगे-पीछे करें", "દરેક લાઇન અડધી સેકન્ડ આગળ-પાછળ કરો"],
