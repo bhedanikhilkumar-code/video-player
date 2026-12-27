@@ -1462,3 +1462,9 @@ the tip: an empty device reads "0 of 8 done" with nothing ticked; a queue row an
 "2 of 8 done" with exactly those two steps ticked; every store filled reads "All 8 steps done. You know
 your way around." with all eight ticked; a note that is only spaces does not tick "Write a note". The
 guard pins those four readings and their wording.
+
+## Round 15206 (w12): every undo note names the key
+
+The w30 kit left the favourites removal unmeasured. Measured: it already names the key, because vpUndoKeySaid(msg) appends the
+sentence to any undo note that lacks it. My hand read of the three call sites said otherwise, and the guard I wrote for the
+favourites path passed on the base and stopped a repair that would have doubled the sentence. A code read is not a measurement.
