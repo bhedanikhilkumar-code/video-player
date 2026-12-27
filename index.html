@@ -935,6 +935,16 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
     .side section:first-child, .main section:first-child { margin-top: 0; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } .btn:active, .chip:active { transform: none; } }
+  /* Round 14976 (w4): Simple mode is the calmer page, so it stops motion the same way the system preference does. Measured before
+     this: with html.simple-mode on and no system preference, 79 visible elements still carried a transition (0.18s on a
+     chip, 0.6s on the logo) and a chip's press still moved it. The rule below is deliberately the same shape as the
+     reduced-motion one above - the app already proves that shape safe, so a control cannot end up parked mid-animation
+     by a new mechanism. Keyframe animations are shortened to one 0.01s pass rather than switched off, so an element
+     that animates itself into view still lands on its last keyframe instead of parking at its first. Layout, hidden
+     cards and the bigger text are untouched: this only takes the movement out. */
+  html.simple-mode * { transition: none !important; scroll-behavior: auto !important; animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
+  html.simple-mode .btn:active, html.simple-mode .chip:active { transform: none; }
+
 /* Floating player keeps the original iframe alive. Controls never cover video. */
 #playerSlot { position:relative; }
 #miniTools { display:none; padding:8px; background:var(--bg); gap:8px; justify-content:flex-end; }

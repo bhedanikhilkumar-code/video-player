@@ -3011,3 +3011,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14977 | downloader | 2026-12-27 | Round 14977 (downloader): a pasted batch skips a link with no picture, and says how many |
 | 14981 | w12 | 2026-12-27 | Round 14981 (w12): a reset red is a busy tree, not a detached head |
 | 14978 | w13 | 2026-12-27 | Round 14978 (w13): a landing publishes any merge whose version nothing named |
+| 14982 | w12 | 2026-12-27 | Round 14982 (w12): the fixture retries a busy tree instead of reporting it |
+| 14976 | w4 | 2026-12-27 | Round 14976 (w4): Simple mode stops motion too |
