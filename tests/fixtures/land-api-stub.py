@@ -15,6 +15,19 @@ STATE = {'main': os.environ.get('VP_LAND_API_STUB_MAIN') or 'a' * 40, 'commit': 
          'tags': [t for t in (os.environ.get('VP_LAND_API_STUB_TAGS') or '').split(',') if t]}
 
 
+ADVANCE = os.environ.get('VP_LAND_API_STUB_MAIN_ADVANCE') or ''
+ADVANCE_AFTER = int(os.environ.get('VP_LAND_API_STUB_MAIN_ADVANCE_AFTER') or '1')
+MAIN_READS = [0]
+
+
+def main_sha():
+    """origin/main as this call sees it, which can move: a guard needs a landing that is running when main moves."""
+    if not ADVANCE:
+        return STATE['main']
+    MAIN_READS[0] += 1
+    return ADVANCE if MAIN_READS[0] > ADVANCE_AFTER else STATE['main']
+
+
 def rate_limit_answer():
     """The /rate_limit body, from VP_LAND_STUB_RATE - round 13637 (w4).
 
@@ -85,10 +98,10 @@ def api(method, path, body=None, tok=None):
             out.append({'ref': 'refs/claims/' + str(number), 'object': {'sha': sha}})
         return out
     if path.endswith('/git/ref/heads/main'):
-        return {'object': {'sha': STATE['main']}}
+        return {'object': {'sha': main_sha()}}
     if '/git/ref/' in path and method == 'GET':
         if path.endswith('/heads/main'):
-            return {'object': {'sha': STATE['main']}}
+            return {'object': {'sha': main_sha()}}
         # a lock ref nobody holds: the landing has to be able to take it
         import urllib.error
         raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
