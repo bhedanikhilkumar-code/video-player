@@ -13800,6 +13800,11 @@ def main():
         # (w10 found it by looking for a "published tag" line that was not there). It is published here now, immediately
         # after the proof line: a cut after this point leaves the version published, and everything still owed - the branch
         # delete, the claim release, the audit - is recoverable and visible.
+        # Round w13, from main and w2's 15058 (the second time tonight): the claim release sat AFTER the release, and the release
+        # is several network calls - a tag object, its ref, the workflow dispatch. A call that dies in that window leaves the claim
+        # on the remote, and a claim that outlives its round is a number no other lane can use. Nothing after the merge blocks
+        # another lane except the lock, and that is already back, so the claim goes back first and the release follows it.
+        _claim_gone_early = release_claims_phased(tok, recorded_numbers, args.branch)
         maybe_publish_release(tok, merge['sha'], args.files)
         phase('release')
         # Round 11226: the claim this landing took goes with the landing. It is cleared here, before the lock goes back,
@@ -13812,7 +13817,7 @@ def main():
         # the merge that blocks another lane; a deleted branch pending is a state any lane can recover from, a held lock is not.
         if _held_early:
             release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
-        claim_gone = release_claims_phased(tok, recorded_numbers, args.branch)
+        claim_gone = _claim_gone_early
         # Round 11338 (w4), from main and w12: the fetch that reads the merged tip must not run while the lock is held. It
         # moves the local origin/main past the tree the lock holds, and an in-lock gate then reads this lane's tree as
         # removing another lane's commits. Here the lock is already back and the merged head is what the report wants.
