@@ -304,7 +304,7 @@
     if (span.textContent !== pct) span.textContent = pct;
   }
   function runTask(body, onProg, onWake, onPost, onWait, onStart) {
-    var tries = 0;
+    var tries = 0, answered = false;
     function post() {
       if (onPost) onPost();
       return api("/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
@@ -324,6 +324,7 @@
     return post().then(function (r) {
       if (r.error) throw r.error;
       if (onStart) onStart(r.id);
+      answered = true;
       return new Promise(function (res, rej) {
         var misses = 0, polls = 0;
         (function poll() {
@@ -356,7 +357,9 @@
             // have answered. The budget now lasts the minute the app asked the person to wait.
             var cfg8728 = window.__vpWakeCfg8728 || {};
             if (++misses > (cfg8728.misses || 24)) return rej(e && e.code ? e : { code: "net" });
-            if (onWake && misses > 3) onWake(0); setTimeout(poll, cfg8728.poll || 2500);
+            /* Round 15183 (downloader): whether the server ever answered, so a miss can say what it is - a dropped
+               connection after the server made the task, or a first contact that has not been answered at all. */
+            if (onWake && misses > 3) onWake(answered ? "lost" : 0); setTimeout(poll, cfg8728.poll || 2500);
           });
         })();
       });
@@ -932,7 +935,20 @@ function render() {
         statusEl.textContent = want ? T("Converting to {f}...").replace("{f}", want) : T("Converting the file...");
         return;
       }
-      w30Progress(statusEl, (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) , p); }, function () { dlWakeMsg(statusEl); }, null, function (ahead) {
+      w30Progress(statusEl, (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) , p); }, function (w) {
+      /* Round 15183 (downloader): the server had already answered this download - it made the task -
+         so a poll that stops answering is a dropped connection, not a sleeping server, and the card may not tell the person
+         the free server is waking up about a server that has been talking to them. It says the one thing it knows and
+         offers Retry, which is a way out that needs no guess. A first contact that never answered keeps the waking
+         sentence, because that is what a free server waking from sleep looks like (12801). */
+      if (w === "lost") {
+        clearWake();
+        statusEl.textContent = T("The connection dropped while the server was working. Trying again...");
+        if (retryFn) retryBtn.hidden = false;
+        return;
+      }
+      dlWakeMsg(statusEl);
+    }, null, function (ahead) {
         /* Round 14472 (downloader): the server takes a fourth download into a line and answers "queued" with how many are ahead.
            The card armed its waking line before the start request and only progress cleared it, so a download waiting behind three
            others said the free server was waking up - about a server that had already answered. The queue rows have said this since

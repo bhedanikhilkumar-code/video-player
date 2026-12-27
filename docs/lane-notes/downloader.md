@@ -1576,3 +1576,18 @@ false claim, so it stays.
 
 Guard: `tests/round15176-a-save-that-fails-does-not-take-the-app-away.browser.cjs` - three finished answers against a stubbed server (the file arrives, the route drops, the route answers 500) plus the
 404 shape 15053 owns.
+
+## Round 15183 (downloader lane): a poll that stops answering is not a sleeping server
+
+The card arms a waking line at six seconds for a server that has not answered yet, and 12801 gave it a minute of retries on that
+promise. But the same line is what the poll's miss path painted, so a download the server had just made, whose
+polls then stopped, said "Waking up the free server. This can take up to a minute, please wait." about a server that had been talking
+to the person for the last three seconds - and offered nothing to press.
+
+`runTask` remembers whether the task ever answered. A miss after an answer is reported as what it is: the connection dropped. The card
+says the one thing it knows ("The connection dropped while the server was working. Trying again...") and offers Retry, which is a way
+out that needs no guess. A first contact that never answered keeps the waking sentence, because that is what a free server waking from
+sleep really looks like.
+
+Guard: `tests/round15183-a-dropped-poll-does-not-blame-the-sleeping-server.browser.cjs` - two boots against a stubbed server: one that answers twice and then drops every poll, one that never answers the start
+request at all.
