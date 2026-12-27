@@ -72462,6 +72462,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   // paired viewing stage and Car mode. A plain position change, so Calm motion and Low-end
   // mode need no special case. Hindi and Gujarati text, feature finder and What's new included.
   Object.assign(TR_MSG, {
+    "Play the file": ["फ़ाइल चलाएं", "ફાઇલ ચલાવો"],
+    "Pause the file": ["फ़ाइल रोकें", "ફાઇલ રોકો"],
     "Mini player for device files": ["डिवाइस फ़ाइलों के लिए मिनी प्लेयर", "ડિવાઇસ ફાઇલો માટે મિની પ્લેયર"],
     "Back to the file player": ["फ़ाइल प्लेयर पर वापस", "ફાઇલ પ્લેયર પર પાછા"]
   });
@@ -72488,9 +72490,15 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     }
     function relabel447() {
       if (!bar447) return;
-      var b = bar447.childNodes[0], c = bar447.childNodes[1];
-      b.textContent = T("Back to player"); b.setAttribute("aria-label", T("Back to the file player"));
-      c.textContent = T("\u2715 Pause"); c.setAttribute("aria-label", T("Close mini player and pause"));
+      /* Three chips now, so each is found by its own id rather than by its position in the bar. */
+      var b = document.getElementById("lpMiniBack447"), p = document.getElementById("lpMiniPlay447"), c = document.getElementById("lpMiniClose447");
+      if (b) { b.textContent = T("Back to player"); b.setAttribute("aria-label", T("Back to the file player")); }
+      if (p) {
+        var v = vid447(), playing = !!(v && !v.paused && !v.ended);
+        p.textContent = T(playing ? "Pause" : "Play");
+        p.setAttribute("aria-label", T(playing ? "Pause the file" : "Play the file"));
+      }
+      if (c) { c.textContent = T("\u2715 Pause"); c.setAttribute("aria-label", T("Close mini player and pause")); }
     }
     function dock447() {
       var wrap = wrap447(); if (!wrap || docked447) return;
@@ -72514,7 +72522,14 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
           var v = vid447(); if (v && !v.paused) v.pause();
           undock447();
         });
-        bar447.appendChild(back); bar447.appendChild(close);
+        /* The dock could be closed but not paused: the one transport action a dock exists for was missing. */
+        var play = document.createElement("button"); play.type = "button"; play.className = "chip"; play.id = "lpMiniPlay447";
+        play.addEventListener("click", function () {
+          var v = vid447(); if (!v) return;
+          if (v.paused || v.ended) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); } else { v.pause(); }
+          relabel447();
+        });
+        bar447.appendChild(back); bar447.appendChild(play); bar447.appendChild(close);
         (window.__relang = window.__relang || []).push(relabel447);
       }
       wrap.appendChild(bar447);
@@ -72524,6 +72539,16 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       // position:fixed, so without the popover the dock sat inside the section instead of
       // the viewport corner (found in this round's live test).
       if (wrap.showPopover) { wrap.setAttribute("popover", "manual"); try { wrap.showPopover(); } catch (e) {} }
+      /* The label follows the file: the chip says Pause while it plays and Play while it is stopped, including when
+         the file ends or the page pauses it from somewhere else. */
+      if (!window.__lpDockPlay447) {
+        window.__lpDockPlay447 = 1;
+        var vPlay447 = vid447();
+        if (vPlay447) ["play", "pause", "ended"].forEach(function (ev) { vPlay447.addEventListener(ev, function () { relabel447(); }); });
+        var stPlay447 = document.createElement("style");
+        stPlay447.textContent = ".lpMiniBar447{flex-wrap:wrap}";
+        document.head.appendChild(stPlay447);
+      }
       docked447 = true; relabel447();
       /* The dock is a popover, so it sits in the top layer and no z-index can put the app toast over it - measured
          with the dock up: a toast was painted behind the dock picture. The toast moves above the dock instead. */
