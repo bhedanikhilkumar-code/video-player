@@ -33190,7 +33190,7 @@ $("plPasteAdd").addEventListener("click", function () {
       // favourites the card was hiding. It saves the rows on screen now.
       var fv7367 = libSearchNarrow5638(favView(), favList);
       if (!fv7367.length) { window.toastFail9064(T("Nothing to save - the filters hide every video in Favourites.")); return; }
-      dl(fv7367.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n", "video-player-favourites.txt", "Favourites saved as a text file");
+      dl(fv7367.map(function (x, i) { return (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n", "video-player-favourites.txt", T("Favourites saved as a text file") + (lib.favs.length > fv7367.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", fv7367.length).replace("{m}", lib.favs.length) : ""));
     });
     // History as a text file (round 112): the same numbered titles-and-links list as
     // Favourites and Watch later, plus when each video was watched and a Finished mark
