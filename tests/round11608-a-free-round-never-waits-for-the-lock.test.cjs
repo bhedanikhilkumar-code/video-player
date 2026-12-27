@@ -162,7 +162,16 @@ const mainBody = nextDef === -1 ? src.slice(mainAt) : src.slice(mainAt, mainAt +
 const mainLines = mainBody.split('\n');
 const isRelease = (l) => l.trim().startsWith('release_lock(') || l.trim().startsWith('release_lock_phased(');
 const releases = mainLines.filter(isRelease);
-const guarded = mainLines.filter((l, i) => isRelease(l) && i > 0 && /^\s*if _held_early:\s*$/.test(mainLines[i - 1]));
+// Round w13, from main and 15145: a release may also be behind "if _held_early or _LOCK_TAKEN_AT", which says the same
+// thing more precisely - this call holds the lock, whether it took it early or later. Both conditions mean held.
+const heldFlag = /^\s*if _held_early( or _LOCK_TAKEN_AT)?:\s*$/;
+// Round w13, from main: the wider condition must not weaken the check. A release with no condition above it, or under
+// one that does not mean this call holds the lock, still fails here - pinned on the predicate itself below.
+const guarded = mainLines.filter((l, i) => isRelease(l) && i > 0 && heldFlag.test(mainLines[i - 1]));
+assert.equal(heldFlag.test('        release_lock_phased(tok)'), false,
+  'a release with no condition above it is not guarded by anything');
+assert.equal(heldFlag.test('        if _stale:'), false,
+  'and neither is one under a condition that says nothing about this call holding the lock');
 assert.ok(releases.length > 0, 'the main flow releases the lock it took');
 assert.equal(guarded.length, releases.length, 'every release in the main flow is behind the flag that says this call took the lock: ' + guarded.length + '/' + releases.length);
 console.log('PASS a free round proceeds on unrelated moves, refuses on its own, and never waits for or deletes the lock');

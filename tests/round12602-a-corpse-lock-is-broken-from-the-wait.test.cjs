@@ -49,6 +49,9 @@ fs.writeFileSync(path.join(work, 'tests', 'a.test.cjs'),
 fs.writeFileSync(path.join(work, 'scripts', 'check-manifest-declared.py'), 'import sys\nsys.exit(0)\n');
 fs.writeFileSync(path.join(work, 'scripts', 'prepush-check.sh'), '#!/bin/sh\necho "prepup: OK"\nexit 0\n');
 fs.writeFileSync(path.join(work, 'rounds', 'NUMBERS.md'), '# numbers\n');
+// Round w13: a landing that allocates a version writes it into package.json and reads it back, so the fixture this
+// drives has to carry the file - a tree with no package.json stops at "carries no version at all" before it merges.
+fs.writeFileSync(path.join(work, 'package.json'), JSON.stringify({name: 'probe', version: '36.3.0'}, null, 2) + '\n');
 git('add', '-A'); git('commit', '-q', '-m', 'base'); git('branch', '-M', 'main'); git('push', '-q', '-u', 'origin', 'main');
 const base = git('rev-parse', 'origin/main').trim();
 const tree = git('rev-parse', 'HEAD^{tree}').trim();

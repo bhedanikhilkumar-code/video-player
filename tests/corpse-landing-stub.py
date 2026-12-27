@@ -156,6 +156,18 @@ def api(method, path, body=None, tok=None):
             refs.append({'ref': name, 'object': {'sha': sha}})
         return refs
 
+    if method == 'GET' and '/contents/' in path:
+        # Round w13: the landing reads the version package.json carries in the merge, so the stand-in answers the file from
+        # this fixture's own repository at the ref it was asked for. A stub that answered nothing here made every landing
+        # stop at "the merge carries no package.json version", which is the stub's gap and not the landing's fault.
+        name = path.split('/contents/', 1)[1].split('?')[0]
+        ref = (path.split('ref=', 1)[1] if 'ref=' in path else 'origin/main').split('&')[0]
+        r = _git('show', '%s:%s' % (ref, name))
+        if r.returncode != 0:
+            _fail(404, 'Not Found')
+        return {'content': base64.b64encode(r.stdout.encode('utf-8')).decode('ascii'), 'encoding': 'base64',
+                'name': name, 'path': name}
+
     if method == 'POST' and path.endswith('/git/refs'):
         ref = body.get('ref')
         if _remote(ref):
