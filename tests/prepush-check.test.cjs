@@ -31,7 +31,9 @@ const GATE_ENV = Object.assign({}, process.env, {
   GIT_AUTHOR_EMAIL: EXPECT_EMAIL, GIT_COMMITTER_EMAIL: EXPECT_EMAIL,
   GIT_AUTHOR_NAME: 'prepush-check test', GIT_COMMITTER_NAME: 'prepush-check test',
 });
-const gate = (args, cwd) => spawnSync('sh', [SCRIPT].concat(args), { cwd, encoding: 'utf8', env: GATE_ENV });
+// Round 14901 (queue): a case can hand the gate an extra environment - the lander-write route is an env var, so a case
+// that did not set it would be testing the old gate.
+const gate = (args, cwd, extra) => spawnSync('sh', [SCRIPT].concat(args), { cwd, encoding: 'utf8', env: Object.assign({}, GATE_ENV, extra || {}) });
 
 // A fixture with its own bare origin, so origin/main exists and the gate has something to compare to.
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prepush-check-'));
@@ -71,6 +73,10 @@ fs.writeFileSync(A, A_ORIG);
 fs.writeFileSync(B, B_ORIG);
 fs.writeFileSync(HTML, HTML_ORIG);
 fs.writeFileSync(CSS, CSS_ORIG);
+// Round 14901 (queue): the lander writes package.json itself when it allocates a version, so the fixture carries one.
+const PKG = path.join(work, 'package.json');
+const PKG_ORIG = '{\n  "name": "fixture",\n  "version": "1.0.0"\n}\n';
+fs.writeFileSync(PKG, PKG_ORIG);
 git(['add', '-A'], work);
 git(['commit', '-q', '-m', 'fixture'], work);
 git(['branch', '-M', 'main'], work);
@@ -130,6 +136,32 @@ try {
   assert.match(r.stderr, /unauthored removal in tests\/a\.test\.cjs/, 'the gate accuses the line, not the tree');
   assert.doesNotMatch(r.stderr, /changes this patch did not make/, 'and does not blame the worktree');
   rows.push('named file, unauthored line: exit 1, the removals message');
+  reset();
+
+  // 2d. Round 14901 (queue), to w13's lander: the lander writes the version itself, and rule 3 used to refuse that file as
+  //     a change the patch did not make - so a round could not land its own version bump. PREPUSH_LANDER_WRITES names it,
+  //     and it counts as authored only while its whole diff is the version line.
+  fs.writeFileSync(PKG, PKG_ORIG.replace('"1.0.0"', '"1.0.1"'));
+  r = gate(['--repo', work, p1], root, { PREPUSH_LANDER_WRITES: 'package.json' });
+  assert.equal(r.status, 0, 'a version-only lander write passes: ' + r.stdout + r.stderr);
+  assert.match(r.stdout, /package\.json is the lander's own write/, 'and the gate says whose it was');
+  rows.push('a version-only lander write: exit 0, named as the lander\'s own');
+
+  // 2e. The same file with one more line changed is not a lander write any more: that route would otherwise hide any
+  //     change at all behind the version bump.
+  fs.writeFileSync(PKG, PKG_ORIG.replace('"1.0.0"', '"1.0.2"').replace('"name": "fixture"', '"name": "fixture-renamed"'));
+  r = gate(['--repo', work, p1], root, { PREPUSH_LANDER_WRITES: 'package.json' });
+  assert.equal(r.status, 1, 'a lander write that carries another line fails: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /package\.json is declared a lander write, but its diff is more than the version line/, 'it names the rule that refused');
+  assert.match(r.stderr, /fixture-renamed/, 'and prints the line that was not the version');
+  rows.push('a lander write with another line: exit 1, refused by name with the line printed');
+
+  // 2f. And without the declaration the file is what it always was: a change the patch did not make.
+  fs.writeFileSync(PKG, PKG_ORIG.replace('"1.0.0"', '"1.0.3"'));
+  r = gate(['--repo', work, p1], root);
+  assert.equal(r.status, 1, 'a version bump nobody declared still fails: ' + r.stdout + r.stderr);
+  assert.match(r.stderr, /your worktree has changes this patch did not make/, 'the ordinary changed-set complaint');
+  rows.push('a version bump with no declaration: exit 1, the ordinary changed-set complaint');
   reset();
 
   // 3. A gate that checks nothing passes everything, so an empty change set fails.
