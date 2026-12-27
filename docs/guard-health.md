@@ -629,3 +629,22 @@ Nine guards in tests/ read `body.textContent` today, with the round that wrote e
 None of the nine is on the fifty-three, so no red of ours is explained by it, and none of the nine is this lane's. Fixing them
 is a pass of its own: each has to be rewritten to read `innerText` and then broken, or the green has only moved from a false
 subject to an unmeasured one.
+
+## Ten guards required their harness by an absolute path, so ten guards never ran
+
+The changed-guards sweep of 2026-12-28 measured every `.browser.cjs` file that moved since 15147. Two of them came back in
+0 s with `Error: Cannot find module '/home/sandbox/work/video-player/tests/round538-harness.cjs'` - an absolute path into one
+box's clone. Grepping for it found ten, every one of them committed and counted as a guard:
+
+    round14966-sleep-five-minute-chip      round15094-lyrics-mixed-paste
+    round15025-lyrics-timing-past-the-end  round15133-lyrics-mixed-paste-one-line
+    round15037-lyrics-two-lines-one-time   round15149-lyrics-mixed-paste-reason
+    round15050-lyrics-timed-line-count     round15169-lyrics-timed-paste-cut
+    round15064-lyrics-timed-paste          round15185-lyrics-cut-paste-one-line
+
+None of the ten is on the fifty-three, which is how they stayed invisible: a guard that dies before it loads anything is
+not red in a sweep that reads reds, and it is not green either. It is a file that has never measured the app on any checkout
+but the one whose path it names, and `/home/sandbox/work/video-player` does not exist on this box at all.
+
+The fix is the path beside the file, `require('./round538-harness.cjs')`, and a guard over the tests directory that refuses an
+absolute harness require - so the shape cannot come back through a prep that pastes in the path it happened to run from.
