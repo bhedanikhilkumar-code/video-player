@@ -2639,6 +2639,15 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // later note was fine because it reused the container. Building it empty at load is what makes that true for
   // the first note too, and it cannot be undone by a later round making the note synchronous.
   function toastBuild() {
+      /* Round 15323 (w2): this function's own late call from the boot (the DOMContentLoaded build, round 9348) ran after a
+         note was already on screen, and round 9385's one-id removal deleted that note and put a fresh empty element in its
+         place - measured: a note raised while the page was still loading held its words for 0.4 s and then read as an empty
+         pill with no close chip and no .show, and every note raised before DOMContentLoaded died the same way, not only the
+         one that was measured. The element the lazy build already made is the one id: a build leaves a note that is on
+         screen alone, and still replaces an empty shell left by a finished teardown - the shell has no .show, because the
+         words alone are not the test: emptying the note takes the region out of it and leaves the span's own text where it
+         was, so a finished teardown would read as a note still holding words and keep an empty pill for good. */
+      if (toastEl && toastEl.isConnected && toastEl.classList.contains("show")) return;
       // Round 9385: a second call built a second note element with the same id, and the first one stayed on screen
       // showing the previous sentence while every later note painted into the new one - so the line read one note's
       // words with another note's life, and a note queued behind it never got its turn. Measured: two #vpToast in

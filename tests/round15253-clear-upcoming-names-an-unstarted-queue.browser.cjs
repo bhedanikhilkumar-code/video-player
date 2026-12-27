@@ -51,10 +51,13 @@ function serve() {
   assert.equal(clicked, 'clicked', 'the queue carries its Clear upcoming chip: ' + clicked);
   // the sentence, wherever the app put it: the note rides different containers (toast, ask card, the card's own line),
   // so the guard looks for the words in the page rather than in one node
+  // the sentence, from the note element itself: document.body.textContent carries the inline scripts too, so a string
+  // in the bundle would answer for a note that never appeared - the first version of this guard did exactly that
   const noteText = await p.evaluate(async () => {
     for (let i = 0; i < 30; i++) {
-      const t = (document.body.textContent || '').replace(/\s+/g, ' ').trim();
-      const m = /Nothing is playing yet[^.]*\.|Nothing upcoming in the queue/.exec(t);
+      const t = document.querySelector('[class*=toast-text]');
+      const words = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      const m = /Nothing is playing yet[^.]*\.|Nothing upcoming in the queue/.exec(words);
       if (m) return m[0];
       await new Promise(r => setTimeout(r, 100));
     }
