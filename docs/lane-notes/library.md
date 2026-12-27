@@ -1525,3 +1525,10 @@ screen says it - read innerText, poll it, join the note elements. Nine guards st
 Ten committed .browser.cjs guards required tests/round538-harness.cjs by the absolute path /home/sandbox/work/video-player,
 which exists on no checkout but the one whose prep pasted it in - they died in 0 s and measured nothing. Fixed to a relative
 require, and a guard over tests/ now refuses an absolute harness require.
+
+## Round 15318 (w12): sixteen guards, and the words that said ten
+
+Round 15310 fixed sixteen committed guards that required their harness by an absolute path into one clone - ten into
+/home/sandbox/work/video-player, four into /tmp/vp, two into /downloads/vp - and said "ten" in its subject, its register
+heading and its file list, because the count came from my grep and not from the guard. The guard found the other six on its
+first run. Corrected in the register, with the families named.
