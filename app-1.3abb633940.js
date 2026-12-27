@@ -17731,8 +17731,16 @@ function decorateQueue() {
         if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; }
       }
     } catch (e) {}
+    /* Round 14893 (w2): a pinned (kept) row of the day stays behind - that is the point of the pin - and the note said
+       "Day removed from history." over a day that still had a row in it. The Favourites Clear watched chip has named the
+       rows it kept since round 7452; this one counts the pinned rows of the day that are still in history and says so. */
+    var keptPin14893 = 0;
+    ids.forEach(function (x14893) {
+      if (lib.hist.some(function (y14893) { return y14893 && y14893.id === x14893 && y14893.keep320 === true; })) keptPin14893++;
+    });
+    var pinSuffix14893 = keptPin14893 ? " \u00b7 " + keptPin14893 + " " + (keptPin14893 === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : "";
     var okLib7437_6 = saveLib(); renderLib();
-    if (okLib7437_6 !== false) toastUndo(T("Day removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
+    if (okLib7437_6 !== false) toastUndo(T("Day removed from history.") + pinSuffix14893 + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
       var ok13105 = true;
       lib.hist = snapH; saveLib(); renderLib();
       if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
