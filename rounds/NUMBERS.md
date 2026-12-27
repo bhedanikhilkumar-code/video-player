@@ -3032,3 +3032,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15007 | w13 | 2026-12-27 | Round 15007 (w13): the base is asked twice before a guard is called caused |
 | 15010 | w12 | 2026-12-27 | Round 15010 (w12): the jump toasts are waited for, and the app was right |
 | 14876 | w5 | 2026-12-27 | Round 14876 (w5): the word-order empty state offers the control its sentence names |
+| 15006 | w17 | 2026-12-27 | Round 15006 (lane w17): the Continue card tells the truth about a file that is not open |
