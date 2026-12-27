@@ -1,4 +1,4 @@
-// Round @NUM@ (w12): a busy tree is retried, and a real refusal is not.
+// Round 14982 (w12): a busy tree is retried, and a real refusal is not.
 //
 // Measured on 2026-12-27: four guards that build tests/fixture-repo.cjs went red with `Error: Command failed: git reset -q
 // --hard main` while a landing ran in the same tree, and passed at the same sha minutes later when nothing else had it - git
