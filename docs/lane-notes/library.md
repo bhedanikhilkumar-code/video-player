@@ -1575,3 +1575,11 @@ The search guard's last failure looked like an app defect - the search counted a
 document.body.innerText. Measured at 390x844: the span carries a 104x14 box with an empty innerText, because the lists run
 content-visibility: auto; scrollIntoView then reads "Playlist Only Video" and the title appears in the body text. The guard now
 finds the row by its text, scrolls to it, and asserts its box and text.
+
+## Round 15332 (lane w27): a matching playlist does not come with a no-match note
+
+A search that matched no playlist left "No playlist matches this search." in the playlists card, and the
+note was never taken back when the playlists came back: after searching inside the Favourites scope and
+then switching to All, the matching playlist was drawn with the no-match note laid out under it - the
+screen said a playlist matches and that none does. The note now re-checks itself whenever the playlists
+list changes, so it goes away the moment a row is drawn.
