@@ -1,4 +1,5 @@
 // Round 9343: "Once the offline app copy is ready, the app can open without internet" - proved, not assumed.
+// GUARD-BUDGET: 30 s - measured 21.0 s alone on 2026-12-27 by scripts/guard-budget.py
 //
 // This test does not use round538-harness: that harness runs the page with service workers blocked, and the app only
 // registers its worker on a secure (https) page, so the offline copy can never be made there. It serves the app on

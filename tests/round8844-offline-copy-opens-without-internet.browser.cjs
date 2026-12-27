@@ -1,4 +1,5 @@
 // Round 8844 (w6): faq10 says "Once the offline app copy is ready, the app can open without internet." The standard harness
+// GUARD-BUDGET: 20 s - measured 16.5 s alone on 2026-12-27 by scripts/guard-budget.py
 // in this repo launches with serviceWorkers:'block', so no offline claim has ever been driven there - this file is its own
 // harness: a real https origin with a real worker, the shell cached, then the server answering 503 and a cold reload.
 //
