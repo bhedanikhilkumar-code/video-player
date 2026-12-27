@@ -3198,3 +3198,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15313 | downloader | 2026-12-28 | Round 15313 (downloader): an unreadable answer is an answer, not a sleeping server |
 | 15321 | w13 | 2026-12-28 | Round 15321 (w13): the guard that drives the real entry path is left to the sweep |
 | 15304 | w15 | 2026-12-28 | Round 15304: the Ends at clock names a device file finish |
+| 15121 | w29 | 2026-12-28 | Round 15121 (w27): the handoff link offers its queue |
+| 15298 | w16 | 2026-12-28 | Round 15298 (w16): the dock A-B chip says which state it is in |

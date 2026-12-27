@@ -14046,6 +14046,14 @@ var repl124144 = vpAddedSincePEND(snap415);
         var active = abEnabled && abA != null && abB != null;
         var armed = abA != null && abB == null;
         miniAb324.setAttribute("aria-pressed", active ? "true" : "false");
+        /* Round 15298 (w16): the chip said "Set or clear the A-B loop" whatever the loop was doing, so a screen reader
+           heard the same words for off, an armed A and a running loop, while the card's own chip beside it read
+           "Repeat A-B: on". It now names the state it is in, like the CC and End chips do, and the pressed state it
+           already reported stays as the loop's own state. */
+        miniAb324.setAttribute("aria-label", T("A-B loop from the mini player") + ": " +
+          (active ? T("Looping {a} - {b}").replace("{a}", fmt(abA)).replace("{b}", fmt(abB))
+                  : armed ? T("A set at {t} - tap again where the loop should end.").replace("{t}", fmt(abA))
+                          : T("off")) + ".");
         miniAb324.textContent = active ? "\u{1F501} " + fmt(abA) + "-" + fmt(abB) : armed ? "\u{1F501} A " + fmt(abA) + "\u2026" : "\u{1F501}";
         miniAb324.title = miniAb324.getAttribute("aria-label");
       }
@@ -14069,7 +14077,7 @@ var repl124144 = vpAddedSincePEND(snap415);
         }
         miniAbPaint324();
       });
-      (window.__relang = window.__relang || []).push(function () { miniAb324.setAttribute("aria-label", T("Set or clear the A-B loop")); miniAbPaint324(); });
+      (window.__relang = window.__relang || []).push(function () { miniAbPaint324(); });
       document.addEventListener("vp-video-loaded", function () { setTimeout(miniAbPaint324, 300); });
       var miniAbTick324 = setInterval(miniAbPaint324, 2000);
       miniAbPaint324();
