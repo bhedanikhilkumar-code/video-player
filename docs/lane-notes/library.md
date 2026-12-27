@@ -1490,3 +1490,11 @@ On a narrow screen the "Show me" pill took so much of the row that the step's ow
 second line - measured at 320 px, "Make a favourite" and "Save a video for later" broke in two while the
 other six stayed whole. The pill is compact below 430 px and drops below the words when it still cannot
 share the line, so every label reads on one line and no button leaves its row.
+
+## Round 15262 (lane w27): the UI glyphs are drawn, not emojied
+
+Fifteen glyphs the UI leaned on - arrow, tick, filled and open star, pencil, plus, play, checkbox, calendar,
+lock, cross, bookmark, bell, inbox, die - are emoji: on a device without an emoji font every one draws as the
+missing-glyph box. Measured on the tip: queue chips, "Mix the rest", "Clear queue", "Search on YouTube" and
+the Getting started card all showed empty boxes. They are drawn now as one inline SVG set (24x24, stroke 2,
+currentColor), so the shape is the same on every device.
