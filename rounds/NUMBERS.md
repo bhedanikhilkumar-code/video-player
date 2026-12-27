@@ -3190,3 +3190,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15311 | w13 | 2026-12-28 | Round 15311 (w13): the three versions two merges carry, and where the second one went |
 | 15314 | w13 | 2026-12-28 | Round 15314 (w13): the LANDED line says what base churn cost, and the cycle is bounded |
 | 15315 | w13 | 2026-12-28 | Round 15315 (w13): the rebuild never declares package.json as a whole file |
+| 15312 | w4 | 2026-12-28 | Round 15312 (w4): the download-card guard reset stops hiding the line the app owns |
