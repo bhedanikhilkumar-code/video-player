@@ -2152,3 +2152,15 @@ What the prep does instead:
 
 Rule 46 is the same mistake one step earlier: a glob answers about the directory, and every question here is about the
 tree.
+
+## 85. Read the element the app builds, not the id you guessed
+
+A toast that is on screen under `#vpToast` reads as silence to a probe that looks for `#vp-toast`, `#vp-toast-text3391`
+or `[id^=vp-toast]`. Round 14974 was claimed on exactly that: with the store refusing `vp-library.v1`, the queue row's
+"Add to favourites" looked like a bare catch with nothing said, and the app had in fact said "Could not save: browser
+storage is full or blocked..." all along - the probe was reading an empty string from a selector that matches nothing.
+The id is set by the code that builds the element (`toastEl.id = "vpToast"`), so read it there before writing the
+selector, and require the element to be on screen (display, visibility, opacity, a box with width and height) rather
+than trusting that a matched node means a note a person can see. Two rounds died on this shape before it was written
+down: a "silent" save path and a "missing" badge, both of them the instrument.
+
