@@ -1559,3 +1559,12 @@ Reviving the sixteen dead guards turned four reds. Two of them, round15133 and r
 sentence ("N lines had none"); 15149 changed it to "could not be timed" on purpose and its own guard - one of the sixteen dead
 ones - pins the new sentence. Dead guards let their neighbours drift without a red. Both now pin what the app says, measured
 on the tip first.
+
+## Round 15328 (lane w27): the shared loop link opens as a loop
+
+With an A-B loop repeating, the share chip said "Copied. The link opens this video at 0:03. It loops
+0:03 to 0:07." and handed out a link ending `&from=3&to=7`; the QR code beside it carries that same
+link. Opening it put the A-B row at "Off": the page read `to=` as a clip end, so the video stopped at
+0:07 and nothing on screen said why. A loop now travels as `?loop=A-B`, the shape the loop-link reader
+already arms, so the friend's screen reads "Repeating 0:03 to 0:07" and the QR caption there repeats
+the same sentence. A share with no loop is unchanged.
