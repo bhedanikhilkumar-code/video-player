@@ -41853,6 +41853,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Used by this app": ["इस ऐप ने इस्तेमाल किया", "આ એપે વાપર્યું"],
     "of about 5 MB": ["लगभग 5 MB में से", "લગભગ 5 MB માંથી"],
     "Plenty of room.": ["काफ़ी जगह है.", "પૂરતી જગ્યા છે."],
+    "No room left - the browser is refusing new saves. Export a backup, then free some space.": ["जगह नहीं बची - ब्राउज़र नई सेव नहीं कर पा रहा. बैकअप निकालें, फिर थोड़ी जगह खाली करें.", "જગ્યા બાકી નથી - બ્રાઉઝર નવી સેવ કરી શકતું નથી. બેકઅપ કાઢો, પછી થોડી જગ્યા ખાલી કરો."],
     "Getting full - export a backup and trim notes, history or downloads.": ["भर रहा है - बैकअप निकालें और नोट्स, हिस्ट्री या डाउनलोड घटाएं.", "ભરાઈ રહ્યું છે - બેકઅપ કાઢો અને નોટ્સ, હિસ્ટ્રી કે ડાઉનલોડ ઘટાડો."],
     "Biggest items": ["सबसे बड़े हिस्से", "સૌથી મોટા ભાગ"],
     "Library (lists and history)": ["लाइब्रेरी (सूचियां और हिस्ट्री)", "લાઇબ્રેરી (યાદીઓ અને હિસ્ટ્રી)"],
@@ -42117,7 +42118,24 @@ var addedPEND4 = vpAddedSincePEND(snap);
            unreadable device as 0 characters and reported "1 KB (0%) - Plenty of room". */
       } catch (e) { blockedNEXT = true; }
       items.sort(function (a, b) { return b.n - a.n; });
-      return { tot: tot, items: items, blocked: blockedNEXT };
+      /* Round 15001 (w31): the card's verdict was the app's own share of a 5 MB budget, and that share says nothing about
+         whether the browser will take another save. Measured with the app's stores at 4.2 KB and the rest of the site's
+         5 MB taken by other keys: the card read "4.2 KB (0%)" over "Plenty of room." while every setItem threw
+         QuotaExceededError. navigator.storage.estimate() does not answer it either - in that same store it reported
+         221,184 bytes used of 10.7 GB, because it counts IndexedDB and not localStorage. A few-byte probe write is the
+         only thing that answers the question the sentence claims to answer; it is removed straight away, and it runs
+         only while the panel is open. */
+      var refusedNEXT = false;
+      if (!blockedNEXT) {
+        var pkNEXT = "vp-room-probe-" + (Date.now() % 1000000);
+        /* The probe writes what the smallest real save costs - about a hundred characters, the size of one favourite row
+           (measured: 98) - because a full store still takes a single character. Measured at 5,242,154 characters, a
+           one-character write went through while every favourite-sized one was refused, so a one-byte probe would have
+           called that store roomy. */
+        try { localStorage.setItem(pkNEXT, Array(121).join("x")); } catch (eRoom) { refusedNEXT = true; }
+        if (!refusedNEXT) { try { localStorage.removeItem(pkNEXT); } catch (eRoom2) {} }
+      }
+      return { tot: tot, items: items, blocked: blockedNEXT, refused: refusedNEXT };
     }
     /* Round 13009 (w3-storage): the panel had its own size reader and it rounded every store under 1 KB up to "1 KB" and the
            total down to a whole KB, so its rows added up to more than the total they sat under while the card
@@ -42142,7 +42160,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
         var saidW30 = m.blocked ? T("Could not read this device's storage - the browser is blocking it.") : T("Used by this app") + ": " + kb(m.tot) + " (" + pct + "%) " + T("of about 5 MB"); if (say.textContent !== saidW30) say.textContent = saidW30;
       }
       if (!m.blocked) { var bar = document.createElement("div"); bar.className = "qprog-track"; var fill = document.createElement("i"); fill.className = "qprog-fill"; fill.style.width = Math.max(2, pct) + "%"; bar.appendChild(fill); panel.appendChild(bar); }
-      if (!m.blocked) { var s = document.createElement("p"); s.className = "hint"; s.textContent = pct >= 70 ? T("Getting full - export a backup and trim notes, history or downloads.") : T("Plenty of room."); panel.appendChild(s); }
+      if (!m.blocked) { var s = document.createElement("p"); s.className = "hint"; s.textContent = m.refused ? T("No room left - the browser is refusing new saves. Export a backup, then free some space.") : pct >= 70 ? T("Getting full - export a backup and trim notes, history or downloads.") : T("Plenty of room."); panel.appendChild(s); }
       if (!m.blocked) { var t = document.createElement("p"); t.className = "hint"; t.textContent = T("Biggest items") + ":"; panel.appendChild(t); }
       m.items.slice(0, showAll7668 ? m.items.length : 5).forEach(function (it) {
         // (the five rows below, and the line after them says how many more stores the card is not showing)
