@@ -10525,6 +10525,16 @@ def version_after_reapply(root, base, files, delete, patches, claimed):
     want = claimed[1:] if str(claimed).startswith('v') else str(claimed)
     have = version_in_tree(root)
     if not (have and have.startswith(want + '.')):
+        # Round 14901 (w13), from main and w11's shape (C) on 14805: a tree carrying a number of its own is the round's own
+        # choice - a prep that derived 118.7.0 from a newer base - and the commit carries that number. The stop belongs to
+        # the other case, a tree reset to its base's version, which is the lost write this function exists to repair.
+        _base_v = package_version_key_at(root, base)
+        if have and _base_v and have != _base_v:
+            reserve_accepted_version(root, base, have)
+            print('land: the tree carries %s, which is neither the %s this landing allocated nor its base\'s %s, so the landing '
+                  'adopts the tree\'s number and reserves it - the commit and the ref agree on %s'
+                  % (have, claimed, _base_v, have), flush=True)
+            return rewritten
         stop(6, 'the tree this commit would be built from carries %s, and this landing allocated %s: the re-apply reset the '
                 'version write. Nothing was committed and the version was not spent.' % (have or 'no version at all', claimed))
     try:
