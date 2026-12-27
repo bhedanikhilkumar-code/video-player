@@ -13711,6 +13711,37 @@ var repl124144 = vpAddedSincePEND(snap415);
   // "Pauses in 12:00" at once. A restored timer now lights no preset, like a clock timer.
   if (sleepEnd) { checkSleep(); if (sleepEnd) { sleepTick = setInterval(checkSleep, 1000); markActive(sleepChips, "-1"); } }
   sleepRepeatPaint(); sleepMorePaint();
+    /* Round 15122 (lane w27): the app has read ?sleep=45 since round 226 - "for a bedtime bookmark or a home-screen
+       shortcut" - and nothing in the app could make that link: the reader was reachable only by typing the address by
+       hand. One chip on the sleep card copies the link for the minutes the card is showing, so the documented link is
+       a tap away. Measured on the tip: no chip carried ?sleep= at all (grep producer literals = 0). */
+    Object.assign(TR_MSG, {
+      "Copy a bedtime link": ["\u0938\u094b\u0928\u0947 \u0915\u093e \u0932\u093f\u0902\u0915 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902", "\u0ab8\u0ac2\u0ab5\u0abe \u0a95\u0ac0 \u0ab2\u0abf\u0a82\u0a95 \u0a95\u0ac9\u0aaa\u0ac0 \u0a95\u0ab0\u0acb"],
+      "Bedtime link copied - it starts the {n} min timer.": ["\u0938\u094b\u0928\u0947 \u0915\u093e \u0932\u093f\u0902\u0915 \u0915\u0949\u092a\u0940 \u0939\u0941\u0906 - \u092f\u0939 {n} \u092e\u093f\u0928\u091f \u0915\u093e \u091f\u093e\u0907\u092e\u0930 \u0936\u0941\u0930\u0942 \u0915\u0930\u0924\u093e \u0939\u0948.", "\u0ab8\u0ac2\u0ab5\u0abe \u0a95\u0ac0 \u0ab2\u0abf\u0a82\u0a95 \u0a95\u0ac9\u0aaa\u0ac0 \u0aa5\u0a88 - \u0aa4\u0ac7 {n} \u0aae\u0abf\u0aa8\u0abf\u0a9f\u0aa8\u0acb \u0a9f\u0abe\u0a87\u0aae\u0ab0 \u0ab6\u0ab0\u0ac2 \u0a95\u0ab0\u0ac7 \u0a9b\u0ac7."]
+    });
+    (function () {
+      var row16044 = $("sleepChips");
+      if (!row16044 || !row16044.parentNode) return;
+      var b16044 = document.createElement("button");
+      b16044.type = "button"; b16044.className = "chip"; b16044.id = "sleepLinkBtn16044";
+      function paint16044() { b16044.textContent = "\uD83D\uDD17 " + T("Copy a bedtime link"); }
+      (window.__relang = window.__relang || []).push(paint16044); paint16044();
+      function mins16044() {
+        var on = row16044.querySelector('.chip[aria-pressed="true"]');
+        var v = on ? Number(on.dataset.value) : 0;
+        if (isFinite(v) && v >= 1 && v <= 720) return Math.round(v);
+        var inp = $("sleepMinutes"), n = inp ? Number(inp.value) : 0;
+        return (isFinite(n) && n >= 1 && n <= 720) ? Math.round(n) : 30;
+      }
+      b16044.addEventListener("click", function () {
+        var m = mins16044();
+        var link = location.origin + location.pathname + "?sleep=" + m;
+        vpCopySafe(link, function (ok) {
+          toast(ok ? T("Bedtime link copied - it starts the {n} min timer.").split("{n}").join(String(m)) : T("Could not copy - select the text and copy it by hand."));
+        });
+      });
+      row16044.parentNode.insertBefore(b16044, row16044.nextSibling);
+    })();
   // Sleep link (round 226 new 5): ?sleep=45 on the page link starts a 45 minute timer when the
   // page opens - for a bedtime bookmark or a home-screen shortcut. Whole minutes 1-720 only,
   // and it never replaces a timer that is already running (a reload keeps the old one).

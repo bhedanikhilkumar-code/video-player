@@ -1575,3 +1575,15 @@ The search guard's last failure looked like an app defect - the search counted a
 document.body.innerText. Measured at 390x844: the span carries a 104x14 box with an empty innerText, because the lists run
 content-visibility: auto; scrollIntoView then reads "Playlist Only Video" and the title appears in the body text. The guard now
 finds the row by its text, scrolls to it, and asserts its box and text.
+
+## Round 15122 (lane w27): the bedtime link can be copied
+
+The app has read `?sleep=45` since round 226 - its own note says "for a bedtime bookmark or a
+home-screen shortcut" - and no chip ever made that link: the reader was reachable only by typing the
+address by hand. The sleep card now has one chip that copies `?sleep=<minutes the card is showing>`, so
+the documented link is a tap away. Opening it on a device with no timer starts that timer and the card
+reads the time left; a link without `sleep=` starts nothing.
+
+Lesson for guards on this seam: the sleep timer is saved in storage (`vp-sleep-end.v1`), so every
+case needs its own browser context - a shared one hands the next case the timer the last one started,
+and a negative case then reads a running timer that nothing on that page started.
