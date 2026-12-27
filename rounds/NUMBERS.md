@@ -3118,3 +3118,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15133 | w9-notes | 2026-12-28 | Round 15133: the mixed-paste toast counts one line without a time in the singular |
 | 15145 | w13 | 2026-12-28 | Round 15145 (w13): the lock goes back as soon as the merge is in |
 | 15135 | w2 | 2026-12-28 | Round 15135: taking a favourite out of its row takes the heading's count with it |
+| 15147 | w12 | 2026-12-28 | Round 15147 (w12): fifth pass, fifteen green and the partial-clone four pass |

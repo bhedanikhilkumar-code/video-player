@@ -276,6 +276,22 @@ start, and a sound reset unmutes and returns the volume to full - each with the 
 The rule this adds to the others: a fixed sleep before reading a sentence assumes nothing else is speaking. When the app
 queues its own messages, the guard waits for the sentence it wants, not for a number of milliseconds.
 
+## Fifth pass at cf6c5baf0: fifteen green, and the four partial-clone guards pass now
+
+All 53 re-run alone at 01:33 on 2026-12-28 on `origin/main` cf6c5baf0, on a quiet tree: **15 pass, 37 fail**. Two things moved
+in this window and both are worth naming.
+
+The four guards the partial-clone section below is about - round13082, round13124, round13138 and round13782 - pass here, on
+the same partial clone. Nothing about them changed; the blobs they needed have been materialised since, which is exactly what
+that section says the failure is: not the guard, not the app, but whether the clone has the bytes at the moment it asks.
+
+Two went the other way, both in the lock family and both from `land.py` changing under them this window: round13739 ("a lock
+held by another lane did not end in the refusal that says so") and round14103 ("the wait stopped with 0 rather than a lock
+refusal (5)"). They are real reds against the lander's current behaviour and belong to whoever owns that family.
+
+round13733 was killed on its re-run (exit 137, out of memory on a 2 GB box with the fleet busy), so it is still the harness
+exit hole and still w13's.
+
 ## A partial clone cannot serve the fixture, and that is what those four reds were
 
 Twice in this register I blamed the wrong thing for the same four guards. The first said the detached head was the cause; the
