@@ -89,7 +89,15 @@
       // A YouTube video can be loaded while a local file is still open. The dock belongs to that video then, so
       // the local file stops writing to it - the same `seek.max > 1` test the dock's own time pill uses to know
       // a real video is loaded.
-      var ytBusy = (function () { var s = $("seek"); if (s && Number(s.max) > 1) return true; return !!(document.querySelector("#frameBox iframe")) && window.__vpSourceLocal12980 !== true; })();
+      /* Round 15008 (w16): the seek bar's length is not evidence about which source the dock belongs to - the local
+         player drives the same bar, so a file's own 12 s made this true and the dock's name for the file was written and
+         then wiped on the next video event. The app's own source flag says which player is the source, so that decides
+         it, and the fallback below stays for the case where no flag was ever written. */
+      var ytBusy = (function () {
+        if (window.__vpSourceLocal12980 === true) return false;
+        if (window.__vpIsPlaying && window.__vpIsPlaying()) return true;
+        return !!(document.querySelector("#frameBox iframe")) && window.__vpSourceLocal12980 !== true;
+      })();
       if (!filesLeft || !nm || ytBusy) {
         if (wrote !== null) {
           // The prompt is also written by the i18n pass, so it is read back through the same translator: a
@@ -726,7 +734,7 @@
     if (window.__vpSpeedHud) window.__vpSpeedHud(r);
   });
   function show(url, local) {
-    if (!local) discardClearUndo8839();
+    if (!local) { discardClearUndo8839(); nameNowPlaying5512(""); }
     cancelPendingFrac8832();
     delete vid.dataset.fileName276; delete vid.dataset.fileModified7544;
     if (curUrl && curUrl.indexOf("blob:") === 0) URL.revokeObjectURL(curUrl);
@@ -1147,6 +1155,21 @@
       sessionMsg.textContent=T(error&&error.name==="NotAllowedError"?"Tap Play on the local player to continue. Your browser blocked automatic playback.":window.__vpCouldNotPlayFile8669());
     });
   }
+  /* Round 15008 (w16): the queue stepped to another file and nothing said which. The dock's own line for a local file
+     already knew the name - and it was wiped on the next video event, because the test that decides "a link has taken
+     the dock" read the shared seek bar's length, which the local player also drives: measured, the name lived 340 ms in
+     #infoTitle and the tab title went back to "HD Video Player", while the dock's line kept the empty prompt. The gate
+     below reads the app's own source flag instead, so the dock's line, its mini title and the tab title (which follows
+     #infoTitle by the page's one title rule) all name the file for as long as it is the source.
+     This door also says it once, in a live region, in the app's own words: every way into the queue - a pick, the dock's
+     Next chip, the card's Next chip, a queue row, the end of a file - lands here, and a file that closes or a link that
+     takes the player clears it, so no name stays behind the file it belonged to. */
+  function nameNowPlaying5512(name) {
+    var live5512 = document.getElementById("lpNowName5512");
+    if (!live5512) return;
+    var line5512 = name ? T("Now playing: {t}").replace("{t}", name) : "";
+    if (live5512.textContent !== line5512) live5512.textContent = line5512;
+  }
   function playLocalAt(i, auto) {
     if (i < 0 || i >= localFiles.length) return;
     // Round 13228 (lane 13): a file becoming current is what a step is. The floating window's re-arm reads this flag so it can
@@ -1165,6 +1188,7 @@
     posKey = window.__vpFileKey8857(f); touchActivity9384(); if (window.__vpRenderPractice8857) window.__vpRenderPractice8857();
     show(URL.createObjectURL(f), true); vid.dataset.fileName276 = f.name; vid.dataset.fileSize5575 = String(f.size); vid.dataset.fileModified7544 = String(f.lastModified || 0); updateLocalButtons();
     setFileLine5555(localIndex, f.name);
+    nameNowPlaying5512(f.name);
     // Round 8824: while an interruption holds playback the file loads where it belongs and stays paused, so the
     // card's own answer decides it - "Keep it paused" and "Pause here" leave it at the start, the two carry-on
     // answers and the break's own resume start it. The press that chose this file is still honoured; it is the
@@ -5767,7 +5791,7 @@
     if(document.pictureInPictureElement===vid&&document.exitPictureInPicture)document.exitPictureInPicture().catch(function(){});
     clearSub();subMsg.textContent="";subFile.value="";
     thumbVid.pause();thumbVid.removeAttribute("src");thumbVid.load();thumbOk=false;lpThumb.hidden=true;lpSeekWrap.hidden=true;
-    delete vid.dataset.fileName276;vid.removeAttribute("src");vid.load();if(curUrl&&curUrl.indexOf("blob:")===0)URL.revokeObjectURL(curUrl);curUrl=null;
+    delete vid.dataset.fileName276;vid.removeAttribute("src");vid.load();if(curUrl&&curUrl.indexOf("blob:")===0)URL.revokeObjectURL(curUrl);curUrl=null; nameNowPlaying5512("");
     localFiles=[];localIndex=-1;posKey=null;file.value="";lpPickPaint();vid.hidden=true;ctl.hidden=true;updateLocalButtons();chRender();resetLocalLoop();
     $("lpJump").value="";window.lpSay3451("lpJumpMsg", "");$("lpClose").disabled=true;
     if(ctx&&ctx.state==="running")ctx.suspend();
