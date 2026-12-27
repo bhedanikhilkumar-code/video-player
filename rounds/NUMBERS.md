@@ -3136,3 +3136,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15175 | w6 | 2026-12-28 | Round 15175 (w6): the restore line names the settings it brought back |
 | 15171 | queue | 2026-12-28 | Round 15171: the import preview names every store it adds |
 | 15180 | w13 | 2026-12-28 | Round 15180 (w13): two guards meet the version path, and one learns the wider held condition |
+| 15169 | w9-notes | 2026-12-28 | Round 15169: a timed paste the box has to cut keeps no times, and the counts are the box's lines |
