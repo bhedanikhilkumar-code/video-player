@@ -2998,3 +2998,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14915 | queue | 2026-12-27 | Round 14915: Notes at a glance counts the timestamped notes too |
 | 14968 | w12 | 2026-12-27 | Round 14968 (w12): two guards name the round they landed in |
 | 14958 | w2 | 2026-12-27 | Round 14958: the finished line steps aside when a filter narrows the history |
+| 14963 | w19 | 2026-12-27 | Round 14963 (w19): the readiness line names the file the copy is missing |
