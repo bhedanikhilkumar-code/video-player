@@ -8416,6 +8416,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   (window.__relang = window.__relang || []).push(function () { if (copyQueueBtn) copyQueueBtn.textContent = T("Copy list"); });
   if (copyQueueBtn) copyQueueBtn.textContent = T("Copy list");
   Object.assign(TR_MSG, {
+    "Nothing is playing yet - the whole queue is waiting.": ["अभी कुछ नहीं चल रहा - पूरी कतार इंतज़ार कर रही है.", "હજી કંઈ ચાલી રહ્યું નથી - આખી કતાર રાહ જોઈ રહી છે."],
     "Nothing upcoming in the queue": ["कतार में आगे कुछ नहीं है", "કતારમાં આગળ કંઈ નથી"],
     "Starts around": ["लगभग शुरू", "લગભગ શરૂ"],
     "Queue rows show when each video starts": ["कतार की पंक्तियाँ बताती हैं हर वीडियो कब शुरू होगा", "કતારની પંક્તિઓ દરેક વીડિયો ક્યારે શરૂ થશે તે બતાવે છે"],
@@ -8442,6 +8443,12 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // The qAfter spot IS the first upcoming row: clear from there, move the pointer with
     // its row when a pin keeps it, clear it when its row is cut, and let Undo restore it.
     var base = qPos >= 0 ? qPos + 1 : (qAfter >= 0 ? qAfter : -1);
+    /* Round 15253 (w2): with nothing playing at all this chip answered "Nothing upcoming in the queue" over a queue full of
+       waiting videos - measured: four rows in the panel, heading "(4)", and the chip said there was nothing upcoming and
+       removed nothing. A chip that promises to keep the playing video has nothing to keep when nothing plays, so it says
+       that instead, and the whole queue stays; a person who wants it gone has Clear queue, which asks first and offers
+       Undo. */
+    if (qPos < 0 && qAfter < 0 && lib.queue.length) { toast(T("Nothing is playing yet - the whole queue is waiting.")); return; }
     if (base < 0 || base >= lib.queue.length) { window.toastFail9064(T("Nothing upcoming in the queue")); return; }
     var snap = lib.queue.slice(), sp = qPos, sa = qAfter, qAfterNew = qAfter;
     // Round 297 new 3: pinned queue rows survive clean-up chips.
