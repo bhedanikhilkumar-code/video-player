@@ -13802,7 +13802,16 @@ var repl124144 = vpAddedSincePEND(snap415);
      and a device file has no iframe. Round 14769 gave these two chips a device-file branch that therefore never ran;
      the file's own dock is lpMini447 (#lpViewWrap, #lpMiniBack447 / #lpMiniClose447) and it pauses the file itself.
      The chips keep the YouTube behaviour only, so nothing here claims a path a device file cannot reach. */
-  $("miniPlay").addEventListener("click", function () { if (!playBtn.disabled) playBtn.click(); });
+  $("miniPlay").addEventListener("click", function () {
+    /* Round 15100 (w16): this pressed the link player's Play and nothing else, so over a local file the dock's Play was a
+       chip that did nothing. The local file's own element is the one to press. */
+    if (window.__vpSourceLocal12980 === true) {
+      var lvW16 = $("lpVideo");
+      if (lvW16) { if (lvW16.paused) { var prW16 = lvW16.play(); if (prW16 && prW16.catch) prW16.catch(function () {}); } else lvW16.pause(); }
+      return;
+    }
+    if (!playBtn.disabled) playBtn.click();
+  });
   // Mini player mute chip (round 218 new 5): the floating mini player could play, pause, hop
   // and skip, but silencing the video for a moment (a call, someone talking) meant returning
   // to the full player or pressing M. One chip mutes and unmutes through the main mute
@@ -14097,12 +14106,16 @@ var repl124144 = vpAddedSincePEND(snap415);
     setTimeout(function () { toast(msg, 1200, { now: true }); }, 0);
   }
   if (miniRewB) miniRewB.addEventListener("click", function () {
+    /* Round 15100 (w16): the dock's Back chip seeked the link player only, so it was dead over a local file. */
+    if (window.__vpSourceLocal12980 === true) { var lvW16 = $("lpVideo"); if (lvW16) lvW16.currentTime = Math.max(0, lvW16.currentTime - (prefs.seekStep || 10)); return; }
     if (!(duration > 0)) return;
     var to15062 = Math.max(0, curTime - (prefs.seekStep || 10));
     manualSeek(to15062, curTime);
     dockSaidSeek15062(to15062);
   });
   if (miniFwdB) miniFwdB.addEventListener("click", function () {
+    /* Round 15100 (w16): the dock's Forward chip seeked the link player only, so it was dead over a local file. */
+    if (window.__vpSourceLocal12980 === true) { var lvW16 = $("lpVideo"); if (lvW16) lvW16.currentTime = Math.min(lvW16.duration || 0, lvW16.currentTime + (prefs.seekStep || 10)); return; }
     if (!(duration > 0)) return;
     var to15062 = Math.min(duration, curTime + (prefs.seekStep || 10));
     manualSeek(to15062, curTime);
@@ -14114,6 +14127,24 @@ var repl124144 = vpAddedSincePEND(snap415);
   var miniPrevB = $("miniPrev"), miniNextB = $("miniNext");
   miniPrevB.addEventListener("click", function () { var b = $("prevQueueBtn"); if (b) b.click(); });
   miniNextB.addEventListener("click", function () { var b = $("nextBtn"); if (b) b.click(); });
+  /* Round 15100 (w16): the chips that only act on a link (its volume, its link, its favourites, its later list, its side
+     panel) are put away for a local file instead of sitting there doing nothing, and the ones that do have a meaning are
+     named here so a later round cannot add a chip that shows for a local file and does nothing. */
+  /* The chips whose job over a local file this round proves are the ones left visible: the grip, Play, Back, Forward,
+     Mute, the queue chips (round 15060) and Close. Everything else the dock can show acts on the link player or on a
+     link's own facts, and each comes back with its own proof rather than sitting there doing nothing. */
+  var LINKONLY_W16 = ["miniVol", "miniCopy", "miniFav", "miniLater", "miniSide", "miniMark320", "miniAb324", "miniSizeBtn304", "miniSleepBtn304", "miniSpeedBtn305", "miniCcBtn473", "miniCine474", "miniWatched476", "miniEnd474", "miniYt474", "miniPl477", "miniSum477", "miniUpNext", "miniUpNext291", "miniUndo", "miniTap7636", "miniBar"];
+  function paintLocalDockW16() {
+    var localW16 = window.__vpSourceLocal12980 === true;
+    LINKONLY_W16.forEach(function (id) {
+      var b = $(id); if (!b) return;
+      if (localW16) { if (b.dataset.vpHideW16 === undefined) b.dataset.vpHideW16 = b.hidden ? "1" : "0"; b.hidden = true; }
+      else if (b.dataset.vpHideW16 !== undefined) { b.hidden = b.dataset.vpHideW16 === "1"; delete b.dataset.vpHideW16; }
+    });
+  }
+  ["vp-local-playing", "vp-local-closed", "vp-local-queue443"].forEach(function (ev) {
+    document.addEventListener(ev, function () { paintLocalDockW16(); try { updateMini(); } catch (eW16) {} });
+  });
   function miniQueueBtns() {
     // Round 325 fix 4 (continued): the mini player's Previous/Next stayed hidden in the
     // same case - the playing video sits in the queue but was not started from it, so
@@ -14169,9 +14200,17 @@ var repl124144 = vpAddedSincePEND(snap415);
     // changes must not re-open the dock above that dialog. Reconcile after it closes.
     if(document.getElementById("vpAskBg"))return;
     if(window.__vpCarVideo432){setMini(true);return;}
-    var rect = playerSlot.getBoundingClientRect();
+    /* Round 15100 (w16): this measured the link player's slot and asked !!iframe, so a local file - this app's commonest
+       case - never docked at all: measured, scrolling to the local player and 1,200 px past it left #playerDock with no
+       is-mini class and every chip hidden. A local file is docked on its own box, and the chips that only mean something
+       for a link are put away rather than shown doing nothing. */
+    var localW16 = window.__vpSourceLocal12980 === true;
+    var lvW16 = localW16 ? $("lpVideo") : null;
+    if (localW16 && (!lvW16 || lvW16.hidden)) { setMini(false); paintLocalDockW16(); return; }
+    var rect = (localW16 && lvW16) ? lvW16.getBoundingClientRect() : playerSlot.getBoundingClientRect();
     if (miniBackLock) { if (rect.bottom >= 90) miniBackLock = false; else return; }
-    setMini(!!iframe && !miniDismissed && !document.fullscreenElement && rect.bottom < 90);
+    setMini((!!iframe || localW16) && !miniDismissed && !document.fullscreenElement && rect.bottom < 90);
+    paintLocalDockW16();
   }
   // Round 7516 (vp-dock-focus-7516): closing the mini player from one of its own buttons took that
   // button off screen with the focus still on it, so focus fell to the page body - the next Tab
@@ -14221,7 +14260,12 @@ var repl124144 = vpAddedSincePEND(snap415);
   $("miniBack").addEventListener("click", function(e) { miniBackLock = true; setTimeout(function () { miniBackLock = false; updateMini(); }, 2500); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); playerSlot.scrollIntoView({block:"center", behavior:window.vpReducedMotion()?"auto":"smooth"}); });
     /* Round 14786 (w6): same as the play/pause chip above - a device file is never in this dock, so this chip pauses
      the YouTube player only; the file's dock pauses the file. */
-  $("miniClose").addEventListener("click", function(e) { miniDismissed = true; send("pauseVideo"); setMini(false); if (e && e.detail === 0) dockFocusBack7516(); });
+  $("miniClose").addEventListener("click", function(e) {
+    /* Round 15100 (w16): Close sent pauseVideo to the link player and put the dock away, so over a local file the dock
+       vanished while the file kept playing - a file left running with its controls gone. */
+    if (window.__vpSourceLocal12980 === true) { var lvW16 = $("lpVideo"); if (lvW16) lvW16.pause(); }
+    miniDismissed = true; send("pauseVideo"); setMini(false); if (e && e.detail === 0) dockFocusBack7516();
+  });
   var miniRaf = 0;
   window.addEventListener("scroll", function() { if (!miniRaf) miniRaf = requestAnimationFrame(function() { miniRaf = 0; updateMini(); }); }, {passive:true});
   /* Round 3353: the docked mini player is a fixed box over the bottom corner, and the browser
