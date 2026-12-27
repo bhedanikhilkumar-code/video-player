@@ -57718,11 +57718,25 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         
         "Volume {n}%": ["\u0906\u0935\u093e\u091c\u093c {n}%", "\u0a85\u0ab5\u0abe\u0a9c {n}%"]
       });
+      // Round 15046 (worker 8): dragging the stage's volume slider changed the level and said nothing - measured at
+      // 320x568, a drag from 80 to 18 left the hint line and the live region untouched, while the swipe gesture on the
+      // stage's background already says "Volume 60%" (round 7553). The slider is the direct control a driver reaches
+      // for, and a screen-reader user on it hears only the raw range value, so it says the level too - at most once
+      // every 400 ms while a finger is dragging, and always the level it lands on.
+      var volSaid15046 = 0;
+      function sayVol15046(val, force) {
+        var now15046 = Date.now();
+        if (!force && now15046 - volSaid15046 < 400) return;
+        volSaid15046 = now15046;
+        say553(T("Volume {n}%").replace("{n}", val), 1400);
+      }
       ov.querySelector(".car-vol").addEventListener("input", function () {
         var v = localVid();
-        if (v) { v.volume = Math.max(0, Math.min(1, Number(this.value) / 100)); if (v.volume > 0) v.muted = false; return; }
-        var mv = $("vol"); if (mv) { mv.value = this.value; mv.dispatchEvent(new Event("input", { bubbles: true })); }
+        if (v) { v.volume = Math.max(0, Math.min(1, Number(this.value) / 100)); if (v.volume > 0) v.muted = false; }
+        else { var mv = $("vol"); if (mv) { mv.value = this.value; mv.dispatchEvent(new Event("input", { bubbles: true })); } }
+        sayVol15046(this.value, false);
       });
+      ov.querySelector(".car-vol").addEventListener("change", function () { sayVol15046(this.value, true); });
       document.addEventListener("keydown", escClose, true);
       tick = setInterval(paint, 700);
       paint();
