@@ -33497,7 +33497,7 @@ $("plPasteAdd").addEventListener("click", function () {
     for (var i = 0; i < nodes.length; i++) { var on = i === idx; nodes[i].classList.toggle("on", on); if (on) cur = nodes[i]; }
     if (lyricsUi.scroll && cur && prefs.lyricsBig !== true) lyrOv.scrollTop = Math.max(0, cur.offsetTop - lyrOv.clientHeight / 2 + cur.clientHeight / 2);
   }
-  function lyricsCounter() { var b = $("lyricsBox"), c = $("lyricsCount"); if (b && c) c.textContent = b.value.length + " / 4000"; }
+  function lyricsCounter() { var b = $("lyricsBox"), c = $("lyricsCount"); if (b && c) c.textContent = b.value.length + " / 4000"; lyrHintFit(); }
   function lyricsFlush() {
     if (lyricsTimer) { clearTimeout(lyricsTimer); lyricsTimer = null; }
     var b = $("lyricsBox"); if (!b || !lyricsShown) return;
@@ -33602,6 +33602,18 @@ $("plPasteAdd").addEventListener("click", function () {
     lyrSyncPaint();
     send("seekTo", [0, true]); curTime = 0; send("playVideo");
   }
+  function lyrHintFit() {
+    /* Round 15025 (w9-notes): a .lrc for a longer edit, or for another song, keeps times the video never reaches, and
+       the card said nothing while the last line could never show. The hint names it, and goes back to its own sentence
+       the moment the times fit or another video is open. */
+    var h = $("lyricsHint"); if (!h) return;
+    var base = h.getAttribute("data-base");
+    if (base === null) { base = h.textContent; h.setAttribute("data-base", base); }
+    var t = (typeof lyrSync === "object" && lyrSync && curId) ? lyrSync[curId] : null;
+    var dur = duration > 0 ? duration : 0;
+    var over = !!(dur > 5 && Array.isArray(t) && t.length && t[t.length - 1] > dur + 5);
+    h.textContent = over ? base + " " + T("The last line is timed past the end of this video, so it may never show.") : base;
+  }
   function renderLyrics() {
     var b = $("lyricsBox"); if (!b || !lyrics) return; // guard: auto-load can call this before the lyrics store is set up
     // Round 224 fix: save pending typing first, a repaint within 500 ms of typing used to reset the box and lose it.
@@ -33623,7 +33635,7 @@ $("plPasteAdd").addEventListener("click", function () {
     b.placeholder = lkey ? T("Paste or write the lyrics for this video...") : T("Load a video first, then add lyrics.");
     b.value = (lkey && typeof lyrics[lkey] === "string") ? lyrics[lkey] : "";
     var st2 = $("lyricsStatus"); if (st2) st2.textContent = lyricsReadRefused13966 ? T("Could not read this video's saved items - the browser is blocking this device's storage.") : "";
-    lyrForId = null; lyricsCounter(); lyricsPaintBtns(); lyricsPaintOv();
+    lyrForId = null; lyricsCounter(); lyricsPaintBtns(); lyricsPaintOv(); lyrHintFit();
   }
   (function () {
     var b = $("lyricsBox"); if (!b) return;
@@ -33803,7 +33815,8 @@ $("plPasteAdd").addEventListener("click", function () {
     "Replace": ["बदलें", "બદલો"],
     "Load a video first, then tap Auto lyrics.": ["पहले वीडियो चलाएं, फिर ऑटो लिरिक्स दबाएं.", "પહેલા \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb ચલાવો, પછી ઓટો લિરિક્સ દબાવો."],
     "The video's name could not be found yet, so the lyrics search could not run. It searches by itself once the name shows.": ["वीडियो का नाम अभी नहीं मिला, इसलिए लिरिक्स खोज नहीं हो सकी. नाम आते ही खुद खोज हो जाएगी.", "વીડિયોનું નામ હજી મળ્યું નહીં, તેથી લિરિક્સ શોધી શકાઈ નહીં. નામ આવતાં જ જાતે શોધ થશે."],
-    "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
+        "The last line is timed past the end of this video, so it may never show.": ["आखिरी लाइन इस वीडियो के अंत के बाद के समय पर है, इसलिए वह कभी नहीं दिख सकती.", "છેલ્લી લાઇન આ વીડિયોના અંત પછીના સમય પર છે, તેથી તે કદી દેખાશે નહીં."],
+"Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
     "Lines later": ["लाइनें थोड़ा बाद", "લાઇનો થોડી પછી"],
     "Shift every lyric line by half a second": ["हर लाइन आधा सेकंड आगे-पीछे करें", "દરેક લાઇન અડધી સેકન્ડ આગળ-પાછળ કરો"],
     "Lines moved half a second earlier.": ["लाइनें आधा सेकंड पहले हो गईं.", "લાઇનો અડધી સેકન્ડ પહેલા થઈ ગઈ."],
