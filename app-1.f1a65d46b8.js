@@ -3854,11 +3854,23 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
      shelf held 40. */
   window.__vpRecentMax12836 = 40;
   var lib = { hist: [], favs: [], queue: [], later: [] };
+  /* Round 15124 (w31): the rows the history cap sets aside at load are still in the store, so the search can reach
+     them and the cap line can count them. Read only - nothing here is written back or deleted. */
+  var histHeld395 = [];
   // Round 320 new 3: rows marked Keep (the pin chip below) survive the 20-row history
   // cap too - the cap drops the oldest rows that are not kept, and only ever goes past
   // 20 when every row is kept.
   function histCapMax395() { return [20, 50, 100, 200].indexOf(prefs.histCap395) >= 0 ? prefs.histCap395 : HIST_MAX; }
   window.__vpHistCapMax = histCapMax395;
+  /* Round 15124 (w31): the rows the cap is not drawing, newest first, minus any row the list holds again (the size
+     chip refills the list from the store, and a row must not be counted or drawn twice). */
+  function histHeldNow395() {
+    if (!histHeld395.length) return [];
+    var haveH395 = {}; lib.hist.forEach(function (x) { if (x && x.id) haveH395[x.id] = 1; });
+    return histHeld395.filter(function (x) { return x && x.id && !haveH395[x.id]; });
+  }
+  function histHeldIds395() { var outH395 = {}; histHeldNow395().forEach(function (x) { outH395[x.id] = 1; }); return outH395; }
+  window.__vpHeldRows395 = function () { return histHeldNow395().length; };
   // Round 9409: this drops the oldest row when history is at its cap, and it answers which row it dropped so the caller
   // that caused it can say so. History is the one list whose size the person chooses (20, 50, 100, 200), so a drop is
   // certain there, and it was the only cap in the app that kept quiet - the per-video memory and the bin both name what
@@ -3923,7 +3935,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   try {
     var savedLib = (typeof window.__vpCleanLib10052 === "function") ? window.__vpCleanLib10052(localStorage.getItem(LIB_KEY)) : JSON.parse(localStorage.getItem(LIB_KEY) || "null");
     if (savedLib) {
-      if (Array.isArray(savedLib.hist)) { lib.hist = keepRows9418(savedLib.hist, "hist"); histCapNow(); }
+      if (Array.isArray(savedLib.hist)) { var keptH395 = keepRows9418(savedLib.hist, "hist"); lib.hist = keptH395.slice(); histCapNow();
+        /* Round 15124 (w31): the cap took these rows out of the list, not out of the device - the store still holds
+           them (measured: 400 stored, 20 drawn, 400 still stored). They are kept here so a search can find them. */
+        var inMemH395 = {}; lib.hist.forEach(function (x) { if (x && x.id) inMemH395[x.id] = 1; });
+        histHeld395 = keptH395.filter(function (x) { return x && x.id && !inMemH395[x.id]; }); }
       if (Array.isArray(savedLib.favs)) lib.favs = keepRows9418(savedLib.favs, "favs");
       /* Round 9429: a store holding more rows than the list holds was cut at load with nothing said - 60 queued rows
          came back as 50, the other ten stayed in the store until the next save deleted them, and no surface named them.
@@ -4184,6 +4200,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var pre13900 = null;
     try { pre13900 = localStorage.getItem(LIB_KEY); } catch (e) { pre13900 = null; }
     var ok = saveLibInner();
+    /* Round 15124 (w31): a save is the moment rows leave the store, so it is the moment the rows set aside are
+       re-checked against it. */
+    if (ok && typeof histHeldPrune395 === "function") histHeldPrune395();
     if (ok) { try {
       /* Round 14729 (lane queue): the pair a note carries is "the store before the first write since the last note,
          and after the latest one". Every save used to rewrite both halves, so a handler that saves and then calls
@@ -5278,7 +5297,7 @@ function paintQueue12471() {
       if (act9008) { try { act9008.focus(); } catch (e) {} }
     }, onOpen ? function () { onOpen(item, idx); } : null, ul === queueList && idx === qPos, extraAction, showAge)); });
     ul.appendChild(vpRowFrag13774);
-    if (ul === histList) histCapNote10059();
+    if (ul === histList) { histCapNote10059(); histOlderMark395(); }
     /* Round 10910 (w15): the search's own cap note, hooked the way history's cap note is - in the list, where a person
        who has scrolled past the summary still reads it. */
     if (ul === favList && favMatchTotal10014 > items.length) favCapNote10014(items.length, favMatchTotal10014);
@@ -5298,13 +5317,20 @@ function paintQueue12471() {
   // five times. It is drawn inside fillList so every repaint, from any wrapper, carries it.
   Object.assign(TR_MSG, {
     "History holds the last {n} videos - older ones are dropped.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે."],
+   "History holds the last {n} videos - {m} older entries stay on this device and are not shown.": ["इतिहास में आखिरी {n} वीडियो ही दिखते हैं - {m} पुरानी प्रविष्टियाँ इस डिवाइस पर रहती हैं और नहीं दिखतीं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ દેખાય છે - {m} જૂની એન્ટ્રીઓ આ ડિવાઇસ પર રહે છે અને દેખાતી નથી."],
+   "older entry": ["पुरानी प्रविष्टि", "જૂની એન્ટ્રી"],
    "History holds the last {n} videos - older ones are dropped, except the {k} you kept.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं, सिवाय उन {k} के जिन्हें आपने रखा.", "ઇતિહાસમાં છેલ્લા {n} વીડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે, સિવાય કે તમે રાખેલા {k}."]
   });
   function histCapNote10059() {
     if (!histList) return;
     var old10059 = histList.querySelector(".hist-cap-note"); if (old10059) old10059.remove();
     var cap10059 = typeof histCapMax395 === "function" ? histCapMax395() : HIST_MAX;
-    if (!(lib.hist.length >= cap10059)) return;
+    var heldN10059 = histHeldNow395().length;
+    /* Round 15124 (w31): with a word in the box the list is a set of matches and the older rows it reached are drawn
+       and marked, so this line would be claiming rows are not shown while they are. The summary line speaks for a
+       search; this line is about the list. */
+    if (typeof libSearchOn5638 === "function" && libSearchOn5638()) return;
+    if (!(lib.hist.length >= cap10059 || heldN10059 > 0)) return;
     // Round 13743 (w17): kept rows survive the cap (Round 320), so a list over the cap is a list nothing is going to be
     // dropped from - and the note went on saying "older ones are dropped" over it. Measured with 22 rows all marked Keep and
     // the cap at 20: 22 rows painted, the heading's count said "(22)", and the sentence promised a drop that cannot happen.
@@ -5315,12 +5341,59 @@ function paintQueue12471() {
     var p10059 = document.createElement("p"); p10059.className = "hint";
     // The ordinary sentence stays exactly as it was for a list the cap is holding at its number; the over-cap state names
     // the rows it is keeping instead of promising to drop them.
-    p10059.textContent = lib.hist.length > cap10059
-      ? T("History holds the last {n} videos - older ones are dropped, except the {k} you kept.").replace("{n}", cap10059).replace("{k}", kept10059)
-      : T("History holds the last {n} videos - older ones are dropped.").replace("{n}", cap10059);
+    p10059.textContent = heldN10059 > 0
+      ? T("History holds the last {n} videos - {m} older entries stay on this device and are not shown.").replace("{n}", cap10059).replace("{m}", heldN10059)
+      : lib.hist.length > cap10059
+        ? T("History holds the last {n} videos - older ones are dropped, except the {k} you kept.").replace("{n}", cap10059).replace("{k}", kept10059)
+        : T("History holds the last {n} videos - older ones are dropped.").replace("{n}", cap10059);
     li10059.appendChild(p10059); histList.appendChild(li10059);
   }
   window.__vpHistCapNote10059 = histCapNote10059;
+  /* Round 15124 (w31): a row that is on screen only because the word reached past the cap says so on itself, in the
+     list, where the row is. Nothing is marked when the cap is drawing its own rows. */
+  function histOlderMark395() {
+    if (!histList) return;
+    Array.prototype.forEach.call(histList.querySelectorAll(".hist-older-395"), function (m) { if (m.parentNode) m.parentNode.removeChild(m); });
+    if (typeof libSearchOn5638 !== "function" || !libSearchOn5638()) return;
+    var heldM395 = histHeldIds395();
+    Array.prototype.forEach.call(histList.querySelectorAll("li[data-vid]"), function (li) {
+      var idM395 = li.getAttribute("data-vid");
+      if (!idM395 || !heldM395[idM395]) return;
+      var m = document.createElement("span"); m.className = "hist-older-395";
+      m.style.cssText = "margin-left:6px;font-size:11px;opacity:.75";
+      m.textContent = T("older entry"); li.appendChild(m);
+    });
+  }
+  window.__vpHeldMark395 = histOlderMark395;
+  /* Round 15124 (w31): the crossing above, in one place - paint the library again only when the box crosses between
+     empty and a word, and only when there is something set aside to draw. The paint is deferred so it cannot re-enter
+     the pass that asked for it, and a box that had focus keeps it. */
+  var histHeldPainted395 = "plain";
+  function histHeldPaint395(hasWord) {
+    var stH395 = hasWord ? "word" : "plain";
+    if (stH395 === histHeldPainted395) return;
+    histHeldPainted395 = stH395;
+    if (!histHeld395.length) return;
+    var hadFocus395 = document.activeElement === libSearch;
+    setTimeout(function () {
+      try { renderLib(); } catch (eH395) {}
+      if (hadFocus395) { try { libSearch.focus(); } catch (eF395) {} }
+    }, 0);
+  }
+  window.__vpHeldPaint395 = histHeldPaint395;
+  /* Round 15124 (w31): a row only counts as set aside while the store still holds it. The size chip writes the list
+     back after it trims, so the rows it deleted are gone from the store - and the line must stop counting them
+     (measured: after the chip took the store from 400 to 100 the line still said 300 older entries stay on this
+     device). This reads the store once per save and keeps only the rows that are still in it. */
+  function histHeldPrune395() {
+    if (!histHeld395.length) return;
+    var stH395 = null;
+    try { stH395 = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); } catch (eP395) { stH395 = null; }
+    if (!stH395 || !Array.isArray(stH395.hist)) return;
+    var liveH395 = {}; stH395.hist.forEach(function (x) { if (x && x.id) liveH395[x.id] = 1; });
+    histHeld395 = histHeld395.filter(function (x) { return x && x.id && liveH395[x.id]; });
+  }
+  window.__vpHeldPrune395 = histHeldPrune395;
   (window.__relang = window.__relang || []).push(histCapNote10059);
   // Round 209 fix: the main Add to queue path took duplicates - the same link twice in
   // one paste, or a video already sitting in the queue - while every other add path
@@ -9180,7 +9253,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (prefs.laterRated333 === true && lib.later.length) return T("Nothing saved here has a star rating yet. Turn the filter off to see the full list.");
     return T("Nothing saved for later yet. Load a video and tap Watch later.");
   }
-  function histView() { var v = typeof histSort !== "undefined" && histSort ? histSort.view(lib.hist) : lib.hist; if (prefs.histUnwatched === true) v = v.filter(function (x) { return !(x && x.done === true); });
+  function histView() {
+    /* Round 15124 (w31): a word in the library search box is looked for in the rows the cap sets aside too - the cap is
+       about what the list draws, not about what the device holds (measured: "number 100" matched nothing while the
+       row sat in the store). No word means the list is the list, exactly as before. */
+    var poolH395 = (typeof libSearchOn5638 === "function" && libSearchOn5638()) ? lib.hist.concat(histHeldNow395()) : lib.hist;
+    var v = typeof histSort !== "undefined" && histSort ? histSort.view(poolH395) : poolH395; if (prefs.histUnwatched === true) v = v.filter(function (x) { return !(x && x.done === true); });
     // Round 5601: history may omit a duration that the library already knows.
     if (prefs.histHideShorts === true) v = v.filter(function (x) { var d = x ? queueRowDur(x.id) : 0; return !(d > 0 && d <= 60); });
     if (typeof window.__histLenOk304 === "function") v = v.filter(window.__histLenOk304); return v; }
@@ -19501,6 +19579,11 @@ function decorateQueue() {
   function applyLibSearch() {
     if (!libSearch) return;
     var qNow = libSearch.value.trim();
+    /* Round 15124 (w31): the history list draws the rows the cap holds, and with a word in the box it also draws the
+       rows the cap set aside, so the word can reach them. That drawn set only changes when the box goes from empty
+       to a word or back, and typing alone repaints nothing (measured: the row was in the store and the list never
+       drew it), so the crossing is where the history list is painted again. */
+    if (typeof histHeldPaint395 === "function") histHeldPaint395(!!qNow);
     /* Round 10063 (w15): the boot pass walks every row in every list to hide nothing. With an empty box and the scope
        on "all" it changes nothing a person can see - the lists are drawn visible, each header carries its own count and
        the summary line is empty - and at 10,000 favourites it was 658 ms of the boot profile (round 10062), run again

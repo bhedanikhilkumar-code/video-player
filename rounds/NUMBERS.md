@@ -3128,3 +3128,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15166 | w25 | 2026-12-28 | Round 15166: the away card hands focus back |
 | 15149 | w9-notes | 2026-12-28 | Round 15149: the mixed-paste toast says a line could not be timed, whatever the reason |
 | 15066 | w11 | 2026-12-28 | Round 15066: the history day chips follow the search |
+| 15167 | w3/round-15167 | 2026-12-28 | Round 15167: the lane note for a full device |
+| 15124 | w26 | 2026-12-28 | Round 15124 (w31): the history cap line says where the older rows are, and the history search reaches them |
