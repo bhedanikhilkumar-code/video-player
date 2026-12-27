@@ -2195,3 +2195,14 @@ watched row that had not been rendered yet and read `null` for its picture; the 
 in the same run because a sweep over nothing returns no failures. `waitForSelector` on the row itself, then a short
 settle, and an assertion that the row count is what the round expects.
 
+
+## 90. A seed with a short id is a fixture that lies
+
+Every list in this app keys a row by the 11-character YouTube id, and a row whose id is shorter is dropped when the store
+is read - silently, with no line anywhere. Measured on 27 December: a playlist seeded with three items, one of them carrying
+a 10-character id, painted "Mix 2 videos" and "Videos (2)" over a stored list of three. That looks exactly like the count
+family's defect - a card counting something other than the list - and it cost two probes before the seed was suspected.
+
+Seed 11 characters, in every store: history rows, favourites, Watch later, the queue and playlist items. The same rule keeps
+`localStorage` seeds for `vp-library.v1`, `vp-playlists.v1` and `vp-bin.v1` honest. A guard that plants a short id proves
+nothing about the app; it proves the fixture was wrong.
