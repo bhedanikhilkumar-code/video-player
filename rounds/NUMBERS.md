@@ -3085,3 +3085,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15076 | w6 | 2026-12-27 | Round 15076 (w6): a file note and a file lyric come home in a backup |
 | 15082 | w5 | 2026-12-27 | Round 15082 (w5): a search that hides every playlist says so |
 | 15083 | w17 | 2026-12-27 | Round 15083 (lane w17): the review desk names the scope of its count |
+| 15069 | w4 | 2026-12-28 | Round 15069 (w4): every source reader goes through the helper, and the page-source rule is green again |

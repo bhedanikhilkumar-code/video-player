@@ -31,7 +31,7 @@ const drive = (runner_body) => {
       // Round 10809 (w29): the match reads the source with its comments removed (round w13's rule), so a mention that lives
       // only in a comment is not a match key and this fixture was never a candidate - the guard measured an empty sample
       // and called it a selection failure. The mention is real code now, which is what a guard that reads a file looks like.
-      'const page = require("node:path").join(__dirname, "..", "index.html");\n' +
+      'const page = require("node:path").join(__dirname, "..", "page.html");\n' +
       'module.exports = page;\n');
   }
   const program = [

@@ -9,6 +9,12 @@ const path = require('node:path');
 const defaultRoot = path.join(__dirname, '..');
 // Round 13001 (w2): an optional root, so the two gate-shaped scripts that run against another tree can read that tree's
 // assembled page instead of hand-rolling their own copy. The default is the app this file lives in, exactly as before.
+// Round 15069 (w4) (w4): a test that needs the page exactly as it sits on disk - to number its blocks, to read its markup - reads it
+// through this helper too, so the rule holds in one place: every source reader goes through page-source.cjs.
+function pageSourceRaw(root) {
+  root = root || defaultRoot;
+  return fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+}
 module.exports = function pageSource(root) {
   root = root || defaultRoot;
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -57,3 +63,5 @@ module.exports.storeNames = function storeNames(root) {
     : (map.has(k) ? map.get(k) : '');
   return { source: src, map, nameFor };
 };
+// Round 15069 (w4): the raw view, for a test that needs the page as it sits on disk
+module.exports.raw = pageSourceRaw;

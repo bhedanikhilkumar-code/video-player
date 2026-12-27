@@ -14,7 +14,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const dir = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+// Round 15069 (w4): the page is read through the helper, as the rule round 9351 holds asks - the raw view, because this test reads markup
+const html = require('./page-source.cjs').raw(dir);
 const bundle = fs.readdirSync(dir).filter((f) => /^app-2\.[0-9a-f]{10}\.js$/.test(f))[0];
 assert.ok(bundle, 'the card bundle is where this test expects it');
 const card = fs.readFileSync(path.join(dir, bundle), 'utf8');
@@ -23,7 +24,9 @@ assert.match(html, /<div class="hint" id="dlNoPicHint151"><\/div>/, 'the card ow
 const paint = card.match(/function actionsPaint686\(\) \{[\s\S]*?\n  \}/);
 assert.ok(paint, 'the paint that disables the buttons is still one function');
 assert.match(paint[0], /dlNoPicHint151/, 'and it is the paint that writes the reason into that line');
-assert.match(paint[0], /hint151\.textContent = a686\.video \? "" : why/, 'the line is the sentence when there is no picture, and empty when there is');
+// Round 15069 (w4) (w4): the paint learned a third case - a sound-only link now names its own reason - so the promise the guard holds is
+// that the line is empty only when there is a picture AND sound, and names the reason otherwise.
+assert.match(paint[0], /hint151\.textContent = a686\.known \? \(a686\.video \? \(a686\.sound \? "" : whyNoSound/, 'the line is empty only when the video has a picture and sound, and names the reason otherwise');
 assert.match(card, /TR_MSG\["This link carries sound only - there is no picture to save\."\]|"This link carries sound only - there is no picture to save\./,
   'the sentence is the one the buttons already carry');
 
