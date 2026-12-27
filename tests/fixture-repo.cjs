@@ -49,6 +49,26 @@ if (!process.__vpFixtureCleanup) {
   for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(sig, () => { _cleanFixtures(); process.exit(1); });
 }
 
+// Round 14982 (w12): a repository someone else is using is not a guard's finding.
+//
+// Measured on 2026-12-27: four guards that build this fixture went red with `Error: Command failed: git reset -q --hard
+// main` while a landing ran in the same tree, and passed at the same sha minutes later when nothing else had it. Git packs a
+// repository in the background after a fetch or a commit, and the pack holds the tree for a moment. The reset below is the
+// step that trips on it, so it is retried for as long as the refusal says the tree is busy - and a refusal that says anything
+// else is raised on the first attempt, because that one is a real finding.
+const BUSY = /index\.lock|another git process|unable to create|Unable to create|pack|lock file/i;
+function retryBusy(fn, attempts = 8, wait = 200) {
+  let last;
+  for (let i = 0; i < attempts; i++) {
+    try { return fn(i); } catch (e) {
+      last = e;
+      if (!BUSY.test(String((e && e.message) || e))) throw e;
+      if (i + 1 < attempts) execFileSync('sleep', [String(wait / 1000)]);
+    }
+  }
+  throw last;
+}
+
 function fixtureRepo(options = {}) {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), FIXTURE_PREFIX));
   _FIXTURE_DIRS.push(work);
@@ -73,7 +93,7 @@ function fixtureRepo(options = {}) {
   git('config', 'user.email', ownerEmail);
   git('update-ref', 'refs/heads/main', head);
   git('symbolic-ref', 'HEAD', 'refs/heads/main');
-  git('reset', '-q', '--hard', 'main');
+  retryBusy(() => git('reset', '-q', '--hard', 'main'));
   git('update-ref', 'refs/remotes/origin/main', head);
 
   const callsPath = path.join(work, 'calls.json');
@@ -114,4 +134,4 @@ function fixtureRepo(options = {}) {
   return fx;
 }
 
-module.exports = { fixtureRepo, FIXTURE_PREFIX, ROOT, LAND, STUB };
+module.exports = { fixtureRepo, retryBusy, FIXTURE_PREFIX, ROOT, LAND, STUB };
