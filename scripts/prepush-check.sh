@@ -378,6 +378,25 @@ fi
 # change this patch did not make. The question is the changed set, so it is asked of every changed tracked file, whether
 # its lines went in or came out. A file the patch names, or declares a hash pair for, is authored; nothing else is. An
 # untracked file is left out: a commit is built from the files a round declares, so a stray one cannot reach main.
+# Round 14901 (queue), to w13's lander: the lander writes package.json itself when it allocates a version, and rule 3 then
+# refuses that file as a change the patch did not make - so a round could not land its own version bump. PREPUSH_LANDER_WRITES
+# names the files the lander wrote. One of them counts as authored only when its whole diff against the base is the version
+# line and nothing else: a lander-write that carried another line would be a hole big enough to hide any change, so it is
+# refused by name, with the lines printed.
+lander_wrote() {
+  [ -n "${PREPUSH_LANDER_WRITES:-}" ] || return 1
+  case ",${PREPUSH_LANDER_WRITES}," in
+    *",$1,"*) return 0 ;;
+    *",${1#./},"*) return 0 ;;
+  esac
+  return 1
+}
+lander_only_version() {
+  lines=$(git diff --unified=0 "$REFSHA" -- "$1" 2>/dev/null | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)')
+  [ -n "$lines" ] || return 1
+  if printf '%s\n' "$lines" | grep -qvE '^[+-][[:space:]]*"version":[[:space:]]*"[^"]*",?[[:space:]]*$'; then return 1; fi
+  return 0
+}
 names_file() {
   grep -qF -- "$1" "$TMPD/authored.txt" && return 0
   case "$1" in
@@ -391,6 +410,17 @@ checked=0
 fileswith=0
 while IFS= read -r f; do
   if ! git cat-file -e "$REFSHA:$f" 2>/dev/null; then
+    continue
+  fi
+  if lander_wrote "$f"; then
+    if lander_only_version "$f"; then
+      say "OK - $f is the lander's own write: its diff against $REFLABEL is the version line and nothing else"
+      checked=$((checked+1))
+      continue
+    fi
+    echo "  $f is declared a lander write, but its diff is more than the version line:" >&2
+    git diff --unified=0 "$REFSHA" -- "$f" 2>/dev/null | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)' | sed 's/^/    /' >&2
+    bad=1
     continue
   fi
   # a file the patch declared a hash pair for: both hashes have to hold, or it is checked line by line as before
