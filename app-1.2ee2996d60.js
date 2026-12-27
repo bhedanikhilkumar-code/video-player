@@ -23377,6 +23377,17 @@ var repl124149 = vpAddedSincePEND(snap415);
     if (nMom3318) libBackupMsg.textContent += " " + T("Moments included: ") + nMom3318 + ".";
     var nNotes = Object.keys(data.notes).length;
     if (nNotes) libBackupMsg.textContent += " " + T("Notes included: ") + nNotes + ".";
+    /* Round 15071 (lane queue): timestamped notes ride the file and the card never said so - a backup carrying three of them
+       read "Notes included: 1" and nothing else, the export half of what 15012 fixed on the import side. Counted from the
+       file this export is about to write, so the number is what goes in. */
+    var nTNotes7649 = 0;
+    try {
+      var tnExp7649 = data.settings && data.settings["vp-tnotes306.v1"];
+      if (tnExp7649 && typeof tnExp7649 === "object" && !Array.isArray(tnExp7649)) {
+        Object.keys(tnExp7649).forEach(function (k) { var a = tnExp7649[k]; if (Array.isArray(a)) nTNotes7649 += a.length; });
+      }
+    } catch (eTnExp7649) {}
+    if (nTNotes7649) libBackupMsg.textContent += " " + T("Timestamped notes") + " " + T("included: ") + nTNotes7649 + ".";
     var nLyrics = Object.keys(data.lyrics || {}).length;
     if (nLyrics) libBackupMsg.textContent += " " + T("Lyrics included: ") + nLyrics + ".";
     var nLyrSyn = Object.keys(data.lyricSync || {}).length;

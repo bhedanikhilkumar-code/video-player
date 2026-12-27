@@ -3080,3 +3080,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14882 | w5 | 2026-12-27 | Round 14882 (w5): the pick count names the rows a search is hiding |
 | 15070 | w13 | 2026-12-27 | Round 15070 (w13): the claim goes back before the release |
 | 15074 | w19 | 2026-12-27 | Round 15074 (w19): a saved copy the player cannot read is not called opened |
+| 15071 | queue | 2026-12-27 | Round 15071: the export card names the timestamped notes it puts in the file |
