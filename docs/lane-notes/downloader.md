@@ -1506,3 +1506,33 @@ server, which does not check that the file it produced holds anything.
 
 Guard: `tests/round15053-a-file-that-is-not-there-is-not-a-download.browser.cjs` - two finished answers against a stubbed server, the file
 there and the file not there, plus the pin that the sentence has its Hindi and Gujarati rows.
+
+## Round 15065 (downloader lane): the queue's live region says what is happening now
+
+Pressing Save on a finished queue row announces "Checking Save link…" to a screen reader, and that was the last thing the region
+ever said: the check came back, the save started, the file arrived - and the line went on claiming a check was running. Measured
+on this card (browser, stubbed API, 2026-12-27): after the save #dlQSr still read "Checking Save link…". It is the one place a
+screen-reader user is told anything about Save, so a stale sentence there is the whole message.
+
+A save that starts says "Saving the file to your device." now. The two states that tell someone what to do next - the file is
+gone, and this app cannot look at the server's files - are unchanged, and the guard pins the gone one beside it.
+
+Guard: `tests/round15065-the-live-region-says-what-is-happening-now.browser.cjs` - a queued download saved, and a queued download
+whose file the server refuses, plus the pin that the new sentence has its Hindi and Gujarati rows.
+
+### Measured, and the server's to fix: a finished file of 0 bytes
+
+Main asked whether the card has any way to know that the file it was handed is empty, and there is none:
+
+1. **After the download**: the app never sees the bytes. The save is the browser's own downloader taking a cross-origin address
+   (an anchor, or the hidden frame the queue row uses); nothing streams through the page.
+2. **From the server's answer**: the finished task's answer carries `id, type, status, progress, phase, result, error, name, used,
+   captions, container, vformat, height` and `file` - no size. A HEAD of the file gives a status only, because `Content-Length` is
+   not in `Access-Control-Expose-Headers` and the server sends no such header, so `response.headers.get` is null cross-origin. A
+   `Range` GET would need a preflight, and the server's `Access-Control-Allow-Headers` is `Content-Type` only.
+3. **A warning of its own**: the card cannot say "0 bytes came" without one of the two above, and guessing would be the same lie
+   in the other direction.
+
+So the shape belongs to `server/app.py`: it names the file a task produced and never checks that the file holds anything. A
+0-byte output from a site that answers with an empty body would be answered `done` with a file, and the card would say "Done!
+Your download will start" over an empty download. The fix is there, not here.

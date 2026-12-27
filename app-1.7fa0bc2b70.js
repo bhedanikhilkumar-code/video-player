@@ -1234,6 +1234,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "A trimmed MP3 is made at 128k, whatever is picked here.": ["काटा गया MP3 यहाँ कुछ भी चुनने पर 128k पर बनता है.", "કાપેલું MP3 અહીં ગમે તે પસંદ કરો તો પણ 128k પર બને છે."],
    "The free server restarted and no longer has this task. Start the download again.": ["फ्री सर्वर फिर शुरू हुआ और अब यह काम उसके पास नहीं है. डाउनलोड फिर से शुरू करें.", "ફ્રી સર્વર ફરી શરૂ થયો અને હવે આ કામ તેની પાસે નથી. ડાઉનલોડ ફરીથી શરૂ કરો."],
    "The file is no longer on the server. Start the download again.": ["फ़ाइल अब सर्वर पर नहीं है. डाउनलोड फिर से शुरू करें.", "ફાઇલ હવે સર્વર પર નથી. ડાઉનલોડ ફરીથી શરૂ કરો."],
+   "Saving the file to your device.": ["फ़ाइल आपके डिवाइस पर सहेजी जा रही है.", "ફાઇલ તમારા ડિવાઇસ પર સાચવવામાં આવી રહી છે."],
    "The free server answered with something that was not a task. Try again in a minute.": ["फ्री सर्वर ने कुछ ऐसा जवाब दिया जो काम नहीं था. एक मिनट में फिर कोशिश करें.", "ફ્રી સર્વરે એવો જવાબ આપ્યો જે કામ ન હતું. એક મિનિટમાં ફરી પ્રયાસ કરો."],
    "Still waking the free server - trying again automatically...": ["फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
    "Still waking the free server for {host} - trying again automatically...": ["{host} के लिए फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "{host} માટે ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
