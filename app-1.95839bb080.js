@@ -7605,7 +7605,12 @@ var repl124143 = vpAddedSincePEND(snapSh412);
       nVids += pl.items.length;
       pl.items.forEach(function (x) { var d = plItemDuration(x); if (d > 0) { secs += d; nKnown++; } });
     });
-    var show = playlists.length > 0 && nVids > 0;
+    /* Round 14997 (w2): the line went quiet whenever no playlist held a single video, so a card sitting there saying
+       "Empty one 0 videos" had no line above it at all - the collection's own count disappeared with the videos. It
+       counts playlists, not videos, so it shows whenever there is a playlist; "1 playlist \u00b7 0 videos" is the truth
+       the empty card was already telling one row down. Nothing is shown with no playlists at all, and the run time and
+       the done-by clock stay off when there are no lengths to add. */
+    var show = playlists.length > 0;
     plTotalLine.hidden = !show;
     // Round 7374 fix: the total summed only the lengths it had learned and printed them as the whole collection's run
     // time, so a list of mostly unknown lengths read as its full length. It names the known count now, like the queue.
