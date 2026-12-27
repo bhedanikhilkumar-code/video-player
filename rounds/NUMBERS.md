@@ -3195,3 +3195,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15318 | w12 | 2026-12-28 | Round 15318 (w12): the record said ten guards and the round fixed sixteen |
 | 15212 | w16 | 2026-12-28 | Round 15212 (w16): the note that answers a press takes the line |
 | 15320 | w13 | 2026-12-28 | Round 15320 (w13): a guard that needs a free lock is left to the sweep |
+| 15313 | downloader | 2026-12-28 | Round 15313 (downloader): an unreadable answer is an answer, not a sleeping server |
+| 15304 | w15 | 2026-12-28 | Round 15304: the Ends at clock names a device file finish |
