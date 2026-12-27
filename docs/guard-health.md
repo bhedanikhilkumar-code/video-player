@@ -276,6 +276,23 @@ start, and a sound reset unmutes and returns the volume to full - each with the 
 The rule this adds to the others: a fixed sleep before reading a sentence assumes nothing else is speaking. When the app
 queues its own messages, the guard waits for the sentence it wants, not for a number of milliseconds.
 
+## Every undo note names the key, favourites included - and a code read is not a measurement
+
+The w30 kit that made the undo note name its key recorded the favourites removal as "unmeasured rather than assumed". This is
+that measurement, and it also caught me reading code as if it were behaviour.
+
+Reading the live bundle at ac57d719c by hand, the favourites removal looked unfixed: three call sites read
+`toastUndo(T("Removed from favourites"), ...)` while the queue and history sentences name the key. I built the repair for those
+three sites and, before landing it, ran a guard for the favourites path on the base - and it PASSED, with the note reading
+"Removed from favourites - press Alt+Z to undo.Undo (Alt+Z)". The call sites were never the place the sentence is finished:
+`vpUndoKeySaid(msg)` appends the key sentence to any undo note that does not already name it, so every path through
+`toastUndo` carries it, favourites included.
+
+Two things follow. The w30 gap is closed everywhere, not only on the two paths that were measured - the favourites row, the
+bulk remove and the pin path all name the key. And the repair I had written would have doubled the sentence on all three
+sites; it is not landed, and the guard I wrote for the favourites path is the thing that stopped it. A guard written to
+disprove a claim is worth as much as one written to prove a fix.
+
 ## Fifth pass at cf6c5baf0: fifteen green, and the four partial-clone guards pass now
 
 All 53 re-run alone at 01:33 on 2026-12-28 on `origin/main` cf6c5baf0, on a quiet tree: **15 pass, 37 fail**. Two things moved
