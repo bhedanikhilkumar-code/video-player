@@ -55,6 +55,9 @@
     // wrong. Please try again." and named neither the cause nor the wait.
     rate_limited: "The free server is asking for a pause. Wait a minute, then try again.",
     no_task: "The free server restarted and no longer has this task. Start the download again.",
+    /* Round 15053 (downloader): the finished file is asked for before it is handed to the browser, and this is
+       what a file the server will not serve says. It names no cause, because the card cannot know one. */
+    file_gone: "The file is no longer on the server. Start the download again.",
     bad_answer: "The free server answered with something that was not a task. Try again in a minute.",
     // Round 14163 (downloader): the two answers a link that cannot give the shape a person asked for now gets, so
     // the refusal says which shape is missing and what to ask for instead of handing back the other file.
@@ -930,6 +933,10 @@ function render() {
       rec.id = id; dlTaskSave13970(rec);
     })
       .then(function (s) { clearWake();
+        var fileOne8878 = dlFile8878(s.file);
+        if (!fileOne8878) throw { code: "extract_failed" };
+        return oneThere14700(fileOne8878).then(function (there) {
+        if (!there) throw { code: "file_gone" };
         fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
         /* Round 14621 (downloader): the format list is the info answer, so a fallback to a smaller file kept a 720p label on a
            480p file and nothing on the card said so. The server reports the height it produced; when it is not the one picked, the
@@ -979,10 +986,9 @@ function render() {
         } catch (e920) {}
         /* Round 13837 (lane 13): the single download had the same hole - a done answer with no file handed the browser the
            server root and called it a download. */
-        var fileOne8878 = dlFile8878(s.file);
-        if (!fileOne8878) throw { code: "extract_failed" };
         lastFile = fileOne8878; $("dlPlayBtn").hidden = false; nameKept13204(s.name); var a = document.createElement("a"); a.href = fileOne8878; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
         dlTaskClear13970();
+        });
       }).catch(function (e) {
       clearWake(); dlTaskClear13970();
       /* Round 14391 (downloader): the Retry chip asks the right question. A download that failed because the link would not resolve -
@@ -1604,6 +1610,19 @@ var DL_DONE_KEY8878 = "vp-dl-done.v1", DL_DONE_MAX8878 = 20;
 /* Round 13837 (lane 13): the one place that says what a task's file field may be. The app prefixes API to it everywhere, so a
    path is the shape it expects; an absolute http(s) address is accepted as it comes, because the app can carry one, and
    anything else - empty, "/", a bare word, a space - is no file at all. Returns the address to use, or "" for none. */
+/* Round 15053 (downloader): the card handed the finished file to the browser without asking for it first, so an address
+   the server will not serve took the whole app away - measured on this card with a done answer whose file answered 404:
+   no download arrived, and the browser put its own error page where the card had been, with nothing said anywhere. The
+   queue row's Save chip was fixed for this in 12984 and the card's Download button was left with the hole. The file is
+   asked for first, and only an answer of "it is there" hands it to the browser. A check that cannot run at all is not a
+   file that is gone - 11810 measured that this app cannot always look at the server's files - so that answer saves. */
+function oneThere14700(url) {
+  var ctl = (typeof AbortController === "function" ? new AbortController() : null);
+  var timer = setTimeout(function () { if (ctl) { try { ctl.abort(); } catch (e) {} } }, 12000);
+  return fetch(url, { method: "HEAD", cache: "no-store", redirect: "error", signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { clearTimeout(timer); return !(r.status === 404 || r.status === 410); },
+          function () { clearTimeout(timer); return true; });
+}
 function dlFile8878(f) {
   if (typeof f !== "string" || !f.trim() || /\s/.test(f)) return "";
   if (f.charAt(0) === "/" && f.length > 1) return API + f;
