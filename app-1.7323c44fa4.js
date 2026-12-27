@@ -58144,6 +58144,15 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       + "#vpLockGo288{min-height:46px;font-weight:700}.vp-lock-no .vp-lock-card{animation:vpLockShake .35s ease}"
       + "@keyframes vpLockShake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}"
       + "html.calm-motion .vp-lock-no .vp-lock-card,html.low-fx .vp-lock-no .vp-lock-card{animation:none}");
+    /* Round w30 (placeholder room, rest): the tag box, the where box, the direct-link box and the circuits search carry
+       their rule or example in the placeholder and were narrower than it - measured 360/390 wide, English/Hindi/Gujarati.
+       The padding alone was not enough for three of them, so the where box and the link box take a line of their own in a
+       wrapping row (44 -> 92px and 48 -> 104px), and the rest get a 10px horizontal padding. */
+    __vpAddStyle("#tagsCard .tg-row input{padding-left:10px;padding-right:10px}"
+      + "#whereCard input{flex:1 1 100% !important;min-width:0;padding-left:10px;padding-right:10px}"
+      + "#lpLinkRow303{display:flex !important;flex-wrap:wrap !important;gap:8px}"
+      + "#lpLinkIn303{flex:1 1 100% !important;width:100% !important;min-width:0;padding-left:10px;padding-right:10px}"
+      + "#clSearch422{padding-left:10px;padding-right:10px}");
     /* Round w30 (placeholder room): the two PIN boxes state the rule in their placeholder and were narrower than it -
        130px with ~33px of padding each side, so the text area was 64px and "New PIN (4-6 digits)" showed as
        "New PIN (4-6" while the 4-6 digit rule the app enforces was never on screen. They take the panel width now. */
@@ -71859,6 +71868,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "Circuit library": ["सर्किट लाइब्रेरी", "સર્કિટ લાઇબ્રેરી"],
       "Find routines across every video without loading each video first. Opening loads its video paused and prepares the draft; press Start circuit yourself.": ["हर वीडियो खोले बिना सभी वीडियो के रूटीन खोजें. खोलने पर वीडियो रुका हुआ लोड होता है और ड्राफ्ट तैयार होता है; सर्किट शुरू करें खुद दबाएं.", "દરેક વીડિયો ખોલ્યા વગર બધા વીડિયોના રૂટિન શોધો. ખોલતાં વીડિયો અટકેલો લોડ થાય છે અને ડ્રાફ્ટ તૈયાર થાય છે; સર્કિટ શરૂ કરો જાતે દબાવો."],
       "Search circuits, videos and loop names": ["सर्किट, वीडियो और लूप नाम खोजें", "સર્કિટ, વીડિયો અને લૂપનાં નામ શોધો"],
+      // Round w30: the placeholder is shorter so it fits its box; the Hindi and Gujarati lines already fit and are kept.
+      "Search circuits, videos, loops": ["सर्किट, वीडियो और लूप नाम खोजें", "સર્કિટ, વીડિયો અને લૂપનાં નામ શોધો"],
       "Open circuit paused": ["सर्किट रुका हुआ खोलें", "સર્કિટ અટકેલું ખોલો"],
       "Opening this routine replaces the draft and stops the current practice session. Its video will load paused. Continue?": ["यह रूटीन खोलने से ड्राफ्ट बदलेगा और मौजूदा प्रैक्टिस सेशन रुकेगा. इसका वीडियो रुका हुआ लोड होगा. जारी रखें?", "આ રૂટિન ખોલતાં ડ્રાફ્ટ બદલાશે અને હાલનું પ્રેક્ટિસ સેશન અટકશે. તેનો વીડિયો અટકેલો લોડ થશે. ચાલુ રાખવું?"],
       "No saved circuits yet. Save a named preset in Practice circuit, or import a circuit file there.": ["अभी कोई सर्किट सेव नहीं है. प्रैक्टिस सर्किट में नाम वाला प्रीसेट सेव करें या वहां सर्किट फ़ाइल लाएं.", "હજુ કોઈ સર્કિટ સાચવ્યું નથી. પ્રેક્ટિસ સર્કિટમાં નામવાળું પ્રીસેટ સાચવો અથવા ત્યાં સર્કિટ ફાઇલ લાવો."],
@@ -71897,7 +71908,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       });
       circuitLibrary422.querySelector("summary").textContent = T("Circuit library") + " (" + all.length + ")";
       $("clHint422").textContent = T("Find routines across every video without loading each video first. Opening loads its video paused and prepares the draft; press Start circuit yourself.");
-      $("clSearch422").placeholder = T("Search circuits, videos and loop names"); $("clSearch422").setAttribute("aria-label", T("Search circuits, videos and loop names"));
+      $("clSearch422").placeholder = T("Search circuits, videos, loops"); $("clSearch422").setAttribute("aria-label", T("Search circuits, videos and loop names"));
       $("clCount422").textContent = all.length ? window.__vpCountLine("One of {total} circuits found","Circuits found: {n} of {total}",results.length,{n:results.length,total:all.length}) : ""; $("clStatus422").textContent = libraryMessage422 ? T(libraryMessage422) : "";
       var box = $("clResults422");
       box.querySelectorAll("details[data-circuit-preview5593]").forEach(function (el) {
