@@ -226,6 +226,26 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## Second pass at cb63e6db2: fifteen green, thirty-eight red, and none broke
+
+All 53 were re-run alone at 06:27 on 2026-12-27 on `origin/main` cb63e6db2, the sha this pass ran at: **15 pass, 38 fail**.
+Thirty-seven of the failures are the guards' own; round13733 printed PASS and then had not exited at 50 s, the harness exit
+hole again. Nothing that passed at d62c68780 failed here.
+
+Six that were red in the 05:28 pass are green now:
+
+| guard | why it went green | sha it was last run at |
+| --- | --- | --- |
+| round13940 (captions travel with the file) | w29's round 14902 gives the fake site real bytes | cb63e6db2 |
+| round13951 (a trim is measured after the cut) | w29's round 14909 gives the fake ffmpeg what the app asks for | cb63e6db2 |
+| round13953, round13964, round13990, round14017 | flask, installed at 05:30 | cb63e6db2 |
+
+Both fixture fixes were made where the defect was - in the fake, not in the guard - which is what the stderr section above
+asked for. The 37 that remain are the lander's own family and their failure lines have not moved since 05:28: the lock and
+wait guards ("the landing did not take the lock", "the wait is not wired between the push and the merge"), the sample guards
+("the sample still runs its guards on a tree that names one file"), the version guards ("the landing overwrote a version the
+round wrote itself") and the whole-file gate ("the gate did not name the unauthored removal").
+
 ## Flask on the box: four of the six go green, and two are a fixture that never learned about stderr
 
 The six download guards above were called the box, and that was right for four of them. Flask 3.1.3 was installed on this box
