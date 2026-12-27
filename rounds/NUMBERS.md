@@ -3219,3 +3219,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15336 | downloader | 2026-12-28 | Round 15336 (downloader): round9796 clears the line without hiding it |
 | 15297 | w19 | 2026-12-28 | Round 15297 (w19): a long queue gets a QR code that says how many videos travel and how many are left out |
 | 15346 | w3-storage | 2026-12-28 | Round 15346: the lane note records what landing a round from this lane takes |
+| 15344 | w17 | 2026-12-28 | Round 15344 (lane w17): the saved row's star does what its label says |
