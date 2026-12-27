@@ -3089,3 +3089,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15009 | w11 | 2026-12-28 | Round 15009: the Continue-watching copy ignores the search |
 | 15085 | downloader | 2026-12-28 | Round 15085 (downloader): the finished line says how big the file is |
 | 15038 | w22 | 2026-12-28 | Round 15038 (w31): the favourites cap note names the step beside it, not only typing |
+| 15092 | w13 | 2026-12-28 | Round 15092 (w13): the module the gate reads declares package.json, it does not copy it |

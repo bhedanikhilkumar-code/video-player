@@ -10540,7 +10540,11 @@ def refresh_patch_module(root, base, files, delete, module):
     if not os.path.exists(mkpatch):
         return module
     named = [f for f in list(files) + list(delete or []) if f]
-    got = subprocess.run([sys.executable, mkpatch, module, base] + named, cwd=root,
+    # Round w13, from main and w24's 14996: package.json is declared here, never copied. mkpatch's copy of it drops the
+    # base's version line and carries a REMOVED block for it, and the landing wrote that line itself - so the gate read the
+    # module this landing had just rebuilt and refused it for a removal no patch script accounts for. Declarations only.
+    _decl = ['--declarations-only', 'package.json'] if 'package.json' in named else []
+    got = subprocess.run([sys.executable, mkpatch] + _decl + [module, base] + named, cwd=root,
                          capture_output=True, text=True, timeout=120)
     if got.returncode != 0:
         detail = ((got.stderr or got.stdout or '').strip().splitlines() or ['no output'])[-1][:120]
@@ -11016,6 +11020,61 @@ def local_tree_commit(root, delete=()):
             pass
 
 
+def package_json_declared_not_copied(module):
+    """Rewrite a patch module so package.json is declared by its base hash and not copied.
+
+    Round w13, from main and w24's 14996: mkpatch writes a copy of every file it is given, and a REMOVED block for the lines
+    that copy no longer carries. package.json's copy drops the base's version line, which the landing wrote itself, so
+    prepush-check refused the module for a removal no patch script accounts for. 14984 rewrote the WHOLEFILE line and left
+    the copy and the removal in place, which is why the abort came back unchanged. All three are fixed here.
+    """
+    try:
+        text = open(module, encoding='utf-8').read()
+    except OSError:
+        return module
+    new = re.sub(r'WHOLEFILE_(\d+) = "package\.json ([0-9a-f]{64}) [0-9a-f]{64}"',
+                 lambda m: 'BASEFILE_%s = "package.json %s"' % (m.group(1), m.group(2)), text)
+    drop = set()
+    kept = []
+    for line in new.splitlines(True):
+        write = re.match(r"\s*io\.open\('package\.json',\s*'w'[^\n]*?\.write\((\w+)\)", line)
+        if write:
+            drop.add(write.group(1))
+            continue
+        kept.append(line)
+    if drop:
+        kept = [l for l in kept if not any(re.match(r'\s*%s = ' % re.escape(v), l) for v in drop)]
+    new = ''.join(kept)
+    lines = new.split('\n')
+    out, i = [], 0
+    while i < len(lines):
+        line = lines[i]
+        if re.match(r'REMOVED(_\d+)? = r?"""', line):
+            body = [line]
+            i += 1
+            while i < len(lines) and '"""' not in lines[i]:
+                body.append(lines[i])
+                i += 1
+            if i < len(lines):
+                body.append(lines[i])
+                i += 1
+            if '"version"' not in '\n'.join(body):
+                out.extend(body)
+            continue
+        out.append(line)
+        i += 1
+    new = '\n'.join(out)
+    if new == text:
+        return module
+    try:
+        open(module, 'w', encoding='utf-8').write(new)
+    except OSError:
+        return module
+    print('land: package.json is declared in the module the gate reads and not copied - the copy drops the base\'s version '
+          'line, which this landing wrote itself', flush=True)
+    return module
+
+
 def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None, declare_version_fix=False,
               deletes=(), module_files=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
@@ -11140,6 +11199,11 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     gate_commit = local_tree_commit(root, list(deletes or []) + module_absent_paths(patches))
     if gate_commit:
         print('land: the gate is asked about the commit this landing will make (%s)' % gate_commit[:8], flush=True)
+    # Round w13, from main and w24's 14996: whatever route the module took to get here - a lane's prep, the rebuild, the
+    # in-lock re-apply - package.json is declared in it and never copied. The copy drops the base's version line, this
+    # landing wrote that line itself, and prepush-check refuses the removal: "the copy it carries drops a line no patch
+    # script accounts for". Normalised here, at the one place every route passes, rather than only in the rebuild.
+    patches = [package_json_declared_not_copied(p) for p in (patches or []) if p] or patches
     command = ((['sh', stub_gate] if stub_gate else ['sh', 'scripts/prepush-check.sh'])
                + ['--repo', root, '--base', base] + (['--ref', ref] if ref else [])
                + (['--commit', gate_commit] if gate_commit else []) + flags)
