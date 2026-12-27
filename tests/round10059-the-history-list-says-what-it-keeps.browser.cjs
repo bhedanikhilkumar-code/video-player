@@ -33,7 +33,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(1400);
   const big = await openHistory();
   assert.ok(big.rows > 0, 'the history list still draws rows when the store was cut at load: ' + JSON.stringify(big.text.slice(0, 120)));
-  assert.ok(big.text.indexOf('History holds the last 20 videos - older ones are dropped.') >= 0, 'a history cut at twenty says what it keeps: ' + JSON.stringify(big.text.slice(-220)));
+  // Round 15124 (w31): the forty rows the cap set aside are still in the store, and the note counts them now - the same
+  // promise this guard was written for, told with the number of rows it is about.
+  assert.ok(big.text.indexOf('History holds the last 20 videos - 40 older entries stay on this device and are not shown.') >= 0, 'a history cut at twenty says what it keeps and where the rest are: ' + JSON.stringify(big.text.slice(-260)));
 
   assert.deepEqual(errors, []);
   console.log('PASS the history list says what it keeps');

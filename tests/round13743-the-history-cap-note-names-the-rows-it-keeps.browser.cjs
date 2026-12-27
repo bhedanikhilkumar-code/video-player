@@ -55,7 +55,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   if (b.count !== '(20)') problems.push('the heading count over a trimmed history is ' + JSON.stringify(b.count) + ' for ' + b.rows + ' rows');
   if (!b.note) problems.push('no cap note is painted over a history at its cap');
   else {
-    if (!/older ones are dropped/.test(b.note)) problems.push('the ordinary cap sentence is gone: "' + b.note + '"');
+    /* Round 15124 (w31): the five rows the cap set aside at load are still in the store, so the note names them instead of
+       promising a drop that did not happen - the same fact this guard was written for, one state further on. */
+    if (!/5 older entries stay on this device and are not shown/.test(b.note)) problems.push('the note does not name the rows the cap set aside: "' + b.note + '"');
     if (/kept/i.test(b.note)) problems.push('the note talks about kept rows over a history with none: "' + b.note + '"');
   }
 
