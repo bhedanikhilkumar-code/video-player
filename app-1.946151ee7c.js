@@ -31287,6 +31287,19 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
         ctTxt += " \u00b7 " + T("done by") + " " + doneByClock(ctD);
       }
       ctEl.textContent = ctTxt;
+
+      /* Round 15174 (w3-storage): the place store keeps the newest places and drops the oldest without a word - the
+         history cap has a sentence for the same loss, this one had none. Shown only while the store holds as many places
+         as the cap allows, and the number is read from the cap itself, so it cannot drift. */
+      var plCapN = Number(window.__vpRecentMax12836) || 0, plHeldN = 0;
+      try {
+        var plRawN = localStorage.getItem("vp-lp-pos.v1"), plMapN = plRawN ? JSON.parse(plRawN) : null;
+        if (plMapN && typeof plMapN === "object" && !Array.isArray(plMapN)) plHeldN = Object.keys(plMapN).length;
+      } catch (ePlN) { plHeldN = 0; }
+      if (plCapN > 0 && plHeldN >= plCapN) {
+        ctEl.hidden = false;
+        ctEl.textContent = (ctTxt ? ctTxt + " \u00b7 " : "") + T("Keeps the last {n} places - older ones drop off.").replace("{n}", String(plCapN));
+      }
     }
     // Round 5627 fix: every row just built takes the library search's verdict at once, so a
     // sort or a Pick many tap cannot put the filtered-out videos back on screen. Costs nothing
@@ -31425,7 +31438,8 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
     "Continue watching cleared": ["देखना जारी रखें साफ़ हुआ", "ચાલુ જોવાનું સાફ થયું"],
     "All positions restored": ["सभी स्थितियां वापस आईं", "બધી સ્થિતિ પાછી આવી"],
     "No continue watching videos to clear.": ["हटाने के लिए कोई जारी वीडियो नहीं.", "કાઢવા માટે કોઈ ચાલુ વીડિયો નથી."],
-    "Clear all of Continue watching": ["देखना जारी रखें सभी हटाएं", "ચાલુ જોવાનું બધું કાઢો"]
+          "Keeps the last {n} places - older ones drop off.": ["आखिरी {n} जगहें रखी जाती हैं - पुरानी हट जाती हैं.", "છેલ્લી {n} જગ્યાઓ રાખવામાં આવે છે - જૂની નીકળી જાય છે."],
+"Clear all of Continue watching": ["देखना जारी रखें सभी हटाएं", "ચાલુ જોવાનું બધું કાઢો"]
   });
   var contClearBtn = $("contClearBtn");
   if (contClearBtn) contClearBtn.addEventListener("click", function () {
