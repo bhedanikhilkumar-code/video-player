@@ -41514,6 +41514,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     "Recently removed": ["हाल में हटाए गए", "તાજેતરમાં કાઢેલા"],
     "Empty bin": ["बिन खाली करें", "બિન ખાલી કરો"],
     "Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days.": ["हाल में कुछ नहीं हटाया. पसंदीदा या बाद में देखें से हटाए वीडियो यहां 30 दिन रहते हैं.", "તાજેતરમાં કંઈ કાઢ્યું નથી. મનપસંદ કે પછી જોવામાંથી કાઢેલા વીડિયો અહીં 30 દિવસ રહે છે."],
+    "Restored to the top": ["ऊपर वापस लाया गया", "ઉપર પાછું લાવ્યું"],
     "Restored": ["वापस लाया गया", "પાછું લાવ્યા"],
     "Already in that list.": ["पहले से उसी सूची में है.", "પહેલેથી તે યાદીમાં છે."],
     "Bin emptied": ["बिन खाली हुआ", "બિન ખાલી થયું"],
@@ -41612,11 +41613,15 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       });
       ["favs", "later"].forEach(function (k) {
         var other = k === "favs" ? "later" : "favs";
-        binPrev[k].forEach(function (x) {
+        binPrev[k].forEach(function (x, xiBinN) {
           if (nowIds10003[k][x.id]) return;
           // Round 236 fix 4: a video that just moved to the other list (Move to the other list, Select videos) is not a removal.
           if (nowIds10003[other][x.id] && !prevIds10003[other][x.id]) return;
-          added.push({ list: k, item: x, at: Date.now() });
+          /* Round 15172 (w2): the row's neighbours ride the bin entry, so a restore can put the video back where the
+             person had it instead of on top of a list they arranged themselves - the row's own Undo already does that, and
+             two routes to one act must not land in two places. */
+          added.push({ list: k, item: x, at: Date.now(), prevId: xiBinN > 0 ? (binPrev[k][xiBinN - 1] || {}).id : null,
+            nextId: xiBinN + 1 < binPrev[k].length ? (binPrev[k][xiBinN + 1] || {}).id : null });
         });
       });
       if (added.length) {
@@ -41761,9 +41766,16 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
           // left the video nowhere - out of the bin (that write landed) and never in Favourites or Watch later - and
           // the only word was the storage warning. The video goes back first; the bin row is removed by the save that
           // keeps it, so a refusal leaves the row where the person can find it and the next tap still works.
-          list.unshift(it); var okLib7442_13 = saveLib();
+          /* Round 15172 (w2): the video goes back beside the neighbour it had. When neither neighbour is still in the
+             list the old place is gone, so it goes on top and the note says that rather than "Restored" over a row that
+             moved. */
+          var posBinN = -1;
+          if (b.prevId) { var piBinN = findIn(list, b.prevId); if (piBinN >= 0) posBinN = piBinN + 1; }
+          if (posBinN < 0 && b.nextId) { var niBinN = findIn(list, b.nextId); if (niBinN >= 0) posBinN = niBinN; }
+          if (posBinN >= 0) list.splice(posBinN, 0, it); else list.unshift(it);
+          var okLib7442_13 = saveLib();
           if (okLib7442_13 === false) {
-            list.shift(); renderLib(); paint();
+            if (posBinN >= 0) list.splice(posBinN, 1); else list.shift(); renderLib(); paint();
             // Round 12944 (w19): a refused write repaints the panel too, so the row the person was standing on lost
             // its focus while the row itself stayed. Focus goes back to that row's own Restore chip, where the retry
             // is - the round moves focus for a restore that landed, not for one the device refused.
@@ -41782,7 +41794,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
              removal and the restore's own "Restored" waited behind it. The removal's offer is dropped here, because this is
              the person taking it, and the restore speaks now. */
           try { sessionStorage.removeItem("vp-undo-keep.v1"); } catch (eBinR) {}
-          var binSayRestored = true; toast(T("Restored"), 4000, { now: true });
+          var binSayRestored = true; toast(posBinN >= 0 ? T("Restored") : T("Restored to the top"), 4000, { now: true });
           // Round 12944 (w19): the row is repainted away with the chip that was pressed, so when that was the last row
           // the browser dropped focus to the document and a keyboard user who restored the final video landed outside
           // the panel with nothing said. Focus goes to the next row's Restore chip; with no row left, to the panel's own
