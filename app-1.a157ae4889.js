@@ -23140,7 +23140,17 @@ var repl124149 = vpAddedSincePEND(snap415);
     if (!list || !list.length) { var cardRows14604b = cardEl && cardEl.querySelectorAll ? cardEl.querySelectorAll("li[data-vid]").length : 0; window.toastFail9064(T(cardRows14604b ? "The filters hide every video - nothing to save." : "Nothing to save yet.")); return; }
     if (playlists.length >= PL_MAX) { window.toastFail9064(T("Your saved playlists are full. Delete one first.")); return; }
     var nm = cleanName(base), root = nm, k = 2; while (plFind(nm) >= 0) { nm = root.slice(0, 34) + " (" + k + ")"; k++; }
-    var items = list.slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: x.title || "" }; });
+    /* Round 15204 (w2): this mapped the source rows one for one, so a day whose history held the same video twice saved a
+       playlist with that video twice - "Videos (3)" over two videos - while Add to queue, Add to playlist, Merge playlists
+       and the player's own add all refuse a video the list already has, and the card ships a Remove duplicates button for
+       lists built this way. The first copy keeps its place and the later ones are left out, the shape Merge uses. */
+    var seenPlN = {}, items = [];
+    list.forEach(function (xPlN) {
+      if (items.length >= PL_VID_CAP) return;
+      if (!xPlN || !xPlN.id || seenPlN[xPlN.id]) return;
+      seenPlN[xPlN.id] = 1;
+      items.push({ id: xPlN.id, title: xPlN.title || "" });
+    });
     var pl = { name: nm, items: items };
     // Round 10069: a refused write returned here with the new playlist still in memory and already painted, so the card
     // listed a playlist the device does not hold beside the ones it does, and said nothing. The card takes it back and
