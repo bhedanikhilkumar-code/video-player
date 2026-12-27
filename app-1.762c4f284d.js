@@ -23904,12 +23904,18 @@ var repl124149 = vpAddedSincePEND(snap415);
           if (mn) { if (marksSave() === false) { marks = mnSnap10013; mn = 0; impStoreRefused14028++; } renderMarks(); }
         }
         var nn = 0;
+        /* A note or a lyric saved against a file opened from this device is keyed "file:<name>|<size>|<modified>"
+           by the player. The restore took only an eleven-character YouTube id, so those rows were exported and then
+           dropped here in silence. The app own file keys come back too. */
+        function impKey14028(id) {
+          return /^[a-zA-Z0-9_-]{11}$/.test(id) || (/^file:/.test(id) && id.length <= 300);
+        }
         // Round 3323 fix 1: notes beyond the device 200 were dropped in silence.
         var ncapN3323 = 0;
         var nnSnap10013 = JSON.parse(JSON.stringify(notes));
         if (d.notes && typeof d.notes === "object" && !Array.isArray(d.notes) && typeof notes === "object" && notes) {
           Object.keys(d.notes).forEach(function (id) {
-            if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || typeof d.notes[id] !== "string") return;
+            if (!impKey14028(id) || typeof d.notes[id] !== "string") return;
             var v = d.notes[id].slice(0, 600); if (!v.trim()) return;
             if (typeof notes[id] === "string" && notes[id].trim()) return;
             if (Object.keys(notes).length >= NOTES_CAP) { ncapN3323++; return; }
@@ -23923,7 +23929,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         var nlSnap10013 = JSON.parse(JSON.stringify(lyrics));
         if (d.lyrics && typeof d.lyrics === "object" && !Array.isArray(d.lyrics) && typeof lyrics === "object" && lyrics) {
           Object.keys(d.lyrics).forEach(function (id) {
-            if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || typeof d.lyrics[id] !== "string") return;
+            if (!impKey14028(id) || typeof d.lyrics[id] !== "string") return;
             var v = d.lyrics[id].slice(0, 4000); if (!v.trim()) return;
             if (typeof lyrics[id] === "string" && lyrics[id].trim()) return;
             if (Object.keys(lyrics).length >= LYR_CAP) { lcapN3325++; return; }
@@ -23935,7 +23941,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         var nSynSnap10013 = JSON.parse(JSON.stringify(lyrSync));
         if (d.lyricSync && typeof d.lyricSync === "object" && !Array.isArray(d.lyricSync) && typeof lyrSync === "object" && lyrSync) {
           Object.keys(d.lyricSync).forEach(function (id) {
-            if (!/^[a-zA-Z0-9_-]{11}$/.test(id) || !Array.isArray(d.lyricSync[id])) return;
+            if (!impKey14028(id) || !Array.isArray(d.lyricSync[id])) return;
             var a = d.lyricSync[id].filter(function (x) { return typeof x === "number" && isFinite(x) && x >= 0; }).slice(0, 300);
             if (!a.length) return;
             if (Array.isArray(lyrSync[id]) && lyrSync[id].length) return;
