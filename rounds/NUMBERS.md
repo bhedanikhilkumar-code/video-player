@@ -3141,3 +3141,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15181 | queue | 2026-12-28 | Round 15181: the import preview names the ratings, the notes and the points it adds |
 | 15173 | w4 | 2026-12-28 | Round 15173 (w4): cinema mode keeps the tab order in the player |
 | 15184 | w3/round-15184 | 2026-12-28 | Round 15184: the lane note for driving an import in a harness |
+| 15195 | w13 | 2026-12-28 | Round 15195 (w13): a guard that has ended leaves no browser behind |
