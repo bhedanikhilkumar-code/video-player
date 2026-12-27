@@ -15122,5 +15122,56 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }, true);
 })();
 </script>
+<script id="cinemaFocus15173">
+// Round 15173 (w4): cinema mode is a modal. The veil covers the page at opacity 1 and takes the pointer, and #player is raised above it,
+// but everything behind it stayed in the tab order - measured with a video open and cinema on, twelve Tab presses landed
+// twelve times outside the player (Search, Install app, Simple mode, Car mode). A keyboard or screen-reader user was walking
+// a page they cannot see. While the class is on, every sibling of the player's ancestor chain is made inert - inert takes a
+// subtree out of the tab order and out of the accessibility tree in one attribute, which tabindex parking does not do for a
+// scroll container or a summary. The chain walk is what keeps #player alive: inert on .wrap would take the player with it,
+// because the player lives inside it. The elements this marks are remembered, so cinema off restores exactly what was there.
+(function () {
+  var applied = false;
+  var marked = [];
+  function chain() {
+    var out = [];
+    var el = document.getElementById('player');
+    while (el && el !== document.body) { out.push(el); el = el.parentElement; }
+    return out;
+  }
+  function set(on) {
+    if (on === applied) return;
+    applied = on;
+    if (on) {
+      marked = [];
+      var path = chain();
+      if (!path.length) return;
+      for (var i = 0; i < path.length; i++) {
+        var node = path[i];
+        var parent = node.parentElement;
+        if (!parent) continue;
+        var kids = parent.children;
+        for (var k = 0; k < kids.length; k++) {
+          var sib = kids[k];
+          if (sib === node) continue;
+          if (sib.id === 'cinemaVeil') continue;
+          if (sib.tagName === 'SCRIPT' || sib.tagName === 'STYLE') continue;
+          if (sib.hasAttribute('inert')) continue;
+          sib.setAttribute('inert', '');
+          marked.push(sib);
+        }
+      }
+    } else {
+      for (var j = 0; j < marked.length; j++) marked[j].removeAttribute('inert');
+      marked = [];
+    }
+  }
+  function sync() { set(document.documentElement.classList.contains('cinema-on')); }
+  if (window.MutationObserver) {
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+  sync();
+})();
+</script>
 </body>
           </html>
