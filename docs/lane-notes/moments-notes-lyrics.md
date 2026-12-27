@@ -3099,3 +3099,14 @@ because 1 line has none."); every other count keeps the plural one. Same shape, 
 
 Probe note: a toast can be read a case late when a probe pastes several shapes in a row - wait for the sentence you are
 looking for ("kept") rather than a fixed sleep, or the previous case's words read as this one's.
+
+## Round 15149 (w9-notes): the mixed-paste toast names the app's reason, not the file's
+
+Round 15094's sentence said a line "had none" - a claim about the file. Measured: a fully timed file carrying `[offset:+500]`
+pasted as "[00:00.00]FIRST / [00:10.00]SECOND" said "2 lines kept, times ignored because 1 line had none." FIRST had a stamp;
+the offset moved it before the start and the lyric panel drops such a line (rounds 3305 and 3304 pin that drop, and this round
+does not touch it). The same sentence also covered the real no-stamp case.
+
+The reason now belongs to the app: "... because 1 line could not be timed." / "... because {m} lines could not be timed." It
+is true whether the line carried no stamp or the offset pushed it before the start. The kept words and the no-times decision
+are unchanged, and the guard pins all three shapes - offset only, no stamp only, both - against the store.
