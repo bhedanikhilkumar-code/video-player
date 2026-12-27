@@ -14177,8 +14177,61 @@ var repl124144 = vpAddedSincePEND(snap415);
     }
     var b = $(linkId); if (b) b.click();
   }
-  miniPrevB.addEventListener("click", function () { dockStepW16("lpPrev", "prevQueueBtn"); });
-  miniNextB.addEventListener("click", function () { dockStepW16("lpNext", "nextBtn"); });
+  // Round 15201 (worker 8): the dock's next and previous chips moved the video and said nothing about which one.
+  // Measured at 320x568 with a two-video queue: the queue position moved from 1/2 to 2/2 and the dock's status line
+  // stayed empty, because #nextBtn answers in the press's own turn only for its dead ends ("The queue is empty." / "That
+  // was the last video in the queue.") and answers with silence for the case that actually works. The dock says it now,
+  // on its own status line, so a phone that has scrolled the player away hears the video it moved to. #nextBtn itself is
+  // untouched: the dead-end sentences are read back from its own line, so there is one wording in the app, not two.
+  var dockNow15201 = document.createElement("p");
+  dockNow15201.className = "sr-only";
+  dockNow15201.id = "dockNow15201";
+  dockNow15201.setAttribute("role", "status");
+  dockNow15201.setAttribute("aria-live", "polite");
+  document.body.appendChild(dockNow15201);
+  function dockSay15201(msg) {
+    if (!dockNow15201 || !msg) return;
+    // an identical sentence is not re-announced by a live region, so it is cleared and written again
+    if (dockNow15201.textContent === msg) {
+      dockNow15201.textContent = "";
+      setTimeout(function () { if (dockNow15201) dockNow15201.textContent = msg; }, 0);
+      return;
+    }
+    dockNow15201.textContent = msg;
+  }
+  function dockStep15201(which, localId, linkId) {
+    var errEl = document.getElementById("libError");
+    var titleEl = document.getElementById("miniTitleTxt") || document.getElementById("miniTitle");
+    var titleBefore = titleEl ? (titleEl.textContent || "") : "";
+    var qBefore = (typeof qPos === "number") ? qPos : null;
+    dockStepW16(localId, linkId);
+    // a dead end is answered in the press's own turn, on the app's own line
+    var errAfter = errEl ? (errEl.textContent || "") : "";
+    if (errAfter) { dockSay15201(errAfter); return; }
+    // a real switch: name the video the dock now shows. The queue position is the honest signal when the app exposes it;
+    // otherwise the dock's own title, with a 1.5 s fallback so an identical title is still named rather than swallowed.
+    var tries = 0, t0 = Date.now();
+    (function waitNew15201() {
+      var qNow = (typeof qPos === "number") ? qPos : null;
+      var t = titleEl ? (titleEl.textContent || "") : "";
+      var moved = (qBefore !== null && qNow !== null && qNow !== qBefore);
+      var retitled = !!(t && t !== titleBefore);
+      if (moved || retitled || Date.now() - t0 > 1500) {
+        var title = "";
+        try {
+          if (lib && lib.queue && typeof qPos === "number" && lib.queue[qPos]) title = lib.queue[qPos].title || "";
+        } catch (e) {}
+        if (!title) title = t;
+        // the app already has a "Playing" row in both languages, so the sentence reuses it rather than adding a key
+        dockSay15201((typeof T === "function" ? T("Playing") + ": " + title : "Playing: " + title));
+        return;
+      }
+      if (++tries > 80) return;
+      setTimeout(waitNew15201, 50);
+    })();
+  }
+  miniPrevB.addEventListener("click", function () { dockStep15201("prev", "lpPrev", "prevQueueBtn"); });
+  miniNextB.addEventListener("click", function () { dockStep15201("next", "lpNext", "nextBtn"); });
   /* Round 15100 (w16): the chips that only act on a link (its volume, its link, its favourites, its later list, its side
      panel) are put away for a local file instead of sitting there doing nothing, and the ones that do have a meaning are
      named here so a later round cannot add a chip that shows for a local file and does nothing. */
