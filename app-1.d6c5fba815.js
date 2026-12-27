@@ -25672,7 +25672,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
             if (curId) { try { delete lyrSync[curId]; lyrSyncSave(); } catch (eM) {} }
             if (pCut15169) {
               if (typeof lyricsCounter === "function") lyricsCounter();
-              toast(T("Timed lyrics pasted - the box holds the first {n} lines, so the times were left out.").replace("{n}", pKeptN15169));
+              /* Round 15185 (w9-notes): round 15169's sentence put a plural noun on a count of one - measured: one
+                 timed line of 5000 characters said "the box holds the first 1 lines". One kept line has its own row. */
+              toast(T(pKeptN15169 === 1 ? "Timed lyrics pasted - the box holds only the first line, so the times were left out." : "Timed lyrics pasted - the box holds the first {n} lines, so the times were left out.").replace("{n}", pKeptN15169));
               return;
             }
             if (pMix15094 && pMix15094.untimed) {
@@ -34193,6 +34195,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "timed lines: ": ["समय वाली लाइनें: ", "સમય વાળી લાઇન: "],
     "Timed lyrics pasted - {n} lines kept, times ignored because 1 line could not be timed.": ["समय वाले लिरिक्स पेस हुए - {n} लाइनें रखी गईं, समय छोड़े गए क्योंकि 1 लाइन का समय तय नहीं हो सका।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - {n} લાઇન રાખી, સમય છોડ્યા કારણ કે 1 લાઇનનો સમય નક્કી ન થઈ શક્યો."],
     "Timed lyrics pasted - {n} lines kept, times ignored because {m} lines could not be timed.": ["समय वाले लिरिक्स पेस हुए - {n} लाइनें रखी गईं, समय छोड़े गए क्योंकि {m} लाइनों का समय तय नहीं हो सका।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - {n} લાઇન રાખી, સમય છોડ્યા કારણ કે {m} લાઇનનો સમય નક્કી ન થઈ શક્યો."],
+    "Timed lyrics pasted - the box holds only the first line, so the times were left out.": ["समय वाले लिरिक्स पेस हुए - बॉक्स में सिर्फ़ पहली लाइन है, इसलिए समय छोड़े गए।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - બોક્સમાં ફક્ત પહેલી લાઇન છે, એટલે સમય છોડ્યા."],
     "Timed lyrics pasted - the box holds the first {n} lines, so the times were left out.": ["समय वाले लिरिक्स पेस हुए - बॉक्स में पहली {n} लाइनें हैं, इसलिए समय छोड़े गए।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - બોક્સમાં પહેલી {n} લાઇન છે, એટલે સમય છોડ્યા."],
     "Timed lyrics pasted - {n} lines now follow the video.": ["समय वाले लिरिक्स पेस हुए - अब {n} लाइनें वीडियो के साथ चलेंगी.", "સમય વાળા લિરિક્સ પેસ્ટ થયા - હવે {n} લાઇન વીડિયો સાથે ચાલશે."],
 "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
