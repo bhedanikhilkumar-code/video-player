@@ -2954,3 +2954,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14896 | queue | 2026-12-27 | Round 14896: the strip remembers the bytes it produced for a source |
 | 14891 | w3-storage | 2026-12-27 | Round 14891 (w3-storage): a position in the last seconds is not resumed, pinned |
 | 14897 | w13 | 2026-12-27 | Round 14897 (w13): the version is written even when the step declines |
+| 14899 | w11 | 2026-12-27 | Round 14899: the text and .m3u exports name the filter that hid the rows |
+| 14903 | w13 | 2026-12-27 | Round 14903 (w13): the derived version is reserved before it is written |
