@@ -1512,3 +1512,10 @@ package.json on a tagged base is refused as an unownable number (15270, exit 6),
 in the changed set is refused as a tag for nothing (exit 6). The shape that lands is --tooling with no package.json in the
 files and the module named scripts/patch-module-<N>.py, which .gitignore covers. Written into docs/landing-recipe.md so the
 other docs lanes do not learn it the same way.
+
+## Round 15301 (w12): the count was wrong, and the page's script is not its text
+
+Two corrections in one pass. The changed-guards section said five browser guards; the changed set holds 34 of them, and the
+ten I measured are every non-browser file except the stub fixture. And the fleet rule from main: document.body.textContent
+carries the inline script's source, so a guard can read the bundle's own string and go green on a build where nothing on
+screen says it - read innerText, poll it, join the note elements. Nine guards still read the body; none is this lane's.

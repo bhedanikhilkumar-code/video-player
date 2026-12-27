@@ -590,3 +590,42 @@ grandchild it leaves holding stdout is what the file-backed output refuses to wa
 
 The five browser guards among the forty-five were not measured this pass; they cost 20-50 s each and none of them is on the
 fifty-three either. They are the next pass.
+
+## My own count was wrong: thirty-four browser guards, not five
+
+The section above ends "The five browser guards among the forty-five were not measured this pass". That count is wrong, and
+it is wrong in the direction that makes the next pass look done before it starts. The changed set is 45 files: 34
+`.browser.cjs`, 6 `.test.cjs`, and 5 others (`corpse-landing-stub.py`, round15155, round15195, round15250, round15270). The
+ten I measured are every non-browser file in it except the stub fixture; the browser count is 34, not five.
+
+The browser sweep started at 03:42 with NODE_PATH set, three at a time, and came back like this before it was stopped:
+
+    round-restore-line-names-the-settings            FAIL 62 s  page.evaluate: Execution context was destroyed
+    round10059-the-history-list-says-what-it-keeps   rc=124 at 70 s  harness: box - 1 CPU(s), cpu pressure some
+    round13743-the-history-cap-note-names-the-rows   rc=124 at 70 s  same
+
+A 70 s ceiling on a one-core box measures the box, not the guard - the harness prints the CPU count itself. So the sweep was
+stopped rather than recorded, and it needs its own window with no landing beside it and a per-guard budget above 70 s. A
+timeout written down as a red would have put three guards on a repair list for being slow.
+
+## Nine guards read the page's inline script instead of its text
+
+Fleet rule from main, 2026-12-28, caught by w2 in its own round 15253: `document.body.textContent` carries the source of the
+page's inline `<script>` elements, so a bundle's own string satisfies a guard on a build where the chip never speaks. Read
+`innerText` instead, poll it, and join the `innerText` of the candidate note or toast elements rather than reading the body.
+
+Nine guards in tests/ read `body.textContent` today, with the round that wrote each:
+
+    round10056-a-damaged-store-is-announced-wherever-it-lives   moments/notes/lyrics
+    round11809-the-search-box-finds-what-it-says-it-searches    w11
+    round12468-a-wifi-login-page-does-not-become-the-app        w14
+    round12469-an-update-that-meets-a-login-page-keeps-the-app  w14
+    round12529-a-check-that-checked-nothing-does-not-say-all-is-well
+    round13253-one-sentence-for-the-local-file-panel            w8
+    round15253-clear-upcoming-names-an-unstarted-queue          w2 - the round that found the rule
+    round6134-panel-text-translated                             w6 (from 13948)
+    round9712-three-error-sentences-driven
+
+None of the nine is on the fifty-three, so no red of ours is explained by it, and none of the nine is this lane's. Fixing them
+is a pass of its own: each has to be rewritten to read `innerText` and then broken, or the green has only moved from a false
+subject to an unmeasured one.
