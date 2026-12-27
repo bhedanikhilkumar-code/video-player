@@ -19769,8 +19769,23 @@ function decorateQueue() {
     // showed two of four rows its "2 / 4 finished" read as the search's own count - two numbers under
     // one word. Like the stat badges (round 5652), a line that describes the library steps aside while
     // the box has text and comes back with its own numbers when the box empties.
+    /* Round 14958 (w2): round 8951 quieted the finished line while the search box had text, because its "2 / 4
+       finished" counts the whole history. The row chips narrow the same list - Only unwatched leaves three rows under a
+       line still reading "2 / 4 finished" - and round 14912 taught the queue's lines the visible-row rule for exactly
+       this. The line now steps aside whenever the rows it counts are not all on screen, whatever narrowed them. */
     var finLine8951 = $("histFinLine");
-    if (finLine8951) finLine8951.hidden = !!q || lib.hist.length < 2;
+    if (finLine8951) {
+      var histUl14958 = $("histList");
+      var histRows14958 = histUl14958 ? Array.prototype.filter.call(histUl14958.children, function (r14958) {
+        return r14958 && r14958.tagName === "LI" && !(r14958.classList && (r14958.classList.contains("hist-day") || r14958.classList.contains("fav-fold-row")));
+      }) : [];
+      var histVis14958 = histRows14958.filter(function (r14958) {
+        return r14958.style.display !== "none" && r14958.offsetParent !== null;
+      }).length;
+      var histAll14958 = histRows14958.length === lib.hist.length;
+      finLine8951.hidden = (!!q || lib.hist.length < 2 || !histAll14958 || histVis14958 !== histRows14958.length)
+        ? true : !String(finLine8951.textContent || "").trim();
+    }
     // Round 8952: the queue's own "2 videos in queue" and Watch later's "Total length" count the
     // whole list, so beside a search showing one row they read as the search's own count - the same
     // two numbers under one word as the finished line. They step aside with it, on the rule round 5652
