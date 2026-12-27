@@ -517,6 +517,31 @@ function sayQueueLine12435(txt) {
     if (!n) return null;
     return "file:" + String(n) + "|" + String(d.fileSize5575 || "") + "|" + String(d.fileModified7544 || "");
   };
+  /* Round 14925 (lane w17): "Recently watched" only ever held YouTube videos - a file opened from this device was watched
+     and never appeared, because every path that writes lib.hist uses a YouTube id. The file has an identity of its own
+     already (name|size|lastModified, the key its notes and its position use), so a file that plays to its end is filed
+     under that same key: one row per file, and a replay takes the row out and puts it back on top rather than adding a
+     second one. */
+  (function () {
+    function fileKeyW17() {
+      try { return window.__vpNoteKey10490 ? window.__vpNoteKey10490() : null; } catch (e) { return null; }
+    }
+    function recordFileW17(v) {
+      try {
+        if (!v || !v.currentSrc) return;
+        var key = fileKeyW17();
+        if (!key || key.indexOf("file:") !== 0) return;
+        var name = (v.dataset && v.dataset.fileName276) || "File";
+        var at = findIn(lib.hist, key);
+        if (at >= 0) lib.hist.splice(at, 1);
+        lib.hist.unshift({ id: key, title: String(name).slice(0, 200), ts: Date.now(), t: 0, dur: Math.round(v.duration || 0), done: true });
+        if (typeof histCapNow === "function") histCapNow();
+        saveLib(); renderLib();
+      } catch (eW17) {}
+    }
+    document.addEventListener("ended", function (e) { if (e.target && e.target.id === "lpVideo") recordFileW17(e.target); }, true);
+    window.__vpFileHist14925 = recordFileW17;
+  })();
   // Round 7548: the per-file memories used to be keyed by the file name alone (position, speed, boost,
   // EQ), so the rows an older build saved sit under the bare name and never match the new key. When a
   // file opens and no exact row exists, a single legacy row for that name is adopted: it is moved to the
