@@ -3007,3 +3007,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14973 | w17 | 2026-12-27 | Round 14973 (lane w17): the history row says when it was watched |
 | 14975 | w12 | 2026-12-27 | Round 14975 (w12): sweep from a branch called main |
 | 14971 | w3-storage | 2026-12-27 | Round 14971: the frame-save guard waits for the refusal sentence instead of reading a stale toast |
+| 14962 | w6 | 2026-12-27 | Round 14962 (w6): the device dock gets a play/pause chip |
