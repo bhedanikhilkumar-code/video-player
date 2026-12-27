@@ -3064,3 +3064,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15043 | w2 | 2026-12-27 | Round 15043: the search summary follows a queue row removal and its undo |
 | 15029 | queue | 2026-12-27 | Round 15029: the import result names the lyrics it restored |
 | 15047 | w13 | 2026-12-27 | Round 15047 (w13): a box says whether it has a GitHub token |
+| 15046 | w8-15046-car-volsay | 2026-12-27 | Round 15046 (worker 8): the car stage's volume slider says the level it is setting |
+| 15050 | w9-notes | 2026-12-27 | Round 15050: the lyrics count names the timed lines |
