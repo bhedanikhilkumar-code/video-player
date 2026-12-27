@@ -5315,7 +5315,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.88e479fd7f.js"></script>
+<script src="app-1.bb3abea671.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -9712,15 +9712,38 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     try {
       if (typeof qrcode !== "function") { var qrSrcEl = document.getElementById("qrLibSrc"); if (qrSrcEl) (0, eval)(qrSrcEl.textContent); }
       if (typeof qrcode !== "function") throw new Error("qr library missing");
-      var qr = qrcode(0, "M");
-      qr.addData(shareUrl(param, items));
-      qr.make();
+      // Round 15297: a long list does not fit one QR code, and the code used to give up and
+      // blame the browser. Build the longest run of videos that does fit, and say how many
+      // travel and how many are left behind - the same truth the Share chip already tells.
+      function buildQr15297(n) { var q = qrcode(0, "M"); q.addData(shareUrl(param, items.slice(0, n))); q.make(); return q; }
+      var qr = null, fit15297 = items.length;
+      try { qr = buildQr15297(items.length); }
+      catch (eFull) {
+        var lo15297 = 0, hi15297 = items.length - 1;
+        while (lo15297 < hi15297) {
+          var mid15297 = Math.ceil((lo15297 + hi15297) / 2);
+          try { buildQr15297(mid15297); lo15297 = mid15297; } catch (eMid) { hi15297 = mid15297 - 1; }
+        }
+        fit15297 = lo15297;
+        if (!fit15297) throw eFull;
+        qr = buildQr15297(fit15297);
+      }
       dImg.innerHTML = qr.createSvgTag(4, 0);
+      dHint.textContent = fit15297 < items.length
+        ? T("This code carries the first {n} videos; {m} are left out. Share copies a link with all of them.").replace("{n}", fit15297).replace("{m}", items.length - fit15297)
+        : T("Point a phone camera at this code to open the same list there.");
       dImg.setAttribute("role", "img");
       dImg.setAttribute("aria-label", T("Share as QR code"));
       if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
     } catch (e) {
-      if (window.toast) window.toastFail9064(T("Could not make the QR code in this browser."));
+      // Round 15297: a list too long for one QR code used to be reported as the browser's fault.
+      // Keep that sentence only for a library that never loaded; a list that cannot fit even one
+      // video says so and points at Share, which copies a link.
+      var noQrLib15297 = /qr library missing/.test(String((e && e.message) || e));
+      if (window.toast) {
+        if (!noQrLib15297 && items.length > 1) window.toastFail9064(T("Not even {n} videos fit in one QR code. Share copies a link instead.").replace("{n}", items.length));
+        else window.toastFail9064(T("Could not make the QR code in this browser."));
+      }
     }
   }
   var SOURCES = [

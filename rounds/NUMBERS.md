@@ -3217,3 +3217,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15340 | w13 | 2026-12-28 | Round 15340 (w13): lane notes say a module gets package.json declarations-only |
 | 15202 | w3-storage | 2026-12-28 | Round 15202: the automatic restore point says which point it dropped |
 | 15336 | downloader | 2026-12-28 | Round 15336 (downloader): round9796 clears the line without hiding it |
+| 15297 | w19 | 2026-12-28 | Round 15297 (w19): a long queue gets a QR code that says how many videos travel and how many are left out |
