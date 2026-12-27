@@ -88,8 +88,10 @@ assert.equal(r.error.waited, 0, 'a failed check-runs read turned into a wait: ' 
 // E. The wiring: the wait is called between the push and the merge in the commit path, not merely defined.
 const src = fs.readFileSync(land, 'utf8');
 const push = src.indexOf('sha, pr, title, stack_shas = push_and_merge(');
-const wait = src.indexOf('settle_checks_before_merge(sha, tok)');
-const merge = src.indexOf('merge = merge_once(pr, title)');
+// Round 14957 (w29): the wait is decided and taken by wait_for_merge_check now, and the merge is asked for through
+// merge_with_ledger_refresh. The wiring this guard is named for is unchanged - the push, then the wait, then the merge.
+const wait = src.indexOf('wait_for_merge_check(sha, tok,', push);   // the call, not the definition above it
+const merge = src.indexOf('merge = merge_with_ledger_refresh(');
 assert.ok(push > 0 && wait > push && merge > wait,
   'the wait is not wired between the push and the merge: push=' + push + ' wait=' + wait + ' merge=' + merge);
 
