@@ -3270,6 +3270,15 @@ def put_version_in_tree(root, base):
     # version is a version this landing would write to no effect - the file would not change, the module would declare nothing
     # for it, and the landing would abort on the declaration it never made.
     _seen = set(tags_on_origin(root) or ())
+    # Round w13, from main and 120.4.0 written by two rounds an hour apart: the claims are the third source, and the only one
+    # that holds a version nobody has tagged yet. refs/versions/v120.4 existed at 06:02:26 and both 14855 (06:04) and 14917
+    # (06:05) wrote 120.4.0 over it, because this read the tags and the file and never the refs. The allocator asks
+    # version_is_taken, which counts all three; the write asks the same question here, so the version it writes is one no other
+    # lane is holding.
+    try:
+        _seen |= {str(v).lstrip('v') for v in versions_claimed(token())}
+    except Exception:
+        pass
     _in_file = package_version_key_at(root, base)
     if _in_file:
         _seen = _seen | {_in_file}
