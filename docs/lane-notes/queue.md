@@ -728,3 +728,9 @@ It is now, counted once per video: a video with both a typed note and timestampe
 The line ends with the longest note's video, and when the library has no title for that video it printed the key instead: "Longest: dQw4w9WgXcQ", and for a note written on a local file "Longest: local|12|34". Measured on main (probe /tmp/probe-long.cjs) in three cases - a saved title, a video with no title, and a local-file key. An id is not a name a person can read, and a store key is not one either.
 
 A video with no title is now not named: the clause is left out and the rest of the line still answers how many notes, how many videos and how many words. The guard seeds all three cases and reads the line.
+
+## round14998 - the import result counts chapters, not the videos they sit on
+
+The line said "Chapters restored: 2" after a backup that carried three chapters over two videos, because the number was the count of videos a chapter set arrived for - the same number the files/backup line uses on purpose, since that one counts files. Measured on main (probe /tmp/probe-import.cjs): export a backup with two videos holding 3 chapters between them, import it back, and the result reads "Chapters restored: 2" while the store ends up with 3 chapters.
+
+The chapters are counted as they land now, so the sentence names what it counts: "Chapters restored: 3". A set that arrives empty falls back to the set count, so the line never reads zero when a set came back. The guard exports a backup with three chapters over two videos, imports it, and compares the sentence with the store it just wrote.
