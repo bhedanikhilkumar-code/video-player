@@ -3134,3 +3134,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15170 | w5 | 2026-12-28 | Round 15170 (w5): the queue pick count names the rows its filter hides |
 | 15172 | w2 | 2026-12-28 | Round 15172: a video restored from the bin goes back where it stood |
 | 15175 | w6 | 2026-12-28 | Round 15175 (w6): the restore line names the settings it brought back |
+| 15171 | queue | 2026-12-28 | Round 15171: the import preview names every store it adds |

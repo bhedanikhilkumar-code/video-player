@@ -772,3 +772,11 @@ They are named now, in the words the storage card already uses for those two sto
 The four sibling libraries (notes, saved moments, saved lyrics, voice notes, photo notes) end with "Showing 40 of 45 videos with a note." from the one helper vpCapLine10057. The timestamped notes library drew 40 of 45 videos and said nothing, under a hint that promises "Every video with a note at a time on this device."
 
 Measured on 55043d0d with /tmp/probe-libs3.cjs: store 45 videos with a note at a time, the card draws 40 rows, its text is "Timestamped notes library" + the rows and no cap line, while the notes, moments and lyrics cards beside it all say "Showing 40 of 45 ...". Guard tests/round15112-...browser.cjs seeds the same 45 (hand-written store: a timestamped note is written on a playing video this harness cannot load), asserts the store holds 45, the card draws 40, and the card says which 40 - red on the base, green with the line.
+
+## 01:59 IST - round15171: the import preview names every store it adds
+
+The confirmation dialog counts what the file would add. Round 15076 gave it notes and lyrics; on a file carrying one row in each store it said "Notes +1, Lyrics +1" and the import then restored moments, timestamped notes, chapters, video tags, saved searches and the scratch pad too.
+
+Measured on 8ca3685cd2 (/tmp/probe-preview.cjs): the dialog reads "This backup file would add: Notes +1, Lyrics +1. Nothing changes until you confirm." and after confirming the same file lands eight stores. Each is counted here the way the import merges it - rows this device does not hold - so the dialog, the result line and the store agree.
+
+Guard tests/round15171-...browser.cjs: seeds the eight stores, exports, imports into an empty device, reads the dialog, confirms, and asserts every store that landed is named in the dialog. Base: six of eight missing. With the counts: all eight named.

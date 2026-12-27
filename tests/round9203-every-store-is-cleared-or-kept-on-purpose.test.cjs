@@ -79,6 +79,11 @@ const KEPT = new Map([
   ['vp-media-collections349.v1', 'the named collections of saved media links the person made'],
   ['vp-lphist.v1', 'the files this device opened, with where each one stopped - the recent files list'],
   ['vp-notes.v1', 'the notes the person wrote'],
+  /* Round 15171 (lane queue): the import preview reads the saved searches and the scratch pad to say what a file would
+     add, so both stores are now touched by name. Both are what the person made - a search they saved, text they typed -
+     the same ground the notes and tags above stand on. */
+  ['vp-saved-searches.v1', 'the searches the person saved'],
+  ['vp-scratch.v1', 'the scratch pad text the person typed'],
   ['vp-rate.v1', 'the star ratings'],
   ['vp-remind517.v1', 'the reminders already sent'],
   ['vp-sleep-clock.v1', 'the running sleep timer, which ends on its own'],
