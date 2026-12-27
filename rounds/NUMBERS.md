@@ -3122,3 +3122,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15155 | w13 | 2026-12-28 | Round 15155 (w13): a page that will not load is not a conflict |
 | 15131 | queue | 2026-12-28 | Round 15131: the Off away-lock says a fresh open still asks |
 | 15148 | w25 | 2026-12-28 | Round 15148: the tour hands focus to the app |
+| 15165 | w13 | 2026-12-28 | Round 15165 (w13): the requeue keeps the refusal it always ended with |
