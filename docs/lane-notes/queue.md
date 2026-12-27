@@ -710,3 +710,9 @@ The guard is three cases in `tests/prepush-check.test.cjs`, run against the fixt
 ## round14948 - the bundle-name glob that found the last attempt's leftover
 
 Round 14915 (notes glance) was refused at the gate three times with "unauthored removal in app-1.<old>.js: });" and the cause was not the pair: the prep found its bundle with `app-1.*.js`, which matched the untracked rename an earlier refused attempt had left in the worktree, so it renamed nothing and handed `mkpatch.py` the new name twice - `WHOLEFILE` for a file absent from the base, nothing for the bundle the round deletes. The prep takes the name from `git ls-files 'app-1.*.js'` now, deletes any untracked bundle of that number before it starts, hashes the old name from the base and declares it absent, and leaves the rename to `scripts/vp-relink.cjs`. Written up as rule 84 in `docs/guard-discipline.md`, with rule 46 as the same mistake one step earlier.
+
+## round14915 - Notes at a glance counts the timestamped notes too
+
+Measured on the tip (2026-12-27, app-1.f086174111.js): three timestamped notes on one video and nothing typed left the line hidden, and one typed note beside two timestamped ones read "One note - 4 words". The line's own promise is to sum "the on-device notes: how many, how many videos they sit on, and the total word count", and it counted one store: `notes`, the typed note per video, while the timestamped notes live in `vp-tnotes306.v1` and were invisible to it - a person who wrote only those saw no answer at all.
+
+It reads both stores now: the count is the typed notes plus the timestamped ones, the word total and the longest note span both, and the line repaints when a timestamped note is saved through the timed-notes library paint the save path already calls. The guard seeds the stores the way the app does and reads the line: red on the base (hidden with three timestamped notes), green with the count.
