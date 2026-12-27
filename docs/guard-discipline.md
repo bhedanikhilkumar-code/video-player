@@ -2126,3 +2126,29 @@ from a fresh prep run.
 
 `tests/round14501` holds both halves: it fails if a prep under `scripts/` renames a bundle itself, and if the section above
 loses either rule.
+
+## 84. A prep that globs the bundles for a name picks up the one an earlier attempt left behind
+
+The name of a bundle is a fact about the base, and a worktree is not the base. A prep that finds its bundle with a glob -
+`app-1.*.js` - finds every bundle of that number the directory holds, and a lane that has already tried to land once has
+two: the tracked one and the untracked rename its last attempt wrote before the landing was refused. Round 14915 paid for
+this three times in one night. The glob took the stale file, so the prep renamed nothing, and `scripts/mkpatch.py` was
+handed the *new* name twice: the module declared `WHOLEFILE` for a file absent from the base and nothing at all for the
+bundle the round deletes. The gate then audited that deletion line by line and refused with "unauthored removal in
+app-1.<old>.js: });" - the same message as a missing pair, from the opposite cause, which is why three attempts were spent
+reading the module for a hash that was never written.
+
+What the prep does instead:
+
+- takes the name from the tree git tracks (`git ls-files 'app-1.*.js'`), not from the directory, and refuses to go on if
+  that is not exactly one file;
+- deletes an untracked `app-1.*.js` the directory still holds before it starts, because it is the residue of a refused
+  attempt and no round means it;
+- hashes the bundle it deletes from the base (`git show <base>:app-1.<old>.js | sha256sum`) and hands that path to
+  `mkpatch.py`, which declares `"<path> <base sha256> absent"` - a pair the gate authorises wholesale, so no line of a
+  12 MB file is audited;
+- leaves the rename itself to `node scripts/vp-relink.cjs`, as rule 83 says, so the old name is the base's and not one a
+  prep invented.
+
+Rule 46 is the same mistake one step earlier: a glob answers about the directory, and every question here is about the
+tree.
