@@ -4865,7 +4865,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       lib.favs.splice(fIdx, 1); var okLib7434_3 = saveLib(); paintFavs10014();
       /* Round 15017 (w2): the row is gone, so the search summary above the list is refreshed with it. */
       if (window.__vpSearchAfterRemove15017) window.__vpSearchAfterRemove15017();
-      if (okLib7434_3 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = vpRowUndo9912(snapFv, "favs", item, function () { return lib.favs; }); saveLib(); paintFavs10014(); focusRow9009(favList, findIn(lib.favs, item.id)); }, T("Favourites restored"));
+      if (okLib7434_3 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = vpRowUndo9912(snapFv, "favs", item, function () { return lib.favs; }); /* Round 15058 (w2): the undo put the row back and left the count and the summary at the numbers the removal wrote -
+           measured: "Removed from favourites", Undo, three favourite rows on screen under "Favourites (2)" and "Showing 2
+           of 2". The light repaint does not write the heading counts or the search summary, so the undo repaints the
+           library and refreshes the summary when the box has text. */
+        saveLib(); renderLib(); if (typeof window.__libSearchRefresh === "function" && libSearch && String(libSearch.value || "").trim()) window.__libSearchRefresh(); focusRow9009(favList, findIn(lib.favs, item.id)); }, T("Favourites restored"));
     }, null, [{ label: "\ud83d\udccc", aria: function (item) { return item.pin ? T("Pinned") : T("Pin"); }, cls: "pin-chip", on: function (item) { return !!item.pin; }, fn: function (item) { togglePinFav(item.id); } }, { label: "\u270E", aria: function (item) { return item.why ? T("Edit the saved reason") : T("Add a reason - why a favourite"); }, cls: "why-chip", fn: async function (item) {
       /* Round 284 new 5: a saved reason on a favourite - Watch later rows can carry a "why I
          parked this" note (round 233) and the shared row renderer already shows one on any
@@ -4973,7 +4977,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       // removing one row, another tab removing another, the undo leaving all three. The helper the other row undos
       // use (9912) puts back exactly the row this undo took and keeps everything else.
       var ok13105 = true;
-      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderHistOnly13380(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
+      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (typeof window.__libSearchRefresh === "function" && libSearch && String(libSearch.value || "").trim()) window.__libSearchRefresh(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
       return window.__vpUndoVerdict13105(ok13105); }, T("History restored")); } }
     } }, plRowAction(), queueRowAction(), markUpTo("hist")], "hist");
   }
