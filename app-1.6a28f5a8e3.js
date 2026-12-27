@@ -4349,6 +4349,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
      for 200 rows in the document, after 12 repaints 837, and the retainer path of a detached row was
      button <- li.lib-item <- ul.lib-list <- Array <- closure scope vpSplitCapList <- window. A WeakMap answers the same
      question and keeps nothing: the host is the key, so a list that leaves the page takes its cap with it. */
+  if (typeof __vpAddStyle === "function") __vpAddStyle(".lib-t-tail{display:flex;align-items:baseline;min-width:0}.lib-t-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lib-t-when{flex:0 0 auto;white-space:nowrap}");
   var vpSplitCap = typeof WeakMap === "function" ? new WeakMap() : null;
   var vpSplitWait = [], vpSplitFrame = 0, vpSplitTries = 0;
   function vpSplitCapFor(host) {
@@ -4676,7 +4677,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (d > 0 && t >= (typeof window.vpFinishAt === "function" ? window.vpFinishAt(d) : d - 5)) return "";
       return " · " + T("Resume") + " " + fmt(t);
     }
-    span.appendChild(document.createTextNode((customName480(item.id) || item.title || (T("Video ") + item.id)) + resumeChip14623(item)));
+    /* Round 15260 (lane w17): the resume chip rode inside the title's own text, so the long-title splitter's second line ended
+       with it and the tail's ellipsis cut the resume time ("... · Re...") while the file name kept the room. The chip is
+       now its own element: the split never measures it and CSS never ellipsizes it. */
+    span.appendChild(document.createTextNode(customName480(item.id) || item.title || (T("Video ") + item.id)));
+    var whenW17 = resumeChip14623(item);
+    if (whenW17) { var chipW17a = document.createElement("span"); chipW17a.className = "lib-t-when"; chipW17a.textContent = whenW17; span.appendChild(chipW17a); }
     // Round 13161 (w17): the two-line clamp showed only the beginning of a long title, and the beginning is where two
     // titles agree - the episode number, the date or the part that tells them apart sits at the end. Once the row has a
     // width, a title that would clamp is split: the first line as it was, then the last stretch of the same name with a
@@ -4684,7 +4690,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     (function () {
       var splitTail = function () {
         if (!span.isConnected || span.classList.contains("lib-t-split")) return;
-        var whole = span.textContent || "";
+        var whole = (span.firstChild && span.firstChild.nodeType === 3 ? span.firstChild.textContent : span.textContent) || "";
         if (!whole) return;
         var host = span.parentNode;
         while (host && host.nodeName !== "UL") host = host.parentNode;
@@ -4694,7 +4700,10 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         if (span.scrollHeight <= span.clientHeight + 1) return;
         var cut = Math.max(24, Math.min(48, Math.floor(whole.length / 3)));
         var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = whole;
-        var tail = document.createElement("span"); tail.className = "lib-t-tail"; tail.textContent = "\u2026" + whole.slice(-cut);
+        var chipW17b = span.querySelector(".lib-t-when");
+        var tail = document.createElement("span"); tail.className = "lib-t-tail";
+        var nmW17b = document.createElement("span"); nmW17b.className = "lib-t-name"; nmW17b.textContent = "\u2026" + whole.slice(-cut);
+        tail.appendChild(nmW17b); if (chipW17b) tail.appendChild(chipW17b);
         span.textContent = "";
         span.appendChild(head); span.appendChild(tail);
         span.classList.add("lib-t-split");
@@ -27233,7 +27242,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // than clipped by the line's own ellipsis. A short title never splits, so the ordinary row is unchanged. This list
         // is written while its panel can be closed, so the check runs through vpFitWhenShown, which waits for a box.
         (function () {
-          var wholeTitle = tSpan.textContent || "";
+          var wholeTitle = (tSpan.firstChild && tSpan.firstChild.nodeType === 3 ? tSpan.firstChild.textContent : tSpan.textContent) || "";
           var splitTitle = function () {
             // Round 13224 (w17): the fit runs once per frame until it is done, so it says whether it is done. A row
             // with no usable box yet is not done; a row whose title already fits is done with nothing to do.
@@ -27241,15 +27250,18 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
             if (!wholeTitle) return true;
             if (tSpan.clientWidth <= 0 || tSpan.clientHeight <= 0) return false;
             if (tSpan.scrollHeight <= tSpan.clientHeight + 1) return true;
+            var chipW17 = tSpan.querySelector(".lib-t-when");
             var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
             var tail = document.createElement("span"); tail.className = "lib-t-tail";
+            var nmW17 = document.createElement("span"); nmW17.className = "lib-t-name";
+            tail.appendChild(nmW17); if (chipW17) tail.appendChild(chipW17);
             tSpan.textContent = "";
             tSpan.appendChild(head); tSpan.appendChild(tail);
             tSpan.classList.add("lib-t-split");
             var n = Math.min(wholeTitle.length, 60), tries = 0;
-            tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
-            while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
-              n -= 1; tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
+            nmW17.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
+            while (n > 4 && nmW17.scrollWidth > nmW17.clientWidth + 1 && tries++ < 80) {
+              n -= 1; nmW17.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
             }
             return true;
           };
@@ -31103,7 +31115,7 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
       // untouched. This shelf is rebuilt from a dozen places, some while it is off screen, so both run through
       // vpFitWhenShown, which waits for the row to have a box.
       (function () {
-        var wholeTitle = span.textContent || "";
+        var wholeTitle = (span.firstChild && span.firstChild.nodeType === 3 ? span.firstChild.textContent : span.textContent) || "";
         var fullMeta = meta.textContent;
         var splitTitle = function () {
           // Round 13224 (w17): the fit runs once per frame until it is done, so it says whether it is done. A row
@@ -31112,15 +31124,18 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
           if (!wholeTitle) return true;
           if (span.clientWidth <= 0 || span.clientHeight <= 0) return false;
           if (span.scrollHeight <= span.clientHeight + 1) return true;
-          var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
-          var tail = document.createElement("span"); tail.className = "lib-t-tail";
-          span.textContent = "";
-          span.appendChild(head); span.appendChild(tail);
+          var chipW17 = span.querySelector(".lib-t-when");
+            var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
+            var tail = document.createElement("span"); tail.className = "lib-t-tail";
+            var nmW17 = document.createElement("span"); nmW17.className = "lib-t-name";
+            tail.appendChild(nmW17); if (chipW17) tail.appendChild(chipW17);
+            span.textContent = "";
+            span.appendChild(head); span.appendChild(tail);
           span.classList.add("lib-t-split");
           var n = Math.min(wholeTitle.length, 60), tries = 0;
-          tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
-          while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
-            n -= 1; tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
+          nmW17.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
+          while (n > 4 && nmW17.scrollWidth > nmW17.clientWidth + 1 && tries++ < 80) {
+            n -= 1; nmW17.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
           }
           return true;
         };
@@ -54855,7 +54870,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         // a fact is never cut inside a word. This list is painted while the controls panel is closed, so both run through
         // vpFitWhenShown, which waits for the row to have a box.
         (function () {
-          var wholeTitle = t1.textContent || "";
+          var wholeTitle = (t1.firstChild && t1.firstChild.nodeType === 3 ? t1.firstChild.textContent : t1.textContent) || "";
           var splitTitle = function () {
             // Round 13224 (w17): the fit runs once per frame until it is done, so it says whether it is done. A row
             // with no usable box yet is not done; a row whose title already fits is done with nothing to do.
@@ -54863,15 +54878,18 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
             if (!wholeTitle) return true;
             if (t1.clientWidth <= 0 || t1.clientHeight <= 0) return false;
             if (t1.scrollHeight <= t1.clientHeight + 1) return true;
+            var chipW17 = t1.querySelector(".lib-t-when");
             var head = document.createElement("span"); head.className = "lib-t-head"; head.textContent = wholeTitle;
             var tail = document.createElement("span"); tail.className = "lib-t-tail";
+            var nmW17 = document.createElement("span"); nmW17.className = "lib-t-name";
+            tail.appendChild(nmW17); if (chipW17) tail.appendChild(chipW17);
             t1.textContent = "";
             t1.appendChild(head); t1.appendChild(tail);
             t1.classList.add("lib-t-split");
             var n = Math.min(wholeTitle.length, 60), tries = 0;
-            tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
-            while (n > 4 && tail.scrollWidth > tail.clientWidth + 1 && tries++ < 80) {
-              n -= 1; tail.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
+            nmW17.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
+            while (n > 4 && nmW17.scrollWidth > nmW17.clientWidth + 1 && tries++ < 80) {
+              n -= 1; nmW17.textContent = "\u2026" + vpTailFrom(wholeTitle, n);
             }
             return true;
           };

@@ -3161,3 +3161,8 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15211 | w16 | 2026-12-28 | Round 15211 (w16): the dock keeps the chips that work over a local file |
 | 15253 | w2 | 2026-12-28 | Round 15253: Clear upcoming names an unstarted queue instead of calling it empty |
 | 15157 | w30 | 2026-12-28 | Round 15157 (w31): the history size chip says how many rows it removed, and Undo puts them back |
+| 15256 | w22 | 2026-12-28 | Round 15256 (w22): the in-tree patch-module rule is scoped to scripts/ |
+| 15160 | queue | 2026-12-28 | Round 15160: the Getting started rows hold their line |
+| 15259 | w5 | 2026-12-28 | Round 15259 (w5): clearing the queue takes its filter line with it |
+| 15261 | w22 | 2026-12-28 | Round 15261 (w22): the guard sweep record for 2026-12-28 |
+| 15257 | w17 | 2026-12-28 | Round 15257 (lane w17): the resume time is never cut off a long row title |
