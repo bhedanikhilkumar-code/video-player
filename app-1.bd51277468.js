@@ -8766,12 +8766,13 @@ var repl124144 = vpAddedSincePEND(snap415);
     saveLib(); renderLib();
     libSay(n ? T("Added to the queue:") + " " + n + (dup13834 ? " - " + (dup13834 === 1 ? T("1 was already in the queue, skipped") : dup13834 + " " + T("were already in the queue, skipped")) : "") + (full13834 ? " - " + queueLeftOut9414(full13834) : "") : T("Already in the queue, or the queue is full at " + QUEUE_CAP + "."));
   }
-  var listTools = [["lhFavs", function () { return favView(); }], ["lhLater", function () { return laterView(); }], ["lhHist", function () { return histView(); }]];
+  var listTools = [["lhFavs", function () { return favView(); }], ["lhLater", function () { return laterView(); }], ["lhHist", function () { return histView(); }]]
+  var listOf15049 = { lhFavs: "favList", lhLater: "laterList", lhHist: "histList" };
   listTools.forEach(function (x) {
     var h = $(x[0]); if (!h || !h.parentNode) return;
     var row = document.createElement("div"); row.className = "row lib-listtools"; row.setAttribute("data-for", x[0]);
-    var a = document.createElement("button"); a.type = "button"; a.className = "chip"; a.addEventListener("click", function () { listPlay(x[1]()); });
-    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.addEventListener("click", function () { listAdd(x[1]()); });
+    var a = document.createElement("button"); a.type = "button"; a.className = "chip"; a.addEventListener("click", function () { listPlay(libSearchNarrow5638(x[1](), $(listOf15049[x[0]]))); });
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.addEventListener("click", function () { listAdd(libSearchNarrow5638(x[1](), $(listOf15049[x[0]]))); });
     row.appendChild(a); row.appendChild(b); x.push(a, b);
     h.parentNode.parentNode.insertBefore(row, h.parentNode.nextSibling);
   });
