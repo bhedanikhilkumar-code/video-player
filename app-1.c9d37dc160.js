@@ -18925,7 +18925,7 @@ function decorateQueue() {
     if (!(total > shown && shown > 0)) return;
     var capLi10014 = document.createElement("li");
     capLi10014.className = "hint fav-cap-10014";
-    capLi10014.textContent = T("Showing the first") + " " + shown + " " + T("of") + " " + total + " " + T("matches - type more of the title to narrow it.");
+    capLi10014.textContent = T("Showing the first") + " " + shown + " " + T("of") + " " + total + " " + T("matches - type more of the title to narrow them, or show more.");
     // Round 11342 (w4): the matches past this point are reachable without changing the question - the next step draws
     // them, a step at a time, so the work per click stays bounded the way the first draw was.
     var moreBtn10014 = document.createElement("button");
@@ -45755,7 +45755,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     "Select all": ["सब चुनें", "બધા પસંદ કરો"],
     "Showing the first": ["पहले दिखा रहे हैं", "પહેલા બતાવી રહ્યા છિએ"],
     "of": ["में से", "માંથી"],
-    "matches - type more of the title to narrow it.": ["मिलान - सीमित करने के लिए शीर्षक और लिखें।", "મેળ - મર્યાદિત કરવા માટે શીર્ષક વધુ લખો."],
+    "matches - type more of the title to narrow them, or show more.": ["मिलान - सीमित करने के लिए शीर्षक और लिखें, या और दिखाएं।", "મેળ - મર્યાદિત કરવા માટે શીર્ષક વધુ લખો, અથવા વધુ બતાવો."],
     "Select none": ["कोई नहीं", "કોઈ નહીં"]
   });
   (function(){var host=$('plList');if(!host)return;
