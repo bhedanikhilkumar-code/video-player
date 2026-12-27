@@ -41894,6 +41894,9 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Show only the biggest 5": ["\u0938\u093f\u0930\u094d\u092b\u093c 5 \u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u0947 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0aab\u0a95\u0acd\u0aa4 5 \u0ab8\u0acc\u0aa5\u0ac0 \u0aae\u0acb\u0a9f\u0abe \u0aac\u0aa4\u0abe\u0ab5\u0acb"],
    "and one more kind of saved data": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
+    "Damaged copy:": ["खराब कॉपी:", "બગડેલી કોપી:"],
+    "YouTube cue sheets": ["YouTube क्यू शीट", "YouTube ક્યૂ શીટ"],
+    "Offline sessions": ["ऑफ़लाइन सेशन", "ઓફલાઇન સેશન"],
     "Per-video memory": ["हर वीडियो की याददाश्त", "દરેક વીડિયોની યાદદાસ્ત"],
     "Archive": ["आर्काइव", "આર્કાઇવ"],
     "Channel names": ["चैनल के नाम", "ચેનલનાં નામ"],
@@ -41933,6 +41936,9 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // Round 7654: the restore ledger kept on the device (round 7650) had no name here, so the storage card
       // listed it as "Other data (vp-lastrestore.v1)" - the one place the card shows a raw key to a person.
       "vp-lastrestore.v1": "Last restore",
+      // Round 15020 (w31): two stores that were still unnamed here and can grow - the YouTube cue sheets (up to 50 files of
+      // them) and the offline sessions - showed as "Other data (vp-...)" beside the named stores.
+      "vp-ytcues.v1": "YouTube cue sheets", "vp-offline-sessions435.v1": "Offline sessions",
       // Round 7655: five stores a real library builds up - the star ratings, the saved channels and their
       // volumes, the media shelf and the timestamped notes - were backed up and restored but had no name here,
       // so the card listed them as "Other data (vp-...)".
@@ -42164,6 +42170,20 @@ var addedPEND4 = vpAddedSincePEND(snap);
       if (typeof window.__vpSize9485 === "function") return window.__vpSize9485(n);
       return n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
     }
+    /* Round 15020 (w31): a store the app cannot read is copied to vp-corrupt-<store> before it is reset (round 9388), and
+       that copy had no name here, so a damaged library was the card's biggest row reading
+       "Other data (vp-corrupt-vp-library.v1)" - a raw key at the moment the person opens this card to find out what is
+       using the space and why their library is gone (measured: 17,526 characters of a damaged library, the top row at
+       17 KB above Settings 3.8 KB). The copies are the rows that can be biggest, because the stores they copy are the
+       big ones and the copy is capped at 100 KB. Rounds 7654-7657 named the stores beside it for the same reason. */
+    function nameOf(k) {
+      if (NAMES[k]) return T(NAMES[k]);
+      if (k && k.indexOf("vp-corrupt-") === 0) {
+        var inner = k.slice("vp-corrupt-".length);
+        return T("Damaged copy:") + " " + T(NAMES[inner] || inner);
+      }
+      return T("Other data") + " (" + k + ")";
+    }
     var showAll7668 = false;
     function paint() {
       btn.textContent = T("Storage check");
@@ -42183,7 +42203,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       m.items.slice(0, showAll7668 ? m.items.length : 5).forEach(function (it) {
         // (the five rows below, and the line after them says how many more stores the card is not showing)
         var r = document.createElement("div"); r.className = "row bin-row";
-        var a = document.createElement("span"); a.className = "hint bin-t"; a.textContent = T(NAMES[it.k] || "Other data") + (NAMES[it.k] ? "" : " (" + it.k + ")");
+        var a = document.createElement("span"); a.className = "hint bin-t"; a.textContent = nameOf(it.k);
         var b = document.createElement("span"); b.className = "hint"; b.textContent = kb(it.n);
         r.appendChild(a); r.appendChild(b); panel.appendChild(r);
       });
