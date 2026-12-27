@@ -15234,5 +15234,42 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script>
+/* Round 15349 (lane w29): the "Continue on another device" chip copies ?v=&from= (and &q= only when something is
+   lined up), but its success sentence said the link "offers your upcoming queue on the other
+   device" whatever the link carried - so with an empty queue the panel promised a queue that was
+   never in the link. The copied text is watched here: when it carries no q=, the sentence says
+   what the link really holds, built from rows that already have Hindi and Gujarati. */
+(function () {
+  var PROMISE = "The link opens this video at this second and offers your upcoming queue on the other device.";
+  var copied = null;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      var w = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = function (t) { copied = String(t); return w(t); };
+    }
+  } catch (e) {}
+  function tr(s) { return (typeof window.T === "function") ? window.T(s) : s; }
+  function mmss(s) { s = Math.max(0, Math.floor(s || 0)); var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+  function fix() {
+    var m = document.getElementById("shareMsg");
+    if (!m) return;
+    var t = (m.textContent || "").replace(/\s+/g, " ").trim();
+    if (t !== tr(PROMISE)) return;
+    if (copied && /[?&]q=/.test(copied)) return;
+    var from = 0;
+    try { from = Number(new URL(copied || "", location.href).searchParams.get("from") || 0); } catch (e) {}
+    m.textContent = tr("Copied. The link opens this video at ") + mmss(from) + ". " + tr("Nothing upcoming in the queue") + ".";
+  }
+  function watch() {
+    var m = document.getElementById("shareMsg");
+    if (!m || !window.MutationObserver) return;
+    new MutationObserver(fix).observe(m, { childList: true, characterData: true, subtree: true });
+  }
+  var b = document.getElementById("handoffBtn");
+  if (b) b.addEventListener("click", function () { setTimeout(fix, 250); setTimeout(fix, 800); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+})();
+</script>
 </body>
           </html>

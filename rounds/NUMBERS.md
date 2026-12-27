@@ -3223,3 +3223,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15350 | downloader | 2026-12-28 | Round 15350 (downloader): round431 asks for the display name too |
 | 15348 | w19 | 2026-12-28 | Round 15348 (w19): the eleven refusals a bundle round answers, written into the lane notes |
 | 15347 | w15 | 2026-12-28 | Round 15347: the search headline names the unit it counts |
+| 15349 | w29 | 2026-12-28 | Round 15349 (w29): the handoff sentence says what the link actually carries |
