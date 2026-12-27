@@ -44361,7 +44361,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     if(which==='playlists'){
       window.vpConfirm(T('Playlists')+'. '+T('Restore only this list from this point? Your current lists are saved as a restore point first.'),T('Restore')).then(function(ok){if(!ok)return;
         // Round 12502 (worker 19): the safety point and the write are both read here, as in the full restore (12460, 12499).
-        if (add('before', false) === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
+        if (add('before', true) === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
         var prevPl12502 = null; try { prevPl12502 = localStorage.getItem('vp-playlists.v1'); } catch (ePrevPl) { prevPl12502 = null; }
         var pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});playlists.splice(0,playlists.length);pl.forEach(function(x){playlists.push(x);});if(window.__vpPlResumePrune9451)window.__vpPlResumePrune9451();
         var okPl12502 = savePlaylists();
@@ -44376,7 +44376,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     var label=which==='queue'?T('Queue'):which==='favs'?T('Favourites'):T('Watch later');
     window.vpConfirm(label+'. '+T('Restore only this list from this point? Your current lists are saved as a restore point first.'),T('Restore')).then(function(ok){if(!ok)return;
       // Round 12502 (worker 19): the safety point and the write are both read here, as in the full restore (12460, 12499).
-      if (add('before', false) === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
+      if (add('before', true) === -2) { $('rpMsg').textContent = T('Could not save your current lists first, so nothing was restored.'); return; }
       var prevLib12502 = null; try { prevLib12502 = localStorage.getItem('vp-library.v1'); } catch (ePrevLib) { prevLib12502 = null; }
       // Round 7405: the queue was swapped but the "next play" spot (qAfter) still pointed into the old queue, so
       // Next played nothing (or the wrong row) after restoring. Both pointers belong to the list they came from.
