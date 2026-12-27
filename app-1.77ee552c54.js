@@ -5050,6 +5050,14 @@ function paintQueue12471() {
          queue's repaint, which writes the rows, the count and the bar together. */
       var okLib7435_1 = saveLib();
       if (typeof renderQueueOnly13458 === "function") renderQueueOnly13458(); else paintQueue12471();
+      /* Round 15023 (w2): the queue's own Filter box keeps its count in "N of M shown", and this repaint is the queue's
+         own - it never runs the library pass that recounts that line, so removing the row the box had matched left the
+         line saying "1 of 3 shown" over a queue of two with nothing matching. The line is refreshed here, where the
+         queue changes, and only while the box has text. */
+      if (typeof window.__qfFilterRefresh297 === "function") {
+        var qfBox15023 = document.getElementById("qFilter297");
+        if (qfBox15023 && String(qfBox15023.value || "").trim()) window.__qfFilterRefresh297();
+      }
       /* Round 13239 (w4): a queue edit repaints the queue and nothing else since 12471, and the bar's count, its
          aria-label and the sr-only region 10263 added were written only from the renderLib wrapper - so the removal
          left them showing the count from before the edit. The refresh goes here, where the queue changes, and not in
@@ -5079,6 +5087,14 @@ function paintQueue12471() {
         lib.queue = backW30.slice(); saveLib();
       }
       if (typeof renderQueueOnly13458 === "function") renderQueueOnly13458(); else paintQueue12471();
+      /* Round 15023 (w2): the queue's own Filter box keeps its count in "N of M shown", and this repaint is the queue's
+         own - it never runs the library pass that recounts that line, so removing the row the box had matched left the
+         line saying "1 of 3 shown" over a queue of two with nothing matching. The line is refreshed here, where the
+         queue changes, and only while the box has text. */
+      if (typeof window.__qfFilterRefresh297 === "function") {
+        var qfBox15023 = document.getElementById("qFilter297");
+        if (qfBox15023 && String(qfBox15023.value || "").trim()) window.__qfFilterRefresh297();
+      }
         /* Round 13239 (w4): the undo puts a row back, which changes the count the same way the removal did. */
         if (typeof window.__vpQProgStale === "function" ? window.__vpQProgStale() : true) {
           if (typeof window.__vpQProgTick === "function") window.__vpQProgTick();
