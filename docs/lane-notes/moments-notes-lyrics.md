@@ -3029,3 +3029,10 @@ The no-video state keeps that sentence, and the unknown-name state now says the 
 itself once the name shows - which it does: the oEmbed answer that brings the name calls it again. The line says what the
 app does, not what the user should do. Measured with a link load
 whose title fetch was blocked, then with the same load after the title was known.
+
+## Round 14966 (w9-notes): a 5 min chip on the sleep timer row
+
+The sleep row was Off / 10 / 15 / 30 / 45 / 60 minutes. Five minutes had no chip: a short wind-down meant arming ten and
+switching it off early, or tapping the -10 min chip that refuses once eleven minutes are left. The shortest preset is five
+now, between Off and 10 min, and it arms exactly what it says - the label counts down from 4:59 and the stored end is five
+minutes away. Off still clears it.
