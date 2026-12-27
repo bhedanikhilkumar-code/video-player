@@ -86481,6 +86481,21 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
     list.appendChild(li);
   }
   window.__vpPlHiddenNote5839 = plHiddenNote5839;
+  /* Round 15332 (lane w27): the note that says no playlist matches was painted for one screen and never taken
+     back. Searching inside a scope that hides the playlists left it laid out, and switching back to All drew the
+     matching playlist above it - the screen said a playlist matches and that none does. The note now re-checks
+     itself whenever the playlists list changes, so it leaves as soon as a row is drawn and comes back only when the
+     search really hides every playlist. */
+  (function () {
+    var plListNote5839 = document.getElementById("plList");
+    if (!plListNote5839 || typeof MutationObserver !== "function") return;
+    var pending5839 = false;
+    new MutationObserver(function () {
+      if (pending5839) return;
+      pending5839 = true;
+      setTimeout(function () { pending5839 = false; try { plHiddenNote5839(); } catch (e) {} }, 0);
+    }).observe(plListNote5839, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+  })();
   function arm5839() {
     var list = document.getElementById('plList');
     var inp = document.getElementById('libSearch');
