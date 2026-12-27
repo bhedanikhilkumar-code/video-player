@@ -3087,3 +3087,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15083 | w17 | 2026-12-27 | Round 15083 (lane w17): the review desk names the scope of its count |
 | 15069 | w4 | 2026-12-28 | Round 15069 (w4): every source reader goes through the helper, and the page-source rule is green again |
 | 15009 | w11 | 2026-12-28 | Round 15009: the Continue-watching copy ignores the search |
+| 15085 | downloader | 2026-12-28 | Round 15085 (downloader): the finished line says how big the file is |

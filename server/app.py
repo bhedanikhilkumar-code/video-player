@@ -565,6 +565,9 @@ def do_download(t, p):
                       % (kept // (1024 * 1024) or 1, MAX_BYTES // (1024 * 1024)))
     title = re.sub(r"[^\w\-. ]+", "", i.get("title") or "video").strip()[:80] or "video"
     t["file"] = f; t["name"] = f"{title}.{f.rsplit('.', 1)[-1]}"
+    # Round 15085 (downloader): how many bytes came, in the answer itself, so the card can say how big the file it got is
+    # rather than only what it asked for.
+    t["bytes"] = os.path.getsize(os.path.join(d, f))
     # Round 13204 (downloader): the name the file is saved under is decided here, because this is where the header that the
     # browser actually obeys is made. The pattern is resolved against the real extension of the file this task produced, and a
     # name that would break the file is refused rather than used: empty, carrying a path separator, or ending in an extension
@@ -1006,7 +1009,7 @@ def status(tid):
         return {"id": tid, "type": "download", "status": "error",
                 "error": {"code": "cancelled", "message": "You cancelled this download."}}
     t = TASKS.get(tid) or abort(404)
-    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "phase", "result", "error", "name", "used", "captions", "container", "vformat", "height")}
+    out = {k: t.get(k) for k in ("id", "type", "status", "progress", "phase", "result", "error", "name", "used", "captions", "container", "vformat", "height", "bytes")}
     if t.get("status") == "queued":
         # Round 13953 (queue lane): a queued task says how many are queued ahead of it, so the app can say what the wait is.
         mine = created_at(t)

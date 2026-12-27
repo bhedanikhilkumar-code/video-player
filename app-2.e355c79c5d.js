@@ -205,6 +205,17 @@
     return p.reduce(function (a, x) { return a * 60 + x; }, 0);
   }
   function mb(n) { return n ? " (~" + (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB)" : ""; }
+  /* Round 15085 (downloader): how big the file that arrived is, for the finished line. The server answers the bytes it
+     produced; an answer that does not (an older server) gets no size at all, because a size nobody measured is the same
+     kind of claim as a download that never came. */
+  function sizeText15085(n) {
+    if (typeof n !== "number" || !isFinite(n) || n <= 0) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1048576) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+    if (n < 1073741824) return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + " MB";
+    return (n / 1073741824).toFixed(1) + " GB";
+  }
+  function sizeSuffix15085(n) { var t = sizeText15085(n); return t ? " (" + t + ")" : ""; }
 
   // Round 13962 (downloader): the codec a format carries, in the name a person recognises. The server has sent vcodec and
   // acodec on every format since the info answer was written, and the label named the resolution, the container and the size and
@@ -937,7 +948,7 @@ function render() {
         if (!fileOne8878) throw { code: "extract_failed" };
         return oneThere14700(fileOne8878).then(function (there) {
         if (!there) throw { code: "file_gone" };
-        fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
+        fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file") + sizeSuffix15085(s.bytes));
         /* Round 14621 (downloader): the format list is the info answer, so a fallback to a smaller file kept a 720p label on a
            480p file and nothing on the card said so. The server reports the height it produced; when it is not the one picked, the
            line says both. */
@@ -1086,7 +1097,7 @@ function render() {
     var fileOne13970 = dlFile8878(s.file);
     dlTaskClear13970();
     if (!fileOne13970) { setBusy(false); fail({ code: "extract_failed" }); return; }
-    fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file"));
+    fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file") + sizeSuffix15085(s.bytes));
     lastFile = fileOne13970; $("dlPlayBtn").hidden = false; nameKept13204(s.name);
     histAdd({ url: rec.url || "", title: rec.title || "", kind: rec.kind || "video", codec: (rec.body && rec.body.codec) || "", t: Date.now() });
     toast(T("The download finished after the page reloaded, so it was saved now."));

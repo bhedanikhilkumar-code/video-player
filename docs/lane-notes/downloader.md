@@ -1536,3 +1536,23 @@ Main asked whether the card has any way to know that the file it was handed is e
 So the shape belongs to `server/app.py`: it names the file a task produced and never checks that the file holds anything. A
 0-byte output from a site that answers with an empty body would be answered `done` with a file, and the card would say "Done!
 Your download will start" over an empty download. The fix is there, not here.
+
+## Round 15085 (downloader lane): the finished line says how big the file is
+
+The card ended a download with "Done! Your download will start: clip.mp4" and nothing else, so a file that arrived at 4 KB instead of
+4 MB read exactly like the one that was asked for. The server never said how many bytes it produced, so the card had nothing to say -
+the finished answer carried `id, type, status, progress, phase, result, error, name, used, captions, container, vformat, height` and
+`file`, and no size at all.
+
+The answer carries `bytes` now, and the finished line says it: "Done! Your download will start: clip.mp4 (4.0 KB)". An answer with no
+size gets no size on the line - an older server is not guessed at. Both places that set the line carry it (the single download and the
+resume after a reload). The format list's own "~12 MB" estimate is untouched: that one is the site's estimate for a stream, this one is
+what arrived.
+
+This is also the hook the 0-byte question needed: the card cannot see an empty file (measured 2026-12-27 - no bytes through the page,
+`Content-Length` not exposed cross-origin, no size in the answer), and the server never answers done over an empty file for the kinds the
+card sends (`video`/`muted` -> `no_video`, `audio` -> `no_audio_only`). With `bytes` in the answer a client can now at least say what
+arrived.
+
+Guards: `tests/round15085-the-finished-line-says-how-big.browser.cjs` - two finished answers against a stubbed server, one that says how many bytes came and one that does not - and
+`tests/round15085-the-answer-says-how-many-bytes_test.py`, which drives `do_download` with a fake downloader and reads the answer the route really gives.
