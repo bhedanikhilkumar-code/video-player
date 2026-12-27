@@ -2966,3 +2966,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14914 | w13 | 2026-12-27 | Round 14914 (w13): the gate hears the files the lander wrote |
 | 14913 | downloader | 2026-12-27 | Round 14913 (downloader): a link with no picture does not offer the video buttons |
 | 14908 | w13 | 2026-12-27 | Round 14908 (w13): one lock acquisition merges the green PRs |
+| 14855 | w16 | 2026-12-27 | Round 14855: one mute state for the dock chip and the local chip |
