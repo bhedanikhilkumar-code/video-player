@@ -73,7 +73,7 @@ function serve(req, res) {
       return {
         title: document.title,
         appRunning: window.__vpMainOk325 === true,
-        portalInDom: /Sign in to continue/.test(document.body ? document.body.textContent || '' : ''),
+        portalInDom: /Sign in to continue/.test(document.body ? document.body.innerText || '' : ''),
         savedDocNamesAnAppScript: /app-1\.[0-9a-f]+\.js/.test(text),
         savedDocIsThePortal: /Sign in to continue/.test(text),
       };

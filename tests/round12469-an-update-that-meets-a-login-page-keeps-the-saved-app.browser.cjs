@@ -86,7 +86,7 @@ function serve(req, res) {
     await ctx.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
-    const offlineOpen = await page.evaluate(() => ({ title: document.title, app: window.__vpMainOk325 === true, online: navigator.onLine, portal: /Sign in to continue/.test(document.body.textContent || '') }));
+    const offlineOpen = await page.evaluate(() => ({ title: document.title, app: window.__vpMainOk325 === true, online: navigator.onLine, portal: /Sign in to continue/.test(document.body.innerText || '') }));
     assert.equal(offlineOpen.app, true, 'the saved app must still open with the network down: ' + JSON.stringify(offlineOpen));
     assert.equal(offlineOpen.portal, false, 'the login page must not be what opens: ' + JSON.stringify(offlineOpen));
     console.log('an update that meets a login page keeps the saved app: ' + JSON.stringify({ saved, offlineOpen }));

@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
         ? hint.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) : null;
       // The duplicate is gone when neither its element nor its words are in the page. Other panels may say their own
       // "stays on your device" sentence about their own feature; that is not this one.
-      const oldWords = /Remembered files stay on your device/i.test(document.body.textContent || '');
+      const oldWords = /Remembered files stay on your device/i.test(document.body.innerText || '');
       return { rows: document.getElementById('lpQueue').children.length,
         text: hint ? (hint.textContent || '').trim() : null, visible,
         box: b ? { w: Math.round(b.width), h: Math.round(b.height) } : null,
