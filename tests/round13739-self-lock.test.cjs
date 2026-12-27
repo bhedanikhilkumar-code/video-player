@@ -47,6 +47,12 @@ def fake_api(method, path, body=None, tok=None, quiet=False):
 m.api = fake_api
 m.api.__module__ = m.__name__
 m.api.__name__ = 'api'
+# Round 14941 (w29): round 13741 gave the wait a git fast-path (lock_ref_via_git, a real git ls-remote) and the claim itself
+# is a git push now, chosen as a stub by api_stub(). This probe replaces api by hand, so both markers have to be set too:
+# without them acquire_lock read the fleet's own lock, waited it out, and pushed to the real repository with a fixture's
+# token - "Authentication failed" from a test that only meant to test the wait.
+m.lock_ref_via_git = lambda root=None: (('held', 'd' * 40) if HELD_ON[0] else ('gone', None))
+m.api_stub = lambda: True
 m.LOCK_POLL = 0.2
 m.LOCK_STAGGER = 0.0
 m.lane_offset = lambda lane: 0.0

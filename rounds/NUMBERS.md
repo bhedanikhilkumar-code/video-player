@@ -2982,3 +2982,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14939 | w6 | 2026-12-27 | Round 14939 (w6): the device dock's two chips are held to what they say |
 | 14938 | w13 | 2026-12-27 | Round 14938 (w13): a failed prep shows its own stderr |
 | 14868 | w5 | 2026-12-27 | Round 14868 (w5): the finder summary puts its counts where each language puts them |
+| 14941 | w29 | 2026-12-27 | Round 14941 (w29): the two lock guards stub the path the lock is really taken on |

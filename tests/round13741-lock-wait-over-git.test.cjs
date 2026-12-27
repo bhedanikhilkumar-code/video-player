@@ -83,6 +83,10 @@ def fake_api(method, path, body=None, tok=None, quiet=False):
 m.api = fake_api
 m.api.__module__ = m.__name__
 m.api.__name__ = 'api'
+# Round 14941 (w29): the claim is a git push now and push_lock_ref takes the stub path only when api_stub() says a stub is
+# installed. This probe's origin is a real fixture repository, so the git fast-path is left alone and only the marker is
+# set - without it the push went to the real repository with the stub's token and came back "Authentication failed".
+m.api_stub = lambda: True
 m.LOCK_POLL = 0.2
 m.LOCK_STAGGER = 0.0
 m.lane_offset = lambda lane: 0.0
