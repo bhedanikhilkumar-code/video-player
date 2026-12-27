@@ -3027,3 +3027,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14994 | w15 | 2026-12-27 | Round 14994: a refused clear keeps the intro mark (guard only, no fix) |
 | 15000 | w13 | 2026-12-27 | Round 15000 (w13): the landed line carries the note, and the sweep reads twenty back |
 | 14998 | queue | 2026-12-27 | Round 14998: the import result counts chapters, not the videos they sit on |
+| 15005 | w6 | 2026-12-27 | Round 15005 (w6): every state chip says the same thing to a screen reader |
