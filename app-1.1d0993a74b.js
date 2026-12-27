@@ -4883,6 +4883,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
          the queue and 32 into Watch later to take one row out of one list. The favourites list is the one that changed, so
          it is the one painted, on the way out and on the way back. */
       lib.favs.splice(fIdx, 1); var okLib7434_3 = saveLib(); paintFavs10014();
+      /* Round 15135 (w2): the light repaint above draws the rows and nothing else, so the heading kept the count it had
+         before the tap. Measured on the base: three favourites, heading "(3)"; removing one from its own row took the
+         store to two and the list to two rows, and the heading still read "(3)" while the row's own line said "2
+         unwatched". Round 15058 fixed the same heading after the undo; this is the removal that starts it. */
+      if (typeof renderCounts === "function") renderCounts();
       /* Round 15017 (w2): the row is gone, so the search summary above the list is refreshed with it. */
       if (window.__vpSearchAfterRemove15017) window.__vpSearchAfterRemove15017();
       if (okLib7434_3 !== false) toastUndo(T("Removed from favourites"), function () { lib.favs = vpRowUndo9912(snapFv, "favs", item, function () { return lib.favs; }); /* Round 15058 (w2): the undo put the row back and left the count and the summary at the numbers the removal wrote -

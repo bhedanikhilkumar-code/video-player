@@ -1,4 +1,4 @@
-// Round DAYS (w2): a day's rows stay under one day heading, whatever order the store holds them in.
+// Round 15130 (w2): a day's rows stay under one day heading, whatever order the store holds them in.
 //
 // Measured on the base: history with two days, each day one finished row and one in-progress row. The store keeps the
 // finished rows first, so the list painted Today / Today done / Yesterday / Yest done / Today / Today open / Yesterday /
