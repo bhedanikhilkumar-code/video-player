@@ -7854,14 +7854,14 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     // when unfinished videos existed, and a partial add silently dropped the rest. Cap drops
     // are counted now and both messages say the queue is full.
     var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0;
-    lib.hist.forEach(function (h) {
+    libSearchNarrow5638(histView(), histList).forEach(function (h) {
       if (!h || !h.id || h.done === true || !(h.t >= 10)) return;
       if (findIn(lib.queue, h.id) >= 0) return;
       eligible++;
       if (lib.queue.length + add.length >= 50) { leftOut++; return; }
       add.push({ id: h.id, title: h.title || "" });
     });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No unfinished videos to add to the queue.")); return; }
+    if (!add.length) { var anyUnfin15042 = lib.hist.some(function (h) { return h && h.id && h.done !== true && h.t >= 10 && findIn(lib.queue, h.id) < 0; }); showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T(anyUnfin15042 ? "The filters hide every video - nothing to save." : "No unfinished videos to add to the queue.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_5 = saveLib(); renderLib();
