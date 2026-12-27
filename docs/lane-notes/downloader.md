@@ -1453,3 +1453,18 @@ nothing about a missing one.
 
 Guard: `tests/round15013-the-reason-is-on-the-screen.test.cjs`, node only, no browser - it holds the line in the page, the paint writing
 the sentence into it and clearing it for a link with a picture, and the deciding function's two answers.
+
+## Round 15016 (downloader lane): a link with a picture and no sound does not offer the sound buttons
+
+Round 14913 turned the two video buttons off for a link whose formats are all sound, because the server could only refuse them. The mirror
+was left open: a silent picture - a screen recording, a stock clip, a video whose streams carry no audio track - still offered "Download
+MP3", "Audio file (no conversion)" and their queue twins, and every one of those presses could only end in a refusal. Measured on this
+card (browser, stubbed API, 2026-12-27): a link whose only format is kind "video" showed all four sound controls.
+
+Sound is its own answer in the card's deciding function now, not the leftover of picture: a row of kind "audio" or "video+audio" is sound, a
+row of kind "video" is a picture and no sound, and a plain direct file is a picture. The four sound controls are disabled when there is
+nothing to save as audio, with the sentence on the same visible line 15013 added - "This link has no sound - there is nothing to save as
+audio." - and its Hindi and Gujarati rows. A song still offers the sound and no video; a clip that carries both still offers everything.
+
+Guard: `tests/round15016-a-silent-picture-offers-no-sound-button.test.cjs`, node only, no browser - it lifts the deciding function out of
+the bundle and holds the three shapes (silent picture, song, both) plus the wiring of all four sound controls and the sentence.
