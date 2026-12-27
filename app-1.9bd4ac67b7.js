@@ -3044,7 +3044,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // reached with Tab from anywhere in the page. The chip now names the key that reaches it.
     "Still undoable after the reload": ["\u0930\u0940\u0932\u094b\u0921 \u0915\u0947 \u092c\u093e\u0926 \u092d\u0940 \u092a\u0939\u0932\u0947 \u091c\u0948\u0938\u093e \u0915\u093f\u092f\u093e \u091c\u093e \u0938\u0915\u0924\u093e \u0939\u0948", "\u0ab0\u0ac0\u0ab2\u0acb\u0aa1 \u0aac\u0abe\u0aa6 \u0aaa\u0aa3 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0abe\u0aaf \u0a9b\u0ac7"],
     "Could not undo the clear - the list changed since.": ["\u0938\u093e\u092b\u093c \u0915\u0930\u0928\u093e \u092a\u0939\u0932\u0947 \u091c\u0948\u0938\u093e \u0928\u0939\u0940\u0902 \u0915\u093f\u092f\u093e \u091c\u093e \u0938\u0915\u093e - \u0938\u0942\u091a\u0940 \u092c\u093e\u0926 \u092e\u0947\u0902 \u092c\u0926\u0932 \u0917\u0908 \u0939\u0948.", "\u0ab8\u0abe\u0aab \u0a95\u0ab0\u0ab5\u0abe\u0aa8\u0ac1\u0a82 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aaf\u0abe\u0aa6\u0ac0 \u0aaa\u0a9b\u0ac0 \u0aac\u0aa6\u0ab2\u0abe\u0a88 \u0a97\u0a88 \u0a9b\u0ac7."],
-    "Undo (Alt+Z)": ["पहले जैसा करें (Alt+Z)", "પાછું લાવો (Alt+Z)"]
+    "Undo (Alt+Z)": ["पहले जैसा करें (Alt+Z)", "પાછું લાવો (Alt+Z)"],
+    // Round w30: the undo note names the key in its own sentence, so the live region says it too.
+    "press Alt+Z to undo": ["Alt+Z दबाकर पहले जैसा करें", "Alt+Z દબાવીને પાછું લાવો"]
   });
   // A toast with an Undo button for destructive clears; stays up longer so the button is reachable.
   // Round 9075: `now` paints at once, which is right for an Undo that must stay reachable - but when the note on
@@ -3052,6 +3054,16 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // queue's "Added 1 video" note cut "Drill ended - the ladder is off..." before it was ever seen. A note painted
   // in this same task now gets its turn: the Undo note waits behind it and its button is attached when it takes
   // the line, so the Undo is still there for the person who wants it.
+  /* Round w30 (undo is announced): the note's words are the live region, and the Undo chip is a button at the end of
+     the body that Tab does not reach - so a screen reader heard "Removed from queue" and never learned that an undo
+     existed or that Alt+Z reaches it. The sentence names the key now, in one write, the way the app already names it in
+     its own notes ("...press Alt+Z to bring it back"). The chip keeps its label and its click. */
+  function vpUndoKeySaid(msg) {
+    var said = String(msg || "");
+    var hint = T("press Alt+Z to undo");
+    if (said.indexOf(hint) >= 0) return said;
+    return said.replace(/[.\u00b7]\s*$/, "") + " - " + hint + ".";
+  }
   function toastUndo(msg, undoFn, doneMsg) {
     vpUndoKeep13900(msg, doneMsg);
     /* Round 14265 (w12): a second undo note used to take the first one's Undo with it - the paint clears the note's children,
@@ -3064,14 +3076,14 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var offer14265 = carried14265 && carried14265._undoOffer14265;
     if (offer14265 && offer14265.undoFn && !offer14265.spent) {
       offer14265.spent = true;
-      toastQueue9263.push({ msg: offer14265.msg, ms: 10000, keep: true, kind: "", after: function () { attachUndo9075(offer14265.msg, offer14265.undoFn, offer14265.doneMsg); } });
+      toastQueue9263.push({ msg: vpUndoKeySaid(offer14265.msg), ms: 10000, keep: true, kind: "", after: function () { attachUndo9075(offer14265.msg, offer14265.undoFn, offer14265.doneMsg); } });
       while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
     }
     if (toastEl && toastEl.classList.contains("show") && performance.now() - paintedAt9263 < 50) {
-      toastQueue9263.push({ msg: msg, ms: 10000, keep: true, kind: "", after: function () { attachUndo9075(msg, undoFn, doneMsg); } });
+      toastQueue9263.push({ msg: vpUndoKeySaid(msg), ms: 10000, keep: true, kind: "", after: function () { attachUndo9075(msg, undoFn, doneMsg); } });
       return null;
     }
-    toast(msg, 10000, { now: true });
+    toast(vpUndoKeySaid(msg), 10000, { now: true });
     return attachUndo9075(msg, undoFn, doneMsg);
   }
   function attachUndo9075(msg, undoFn, doneMsg) {
