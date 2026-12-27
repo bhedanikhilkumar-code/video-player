@@ -6985,10 +6985,14 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // Round 454 fix: the 50-cap was counted as "nothing to add" - with a full queue these
     // chips claimed no matching videos existed and a partial add dropped the rest silently.
     var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0, leftOutItems = [];
+    /* Round 15263 (w5): the card's other chips queue what the card shows (round 238/454); these two read the whole
+       Watch later store, so a search that hid rows still sent those hidden rows to the queue. */
+    var shownT5839 = libSearchShown5638(laterList);
     lib.later.map(function (it, i) { return { it: it, r: vpRateOf(it.id), i: i }; })
       .filter(function (x) { return x.r >= 4; })
       .sort(function (a, b) { return (b.r - a.r) || (a.i - b.i); })
       .forEach(function (x) {
+        if (shownT5839 && !shownT5839[x.it.id]) return;
         if (findIn(lib.queue, x.it.id) >= 0) return;
         eligible++;
         if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(x.it); return; }
@@ -43262,7 +43266,9 @@ var addedPEND4 = vpAddedSincePEND(snap);
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
       var snap = lib.queue.slice(), sp = qPos, add = [];
+      var shownQ5839 = libSearchShown5638(laterList);
       lib.later.forEach(function (x) {
+        if (shownQ5839 && !shownQ5839[x.id]) return;
         if (!x || !x.id || x.id === curId) return;
         if (laterSnoozed(x)) return;
         var hi = findIn(lib.hist, x.id);
