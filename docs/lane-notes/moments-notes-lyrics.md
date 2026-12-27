@@ -3110,3 +3110,17 @@ does not touch it). The same sentence also covered the real no-stamp case.
 The reason now belongs to the app: "... because 1 line could not be timed." / "... because {m} lines could not be timed." It
 is true whether the line carried no stamp or the offset pushed it before the start. The kept words and the no-times decision
 are unchanged, and the guard pins all three shapes - offset only, no stamp only, both - against the store.
+
+## Round 15169 (w9-notes): a timed paste the box has to cut keeps no times
+
+The box holds 4000 characters and the paste handler counted the lines the paste parsed, not the lines the box kept. Measured:
+150 timed lines pasted (about 6000 characters) left 109 lines in the box with the last one cut in half ("LINE"), the toast
+said "150 lines now follow the video", and the sync store held 150 times over 109 lines - which lyrSyncValid reads as no sync
+at all, so nothing followed. The mixed shape said "150 lines kept ... 50 lines had none" over the same 109 lines.
+
+The box now cuts at a line boundary, so the last line it holds is a whole line. Every count is the count of the box. A paste
+the box had to cut keeps no times and says so ("Timed lyrics pasted - the box holds the first 109 lines, so the times were
+left out."); an uncut timed paste writes one time per kept line, so it follows; an uncut mixed paste keeps round 15149's
+sentence. Nothing about the drop of a line the offset moves before the start (rounds 3305 and 3304) changed.
+
+`tests/round15169-lyrics-timed-paste-cut.browser.cjs` pins the cut shapes and both uncut ones against the box and the store.

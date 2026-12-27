@@ -25649,21 +25649,33 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
                real lyric file. Round 15064 read the whole paste as timed, so every untimed line's words were dropped
                from the box and the toast counted only the survivors. A mixed paste keeps every line's words, writes
                no times (a sync needs one time per line) and says both things out loud. */
+            /* Round 15169 (w9-notes): both counts counted the lines the paste parsed, not the lines the box kept -
+               measured: 150 timed lines pasted, the box held 109 with the last one cut in half, the toast said "150 lines
+               now follow the video" and the sync store held 150 times over 109 lines, which lyrSyncValid reads as no sync
+               at all, so nothing followed. The box now cuts at a line boundary, every count is the count of the box, and a
+               paste the box had to cut keeps no times - it says which lines it kept instead. */
             var pMix15094 = typeof lrcRows15094 === "function" ? lrcRows15094(txt) : null;
-            if (pMix15094 && pMix15094.untimed && pMix15094.lines.length) {
-              box.value = pMix15094.lines.join("\n").slice(0, max);
-              box.dispatchEvent(new Event("input", { bubbles: true }));
-              if (curId) { try { delete lyrSync[curId]; lyrSyncSave(); } catch (eM) {} if (typeof lyricsCounter === "function") lyricsCounter(); }
-              /* Round 15133 (w9-notes): the sentence round 15094 added put a plural noun on a count of one - measured:
-                 a paste with one line without a time said "3 lines kept, times ignored because 1 lines had none". The
-                 count of one gets its own row; every other count keeps the plural sentence. */
-              toast(T(pMix15094.untimed === 1 ? "Timed lyrics pasted - {n} lines kept, times ignored because 1 line could not be timed." : "Timed lyrics pasted - {n} lines kept, times ignored because {m} lines could not be timed.").replace("{n}", pMix15094.lines.length).replace("{m}", pMix15094.untimed));
+            var pWant15169 = (pMix15094 && pMix15094.untimed && pMix15094.lines.length) ? pMix15094.lines : pLrc15064.lines;
+            var pJoined15169 = pWant15169.join("\n"), pCut15169 = pJoined15169.length > max;
+            var pAt15169 = pJoined15169.lastIndexOf("\n", max);
+            var pKept15169 = pCut15169 ? pJoined15169.slice(0, pAt15169 > 0 ? pAt15169 : max) : pJoined15169;
+            box.value = pKept15169;
+            box.dispatchEvent(new Event("input", { bubbles: true }));
+            var pKeptN15169 = pKept15169.split(/\r?\n/).filter(function (x) { return x.trim(); }).length;
+            if (curId) { try { delete lyrSync[curId]; lyrSyncSave(); } catch (eM) {} }
+            if (pCut15169) {
+              if (typeof lyricsCounter === "function") lyricsCounter();
+              toast(T("Timed lyrics pasted - the box holds the first {n} lines, so the times were left out.").replace("{n}", pKeptN15169));
               return;
             }
-            box.value = pLrc15064.lines.join("\n").slice(0, max);
-            box.dispatchEvent(new Event("input", { bubbles: true }));
-            if (pLrc15064.times && pLrc15064.times.length === pLrc15064.lines.length && curId) { lyrSync[curId] = pLrc15064.times; lyrSyncSave(); if (typeof lyricsCounter === "function") lyricsCounter(); }
-            toast(T("Timed lyrics pasted - {n} lines now follow the video.").replace("{n}", pLrc15064.lines.length));
+            if (pMix15094 && pMix15094.untimed) {
+              if (typeof lyricsCounter === "function") lyricsCounter();
+              toast(T(pMix15094.untimed === 1 ? "Timed lyrics pasted - {n} lines kept, times ignored because 1 line could not be timed." : "Timed lyrics pasted - {n} lines kept, times ignored because {m} lines could not be timed.").replace("{n}", pKeptN15169).replace("{m}", pMix15094.untimed));
+              return;
+            }
+            if (pLrc15064.times && pLrc15064.times.length === pKeptN15169 && curId) { lyrSync[curId] = pLrc15064.times; lyrSyncSave(); }
+            if (typeof lyricsCounter === "function") lyricsCounter();
+            toast(T("Timed lyrics pasted - {n} lines now follow the video.").replace("{n}", pKeptN15169));
             return;
           }
         }
@@ -34174,6 +34186,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "timed lines: ": ["समय वाली लाइनें: ", "સમય વાળી લાઇન: "],
     "Timed lyrics pasted - {n} lines kept, times ignored because 1 line could not be timed.": ["समय वाले लिरिक्स पेस हुए - {n} लाइनें रखी गईं, समय छोड़े गए क्योंकि 1 लाइन का समय तय नहीं हो सका।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - {n} લાઇન રાખી, સમય છોડ્યા કારણ કે 1 લાઇનનો સમય નક્કી ન થઈ શક્યો."],
     "Timed lyrics pasted - {n} lines kept, times ignored because {m} lines could not be timed.": ["समय वाले लिरिक्स पेस हुए - {n} लाइनें रखी गईं, समय छोड़े गए क्योंकि {m} लाइनों का समय तय नहीं हो सका।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - {n} લાઇન રાખી, સમય છોડ્યા કારણ કે {m} લાઇનનો સમય નક્કી ન થઈ શક્યો."],
+    "Timed lyrics pasted - the box holds the first {n} lines, so the times were left out.": ["समय वाले लिरिक्स पेस हुए - बॉक्स में पहली {n} लाइनें हैं, इसलिए समय छोड़े गए।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - બોક્સમાં પહેલી {n} લાઇન છે, એટલે સમય છોડ્યા."],
     "Timed lyrics pasted - {n} lines now follow the video.": ["समय वाले लिरिक्स पेस हुए - अब {n} लाइनें वीडियो के साथ चलेंगी.", "સમય વાળા લિરિક્સ પેસ્ટ થયા - હવે {n} લાઇન વીડિયો સાથે ચાલશે."],
 "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
     "Lines later": ["लाइनें थोड़ा बाद", "લાઇનો થોડી પછી"],
