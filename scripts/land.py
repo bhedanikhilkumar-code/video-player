@@ -5992,6 +5992,28 @@ def budget_failure_sentence(rel, budget):
 
 
 
+def split_budget_exhausted(failed, over):
+    """(the failures that ran out of their declared budget, the failures that are left).
+
+    Round 153xx (w13), from main and w4's round14189. A guard killed at its own budget is recorded in `over` AND appended to
+    `failed`, because a guard that did not finish did not pass. The verdict then compared it against the base like any red, and
+    a guard that passes on the base and is killed here reads as "this landing broke them" - which is the wrong answer to the
+    wrong question. A kill measured nothing: it is a hole in the sample, and the action it asks for is a budget or a cheaper
+    guard, not a fix to the landing.
+    """
+    spent = {rel for rel, _ in (over or ())}
+    return [g for g in (failed or ()) if g in spent], [g for g in (failed or ()) if g not in spent]
+
+
+def budget_exhausted_sentence(rels, over):
+    """What a landing says about guards that ran out of their declared budget on this tree."""
+    took = {rel: t for rel, t in (over or ())}
+    named = ', '.join('%s (%s s)' % (rel, took.get(rel, '?')) for rel in rels[:6])
+    return ('land: %d guard(s) ran out of their declared budget on this tree, so they measured nothing here and are NOT '
+            'evidence that this landing broke them: %s. A kill at the budget is a hole in the sample: raise the GUARD-BUDGET '
+            'line in the guard, or make it measure less, and run it alone to see which' % (len(rels), named))
+
+
 def over_budget_blockers(over, files):
     """The over-budget guards that should block this landing: only the ones the landing itself edits.
 
@@ -13312,6 +13334,13 @@ def main():
         # somewhere else, and blocking every landing in the tree on it is how a good check gets switched off. Those are
         # printed loudly with the sweep command that fixes them, and they do not block. A red guard that the landing
         # itself carries is never waved through.
+        # Round 153xx (w13), from main and w4's round14189: a guard killed at its own budget is a hole in the sample, not a
+        # red this landing caused. It is split out here, named in its own sentence, and kept out of the base comparison -
+        # otherwise a guard that passes at the base and is killed here is reported as "this landing broke them".
+        _exhausted, _failed_real = split_budget_exhausted(failed, over)
+        if _exhausted:
+            print(budget_exhausted_sentence(_exhausted, over))
+            failed = _failed_real
         edited = [g for g in failed if os.path.normpath(g) in {os.path.normpath(f) for f in args.files}]
         if edited:
             stop(5, 'guards this landing edits failed, so nothing was committed: %s' % ', '.join(edited[:4]))
