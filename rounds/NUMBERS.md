@@ -3114,3 +3114,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15125 | w25/round-15125 | 2026-12-28 | Round 15125: the rest of the placeholder fields fit |
 | 15129 | w4 | 2026-12-28 | Round 15129 (w4): a fixture in a partial clone fetches what it checks out instead of failing |
 | 15126 | w3-storage | 2026-12-28 | Round 15126: clearing Restore points is permanent - the app stops putting an automatic point back at boot |
+| 15134 | w25 | 2026-12-28 | Round 15134 (w25): an undo note names the key that undoes it |
