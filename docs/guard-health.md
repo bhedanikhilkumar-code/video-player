@@ -226,6 +226,21 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## A toast that queues behind another is not a red
+
+round3291 was red on the base, on w8's two shas and on its own tree, always at the same line: it pressed Restart file and
+expected "वापस शुरुआत पर", and read "बीच में जाएँ" - the middle chip's sentence. Measured at a9281b036 on 2026-12-27 with the
+toast and the playhead sampled every 60 ms: restart sets the playhead to 0 at once, and its sentence arrives about 360 ms after
+the click, because it queues behind the middle chip's toast. The guard slept 200 ms and read the queue.
+
+So neither the label nor the action was wrong, and the two days of red were the guard's own timing. It now waits for the
+sentence it expects, with a six second bound and the last text in the failure message, and it pins the facts rather than the
+moment: the 20 percent chip lands near a fifth of the file, the middle chip near half, restart puts the playhead back at the
+start, and a sound reset unmutes and returns the volume to full - each with the sentence the chip says in Hindi.
+
+The rule this adds to the others: a fixed sleep before reading a sentence assumes nothing else is speaking. When the app
+queues its own messages, the guard waits for the sentence it wants, not for a number of milliseconds.
+
 ## A red about `git reset -q --hard main` is a red about a busy tree, not a detached head
 
 The section below, written an hour earlier, blamed the detached head for four guards that stopped at
