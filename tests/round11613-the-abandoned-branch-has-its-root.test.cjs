@@ -79,7 +79,9 @@ assert.ok(calls.some(c => c.method === 'DELETE' && /git\/refs\/locks\/land$/.tes
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 // Round NUMBER: the signature gained the units a round contends on (round 11618), so the rule is asserted against the
 // signature as it stands - the function still takes the root it needs rather than reaching for a name that is not in scope.
-assert.ok(/def acquire_lock\(tok, lane, root='\.', units=None\)/.test(src), 'acquire_lock takes the repo root it needs, rather than reaching for a name that is not in scope');
+// Round 14950 (w29): the signature gained the wait a landing may be given (round w13's lock wait), so the rule is asserted
+// against the signature as it stands: the root is still a parameter, and nothing here reaches for a name from main().
+assert.ok(/def acquire_lock\(tok, lane, root='\.', units=None(?:, wait=None)?\)/.test(src), 'acquire_lock takes the repo root it needs, rather than reaching for a name that is not in scope');
 const abandoned = src.indexOf('lock_abandoned(age, holder, branch_ref_present(root, holder))');
 const defn = src.indexOf('def acquire_lock(tok, lane');
 assert.ok(abandoned > defn, 'and the abandoned check sits inside acquire_lock, where that root is now a parameter');

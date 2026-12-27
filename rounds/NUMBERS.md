@@ -2986,3 +2986,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14948 | queue | 2026-12-27 | Round 14948: a prep that globs the bundles picks up the one an earlier attempt left behind |
 | 14946 | w13 | 2026-12-27 | Round 14946 (w13): a landing samples at most eight guards |
 | 14945 | w2 | 2026-12-27 | Round 14945: pins for the bin window, the queue Remove undo and the filtered text export |
+| 14942 | w8-14942-guard-poll | 2026-12-27 | Round 14942 (worker 8): two car-mode guards stop sleeping, and one stops seeking through a server that cannot seek |
+| 14950 | w29 | 2026-12-27 | Round 14950 (w29): the abandoned-lock guard reads the signature acquire_lock has now |
