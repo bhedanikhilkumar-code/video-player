@@ -2975,3 +2975,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14919 | w4 | 2026-12-27 | Round 14919 (w4): the page text meets AA in the dark theme too |
 | 14925 | w17 | 2026-12-27 | Round 14925 (lane w17): a file played from this device enters Recently watched |
 | 14912 | w2 | 2026-12-27 | Round 14912: the list lines and the queue count follow every filter |
+| 14927 | w4 | 2026-12-27 | Round 14927 (w4): the measured accessibility surface is written down |
