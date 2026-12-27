@@ -72204,10 +72204,22 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       // the viewport corner (found in this round's live test).
       if (wrap.showPopover) { wrap.setAttribute("popover", "manual"); try { wrap.showPopover(); } catch (e) {} }
       docked447 = true; relabel447();
+      /* The dock is a popover, so it sits in the top layer and no z-index can put the app toast over it - measured
+         with the dock up: a toast was painted behind the dock picture. The toast moves above the dock instead. */
+      if (!window.__lpDockCss447) {
+        window.__lpDockCss447 = 1;
+        var st447 = document.createElement("style");
+        st447.textContent = "html.lp-docked447 #vpToast{bottom:calc(var(--lpDockLift447,0px) + 30px)}";
+        document.head.appendChild(st447);
+      }
+      document.documentElement.style.setProperty("--lpDockLift447", Math.max(0, Math.round(innerHeight - wrap.getBoundingClientRect().top)) + "px");
+      document.documentElement.classList.add("lp-docked447");
     }
     function undock447() {
       var wrap = wrap447(); if (!wrap || !docked447) return;
       wrap.classList.remove("lpMini447");
+      document.documentElement.classList.remove("lp-docked447");
+      document.documentElement.style.removeProperty("--lpDockLift447");
       if (wrap.hidePopover) { try { wrap.hidePopover(); } catch (e) {} wrap.removeAttribute("popover"); }
       if (bar447 && bar447.parentNode === wrap) wrap.removeChild(bar447);
       if (ph447 && ph447.parentNode) ph447.parentNode.removeChild(ph447);
