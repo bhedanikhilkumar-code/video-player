@@ -1,3 +1,4 @@
+// GUARD-NEEDS-FREE-LOCK: this guard's claim is about the landing lock, so it is measured outside a landing.
 // GUARD-BUDGET: 15 s - measured 6.3 s in this box's own pool on 2026-12-26, plus margin.
 // 7 s on an idle box and it has aborted a landing at the 30 s default under load (w13's 13301, twice: "3 failed, 3 passed
 // only when re-run alone", and the same guard passed alone immediately after). A guard that fails only when the box is busy
