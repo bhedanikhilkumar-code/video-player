@@ -694,3 +694,9 @@ Measured on the tip (2026-12-27): scripts/check-test-syntax.cjs compiled every t
 A round changes a handful of test files; the rest are main's, and main's CI proved them on the push that carried them. The script now takes `--changed-file` naming the gate's changed set, parses only the test files in it, and says how many it checked. Without the flag it parses the whole tree, which is what CI runs.
 
 The guard runs it both ways: the whole tree parses and the count is reported, a changed list with no test file in it checks none and passes, and a broken test file named in a list still fails and is named. Red on the base (the script ignores the flag and always parses the whole tree, so the "0 of 0" line never appears).
+
+## round14896 - the strip remembers the bytes it produced for a source
+
+Measured on the tip (2026-12-27): stripJs over the 12 MB bundle is 1.7 s of the package build's 3.2 s, and the build is paid per tree - so a round re-applied on a moved base, which tonight happened to almost every landing, strips the same bytes again for nothing. The strip is a pure function of the source text, so its output is cached, keyed by the source's own sha256, in the repository's git directory (the common dir, so every worktree shares one cache) rather than in the tree, where it would have to be ignored by every check that reads a clean worktree.
+
+A cache that could answer for a different source would be worse than no cache, so the key is the source's hash and the guard proves both directions: the same source twice comes back byte-identical and much faster, and a changed source is stripped again.
