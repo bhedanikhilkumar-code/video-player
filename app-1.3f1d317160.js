@@ -43623,6 +43623,22 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       Object.keys(histRows14435).forEach(function (k) { var e = histRows14435[k]; if (!k || !e || typeof e !== "object" || Array.isArray(e) || histHave14435[k]) return; histNew14435++; });
       var histShown14435 = Math.min(histNew14435, Math.max(0, 40 - histHeld14435));
       if(archShown10158)parts.push(T('Archived')+' +'+archShown10158);if(shelfShown14209)parts.push(T('Media shelf')+' +'+shelfShown14209);if(posShown14269)parts.push(T('Media positions')+' +'+posShown14269);if(collShown14269)parts.push(T('Media collections')+' +'+collShown14269);if(histShown14435)parts.push(T('Recent files')+' +'+histShown14435);
+      /* Measured: a backup holding a note and a lyric answered this dialog with "Recent files +1" alone, because the
+         preview never counted the two stores the restore does fill. A dialog that lists what will be added names them. */
+      var noteNew15076 = 0;
+      if (d.notes && typeof d.notes === 'object' && !Array.isArray(d.notes)) Object.keys(d.notes).forEach(function (k) {
+        if (typeof d.notes[k] !== 'string' || !d.notes[k].trim()) return;
+        if (typeof notes === 'object' && notes && typeof notes[k] === 'string' && notes[k].trim()) return;
+        noteNew15076++;
+      });
+      var lyrNew15076 = 0;
+      if (d.lyrics && typeof d.lyrics === 'object' && !Array.isArray(d.lyrics)) Object.keys(d.lyrics).forEach(function (k) {
+        if (typeof d.lyrics[k] !== 'string' || !d.lyrics[k].trim()) return;
+        if (typeof lyrics === 'object' && lyrics && typeof lyrics[k] === 'string' && lyrics[k].trim()) return;
+        lyrNew15076++;
+      });
+      if (noteNew15076) parts.push(T('Notes') + ' +' + noteNew15076);
+      if (lyrNew15076) parts.push(T('Lyrics') + ' +' + lyrNew15076);
       // Round 8232: rows this device cannot take because a list is already full. news() trims to the cap, so the
       // difference between the trimmed and the untrimmed count is what the cap would refuse.
       var dropQ8232 = news(lib.queue, d.queue) - news(lib.queue, d.queue, 50);
