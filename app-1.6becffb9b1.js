@@ -25361,6 +25361,20 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     box.addEventListener("paste", function (e) {
       try {
         var max = box.maxLength, cd = e.clipboardData, txt = cd ? cd.getData("text") : ""; if (!(max > 0) || !txt) return;
+        /* Round 15064 (w9-notes): a timed .lrc pasted here kept its brackets as words, so the pane on the video read
+           "[00:00.00]LINE ONE" and the times in the file were ignored - the person had to retype the words and then tap
+           Sync lines through the whole song. A paste that carries timestamps keeps the words and takes the times. */
+        if (id === "lyricsBox" && /\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/.test(txt) && typeof lrcParse === "function") {
+          var pLrc15064 = lrcParse(txt);
+          if (pLrc15064 && pLrc15064.lines && pLrc15064.lines.length) {
+            e.preventDefault();
+            box.value = pLrc15064.lines.join("\n").slice(0, max);
+            box.dispatchEvent(new Event("input", { bubbles: true }));
+            if (pLrc15064.times && pLrc15064.times.length === pLrc15064.lines.length && curId) { lyrSync[curId] = pLrc15064.times; lyrSyncSave(); if (typeof lyricsCounter === "function") lyricsCounter(); }
+            toast(T("Timed lyrics pasted - {n} lines now follow the video.").replace("{n}", pLrc15064.lines.length));
+            return;
+          }
+        }
         var room = max - (box.value.length - Math.abs(box.selectionEnd - box.selectionStart));
         if (txt.length > room) toast(T("Pasted text was longer than the {max}-character limit - the end was cut off.").replace("{max}", max));
       } catch (er) {}
@@ -33865,6 +33879,7 @@ $("plPasteAdd").addEventListener("click", function () {
         "The last line is timed past the end of this video, so it may never show.": ["आखिरी लाइन इस वीडियो के अंत के बाद के समय पर है, इसलिए वह कभी नहीं दिख सकती.", "છેલ્લી લાઇન આ વીડિયોના અંત પછીના સમય પર છે, તેથી તે કદી દેખાશે નહીં."],
     "Two lines share the same time, so only the later one shows.": ["दो लाइनों का समय एक ही है, इसलिए सिर्फ बाद वाली दिखती है.", "બે લાઇનનો સમય એક જ છે, તેથી ફક્ત પછીની દેખાય છે."],
     "timed lines: ": ["समय वाली लाइनें: ", "સમય વાળી લાઇન: "],
+    "Timed lyrics pasted - {n} lines now follow the video.": ["समय वाले लिरिक्स पेस हुए - अब {n} लाइनें वीडियो के साथ चलेंगी.", "સમય વાળા લિરિક્સ પેસ્ટ થયા - હવે {n} લાઇન વીડિયો સાથે ચાલશે."],
 "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
     "Lines later": ["लाइनें थोड़ा बाद", "લાઇનો થોડી પછી"],
     "Shift every lyric line by half a second": ["हर लाइन आधा सेकंड आगे-पीछे करें", "દરેક લાઇન અડધી સેકન્ડ આગળ-પાછળ કરો"],

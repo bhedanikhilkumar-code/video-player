@@ -3065,3 +3065,13 @@ to tell whether the lines follow the video was to tap Copy this line and watch f
 
 The count now ends with "· timed lines: N" when every line in the box carries a time, and says nothing extra otherwise - a
 box edited after its timings were saved keeps the plain count rather than a stale number.
+
+## Round 15064 (w9-notes): a timed .lrc pasted into the lyrics box
+
+Pasting "[00:00.00]LINE ONE / [00:03.50]LINE TWO" into the lyrics box stored the brackets as words, so the pane on the video
+read "[00:00.00]LINE ONE" and the times in the file were ignored - the person had to retype the words and then tap Sync
+lines through the whole song.
+
+A paste that carries timestamps now keeps the words and takes the times: the box holds "LINE ONE / LINE TWO", the times go
+to the sync store, the count says "timed lines: 2" (round 15050) and a toast says how many lines came with their times. A
+paste with no timestamps is unchanged, and the length warning still fires for a long paste.

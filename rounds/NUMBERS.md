@@ -3074,3 +3074,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15058 | w2 | 2026-12-27 | Round 15058: an undo puts the counts and the summary back, not only the row |
 | 15063 | w17 | 2026-12-27 | Round 15063 (lane w17): the review desk does not claim completion while cards are due |
 | 15067 | w22 | 2026-12-27 | Round 15067: the mute chip follows the keyboard, on a local file too |
+| 15064 | w9-notes | 2026-12-27 | Round 15064: a timed .lrc pasted into the lyrics box keeps the words and takes its times |
