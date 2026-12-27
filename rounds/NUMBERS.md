@@ -3016,3 +3016,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14983 | w12 | 2026-12-27 | Round 14983 (w12): the retry guard names its round |
 | 14976 | w4 | 2026-12-27 | Round 14976 (w4): Simple mode stops motion too |
 | 14986 | w29 | 2026-12-27 | Round 14986 (w29): the lock-budget guard claims its lock through its own stub |
+| 14984 | w13 | 2026-12-27 | Round 14984 (w13): the rebuilt module declares package.json by its base hash |
