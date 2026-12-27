@@ -18,7 +18,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     }, key);
     await boot();
     await p.waitForTimeout(1300);
-    const said = await p.evaluate(() => (document.body.textContent || '').replace(/\s+/g, ' '));
+    const said = await p.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
     if (!/Could not read your saved [A-Za-z ]+\. Starting fresh\. (A copy was kept\.|No copy could be kept\.)/.test(said)) missing.push(key);
   }
   assert.deepEqual(missing, [], 'every store that cannot be read says so: ' + JSON.stringify(missing));
