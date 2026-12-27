@@ -9,3 +9,4 @@ cut later from this file rather than reconstructed from reports.
 | v58.8 | 58.8.0 | bc3b165e | the tag could not be published (http 404) | 2026-12-23 |
 | v125.6 | 125.6.0 | ae398fea | the tag could not be published (http 422) | 2026-12-27 |
 | v129.4 | 129.4.0 | 3fdc5ad3 | the tag could not be published (http 422) | 2026-12-27 |
+| v133.2 | 133.2.0 | 916e7508 | the tag could not be published (http 422) | 2026-12-27 |
