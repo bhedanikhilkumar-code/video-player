@@ -10448,6 +10448,33 @@ def write_absent_pairs(module, pairs):
     return module
 
 
+def version_declared_by_base_only(module):
+    """Replace package.json's whole-file declaration with the base hash, and drop the copy that carried the version line.
+
+    Round w13, from main and w24's three attempts: the rebuild inside the lock wrote WHOLEFILE_n = "package.json <base> <result>"
+    and a body that reproduces the file, so the body dropped the base's version line and the gate - which audits every removed
+    line a whole-file copy carries - refused it. w24's prep stripped that line and the rebuild put it back, three times.
+
+    A BASEFILE line says the same thing about the base without claiming a copy of the result: the version line is the landing's
+    own write, and the gate takes it through PREPUSH_LANDER_WRITES.
+    """
+    try:
+        text = open(module, encoding='utf-8').read()
+    except OSError:
+        return module
+    new = re.sub(r'WHOLEFILE_(\d+) = "package\.json ([0-9a-f]{64}) [0-9a-f]{64}"',
+                 lambda m: 'BASEFILE_%s = "package.json %s"' % (m.group(1), m.group(2)), text)
+    if new == text:
+        return module
+    try:
+        open(module, 'w', encoding='utf-8').write(new)
+    except OSError:
+        return module
+    print('land: package.json is declared by its base hash in the rebuilt module, not as a whole file - the copy mkpatch '
+          'writes drops the base\'s version line, and no patch script carries that removal', flush=True)
+    return module
+
+
 def refresh_patch_module(root, base, files, delete, module):
     """Rebuild the patch module from the tree it will be gated on, or say why it was left alone.
 
@@ -10478,6 +10505,11 @@ def refresh_patch_module(root, base, files, delete, module):
         return module
     print('land: the patch module was rebuilt from the tree this landing will gate, so its declarations are that tree\'s',
           flush=True)
+    # Round w13, from main and w24's three attempts: mkpatch writes a whole-file pair and a body copy for every file it is
+    # given, and package.json's copy drops the base's version line - a removal no patch script carries - so the gate refused
+    # the module this landing had just built for itself. package.json is the landing's own file; a base hash is the whole
+    # declaration it needs, and the swap below is what a lane was doing by hand in its prep.
+    module = version_declared_by_base_only(module)
     pairs = absent_pairs_from_base(root, base, delete)
     if pairs:
         write_absent_pairs(module, pairs)

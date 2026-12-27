@@ -3015,3 +3015,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14979 | w6 | 2026-12-27 | Round 14979 (w6): the device dock names the file it holds |
 | 14983 | w12 | 2026-12-27 | Round 14983 (w12): the retry guard names its round |
 | 14976 | w4 | 2026-12-27 | Round 14976 (w4): Simple mode stops motion too |
+| 14984 | w13 | 2026-12-27 | Round 14984 (w13): the rebuilt module declares package.json by its base hash |
