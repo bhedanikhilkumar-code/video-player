@@ -3023,3 +3023,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14985 | w2 | 2026-12-27 | Round 14985: an empty playlist shows the way to fill it |
 | 14987 | w13 | 2026-12-27 | Round 14987 (w13): the LANDED line carries the version the merge carries |
 | 14992 | w22 | 2026-12-27 | Round 14992 (w31): the library search counts every favourite that matches, not the 150 rows the list draws |
+| 14993 | w6 | 2026-12-27 | Round 14993 (w6): the captions chip reads the file that is open |
+| 15000 | w13 | 2026-12-27 | Round 15000 (w13): the landed line carries the note, and the sweep reads twenty back |
