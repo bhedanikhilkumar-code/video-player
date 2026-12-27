@@ -43890,6 +43890,54 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       });
       if (noteNew15076) parts.push(T('Notes') + ' +' + noteNew15076);
       if (lyrNew15076) parts.push(T('Lyrics') + ' +' + lyrNew15076);
+      /* Round 15171 (lane queue): measured on a file carrying one row in each store, this dialog said "Notes +1,
+         Lyrics +1" and the import then restored moments, timestamped notes, chapters, video tags, saved searches and the
+         scratch pad as well. Each is counted here the way the import merges it: rows this device does not hold. */
+      var pvStore15171 = function (key) { try { var v = JSON.parse(localStorage.getItem(key) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } };
+      var pvRow15171 = function (r) { return (Number(r && r.t) || 0) + "|" + String((r && (r.n || r.x || r.l)) || ""); };
+      var pvRows15171 = function (fileRows, heldRows) {
+        var seen = {}; (Array.isArray(heldRows) ? heldRows : []).forEach(function (r) { seen[pvRow15171(r)] = 1; });
+        var n = 0; (Array.isArray(fileRows) ? fileRows : []).forEach(function (r) { if (!r || typeof r !== "object") return; if (seen[pvRow15171(r)]) return; n++; });
+        return n;
+      };
+      var momNew15171 = 0, tnNew15171 = 0, chNew15171 = 0, tagNew15171 = 0, ssNew15171 = 0, scrNew15171 = 0;
+      try {
+        if (d.moments && typeof d.moments === "object" && !Array.isArray(d.moments)) {
+          var momHave15171 = pvStore15171("vp-marks.v1");
+          Object.keys(d.moments).forEach(function (k) { momNew15171 += pvRows15171(d.moments[k], momHave15171[k]); });
+        }
+        var set15171 = d.settings && typeof d.settings === "object" ? d.settings : {};
+        var tnFile15171 = set15171["vp-tnotes306.v1"];
+        if (tnFile15171 && typeof tnFile15171 === "object" && !Array.isArray(tnFile15171)) {
+          var tnHave15171 = pvStore15171("vp-tnotes306.v1");
+          Object.keys(tnFile15171).forEach(function (k) { tnNew15171 += pvRows15171(tnFile15171[k], tnHave15171[k]); });
+        }
+        var chFile15171 = set15171["vp-chapters.v1"];
+        if (chFile15171 && typeof chFile15171 === "object" && !Array.isArray(chFile15171)) {
+          var chHave15171 = pvStore15171("vp-chapters.v1");
+          Object.keys(chFile15171).forEach(function (k) { if (!chHave15171[k] && Array.isArray(chFile15171[k]) && chFile15171[k].length) chNew15171++; });
+        }
+        var tagFile15171 = set15171["vp-tags.v1"];
+        if (tagFile15171 && typeof tagFile15171 === "object" && !Array.isArray(tagFile15171)) {
+          var tagHave15171 = pvStore15171("vp-tags.v1");
+          Object.keys(tagFile15171).forEach(function (k) { if (!tagHave15171[k] && Array.isArray(tagFile15171[k]) && tagFile15171[k].length) tagNew15171++; });
+        }
+        var ssFile15171 = set15171["vp-saved-searches.v1"];
+        if (Array.isArray(ssFile15171)) {
+          var ssHave15171 = []; try { var ssNow15171 = JSON.parse(localStorage.getItem("vp-saved-searches.v1") || "[]"); if (Array.isArray(ssNow15171)) ssHave15171 = ssNow15171; } catch (eSsHave15171) {}
+          ssFile15171.forEach(function (q) { if (typeof q === "string" && q.trim() && ssHave15171.indexOf(q) < 0) ssNew15171++; });
+        }
+        var scrFile15171 = set15171["vp-scratch.v1"];
+        var scrHave15171 = null; try { scrHave15171 = localStorage.getItem("vp-scratch.v1"); } catch (eScrHave15171) {}
+        if (typeof scrFile15171 === "string" && scrFile15171.trim() && !scrHave15171) scrNew15171 = 1;
+      } catch (ePv15171) {}
+      if (momNew15171) parts.push(T('Moments') + ' +' + momNew15171);
+      if (tnNew15171) parts.push(T('Timestamped notes') + ' +' + tnNew15171);
+      if (chNew15171) parts.push(T('Chapters') + ' +' + chNew15171);
+      if (tagNew15171) parts.push(T('Video tags') + ' +' + tagNew15171);
+      if (ssNew15171) parts.push(T('Saved searches') + ' +' + ssNew15171);
+      if (scrNew15171) parts.push(T('Scratch pad') + ' +' + scrNew15171);
+
       // Round 8232: rows this device cannot take because a list is already full. news() trims to the cap, so the
       // difference between the trimmed and the untrimmed count is what the cap would refuse.
       var dropQ8232 = news(lib.queue, d.queue) - news(lib.queue, d.queue, 50);
