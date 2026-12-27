@@ -3197,3 +3197,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15320 | w13 | 2026-12-28 | Round 15320 (w13): a guard that needs a free lock is left to the sweep |
 | 15313 | downloader | 2026-12-28 | Round 15313 (downloader): an unreadable answer is an answer, not a sleeping server |
 | 15321 | w13 | 2026-12-28 | Round 15321 (w13): the guard that drives the real entry path is left to the sweep |
+| 15304 | w15 | 2026-12-28 | Round 15304: the Ends at clock names a device file finish |

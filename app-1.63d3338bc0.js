@@ -12021,7 +12021,12 @@ var repl124144 = vpAddedSincePEND(snap415);
   window.__vpLoopingForever461 = vpLoopingForever461;
   function paintEndsAt(t) {
     if (!endsAtEl) return;
-    if (!curId || !(duration > 0)) { endsAtEl.hidden = true; endsAtEl.textContent = ""; return; }
+    /* Round 15304 (w15): this clock gated on curId, so a device file never showed a finish time - measured with a 60 s file
+       playing, #endsAt hidden with empty text, and still hidden at 2x. A file whose element reports a length has a finish, and
+       the A-B repeat already reports itself through vpLoopingForever461 below. */
+    var lpvEA15304 = $("lpVideo");
+    var eaLocal15304 = !!(lpvEA15304 && !lpvEA15304.hidden && isFinite(lpvEA15304.duration) && lpvEA15304.duration > 0);
+    if ((!curId && !eaLocal15304) || !(duration > 0)) { endsAtEl.hidden = true; endsAtEl.textContent = ""; return; }
     if (vpLoopingForever461()) { endsAtEl.textContent = T("Looping - plays until you stop it"); endsAtEl.hidden = false; return; }
     var left = Math.max(0, (duration - (t || 0)) / (prefs.speed > 0 ? prefs.speed : 1));
     // Round 461 fix: "Repeat this video N times" (round 208) replays the video after it
