@@ -1401,3 +1401,10 @@ failure lines as the 05:28 pass.
 round14672 reds in 14-17 s beside one other browser guard and passes in 20 s alone: the harness gave the first paint the same
 ten seconds as a click. Navigation now has its own sixty-second budget on goto and reload, actions keep the ten-second
 default, and the same guard passes in 63 s beside two others. The guard pins both harnesses.
+
+## Round 14975 (w12): sweep from a branch called main
+
+Third pass at db73a3834: 16 green, 37 red - and five of the reds were the box. round13082, 13124, 13138, 13782 and 13959 clone
+the tree and reset to main; my tree was a detached head, so the clone had no main. On a real main branch four of them pass
+(13959 stays red on its own claim), so the pass is 20 green and 33 red. A red whose line is `git reset -q --hard main` is a
+red about the box until it is re-run on a branch.

@@ -226,6 +226,23 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## Sweep from a branch called main, not from a detached head
+
+The third pass over the 53, at 07:09 on 2026-12-27 on `origin/main` db73a3834, reported 16 green and 37 red - and five of the
+37 were the box again. round13082, round13124, round13138, round13782 and round13959 all stopped at
+`Error: Command failed: git reset -q --hard main`. They clone the tree they run in and reset the clone to `main`; my working
+tree was a detached head at `origin/main`, so the clone they made had no `main` branch to reset to.
+
+Checked the other way round: with the same tree checked out on a local `main` at the same sha, round13082, round13124,
+round13138 and round13782 all pass (19 s, 3 s, 41 s, 3 s) and round13959 still fails on its own claim ("a round that set its
+own number gets the landing's"). So the pass at db73a3834 is **20 green and 33 red**, not 16 and 37.
+
+Two rules come out of it, both cheap: a sweep runs from a branch named `main` at the sha being measured, and a red whose
+failure line is `git reset -q --hard main` is a red about the box until it is re-run on a branch.
+
+The six that went green since cb63e6db2 are the lock and wait family - round11613, round12456, round12933, round13739,
+round13741, round13753 - which is the cluster w13 and w24 have been working through.
+
 ## A first paint gets its own budget
 
 round14672 went red three times in 14-17 s with `page.goto: Timeout 10000ms exceeded` when it shared the box with one other
