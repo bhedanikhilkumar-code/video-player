@@ -11741,8 +11741,12 @@ def main():
     # lock holds; a prep reads BASE="${VP_BASE:-$(git rev-parse origin/main)}" and builds on that.
     ap.add_argument('--prep', default=None,
                     help='a command run in --repo-dir to re-apply this round when the merge conflicts because main '
-                         'moved. VP_BASE is set to the base the lock holds - build on that, not on a base you fetched '
-                         'yourself. '
+                         'moved. The landing hands it the base it will commit on in VP_BASE: the prep starts with '
+                         '`git reset --hard "$VP_BASE"`, sets TREE="$VP_BASE", and builds the module and the file list '
+                         'from that tree - never from HEAD and never from a base it fetched itself, or it re-applies a '
+                         'tree nobody is committing (w6\'s 14890). It must be idempotent, and print the plan the '
+                         'landing reads: "base <40-hex>", "files <paths>", "delete <paths>", plus "patch <paths>" when '
+                         'it regenerated the module. '
                          'moved after the gate ran. It must print three lines: "base <40-hex>", "files <paths>" and '
                          '"delete <paths>", plus "patch <paths>" when it regenerated the module. One retry, then it '
                          'stops.')

@@ -84,3 +84,28 @@ the app ends up right. Open a second real page from the same browser context (`p
 it, act in one page and read the other. The four cases in w19's note were driven that way - a favourite removed, a bin row
 restored with the panel open, an archived row unarchived, a queue reorder - and each read the second tab's own DOM and the
 store afterwards.
+
+## The prep gets the lander's base: build on VP_BASE, never on HEAD
+
+A landing that has to re-apply a round hands its prep the base the commit will be built on, in `VP_BASE` (and `BASE` for a
+prep that reads the plain name). That base is the tip the lock holds - it is not whatever HEAD the worktree happens to
+carry, and it is not a base the prep fetches for itself.
+
+So a prep starts like this:
+
+```sh
+set -e
+BASE="${VP_BASE:-$(git rev-parse origin/main)}"
+git reset --hard "$VP_BASE"
+TREE="$VP_BASE"
+```
+
+and everything it builds is built from `$TREE`: the module, the file list, the declarations. A prep that resets to `HEAD`
+or to its own fetch describes a tree nobody is committing, and the landing then re-applies a module that does not match the
+commit - w6's 14890 is exactly that, and the module said so only after the gate refused it.
+
+Two more things a prep owes, for the same reason:
+
+- idempotence: it runs more than once, and a second run must leave no orphan bundle and no stale module;
+- the plan on stdout, in the lines the landing reads: `base <40-hex>`, `files <paths>`, `delete <paths>`, and `patch <paths>`
+  when it regenerated the module.
