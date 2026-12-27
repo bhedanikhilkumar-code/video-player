@@ -56,7 +56,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(b.sync, null, 'mixed: no times are stored when some lines have none, got ' + JSON.stringify(b.sync));
   assert.ok(b.count.indexOf('timed lines') < 0, 'mixed: the count claims no timed lines, got ' + JSON.stringify(b.count));
   assert.ok(/4 lines kept/.test(b.toast), 'mixed: the toast says four lines were kept, got ' + JSON.stringify(b.toast));
-  assert.ok(/2 lines had none/.test(b.toast), 'mixed: the toast says how many lines had no time, got ' + JSON.stringify(b.toast));
+  assert.ok(/2 lines could not be timed/.test(b.toast), 'mixed: the toast says how many lines could not be timed, got ' + JSON.stringify(b.toast));
   // 3. no timestamps at all - the app leaves the paste to the browser and claims nothing
   await reset();
   const plainPrevented = await p.evaluate((txt) => {

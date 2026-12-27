@@ -43,7 +43,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const a = await paste('[00:00.00]A\nPLAIN B\n[00:05.00]C');
   assert.equal(a.box, 'A\nPLAIN B\nC', 'one untimed: every line stays, got ' + JSON.stringify(a.box));
   assert.equal(a.sync, null, 'one untimed: no times stored, got ' + JSON.stringify(a.sync));
-  assert.ok(/1 line had none/.test(a.toast), 'one untimed: the toast says one line has none, got ' + JSON.stringify(a.toast));
+  assert.ok(/1 line could not be timed/.test(a.toast), 'one untimed: the toast says one line could not be timed, got ' + JSON.stringify(a.toast));
   assert.ok(!/1 lines/.test(a.toast), 'one untimed: the toast does not put a plural noun on a count of one, got ' + JSON.stringify(a.toast));
   // 2. two lines without a time - still plural
   await reset();
@@ -51,7 +51,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(b.box, 'A\nP1\nP2\nB', 'two untimed: every line stays, got ' + JSON.stringify(b.box));
   assert.equal(b.sync, null, 'two untimed: no times stored, got ' + JSON.stringify(b.sync));
   assert.ok(/4 lines kept/.test(b.toast), 'two untimed: the toast counts the four lines kept, got ' + JSON.stringify(b.toast));
-  assert.ok(/2 lines had none/.test(b.toast), 'two untimed: the toast says two lines have none, got ' + JSON.stringify(b.toast));
+  assert.ok(/2 lines could not be timed/.test(b.toast), 'two untimed: the toast says two lines could not be timed, got ' + JSON.stringify(b.toast));
   assert.deepEqual(errors, []);
   console.log('round 15133 ok: the mixed-paste toast counts one line without a time in the singular');
 }).catch(e => { console.error(String(e && e.message || e)); process.exitCode = 1; });

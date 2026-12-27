@@ -1552,3 +1552,10 @@ The guard reads the count and the breakdown now: it requires "Showing 3 of 5" an
 Favourites 1, History 1), which is stricter than the phrase it replaced, and the second dead end requires "Showing 1
 of 5". Proven red first on the base, green on the fix, and red again against a mutated bundle that draws "Showing 2 of
 5" - so the count itself is what the guard holds, not the wording around it.
+
+## Round 15329 (w12): two guards pinned a sentence the app had replaced
+
+Reviving the sixteen dead guards turned four reds. Two of them, round15133 and round15094, asserted the pre-15149 mixed-paste
+sentence ("N lines had none"); 15149 changed it to "could not be timed" on purpose and its own guard - one of the sixteen dead
+ones - pins the new sentence. Dead guards let their neighbours drift without a red. Both now pin what the app says, measured
+on the tip first.
