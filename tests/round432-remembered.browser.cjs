@@ -28,7 +28,11 @@ const server = http.createServer((q, r) => {
     await page.waitForFunction(()=>document.getElementById('lpVideo').dataset.fileName276==='Remembered song.wav');
     assert.equal(await page.locator('#lpVideo').getAttribute('data-file-name276'),'Remembered song.wav');assert.equal(await page.locator('#lpPickName').textContent(),'Remembered song.wav');
     assert.deepEqual(await page.evaluate(()=>window.vpLocalPlan276().files.map(f=>f.name)),['Remembered song.wav']);assert.equal(await page.locator('#lpNext').isDisabled(),true);
-    await page.locator('#carBtn287').click();assert.equal(await page.locator('.car-title').textContent(),'Remembered song.wav');await page.locator('.car-exit').click();
+    // Round 15327 (downloader lane): the car overlay names the file the way the app's display-name rule does - without the
+// extension it opens. That rule is round 13972's (still green), and 13207 put it in one place so the tab title and this
+// overlay cannot drift; this line was written before it and asked for the raw name. The picked-file label above keeps the
+// full name, which is why the other assertions here are unchanged.
+    await page.locator('#carBtn287').click();assert.equal(await page.locator('.car-title').textContent(),'Remembered song');await page.locator('.car-exit').click();
     assert.deepEqual(errors,[]);console.log('Remembered local file: genuine persisted file handle keeps filename, file metadata, one-file queue and Car mode title, replacing an unrelated picked playlist.');
   } finally { await browser.close(); server.close(); }
 })().catch(e => { console.error(e); server.close(); process.exitCode = 1; });
