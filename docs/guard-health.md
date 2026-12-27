@@ -630,21 +630,34 @@ None of the nine is on the fifty-three, so no red of ours is explained by it, an
 is a pass of its own: each has to be rewritten to read `innerText` and then broken, or the green has only moved from a false
 subject to an unmeasured one.
 
-## Ten guards required their harness by an absolute path, so ten guards never ran
+## Sixteen guards required their harness by an absolute path, so sixteen guards never ran
 
 The changed-guards sweep of 2026-12-28 measured every `.browser.cjs` file that moved since 15147. Two of them came back in
 0 s with `Error: Cannot find module '/home/sandbox/work/video-player/tests/round538-harness.cjs'` - an absolute path into one
-box's clone. Grepping for it found ten, every one of them committed and counted as a guard:
+box's clone. Grepping for it found sixteen, every one of them committed and counted as a guard, in three families: ten into
+`/home/sandbox/work/video-player`, four into `/tmp/vp`, two into `/downloads/vp`:
 
     round14966-sleep-five-minute-chip      round15094-lyrics-mixed-paste
     round15025-lyrics-timing-past-the-end  round15133-lyrics-mixed-paste-one-line
     round15037-lyrics-two-lines-one-time   round15149-lyrics-mixed-paste-reason
     round15050-lyrics-timed-line-count     round15169-lyrics-timed-paste-cut
     round15064-lyrics-timed-paste          round15185-lyrics-cut-paste-one-line
+    round14121-the-link-box-says-it-is-invalid  round14133-a-download-button-that-cannot-work-says-why
+    round14153-the-strip-says-where-you-are     round14167-a-jump-chip-that-cannot-move-says-why
+    round7426-import-settings-refused-no-reload  round7427-moment-save-refused-toast
 
-None of the ten is on the fifty-three, which is how they stayed invisible: a guard that dies before it loads anything is
+None of the sixteen is on the fifty-three, which is how they stayed invisible: a guard that dies before it loads anything is
 not red in a sweep that reads reds, and it is not green either. It is a file that has never measured the app on any checkout
 but the one whose path it names, and `/home/sandbox/work/video-player` does not exist on this box at all.
 
 The fix is the path beside the file, `require('./round538-harness.cjs')`, and a guard over the tests directory that refuses an
 absolute harness require - so the shape cannot come back through a prep that pastes in the path it happened to run from.
+
+### The words said ten while the round fixed sixteen
+
+That heading, the commit subject of the round that fixed them, and this section's own list were written from a grep that
+found ten. The guard I wrote to keep the shape from coming back found the other six on its first run - four requiring
+`/tmp/vp/tests/round538-harness.cjs` (14121, 14133, 14153, 14167) and two requiring `/downloads/vp/...` (7426, 7427) - and
+the round fixed all sixteen while saying ten. The fix is right and the record was wrong, which is the failure this register
+exists to catch, so it is corrected here rather than in a passing sentence: the guard is the measurement, the grep is the
+guess, and a count written before the guard ran is a guess.
