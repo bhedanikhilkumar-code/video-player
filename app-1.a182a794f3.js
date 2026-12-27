@@ -39850,13 +39850,25 @@ docPending = true;
       if (!m) return false;
       return (m.textContent || "").trim() === T("Downloading and checking app files...");
     }
+    /* Round 14963 (w19): the readiness line counted the missing files and stopped there, while the worker already sends
+       their names (namedMissing). A person with one broken file had to open the repair card to learn which. The line names
+       up to two of them now, and only what the worker knows: the page's own scripts. */
+    function offlineMissSay342(r, n, total) {
+      try {
+        var miss = (r && Array.isArray(r.namedMissing)) ? r.namedMissing.filter(function (x) { return typeof x === "string" && x; }) : [];
+        if (n === total || !miss.length) return "";
+        var names = miss.slice(0, 2).map(function (x) { return String(x).split("/").pop(); }).join(", ");
+        var more = miss.length > 2 ? " " + T("and {n} more").replace("{n}", miss.length - 2) : "";
+        return " " + T("Missing from the copy: {names}.").replace("{names}", names + more);
+      } catch (eMiss342) { return ""; }
+    }
     function reaskCount342() {
       if (repairWalking342()) return;
       if (!window.caches || !caches.keys) return;
       offlineRequest342("VP_OFFLINE_STATUS342").then(function (r) {
         if (!r || !r.ok || !Array.isArray(r.files)) return;
         var total = r.files.length, n = r.files.filter(function (f) { return f.saved; }).length;
-        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}", n).replace("{total}", total); fixChip.textContent = T("Repair offline app"); fixChip.hidden = n === total; };
+        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}", n).replace("{total}", total) + offlineMissSay342(r, n, total); fixChip.textContent = T("Repair offline app"); fixChip.hidden = n === total; };
         last();
       }).catch(function () {});
     }
@@ -39875,7 +39887,7 @@ docPending = true;
       offlineRequest342("VP_OFFLINE_STATUS342").then(function (r) {
         if (!r || !r.ok || !Array.isArray(r.files)) throw Error("update");
         var total = r.files.length, n = r.files.filter(function (f) { return f.saved; }).length;
-        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}", n).replace("{total}", total); fixChip.textContent = T("Repair offline app"); fixChip.hidden = n === total; };
+        last = function () { oMsg.textContent = T(n === total ? "Offline copy ready: {n}/{total} app files saved. YouTube and streaming links need internet; device files and saved offline copies do not." : "Offline copy incomplete: {n} of {total} app files saved - use Repair offline app.").replace("{n}", n).replace("{total}", total) + offlineMissSay342(r, n, total); fixChip.textContent = T("Repair offline app"); fixChip.hidden = n === total; };
         last();
       }).catch(function (err) {
         // Round 9861 (worker 14): "unsupported" only means there is no active worker, which a private window and
@@ -67540,7 +67552,12 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     "Could not save the repair. Your previous saved page was kept. Free some browser storage and try again.": ["सुधार सेव नहीं हुआ. पुराना सेव पेज रखा है. ब्राउज़र में जगह खाली करके फिर कोशिश करें.", "સુધારો સેવ ન થયો. જૂનું સેવ પેજ રાખ્યું છે. બ્રાઉઝરમાં જગ્યા ખાલી કરીને ફરી પ્રયાસ કરો."],
     "This is taking longer than expected. The app may still finish saving; check the offline copy again in a minute.": ["इसमें ज़्यादा समय लग रहा है. ऐप अभी भी सेव कर सकता है; एक मिनट बाद ऑफ़लाइन कॉपी फिर जाँचें.", "આમાં વધુ સમય લાગી રહ્યો છે. ઍપ હજી સેવ કરી શકે છે; એક મિનિટ પછી ઑફલાઇન નકલ ફરી તપાસો."],
     "Missing": ["गायब", "ગાયબ"], "Saved": ["सेव", "સેવ"]
+  })
+  Object.assign(TR_MSG, {
+    "Missing from the copy: {names}.": ["\u0915\u0949\u092a\u0940 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948: {names}.", "\u0aa8\u0a95\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0: {names}."],
+    "and {n} more": ["\u0914\u0930 {n} \u0914\u0930", "\u0a85\u0aa8\u0ac7 {n} \u0ab5\u0aa7\u0ac1"]
   });
+;
   function offlineRequest342(type, onProgress) {
     return new Promise(function(resolve,reject) {
       if (!navigator.serviceWorker || typeof MessageChannel === "undefined") { reject(Error("unsupported")); return; }
