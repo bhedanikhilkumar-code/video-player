@@ -1424,3 +1424,18 @@ is a picture, so only "audio" counts as sound here.
 
 Guard: `tests/round14913-a-sound-only-link-offers-no-video-button.test.cjs`, node only, no browser - it lifts the deciding function out of
 the bundle and holds three sides: a song offers neither video button, a clip offers both, and a direct file keeps both.
+
+## Round 14977 (downloader lane): a pasted batch that asks for a picture from a link that has none says so
+
+The bulk "Queue video" press opens each pasted link before it queues it, and it queued a row whatever the answer held. A SoundCloud track
+- every format sound - therefore went into the queue as a video download the server must refuse, one dead row per link in the batch, and
+the person learned it from the row's error instead of from the press. Round 14913 gave the card's own video buttons this question
+(actionsFor686, reading the answer); the batch asks the same question of the same answer now.
+
+A link whose answer carries no picture is counted and skipped, and the batch's closing sentence says how many: "Skipped {n} link(s) with no
+picture to save.", with its Hindi and Gujarati rows, in the same {n} shape the YouTube skip count already uses. A batch that asks for sound
+(mp3, audio) is untouched, because a song is exactly what those buttons are for.
+
+Guard: `tests/round14977-a-batch-skips-a-link-with-no-picture.test.cjs`, node only, no browser - it holds the batch asking the card's own
+question, the count and the skip, and the sentence with its {n} row, and it pins the deciding function's two answers (a song is not a
+picture, a clip is).

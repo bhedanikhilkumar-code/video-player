@@ -3705,6 +3705,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   TR_MSG["MP4 (smaller) caps the picture at {h}p."] = ["MP4 (छोटा) तस्वीर को {h}p तक सीमित कर देता है.", "MP4 (નાનું) ચિત્રને {h}p સુધી નાનું કરે છે."];
   /* Round 14913 (downloader): a link whose formats are all sound has no picture to save, and the card says so. */
   TR_MSG["This link carries sound only - there is no picture to save."] = ["इस लिंक में सिर्फ़़ आवाज़ है - सहेजने के लिए कोई तस्वीर नहीं.", "આ લિંકમાં ફક્ત અવાજ છે - સાચવવા માટે કોઈ ચિત્ર નથી."];
+  /* Round 14977 (downloader): a batch that asks for a picture from a link that has none counts it and says so. */
+  TR_MSG["Skipped {n} link(s) with no picture to save."] = ["{n} लिंक छोड़े - सहेजने के लिए कोई तस्वीर नहीं.", "{n} લિંક છોડ્યા - સાચવવા માટે કોઈ ચિત્ર નથી."];
   TR_MSG["Trimming the clip..."] = ["क्लिप काटी जा रही है...", "ક્લિપ કાપવામાં આવી રહી છે..."];
   TR_MSG["Converting the file..."] = ["फ़ाइल बदली जा रही है...", "ફાઇલ બદલાઈ રહી છે..."];
   TR_MSG["Video format set to {f}."] = ["वीडियो फ़ॉर्मैट {f} सेट हो गया।", "વીડિયો ફૉર્મેટ {f} સેટ થયું."];
