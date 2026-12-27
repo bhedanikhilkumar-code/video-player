@@ -14,6 +14,11 @@
 // user's browser therefore lands on the line a person would open in the repository, and the emitted source map maps
 // line to line on top of that.
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 
 function acorn() {
@@ -64,8 +69,38 @@ function mergeRanges(ranges) {
 // Deletes comments outright, including their newlines, and removes leading indentation outside strings and
 // templates. The output is shorter in lines as well as bytes, so it carries a real line map: every output line
 // knows which line of the original it came from, and a stack trace resolves through the emitted source map.
+// Round 14896 (lane queue): the strip is a pure function of the source, and the package build is paid per tree - so a
+// round re-applied on a moved base strips the same 12 MB again for nothing (1.7 s each time). The output is cached in the
+// repository's git directory, keyed by the source's own sha256; the git common dir rather than the tree, so every worktree
+// shares one cache and no check that reads a clean worktree has to know about it. VP_STRIP_CACHE overrides the place.
+function stripCacheDir() {
+  if (process.env.VP_STRIP_CACHE) return process.env.VP_STRIP_CACHE;
+  try {
+    const root = fileURLToPath(new URL('../', import.meta.url));
+    const gitDir = execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: root, encoding: 'utf8' }).trim();
+    return path.join(path.resolve(root, gitDir), 'vp-strip-cache');
+  } catch (e) { return null; }
+}
+// A cache that grows without bound is a second defect: the bundle changes most rounds, so keep the newest few and drop the
+// rest by mtime. Six is well over what one round touches (the bundle plus the language packs) and bounds the directory.
+const STRIP_CACHE_KEEP = 6;
+function pruneStripCache(dir) {
+  try {
+    const files = readdirSync(dir).map(name => ({ name, at: statSync(path.join(dir, name)).mtimeMs })).sort((a, b) => b.at - a.at);
+    for (const { name } of files.slice(STRIP_CACHE_KEEP)) unlinkSync(path.join(dir, name));
+  } catch (e) { /* housekeeping: a cache that cannot prune is still a working cache */ }
+}
+function stripCacheKey(code, keepLines) {
+  return createHash('sha256').update(keepLines ? 'keep' : 'cut').update('\u0000').update(code).digest('hex');
+}
+
 export function stripJs(code, filename = 'source', options = {}) {
   const keepLines = !!options.keepLines;
+  const cacheDir = stripCacheDir();
+  const cacheKey = cacheDir ? stripCacheKey(code, keepLines) : null;
+  if (cacheDir) {
+    try { return JSON.parse(readFileSync(path.join(cacheDir, cacheKey + '.json'), 'utf8')); } catch (e) { /* a miss is the normal case */ }
+  }
   const A = acorn();
   const comments = [];
   const base = { ecmaVersion: 'latest', allowHashBang: true, allowReturnOutsideFunction: true, allowAwaitOutsideFunction: true, onComment: comments };
@@ -137,7 +172,15 @@ export function stripJs(code, filename = 'source', options = {}) {
   }
   const lineCount = out.split('\n').length;
   while (lines.length < lineCount) lines.push(lines.length ? lines[lines.length - 1] : 0);
-  return { code: out, comments: comments.length, removed: code.length - out.length, lines: lineCount, lineMap: lines.slice(0, lineCount) };
+  const result = { code: out, comments: comments.length, removed: code.length - out.length, lines: lineCount, lineMap: lines.slice(0, lineCount) };
+  if (cacheDir) {
+    try {
+      mkdirSync(cacheDir, { recursive: true });
+      writeFileSync(path.join(cacheDir, cacheKey + '.json'), JSON.stringify(result));
+      pruneStripCache(cacheDir);
+    } catch (e) { /* a cache that cannot write is a slow build, not a broken one */ }
+  }
+  return result;
 }
 
 // CSS has one comment form and two quote forms, and no escapes that matter for finding the end of a comment. The
