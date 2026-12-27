@@ -42496,7 +42496,10 @@ var addedPEND4 = vpAddedSincePEND(snap);
       if (!count) { line.textContent = ""; return; }
       var words = tn.words, longId = tn.longId, longWords = tn.longWords;
       ids.forEach(function (k) { var w = notes[k].trim().split(/\s+/).length; words += w; if (w > longWords) { longWords = w; longId = k; } });
-      var longTitle = (longId && typeof titleFor === "function" ? titleFor(longId) : "") || longId || "";
+      // Round 14980 (lane queue): with no saved title the line fell back to the id - "Longest: dQw4w9WgXcQ", and for a note on
+      // a local file "Longest: local|12|34". Neither is a name a person can read, so a video with no title is not named: the
+      // rest of the line still answers how many notes, how many videos and how many words.
+      var longTitle = (longId && typeof titleFor === "function" ? titleFor(longId) : "") || "";
       line.textContent = window.__vpCountLine("One note", "{n} notes", count, { n: count }) + " · " + window.__vpCountLine("1 video", "{n} videos", videoCount, { n: videoCount }) + " · " + window.__vpCountLine("One word", "{n} words", words, { n: words }) + (longTitle ? " · " + T("Longest") + ": " + longTitle.slice(0, 40) : "");
     }
     window.__vpNotesGlance = notesGlanceRender;

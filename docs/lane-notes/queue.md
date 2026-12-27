@@ -722,3 +722,9 @@ It reads both stores now: the count is the typed notes plus the timestamped ones
 The line was built to answer "how much have I written down?" in three parts - how many notes, how many videos they sit on, how many words - and it shipped with two: "3 notes - 11 words - Longest: ..." reads the same whether the three notes sit on three videos or all on one, so the number that says how much of the library the writing covers was never on screen.
 
 It is now, counted once per video: a video with both a typed note and timestamped notes counts once, which is what makes it a different number from the note count instead of a second copy of it. The guard seeds one typed note on one video and two timestamped notes on another (three notes, two videos) and then both stores on one video (two notes, one video), and reads the line.
+
+## round14980 - the glance line names a video by its title, never by its id
+
+The line ends with the longest note's video, and when the library has no title for that video it printed the key instead: "Longest: dQw4w9WgXcQ", and for a note written on a local file "Longest: local|12|34". Measured on main (probe /tmp/probe-long.cjs) in three cases - a saved title, a video with no title, and a local-file key. An id is not a name a person can read, and a store key is not one either.
+
+A video with no title is now not named: the clause is left out and the rest of the line still answers how many notes, how many videos and how many words. The guard seeds all three cases and reads the line.
