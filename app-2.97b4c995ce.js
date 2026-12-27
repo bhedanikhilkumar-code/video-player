@@ -1281,7 +1281,11 @@ function render() {
        direct file answers kind "other" and carries its own sound, so an unknown kind is never called silent. */
     fs.forEach(function (f) { if (f.kind !== "audio") picture = true; });
     sound = fs.length ? fs.some(function (f) { return f.kind !== "video"; }) : true;
-    return { video: picture, muted: picture, audio: sound || picture, sound: sound };
+    /* Round 15021 (downloader): an answer that says nothing is not an answer that says no. With no formats to judge, the
+       card left picture false and turned the video buttons off with the "sound only" sentence - a claim the answer never
+       made. Nothing is turned off and nothing is said when the answer does not know; known says which it was. */
+    if (!fs.length) return { video: true, muted: true, audio: true, sound: true, known: false };
+    return { video: picture, muted: picture, audio: sound || picture, sound: sound, known: true };
   }
   function actionsPaint686() {
     var a686 = actionsFor686(info);
@@ -1304,7 +1308,7 @@ function render() {
     /* Round 15013 (downloader): the same sentence on the screen. A title is not shown on a phone, and this card is made for
        one - so the reason the two video buttons are off was written somewhere the person could not read it. */
     var hint151 = $("dlNoPicHint151");
-    if (hint151) hint151.textContent = a686.video ? (a686.sound ? "" : whyNoSound686) : why;
+    if (hint151) hint151.textContent = a686.known ? (a686.video ? (a686.sound ? "" : whyNoSound686) : why) : "";
   }
   function vformatPaint() {
     var c = $("dlVformatChips13964"), row = $("dlVformatRow13964");

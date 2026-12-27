@@ -1468,3 +1468,19 @@ audio." - and its Hindi and Gujarati rows. A song still offers the sound and no 
 
 Guard: `tests/round15016-a-silent-picture-offers-no-sound-button.test.cjs`, node only, no browser - it lifts the deciding function out of
 the bundle and holds the three shapes (silent picture, song, both) plus the wiring of all four sound controls and the sentence.
+
+## Round 15021 (downloader lane): a button is only turned off for a reason the answer really gives
+
+14913, 15013 and 15016 turn the card's buttons off when the answer says the link has no picture or no sound, and 15013 put the reason on
+a visible line. That makes every reason a claim, so it has to hold in the shape where the answer says nothing at all: a link whose answer
+carries no formats left the card's picture flag false, so it disabled "Download video" and told the person "This link carries sound only -
+there is no picture to save." - a claim the answer never made. Measured on this card (browser, stubbed API, 2026-12-27): formats: [] did
+exactly that.
+
+The card's deciding function answers known as well as the four buttons now. With no formats to judge it turns nothing off and the visible
+line stays empty, because "not known" is not "does not have it". A format with no kind is read the same way - it is not a silent one. The
+three shapes that do say something are unchanged: a silent picture turns the sound controls off with the no-sound reason, a sound-only link
+turns the video controls off with the no-picture reason, and a link that carries both turns nothing off and says nothing.
+
+Guard: `tests/round15021-only-off-for-a-reason-the-answer-gives.test.cjs`, node only, no browser - four shapes, plus the pin that the
+visible line only speaks when the answer knows.

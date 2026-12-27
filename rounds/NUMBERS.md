@@ -3043,3 +3043,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15018 | w19 | 2026-12-27 | Round 15018 (w19): the readiness line names the page itself when the copy is missing it |
 | 15019 | w13 | 2026-12-27 | Round 15019 (w13): the version is settled before the commit |
 | 15020 | w22 | 2026-12-27 | Round 15020 (w31): the storage card names a damaged store's kept-aside copy instead of showing a raw key |
+| 15021 | downloader | 2026-12-27 | Round 15021 (downloader): a button is only turned off for a reason the answer gives |
