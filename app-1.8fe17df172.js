@@ -48545,6 +48545,8 @@ var addedPEND5 = vpAddedSincePEND(snap);
     "Again in 10 minutes": ["10 मिनट बाद फिर", "10 મિનિટ પછી ફરી"], "Remembered": ["याद है", "યાદ છે"],
     "End review": ["दोहराई खत्म करें", "પુનરાવર્તન પૂરું કરો"], "Review complete": ["दोहराई पूरी", "પુનરાવર્તન પૂરું"],
     "No due cards. Add cards or practice all.": ["अभी कोई कार्ड बाकी नहीं. नए कार्ड जोड़ें या सभी का अभ्यास करें.", "હાલ કોઈ કાર્ડ બાકી નથી. નવા ઉમેરો અથવા બધાનો અભ્યાસ કરો."],
+    "{n} due for this video": ["इस वीडियो के {n} कार्ड अभी बाकी", "આ વીડિયોના {n} કાર્ડ હમણાં બાકી"],
+    "No due cards for this video. Add cards or practice all.": ["इस वीडियो के लिए कोई कार्ड बाकी नहीं. नए कार्ड जोड़ें या सभी का अभ्यास करें.", "આ વીડિયો માટે કોઈ કાર્ડ બાકી નથી. નવા ઉમેરો અથવા બધા કાર્ડનો અભ્યાસ કરો."],
     "{n} due now": ["{n} कार्ड अभी बाकी", "{n} કાર્ડ હમણાં બાકી"],
     "Card {a} of {b}": ["कार्ड {a}/{b}", "કાર્ડ {a}/{b}"],
     "Next review in {n} days": ["अगली दोहराई {n} दिन बाद", "આગલું પુનરાવર્તન {n} દિવસ પછી"],
@@ -48559,7 +48561,8 @@ var addedPEND5 = vpAddedSincePEND(snap);
     function current(){var all=recall261.read();while(session.length&&!all.some(function(x){return x.key===session[0];}))session.shift();return all.find(function(x){return x.key===session[0];});}
     function paint(){
       card.querySelector("summary").textContent=T("Review desk");card.querySelector(".r239-desc").textContent=T("Answer from memory, reveal, then choose when to see the card again. Due dates stay on this device.");
-      $("rvOnlyL261").textContent=T("Only this video");$("rvDue261").textContent=rvMsg261?T(rvMsg261):completed?T("Review complete"):T("{n} due now").replace("{n}",filtered().filter(function(x){return x.due<=Date.now();}).length);
+      $("rvOnlyL261").textContent=T("Only this video");/* Round 15083 (lane w17): with no video open the filter can match nothing, so the box says so
+      instead of standing there inviting a press that empties the deck. */$("rvOnly261").disabled=!curId;$("rvDue261").textContent=rvMsg261?T(rvMsg261):completed?T("Review complete"):($("rvOnly261").checked?T("{n} due for this video"):T("{n} due now")).replace("{n}",filtered().filter(function(x){return x.due<=Date.now();}).length);/* scopeW17 */
       [["rvStart261","Review due cards"],["rvAll261","Practice all cards"],["rvReveal261","Reveal answer"],["rvAgain261","Again in 10 minutes"],["rvGood261","Remembered"],["rvSource261","Replay source"],["rvEnd261","End review"]].forEach(function(x){$(x[0]).textContent=T(x[1]);});
       var x=current();$("rvStage261").hidden=!x;if(!x)return;
       $("rvProgress261").textContent=T("Card {a} of {b}").replace("{a}",index+1).replace("{b}",index+session.length);$("rvQ261").textContent=x.q;$("rvA261").textContent=x.a;$("rvA261").hidden=!revealed;$("rvReveal261").hidden=revealed;$("rvAgain261").disabled=$("rvGood261").disabled=!revealed;$("rvAgain261").hidden=practice;$("rvSource261").hidden=!x.video;      /* Round 12517: step 0 is one day, and the sentence had one form, so the first card of every review read "Next review in 1
@@ -48571,7 +48574,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
          next reveal or the next review. */
       $("rvSchedule261").textContent=practice?T("Practice does not change due dates."):(lastW17&&lastW17.key===x.key?(lastW17.days?(lastW17.days===1?T("Next review in 1 day"):T("Next review in {n} days").replace("{n}",lastW17.days)):""):(days[x.step]===1?T("Next review in 1 day"):T("Next review in {n} days").replace("{n}",days[x.step])));
     }
-    function start(all){practice=all;lastW17=null;session=filtered().filter(function(x){return all||x.due<=Date.now();}).sort(function(a,b){return a.due-b.due;}).slice(0,50).map(function(x){return x.key;});total=session.length;index=0;revealed=false;completed=false;if(!total)rvMsg261="No due cards. Add cards or practice all.";paint();}
+    function start(all){practice=all;lastW17=null;session=filtered().filter(function(x){return all||x.due<=Date.now();}).sort(function(a,b){return a.due-b.due;}).slice(0,50).map(function(x){return x.key;});total=session.length;index=0;revealed=false;completed=false;if(!total)rvMsg261=$("rvOnly261").checked?"No due cards for this video. Add cards or practice all.":"No due cards. Add cards or practice all.";paint();}
     function rate(good){if(!revealed)return;var x=current();if(!x)return;
       /* Round 15044 (lane w17): record what this press sets before the store changes, so a repaint during the change cannot
          report the card's next step as if it were this press's result. */
