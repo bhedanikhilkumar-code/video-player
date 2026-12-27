@@ -12910,7 +12910,9 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (sleepEnd) { try { window.__vpSleepSess279 = { at: Date.now(), plays: (typeof stats === "object" && stats && typeof stats.plays === "number") ? stats.plays : 0, local: (window.__vpLocalPlays8801 || 0), cur: (playing && curId) ? curId : "", localCur: sleepLocalPlaying445() ? 1 : 0, vids: (function () { var m = {}; if (typeof stats === "object" && stats && stats.videos) Object.keys(stats.videos).forEach(function (id) { m[id] = (stats.videos[id] && stats.videos[id].plays) || 0; }); return m; })() }; } catch (e) {} } else window.__vpSleepSess279 = null;
     sleepTick = mins ? setInterval(checkSleep, 1000) : null;
   }
-  [[0, "Off"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "60 min"]].forEach(function(o) {
+  /* Round 14966 (w9-notes): the row began at ten minutes, so a five-minute wind-down had to arm ten and switch it off
+     early, or use the -10 min chip that refuses under eleven. The shortest preset is five now. */
+  [[0, "Off"], [5, "5 min"], [10, "10 min"], [15, "15 min"], [30, "30 min"], [45, "45 min"], [60, "60 min"]].forEach(function(o) {
     var b = document.createElement("button"); b.className = "chip"; b.type = "button";
     b.dataset.en = o[1]; b.textContent = T(o[1]); b.dataset.value = String(o[0]); b.setAttribute("aria-pressed", "false");
     b.addEventListener("click", function() {
@@ -61232,7 +61234,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     "Loop for": ["\u0907\u0924\u0928\u0947 \u0938\u092e\u092f \u0924\u0915 \u0932\u0942\u092a", "\u0a86\u0a9f\u0ab2\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82 \u0ab2\u0ac2\u0aaa"],
     "The A-B section repeats until this much time passes, then stops.": ["A-B \u0939\u093f\u0938\u094d\u0938\u093e \u0907\u0924\u0928\u0947 \u0938\u092e\u092f \u0924\u0915 \u0926\u094b\u0939\u0930\u093e\u090f\u0917\u093e, \u092b\u093f\u0930 \u0930\u0941\u0915 \u091c\u093e\u090f\u0917\u093e.", "A-B \u0aad\u0abe\u0a97 \u0a86\u0a9f\u0ab2\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82 \u0aa6\u0acb\u0ab9\u0ab0\u0abe\u0ab6\u0ac7, \u0aaa\u0a9b\u0ac0 \u0a85\u0a9f\u0a95\u0ac0 \u0a9c\u0ab6\u0ac7."],
     "5 min": ["5 \u092e\u093f\u0928\u091f", "5 \u0aae\u0abf\u0aa8\u0abf\u0a9f"],
-    "10 min": ["10 \u092e\u093f\u0928\u091f", "10 \u0aae\u0abf\u0aa8\u0abf\u0a9f"],
+        "5 min": ["5 मिनट", "5 મિનિટ"],
+"10 min": ["10 \u092e\u093f\u0928\u091f", "10 \u0aae\u0abf\u0aa8\u0abf\u0a9f"],
     "Loop stops after {n} min.": ["\u0932\u0942\u092a {n} \u092e\u093f\u0928\u091f \u092c\u093e\u0926 \u0930\u0941\u0915 \u091c\u093e\u090f\u0917\u093e.", "\u0ab2\u0ac2\u0aaa {n} \u0aae\u0abf\u0aa8\u0abf\u0a9f \u0aaa\u0a9b\u0ac0 \u0a85\u0a9f\u0a95\u0ac0 \u0a9c\u0ab6\u0ac7."],
     "A-B time loop finished.": ["A-B \u091f\u093e\u0907\u092e \u0932\u0942\u092a \u092a\u0942\u0930\u093e \u0939\u0941\u0906.", "A-B \u0a9f\u0abe\u0a87\u0aae \u0ab2\u0ac2\u0aaa \u0aaa\u0ac2\u0ab0\u0acb \u0aa5\u0aaf\u0acb."],
     "Set A and B first.": ["\u092a\u0939\u0932\u0947 A \u0914\u0930 B \u0938\u0947\u091f \u0915\u0930\u0947\u0902.", "\u0aaa\u0ab9\u0ac7\u0ab2\u0abe A \u0a85\u0aa8\u0ac7 B \u0ab8\u0ac7\u0a9f \u0a95\u0ab0\u0acb."]
