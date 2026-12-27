@@ -5124,6 +5124,63 @@ Object.assign(TR_MSG, {
 Object.assign(TR_MSG, {
   "Removed everywhere except the playlists - the browser refused that save.": ["हर जगह से हटा, प्लेलिस्ट को छोड़कर - ब्राउज़र ने वह सेव मना कर दिया।", "બધેથી કાઢ્યું, પ્લેલિસ્ટ સિવાય - બ્રાઉઝરે એ સેવ નકાર્યું."]
 });
+/* Round 15121 (lane w27): a link that carries a queue offers it and waits. The handoff chip promises "offers your
+   upcoming queue on the other device"; the other device now shows what the link carries, and nothing joins the queue
+   until the person presses the chip themselves - a link someone sent must never change a queue on its own. */
+Object.assign(TR_MSG, {
+  "This link carries {n} videos. Add them to the queue?": ["\u0907\u0938 \u0932\u093f\u0902\u0915 \u092e\u0947\u0902 {n} \u0935\u0940\u0921\u093f\u092f\u094b \u0939\u0948\u0902. \u0909\u0928\u094d\u0939\u0947\u0902 \u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u091c\u094b\u0921\u093c\u0947\u0902?", "\u0a86 \u0ab2\u0abf\u0a82\u0a95\u0aae\u0abe\u0a82 {n} \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0a9b\u0ac7. \u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0acb?"],
+  "Add them to the queue": ["\u0915\u0924\u093e\u0930 \u092e\u0947\u0902 \u091c\u094b\u0921\u093c\u0947\u0902", "\u0a95\u0aa4\u0abe\u0ab0\u0aae\u0abe\u0a82 \u0a89\u0aae\u0ac7\u0ab0\u0acb"],
+  "Not now": ["\u0905\u092d\u0940 \u0928\u0939\u0940\u0902", "\u0ab9\u0aae\u0aa3\u0abe\u0a82 \u0aa8\u0ab9\u0ac0\u0a82"]
+});
+(function () {
+  function build15044(items) {
+    if (!queueList || !queueList.parentNode) return;
+    if (document.getElementById("queueLinkOffer15044")) return;
+    var box = document.createElement("div");
+    box.id = "queueLinkOffer15044";
+    box.className = "hint";
+    box.setAttribute("role", "group");
+    box.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0";
+    var say = document.createElement("span");
+    say.id = "queueLinkSay15044";
+    say.textContent = T("This link carries {n} videos. Add them to the queue?").split("{n}").join(String(items.length));
+    var yes = document.createElement("button");
+    yes.type = "button"; yes.className = "chip"; yes.id = "queueLinkAdd15044";
+    yes.textContent = T("Add them to the queue");
+    var no = document.createElement("button");
+    no.type = "button"; no.className = "chip"; no.id = "queueLinkNo15044";
+    no.textContent = T("Not now");
+    box.appendChild(say); box.appendChild(yes); box.appendChild(no);
+    queueList.parentNode.insertBefore(box, queueList);
+    no.addEventListener("click", function () { if (box.parentNode) box.parentNode.removeChild(box); });
+    yes.addEventListener("click", function () {
+      var added15044 = 0;
+      items.forEach(function (it) {
+        var dup15044 = false;
+        for (var i = 0; i < lib.queue.length; i++) { if (lib.queue[i] && lib.queue[i].id === it.id) { dup15044 = true; break; } }
+        if (dup15044) return;
+        lib.queue.push({ id: it.id, title: it.title });
+        added15044++;
+      });
+      if (added15044) { try { saveLib(); } catch (e15044c) {} try { paintQueue12471(); } catch (e15044d) {} }
+      say.textContent = T("Added {n} videos to the queue.").split("{n}").join(String(added15044));
+      if (yes.parentNode) yes.parentNode.removeChild(yes);
+      if (no.parentNode) no.parentNode.removeChild(no);
+      if (added15044) setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 5000);
+    });
+  }
+  var tick15044 = 0;
+  var iv15044 = setInterval(function () {
+    var items = window.__vpQueueLink15044;
+    if (!items || !items.length || !queueList || !queueList.parentNode) {
+      if (++tick15044 > 40) clearInterval(iv15044);
+      return;
+    }
+    clearInterval(iv15044);
+    window.__vpQueueLink15044 = null;
+    build15044(items);
+  }, 250);
+})();
 function paintQueue12471() {
     fillList(queueList, lib.queue, T("Queue is empty. Add links with Add to queue."), T("Remove"), function (item, idx) {
       // Round 3272 fix: the most common queue edit never moved the qAfter removal
@@ -11105,6 +11162,26 @@ var repl124144 = vpAddedSincePEND(snap415);
     // feature block once the deep-linked video is ready.
     var spdRaw409 = q.get("speed");
     if (spdRaw409) { var spdN409 = Number(spdRaw409); if (isFinite(spdN409) && spdN409 >= 0.25 && spdN409 <= 2) window.__vpSpeedLink409 = Math.round(spdN409 * 100) / 100; }
+    /* Round 15121 (lane w27): the "Continue on another device" chip copies ?v=&from=&q=<b64 of {v:[[id,title],...]}>
+       and its own sentence says the link "offers your upcoming queue on the other device" - but nothing read q=, so the
+       other device got the video and an empty queue, with no offer and no note. The block is read here. */
+    var qRaw15044 = null;
+    try { qRaw15044 = q.get("q"); } catch (e15044) { qRaw15044 = null; }
+    if (qRaw15044) {
+      var qData15044 = null;
+      try { qData15044 = JSON.parse(decodeURIComponent(escape(atob(qRaw15044.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e15044b) { qData15044 = null; }
+      if (qData15044 && qData15044.v instanceof Array) {
+        var qItems15044 = [], qSeen15044 = {};
+        qData15044.v.forEach(function (row15044) {
+          if (!(row15044 instanceof Array) || row15044.length < 1 || qItems15044.length >= 200) return;
+          var qId15044 = String(row15044[0] || "");
+          if (!/^[a-zA-Z0-9_-]{11}$/.test(qId15044) || qSeen15044[qId15044]) return;
+          qSeen15044[qId15044] = true;
+          qItems15044.push({ id: qId15044, title: String(row15044[1] || "").slice(0, 120) });
+        });
+        if (qItems15044.length) window.__vpQueueLink15044 = qItems15044;
+      }
+    }
     // Round 268 fix 1: a time inside the link itself (youtu.be/ID?t=90) was dropped when the link
     // came in through ?url= or ?text= - which is what the phone Share sheet and the installed app's
     // share target use - so shared moments started at 0:00. ?from= still wins when both are given.
