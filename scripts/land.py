@@ -12061,6 +12061,12 @@ def refuse_in_tree_module(args, root=None):
         if not inside:
             continue
         rel = os.path.relpath(full, root)
+        # Round 15256 (w22): scoped to scripts/, where every committed module lives (all 1,210 of them). Round 15203's
+        # rule refused any new in-tree module, and two guards - 12416 and 12418 - build a module at the repo root to prove
+        # that a relative module path is read against the repo, so they went red on every landing. A fixture at the root is
+        # not committing source; a module landing beside the other 1,210 is, and that is what this refuses.
+        if not rel.replace(os.sep, '/').startswith('scripts/'):
+            continue
         tracked = subprocess.run(['git', 'ls-files', '--error-unmatch', rel], cwd=root,
                                  capture_output=True)
         if tracked.returncode == 0:

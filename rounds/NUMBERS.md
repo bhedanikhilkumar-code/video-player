@@ -3160,3 +3160,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15252 | queue | 2026-12-28 | Round 15252: the count guard reads the drawn tick |
 | 15211 | w16 | 2026-12-28 | Round 15211 (w16): the dock keeps the chips that work over a local file |
 | 15253 | w2 | 2026-12-28 | Round 15253: Clear upcoming names an unstarted queue instead of calling it empty |
+| 15157 | w30 | 2026-12-28 | Round 15157 (w31): the history size chip says how many rows it removed, and Undo puts them back |
+| 15256 | w22 | 2026-12-28 | Round 15256 (w22): the in-tree patch-module rule is scoped to scripts/ |
