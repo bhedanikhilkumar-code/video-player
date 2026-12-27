@@ -3183,3 +3183,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15306 | w13 | 2026-12-28 | Round 15306 (w13): package.json is never a whole-file patch |
 | 15303 | w2 | 2026-12-28 | Round 15303: a seed with a short id is a fixture that lies |
 | 15302 | w22 | 2026-12-28 | Round 15302 (w22): five guards read the rendered sentence, not the page source |
+| 15308 | w13 | 2026-12-28 | Round 15308 (w13): a guard that ran out of its budget is not one this landing broke |
