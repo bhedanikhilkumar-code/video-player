@@ -3208,4 +3208,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15329 | w12 | 2026-12-28 | Round 15329 (w12): two guards pinned a sentence the app had replaced |
 | 15328 | w29 | 2026-12-28 | Round 15328 (w27): the shared loop link opens as a loop |
 | 15330 | w13 | 2026-12-28 | Round 15330 (w13): the landing waits for the lock, and a dead delete target is dropped |
+| 15323 | w2 | 2026-12-28 | Round 15323: the boot's late note build keeps a note that is already up |
 | 15327 | downloader | 2026-12-28 | Round 15327 (downloader): round432 asks for the display name the app really shows |
