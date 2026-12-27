@@ -3042,3 +3042,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14995 | w8-14995-car-say | 2026-12-27 | Round 14995 (worker 8): a +-10 press in car mode says where it landed at once, not a tick later |
 | 15018 | w19 | 2026-12-27 | Round 15018 (w19): the readiness line names the page itself when the copy is missing it |
 | 15019 | w13 | 2026-12-27 | Round 15019 (w13): the version is settled before the commit |
+| 15020 | w22 | 2026-12-27 | Round 15020 (w31): the storage card names a damaged store's kept-aside copy instead of showing a raw key |
