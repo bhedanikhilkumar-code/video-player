@@ -14139,8 +14139,21 @@ var repl124144 = vpAddedSincePEND(snap415);
   miniSeekPaint();
   __vpAddStyle("#playerDock.is-mini #miniRew,#playerDock.is-mini #miniFwd{min-width:40px;padding-left:8px;padding-right:8px;font-weight:700}");
   var miniPrevB = $("miniPrev"), miniNextB = $("miniNext");
-  miniPrevB.addEventListener("click", function () { var b = $("prevQueueBtn"); if (b) b.click(); });
-  miniNextB.addEventListener("click", function () { var b = $("nextBtn"); if (b) b.click(); });
+  /* Round 15060 (w16): these two chips pressed the link queue's own chips and nothing else, so with a local file queue a
+     dock press changed nothing and the app answered "The queue is empty." over a queue of three - and showLibErr also
+     expands the library card, so the page scrolled to an error that was not true. When the local player is the source the
+     dock presses the card's own #lpPrev / #lpNext, which is the one path a step takes, so the queue, the file line and the
+     name all move together. At the end of the queue that chip is disabled, so the dock stops there and says nothing -
+     the card's own rule, not a message about a queue that is not empty. */
+  function dockStepW16(localId, linkId) {
+    if (window.__vpSourceLocal12980 === true) {
+      var l = $(localId);
+      if (l) { if (!l.disabled) l.click(); return; }
+    }
+    var b = $(linkId); if (b) b.click();
+  }
+  miniPrevB.addEventListener("click", function () { dockStepW16("lpPrev", "prevQueueBtn"); });
+  miniNextB.addEventListener("click", function () { dockStepW16("lpNext", "nextBtn"); });
   /* Round 15100 (w16): the chips that only act on a link (its volume, its link, its favourites, its later list, its side
      panel) are put away for a local file instead of sitting there doing nothing, and the ones that do have a meaning are
      named here so a later round cannot add a chip that shows for a local file and does nothing. */
