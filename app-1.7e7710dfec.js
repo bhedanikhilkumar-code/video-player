@@ -57988,6 +57988,19 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "Export settings, without lists": ["\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938 \u090f\u0915\u094d\u0938\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902, \u092c\u093f\u0928\u093e \u0932\u093f\u0938\u094d\u091f", "\u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8 \u0a8f\u0a95\u0acd\u0ab8\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0acb, \u0aaf\u0abe\u0aa6\u0ac0 \u0ab5\u0a97\u0ab0"],
     "Settings saved (no lists). Import this file on another device to carry the same settings over.": ["\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938 \u0938\u0947\u0935 \u0939\u0941\u0908\u0902 (\u0932\u093f\u0938\u094d\u091f \u0915\u0947 \u092c\u093f\u0928\u093e). \u0926\u0942\u0938\u0930\u0947 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u0935\u0939\u0940 \u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938 \u0932\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092f\u0939 \u092b\u093c\u093e\u0907\u0932 \u0907\u092e\u094d\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902.", "\u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8 \u0ab8\u0abe\u0a9a\u0ab5\u0abe\u0a88 (\u0ab2\u0abf\u0ab8\u0acd\u0a9f \u0ab5\u0a97\u0ab0). \u0aac\u0ac0\u0a9c\u0abe \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0a8f \u0a9c \u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8 \u0ab2\u0abe\u0ab5\u0ab5\u0abe \u0a86 \u0aab\u0abe\u0a87\u0ab2 \u0a87\u0aae\u0acd\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0acb."]
   });
+  Object.assign(TR_MSG, {
+    "Copy settings": ["सेटिंग्स कॉपी करें", "સેટિંગ્સ કોપી કરો"],
+    "Copy list": ["लिस्ट कॉपी करें", "યાદી કોપી કરો"],
+    "Settings download started (no lists). Import this file on another device to carry the same settings over.": ["सेटिंग्स डाउनलोड शुरू हुईं (लिस्ट के बिना). दूसरे डिवाइस पर वही सेटिंग्स लाने के लिए यह फ़ाइल इम्पोर्ट करें.", "સેટિંગ્સ ડાઉનલોડ શરૂ થઈ (યાદી વગર). બીજા ડિવાઇસ પર એ જ સેટિંગ્સ લાવવા આ ફાઇલ ઇમ્પોર્ટ કરો."],
+    "If no file appears, use Copy settings - it copies the same file to your clipboard.": ["अगर फ़ाइल न दिखे तो सेटिंग्स कॉपी करें दबाएँ - वही फ़ाइल क्लिपबोर्ड पर कॉपी हो जाएगी.", "જો ફાઇલ ન દેખાય તો સેટિંગ્સ કોપી કરો દબાવો - એ જ ફાઇલ ક્લિપબોર્ડ પર કોપી થશે."],
+    "If no file appears, use Copy list - it copies the same file to your clipboard.": ["अगर फ़ाइल न दिखे तो लिस्ट कॉपी करें दबाएँ - वही फ़ाइल क्लिपबोर्ड पर कॉपी हो जाएगी.", "જો ફાઇલ ન દેખાય તો યાદી કોપી કરો દબાવો - એ જ ફાઇલ ક્લિપબોર્ડ પર કોપી થશે."],
+    "video download started - import this file on another device to add it there.": ["वीडियो डाउनलोड शुरू हुआ - यह फ़ाइल दूसरे डिवाइस पर खोलकर उसे जोड़ें.", "વીડિયો ડાઉનલોડ શરૂ થયો - આ ફાઇલ બીજા ડિવાઇસ પર ખોલીને તેને ઉમેરો."],
+    "videos download started - import this file on another device to add them there.": ["वीडियो डाउनलोड शुरू हुए - उन्हें वहाँ जोड़ने के लिए यह फ़ाइल दूसरे डिवाइस पर इम्पोर्ट करें.", "વીડિયો ડાઉનલોડ શરૂ થયા - તેને ત્યાં ઉમેરવા આ ફાઇલ બીજા ડિવાઇસ પર ઇમ્પોર્ટ કરો."],
+    "Copied - paste it anywhere to keep it safe.": ["कॉपी हो गया - सुरक्षित रखने के लिए कहीं भी पेस्ट करें.", "કોપી થયું - સુરક્ષિત રાખવા માટે ક્યાંય પેસ્ટ કરો."],
+    "Could not copy the file - this browser refused the clipboard.": ["फ़ाइल कॉपी नहीं हो सकी - ब्राउज़र ने क्लिपबोर्ड मना कर दिया.", "ફાઇલ કોપી નથઈ શકી - બ્રાઉઝરે ક્લિપબોર્ડ ના કર્યું."],
+    "Could not save the file: this browser would not start the download. Nothing was saved - use the copy chip instead.": ["फ़ाइल सेव नहीं हो सकी: ब्राउज़र ने डाउनलोड शुरू नहीं किया. कुछ सेव नहीं हुआ - कॉपी चिप दबाएँ.", "ફાઇલ સાચવાઈ નથઈ - બ્રાઉઝરે ડાઉનલોડ શરૂ ન કર્યો. કંઈ સાચવાયું નથયું - કોપી ચિપ દબાવો."],
+    "Nothing to copy yet - export it first, then the copy chip carries the same file.": ["अभी कॉपी करने को कुछ नहीं - पहले एक्सपोर्ट करें, फिर कॉपी चिप वही फ़ाइल देता है.", "હજી કોપી કરવા માટે કંઈ નથી - પહેલા એક્સપોર્ટ કરો, પછી કોપી ચિપ એ જ ફાઇલ આપે."]
+  });
   (function () {
     var btn = $("libExpSet289"); if (!btn || typeof vpBuildBackup282 !== "function") return;
     /* Round 14852 (lane w27): the chip says "Export settings, without lists" and the line after it says the same,
@@ -58005,16 +58018,41 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     }
     btn.addEventListener("click", function () {
       var full = vpBuildBackup282();
+      /* Round 14936 (w31): the settings export said "Settings saved (no lists)." as soon as the anchor click did not throw,
+         so a browser that silently blocks the download (no throw, no file) left a confident "saved" over an empty
+         downloads folder. The line says the download started now, names Copy settings - the chip beside this button that
+         carries the same bytes - and a start that throws is refused instead of claimed. */
       var data = { app: full.app, version: full.version, exportedAt: full.exportedAt, settings: settingsWithoutLists27240(full.settings) };
-      var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      var text = JSON.stringify(data, null, 2);
+      window.__vpSetFile14936 = text;
+      var blob = new Blob([text], { type: "application/json" });
+      var a = document.createElement("a"), started = false;
+      try { a.href = URL.createObjectURL(blob); started = true; } catch (eUrl) { started = false; }
       var n = new Date(), day = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
       a.download = "video-player-settings-" + day + ".json";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-      var msg = $("libBackupMsg"); if (msg) msg.textContent = T("Settings saved (no lists). Import this file on another device to carry the same settings over.");
+      if (started) { try { document.body.appendChild(a); a.click(); a.remove(); } catch (eClick) { started = false; try { a.remove(); } catch (eRm) {} } }
+      if (started) setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      var msg = $("libBackupMsg");
+      if (msg) msg.textContent = started ? T("Settings download started (no lists). Import this file on another device to carry the same settings over.") + " " + T("If no file appears, use Copy settings - it copies the same file to your clipboard.") : T("Could not save the file: this browser would not start the download. Nothing was saved - use the copy chip instead.");
     });
     function paint() { btn.textContent = T("Export settings, without lists"); }
+    /* Round 14936 (w31): the chip the settings line names. It copies the exact bytes of the last settings export, so a
+       download the browser swallowed still leaves a route to the file. */
+    var copySet = $("libCopySet14936") || document.createElement("button");
+    copySet.type = "button"; copySet.className = "chip"; copySet.id = "libCopySet14936";
+    copySet.textContent = T("Copy settings"); copySet.setAttribute("aria-label", T("Copy settings"));
+    if (!copySet.parentNode) btn.parentNode.insertBefore(copySet, btn.nextSibling);
+    copySet.addEventListener("click", function () {
+      var text = window.__vpSetFile14936, m = $("libBackupMsg");
+      if (!text) { if (m) m.textContent = T("Nothing to copy yet - export it first, then the copy chip carries the same file."); return; }
+      function done(ok) {
+        if (m) m.textContent = ok ? T("Copied - paste it anywhere to keep it safe.") : T("Could not copy the file - this browser refused the clipboard.");
+        if (!ok && window.vpAsk) window.vpAsk(T("Copy settings"), text, { readonly: true, okLabel: T("Done") });
+      }
+      if (window.vpCopySafe) window.vpCopySafe(text, done);
+      else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    });
     (window.__relang = window.__relang || []).push(paint); paint();
   })();
   // Round 324 new 2: Export just one list. A full backup carries everything and Export
@@ -58071,15 +58109,20 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         data.playlists = [full.playlists[pi]]; n = full.playlists[pi].items.length; name = "playlist";
       }
       if (!n) { toast(T("That list is empty - nothing to export.")); return; }
-      var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      /* Round 14936 (w31): the same standard as the settings export. "200 videos saved" was written whenever the click did
+         not throw, so a silently blocked download left the claim standing with no file behind it. The line says the
+         download started, names Copy list beside this button, and a start that throws is refused instead of claimed. */
+      var text = JSON.stringify(data, null, 2);
+      window.__vpListFile14936 = text;
+      var blob = new Blob([text], { type: "application/json" });
+      var a = document.createElement("a"), started = false;
+      try { a.href = URL.createObjectURL(blob); started = true; } catch (eUrl) { started = false; }
       var d = new Date(), day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       a.download = "video-player-" + name + "-" + day + ".json";
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
-      // Round 9787 (w2): exporting a list of one said "1 videos saved - ... add them there." The list cannot be empty here
-      // (the guard above returns), so n is at least 1 and one is the case that reads wrong.
-      var msg = $("libBackupMsg"); if (msg) msg.textContent = n + " " + T(n === 1 ? "video saved - import this file on another device to add it there." : "videos saved - import this file on another device to add them there.");
+      if (started) { try { document.body.appendChild(a); a.click(); a.remove(); } catch (eClick) { started = false; try { a.remove(); } catch (eRm) {} } }
+      if (started) setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      var msg = $("libBackupMsg");
+      if (msg) msg.textContent = started ? n + " " + T(n === 1 ? "video download started - import this file on another device to add it there." : "videos download started - import this file on another device to add them there.") + " " + T("If no file appears, use Copy list - it copies the same file to your clipboard.") : T("Could not save the file: this browser would not start the download. Nothing was saved - use the copy chip instead.");
     });
     (window.__relang = window.__relang || []).push(paint);
     paint();
@@ -58088,6 +58131,22 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var plBox = $("plList");
     if (plBox) { var mo = new MutationObserver(function () { paint(); }); mo.observe(plBox, { childList: true }); }
     if (window.__vpWnew283) window.__vpWnew283("Export just one list", "#libExpOne324");
+    /* Round 14936 (w31): the chip the list line names, carrying the exact bytes of the last one-list export. */
+    var copyOne = $("libCopyOne14936") || document.createElement("button");
+    copyOne.type = "button"; copyOne.className = "chip"; copyOne.id = "libCopyOne14936";
+    copyOne.textContent = T("Copy list"); copyOne.setAttribute("aria-label", T("Copy list"));
+    if (!copyOne.parentNode) btn.parentNode.insertBefore(copyOne, btn.nextSibling);
+    copyOne.addEventListener("click", function () {
+      var text = window.__vpListFile14936, m = $("libBackupMsg");
+      if (!text) { if (m) m.textContent = T("Nothing to copy yet - export it first, then the copy chip carries the same file."); return; }
+      function done(ok) {
+        if (m) m.textContent = ok ? T("Copied - paste it anywhere to keep it safe.") : T("Could not copy the file - this browser refused the clipboard.");
+        if (!ok && window.vpAsk) window.vpAsk(T("Copy list"), text, { readonly: true, okLabel: T("Done") });
+      }
+      if (window.vpCopySafe) window.vpCopySafe(text, done);
+      else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      else done(false);
+    });
   })();
   // Only these channels (round 290 new 1): Blocked channels (round 271) keeps a handful of
   // channels out, but a kid's phone or a strict study session wants the opposite rule -
