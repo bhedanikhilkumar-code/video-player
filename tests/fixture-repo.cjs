@@ -105,6 +105,16 @@ function fixtureRepo(options = {}) {
     VP_LAND_API_STUB: STUB,
     VP_LAND_API_STUB_LOG: callsPath,
     VP_LAND_API_STUB_MAIN: head,
+    // Round w13, from main and w12's fourth pass: a landing driven in a fixture loads the page, and the load guard needs
+    // playwright. A lane's landing inherits the lane's NODE_PATH and passes; the same guard on a quiet tree - the sweep, or a
+    // pass like w12's - aborted with "Cannot find module 'playwright'" and read as red on main. The same directories a landing
+    // resolves, so the guard means one thing however it is run.
+    NODE_PATH: [
+      path.join(ROOT, 'node_modules'),
+      '/tmp/pw/node_modules',
+      '/downloads/pw/node_modules',
+      path.join(process.env.HOME || '/root', 'node_modules'),
+    ].filter((p) => { try { return fs.existsSync(p); } catch (e) { return false; } }).join(path.delimiter) || undefined,
     // the identity the gate reads, so a landing here commits as the owner on any box
     GIT_AUTHOR_NAME: ownerName,
     GIT_AUTHOR_EMAIL: ownerEmail,
