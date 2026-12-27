@@ -3045,3 +3045,15 @@ the last line could never show. Measured with a 100 s video and lines timed 0 / 
 The hint now ends with "The last line is timed past the end of this video, so it may never show." when the last saved time
 is more than five seconds beyond the video's end, and goes back to its own sentence the moment the times fit or another
 video is open.
+
+## Round 15037 (w9-notes): the lyrics hint names two lines that share one time
+
+Two lines stamped at the same time leave one of them invisible: the later line wins and the earlier can never be the
+current line. Measured on the base with lines timed 10 and 10 - "Copy this line" at 20 s copied the second one, and the
+card said nothing about a line that sits in the box and never shows.
+
+The hint now ends with "Two lines share the same time, so only the later one shows." beside the past-the-end sentence, and
+goes back to its own words when the times are all different.
+
+Probe trap for this card, worth keeping: seeding vp-lyrics.v1 before boot does not survive (the app writes an empty map at
+boot). Seed vp-lyr-sync.v1 and type the lyrics into #lyricsBox instead.
