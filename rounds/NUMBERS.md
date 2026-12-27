@@ -3062,3 +3062,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15044 | w17 | 2026-12-27 | Round 15044 (lane w17): the review desk reports the interval the press set |
 | 15048 | w19 | 2026-12-27 | Round 15048 (w19): an open offline shelf card follows a save or a remove made in another tab |
 | 15043 | w2 | 2026-12-27 | Round 15043: the search summary follows a queue row removal and its undo |
+| 15029 | queue | 2026-12-27 | Round 15029: the import result names the lyrics it restored |
