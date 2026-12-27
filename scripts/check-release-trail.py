@@ -144,6 +144,63 @@ def declared(cwd, path):
     return out
 
 
+def stale_declarations(cwd, path, ref='origin/main'):
+    """Every line of the exception list, checked - not only the rounds inside this run's window.
+
+    Round 14990 (w22), from main and a measurement: the file was validated only for the rounds this run printed, so a line
+    older than --count was never looked at. I added a line naming a merge that does not exist and a line naming the wrong merge
+    for a declared round, and the check printed its usual holes and said nothing about either. A malformed line was worse: the
+    reader skips it without a word, so the line is not in the record at all while the file still looks like it says something.
+
+    Returns one sentence per bad line: a shape that does not read, a merge that is not on the ref, a merge whose subject does
+    not name that round, a round declared twice, and a declared round that has since been tagged (the line is stale).
+    """
+    full = os.path.join(cwd, path)
+    if not path or not os.path.exists(full):
+        return []
+    shape = re.compile(r'^(\d+)\s+([0-9a-f]{7,40})\s*-\s*(.*)$')
+    bad, seen = [], {}
+    with open(full, encoding='utf-8') as fh:
+        for n, line in enumerate(fh, 1):
+            text = line.strip()
+            if not text or text.startswith('#'):
+                continue
+            m = shape.match(text)
+            if not m:
+                bad.append('line %d of %s reads %r and is not "<round> <merge> - <reason>", so the reader skips it and the '
+                           'line is not in the record at all' % (n, path, text[:70]))
+                continue
+            number, sha = int(m.group(1)), m.group(2).lower()
+            if number in seen:
+                bad.append('round %d is declared twice in %s (lines %d and %d) - the second line is the one that counts, so '
+                           'the first says nothing' % (number, path, seen[number], n))
+            seen[number] = n
+            commit = git('cat-file', '-e', sha + '^{commit}', cwd=cwd)
+            if commit.returncode != 0:
+                bad.append('round %d is declared in %s against %s, and that is not a commit - the line names a merge that '
+                           'does not exist' % (number, path, sha[:8]))
+                continue
+            # A fixture repository has no origin/main, so the ref the line is checked against is the one this repo has: the
+            # remote-tracking main when it exists, HEAD otherwise. A commit that is not an ancestor of the ref it was checked
+            # against is a declared merge that never landed, which is not an exception.
+            _ref = ref
+            if git('rev-parse', '--verify', '--quiet', ref, cwd=cwd).returncode != 0:
+                _ref = 'HEAD'
+            on_ref = git('merge-base', '--is-ancestor', sha, _ref, cwd=cwd)
+            if on_ref.returncode != 0:
+                bad.append('round %d is declared in %s against %s, which is not on %s - a declared merge that never landed '
+                           'is not an exception, it is a hole' % (number, path, sha[:8], _ref))
+            subject = git('log', '-1', '--format=%s', sha, cwd=cwd).stdout.strip()
+            if ('Round %d' % number) not in subject:
+                bad.append('round %d is declared in %s against %s, whose subject is %r - the line names the wrong merge'
+                           % (number, path, sha[:8], subject[:70]))
+            tags = git('tag', '--points-at', sha, cwd=cwd).stdout.split()
+            if tags:
+                bad.append('round %d is declared in %s as an exception, but %s now names its merge - the line is stale'
+                           % (number, path, ', '.join(tags)))
+    return bad
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--count', type=int, default=20)
@@ -222,7 +279,12 @@ def main(argv):
         registry = asked_registry(package.get('name'), list(tag_by_round.values()), args.registry_url)
 
     exceptions = declared(cwd, args.exceptions)
+    # Round 14990 (w22), from main: the list is checked whole, before the window is walked. A declared round the window
+    # never reaches is exactly where a wrong merge sits, and a line the reader cannot parse was never in the record at all.
+    declared_bad = stale_declarations(cwd, args.exceptions)
     checked, problems, unknown, excused, stale = 0, [], [], [], []
+    # the bad lines join the holes the window finds, so a run that passes has read the whole list and found it true
+    problems.extend(declared_bad)
     print('%-7s %-8s %-8s %-9s %s' % ('round', 'tag', 'release', 'registry', 'verdict'))
     # Round w13, from main and w6: this check runs on the newest round's own release, so that round's release does not
     # exist yet when the check starts - v90.2's was created at 15:25:54Z after two runs had already gone red on it. The

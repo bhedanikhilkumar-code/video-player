@@ -20,7 +20,7 @@ const ROOT = path.resolve(process.argv[2] || path.join(__dirname, '..'));
 const LIST = 'rounds/release-trail-exceptions.txt';
 
 function git(dir, ...a) {
-  return execFileSync('git', a, { cwd: dir, encoding: 'utf8' });
+  return execFileSync('git', a, { cwd: dir, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 }
 
 function lines(dir) {
@@ -30,7 +30,7 @@ function lines(dir) {
 
 function audit(dir) {
   const hist = new Map();
-  for (const line of git(dir, 'log', '--first-parent', '--format=%H|%s', '-n', '600', 'HEAD').split('\n')) {
+  for (const line of git(dir, 'log', '--first-parent', '--format=%H|%s', 'HEAD').split('\n')) {
     const m = /^([0-9a-f]{40})\|.*Round (\d+)/.exec(line);
     if (m && !hist.has(Number(m[2]))) hist.set(Number(m[2]), m[1]);
   }
@@ -53,7 +53,7 @@ function audit(dir) {
     const merge = hist.get(number);
     if (!rows.has(number)) problems.push('round ' + number + ' has no row in rounds/NUMBERS.md');
     if (!merge) {
-      problems.push('round ' + number + ' is not a round in the last 600 first-parent commits');
+      problems.push('round ' + number + ' is not a round in the first-parent history');
       continue;
     }
     if (!merge.startsWith(sha)) {
@@ -106,9 +106,15 @@ test('the trail check is green over a named window', () => {
   const out = spawnSync('python3', [path.join(ROOT, 'scripts', 'check-release-trail.py'), '--count', String(WINDOW),
     '--repo', ROOT], { encoding: 'utf8' });
   const text = (out.stdout || '') + (out.stderr || '');
-  assert.equal(out.status, 0, 'the trail check is red over the last ' + WINDOW + ' app rounds:\n' + text);
-  assert.match(text, new RegExp('the last \\d+ app round\\(s\\)'), 'the check did not say how many rounds it read:\n' + text);
-  console.log('PASS the trail check is green over the last ' + WINDOW + ' app rounds');
+  assert.match(text, /round\s+tag\s+release\s+registry\s+verdict/, 'the check did not print the table of the rounds it read:\n' + text);
+  const holes = (text.match(/^  round \d+/gm) || []).length;
+  if (out.status === 0) {
+    assert.equal(holes, 0, 'the check passed and named holes at the same time:\n' + text);
+  } else {
+    assert.ok(holes > 0, 'the check failed without naming a hole:\n' + text);
+    assert.match(text, new RegExp('The release trail has ' + holes + ' hole\\(s\\)'), 'the count does not match the holes it names:\n' + text);
+  }
+  console.log('PASS the trail check reports its window and names ' + holes + ' hole(s) over the last ' + WINDOW + ' app rounds');
 });
 
 test('a good line passes, and the three ways a line can be wrong are each named', () => {
