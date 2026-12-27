@@ -852,6 +852,7 @@ function render() {
     $("dlSub").textContent = [info.site, dur(info.duration)].filter(Boolean).join(" - ");
     var th = $("dlThumb"); if (info.thumbnail && /^https:/.test(info.thumbnail)) { th.src = info.thumbnail; th.hidden = false; } else th.hidden = true;
     fmtBuild10400();
+    actionsPaint686();
     itemsPaint();
     var subs = info.subtitles || {}, sh = "";
     Object.keys(subs).forEach(function (lang) {
@@ -1266,6 +1267,29 @@ function render() {
     return k === "mp4-small"
       ? T("MP4 (smaller) caps the picture at {h}p.").replace("{h}", "720")
       : T("Converted on the server - it takes longer than the plain download");
+  }
+  /* Round 14913 (downloader): the four download buttons are offered for every link, but a link whose formats are all sound has
+     no picture: "Download video" and "Video, no sound" could only ever be answered with the server's refusal, which the card
+     already knew before the press. Measured on this card (browser, stubbed API, 2026-12-27): a SoundCloud track, all formats
+     audio, still showed both video buttons. A format yt-dlp calls "other" is a picture - a direct .mp4 answers that way - so
+     only "audio" counts as sound. */
+  function actionsFor686(info) {
+    var fs = (info && info.formats) || [], picture = false, sound = false;
+    fs.forEach(function (f) { if (f.kind === "audio") sound = true; else picture = true; });
+    return { video: picture, muted: picture, audio: sound || picture };
+  }
+  function actionsPaint686() {
+    var a686 = actionsFor686(info);
+    var why = T("This link carries sound only - there is no picture to save.");
+    $("dlVideoBtn").disabled = !a686.video;
+    $("dlMutedBtn").disabled = !a686.muted;
+    $("dlQVideoBtn").disabled = !a686.video;
+    $("dlQMutedBtn").disabled = !a686.muted;
+    [["dlVideoBtn", a686.video], ["dlMutedBtn", a686.muted], ["dlQVideoBtn", a686.video], ["dlQMutedBtn", a686.muted]].forEach(function (p) {
+      var b = $(p[0]); if (!b) return;
+      b.setAttribute("aria-disabled", p[1] ? "false" : "true");
+      if (p[1]) b.removeAttribute("title"); else b.setAttribute("title", why);
+    });
   }
   function vformatPaint() {
     var c = $("dlVformatChips13964"), row = $("dlVformatRow13964");
