@@ -42332,6 +42332,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
    "and one more kind of saved data": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સાચવેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
     "Damaged copy:": ["खराब कॉपी:", "બગડેલી કોપી:"],
+   "This link asks for {n}x. Your speed ceiling keeps it at {m}x.": ["यह लिंक {n}x माँगता है. आपकी गति सीमा इसे {m}x पर रखती है.", "આ લિંક {n}x માંગે છે. તમારી ઝડપ મર્યાદા તેને {m}x પર રાખે છે."],
    /* Round 15028 (w22): the one name above that had no row yet ("Practice loops" already has one), in the the card paints in - in this map, not a
       runtime add, so the coverage check that reads every T() key finds them. */
    "Hidden from the shelf": ["शेल्फ़ से स्हिपाए गए", "શેલ્ફમાંથી છુપાવેલા"],
@@ -60207,6 +60208,32 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     speedChips.parentNode.insertBefore(row, speedChips.nextSibling);
     var lab = document.createElement("span"); lab.className = "label"; lab.id = "speedCapLab294"; row.appendChild(lab);
     row.setAttribute("role","group"); row.setAttribute("aria-labelledby","speedCapLab294");
+    /* Round 15102 (lane w27): a shared link can ask for a speed this device's ceiling does not allow. Measured:
+       with the ceiling at 1.25x the 1.5x/1.75x/2x chips are disabled and the link's own sentence says "plays this
+       video at 1.75x" - the receiving screen said nothing about the cap, so the promise was simply false there and
+       the person had no way to know. The card says it in the same breath as the ceiling, before anything plays. */
+    (function () {
+      var note16104 = null, tick16104 = 0;
+      function say16104() {
+        var want16104 = window.__vpSpeedLink409, cap16104 = prefs.speedCap294;
+        if (typeof want16104 !== "number") return false;
+        if (!(cap16104 > 0) || !(want16104 > cap16104)) return true;
+        if (!note16104 || !note16104.parentNode) {
+          note16104 = document.createElement("p");
+          note16104.className = "hint"; note16104.id = "speedCapLinkNote16104";
+          note16104.setAttribute("role", "status");
+          row.parentNode.insertBefore(note16104, row.nextSibling);
+        }
+        note16104.textContent = T("This link asks for {n}x. Your speed ceiling keeps it at {m}x.")
+          .split("{n}").join(String(want16104)).split("{m}").join(String(cap16104));
+        return true;
+      }
+      if (!say16104()) {
+        var iv16104 = setInterval(function () {
+          if (say16104() || ++tick16104 > 24) clearInterval(iv16104);
+        }, 250);
+      }
+    })();
     var caps = [0, 1.25, 1.5, 2], capBtns = [];
     caps.forEach(function (cv) {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.cap = String(cv);
