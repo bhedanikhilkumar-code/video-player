@@ -13499,6 +13499,11 @@ def main():
         # of them can have reset the tree after the version was written. The version is written here, on the tree this commit
         # is built from, and read back: one place, so no path can commit without it.
         if _CLAIMED_VERSION:
+            # Round w13, from main and the sixth duplicate (15057 carried 133.2.0 while v133.2 named 916e7508): the settle step
+            # ran only on the path that reaches the commit through main(), and the fast-merge path never passes that line - it
+            # takes the lock and merges the prepared commit. Every commit is built here, so the question is asked here, before
+            # the write below, and whatever it decides is what that write then carries.
+            settle_version_before_commit(root, base)
             _settled = version_after_reapply(root, base, list(files or []), list(delete or []), patches, _CLAIMED_VERSION)
             if _settled and _settled not in (files or []):
                 files = list(files or []) + [_settled]
