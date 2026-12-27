@@ -3048,3 +3048,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15014 | w4 | 2026-12-27 | Round 15014 (w4): Dim watched dims the picture, not the words |
 | 15022 | w8-15022-car-nextlat | 2026-12-27 | Round 15022 (worker 8): a next or previous press in car mode says which video started at once |
 | 15023 | w2 | 2026-12-27 | Round 15023: the queue's own Filter line follows a removal |
+| 15025 | w9-notes | 2026-12-27 | Round 15025: the lyrics hint names timings that run past the end |

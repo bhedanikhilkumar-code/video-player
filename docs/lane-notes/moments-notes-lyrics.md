@@ -3036,3 +3036,12 @@ The sleep row was Off / 10 / 15 / 30 / 45 / 60 minutes. Five minutes had no chip
 switching it off early, or tapping the -10 min chip that refuses once eleven minutes are left. The shortest preset is five
 now, between Off and 10 min, and it arms exactly what it says - the label counts down from 4:59 and the stored end is five
 minutes away. Off still clears it.
+
+## Round 15025 (w9-notes): the lyrics hint names timings that run past the end
+
+A .lrc for a longer edit, or one for another song, carries times the video never reaches, and the card said nothing while
+the last line could never show. Measured with a 100 s video and lines timed 0 / 30 / 300: the hint stayed silent.
+
+The hint now ends with "The last line is timed past the end of this video, so it may never show." when the last saved time
+is more than five seconds beyond the video's end, and goes back to its own sentence the moment the times fit or another
+video is open.
