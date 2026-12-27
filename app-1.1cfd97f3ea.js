@@ -12400,11 +12400,17 @@ var repl124144 = vpAddedSincePEND(snap415);
   })();
   function clearAB() { abA = null; abB = null; abEnabled = true; abLoopCount = 0; window.__vpLoopMinEnd298 = 0; window.__vpLoopMinVal298 = 0; if (window.__vpLoopMinPaint298) window.__vpLoopMinPaint298(); updateAB(); }
   aBtn.addEventListener("click", function () {
+    /* Round 14961 (w15): with nothing loaded this recorded 0 and the panel said "A 0:00 - set B to start repeating" - a range
+       on a page with no video. The B = end chip beside it already asks for a video; these two did not. */
+    var lpvNV14961 = $("lpVideo");
+    if (!curId && !(lpvNV14961 && !lpvNV14961.hidden && lpvNV14961.readyState > 0)) { abLabel.textContent = T("Load a video first."); return; }
     abA = Math.floor(curTime); abLoopCount = 0;
     if (abB != null && abB <= abA) abB = null;
     updateAB();
   });
   bBtn.addEventListener("click", function () {
+    var lpvNVb14961 = $("lpVideo");
+    if (!curId && !(lpvNVb14961 && !lpvNVb14961.hidden && lpvNVb14961.readyState > 0)) { abLabel.textContent = T("Load a video first."); return; }
     var b = Math.floor(curTime);
     if (abA != null && b <= abA) { abLabel.textContent = T("B must be after A"); return; }
     abB = b; abLoopCount = 0; updateAB();
