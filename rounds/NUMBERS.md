@@ -2985,3 +2985,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14941 | w29 | 2026-12-27 | Round 14941 (w29): the two lock guards stub the path the lock is really taken on |
 | 14948 | queue | 2026-12-27 | Round 14948: a prep that globs the bundles picks up the one an earlier attempt left behind |
 | 14946 | w13 | 2026-12-27 | Round 14946 (w13): a landing samples at most eight guards |
+| 14945 | w2 | 2026-12-27 | Round 14945: pins for the bin window, the queue Remove undo and the filtered text export |
