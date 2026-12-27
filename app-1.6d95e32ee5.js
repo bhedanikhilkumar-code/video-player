@@ -70979,7 +70979,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     "History size: {n}": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0938\u093e\u0907\u091c\u093c: {n}", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0ab8\u0abe\u0a87\u0a9d: {n}"],
     "How many videos history keeps - tap to keep more": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0915\u093f\u0924\u0928\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0930\u0916\u0947 - \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u091f\u0948\u092a \u0915\u0930\u0947\u0902", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0a95\u0ac7\u0a9f\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab0\u0abe\u0a96\u0ac7 - \u0ab5\u0aa7\u0ac1 \u0ab0\u0abe\u0a96\u0ab5\u0abe \u0a9f\u0ac5\u0aaa \u0a95\u0ab0\u0acb"],
     "History now keeps up to {n} videos": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0905\u092c {n} \u0935\u0940\u0921\u093f\u092f\u094b \u0924\u0915 \u0930\u0916\u0947\u0917\u0940", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0ab9\u0ab5\u0ac7 {n} \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab8\u0ac1\u0aa7\u0ac0 \u0ab0\u0abe\u0a96\u0ab6\u0ac7"],
-    "History trimmed to the newest {n}": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0928\u090f {n} \u0924\u0915 \u091b\u093e\u0902\u091f\u0940 \u0917\u0908", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aa8\u0ab5\u0abe {n} \u0ab8\u0ac1\u0aa7\u0ac0 \u0a9f\u0acd\u0ab0\u0abf\u0aae \u0aa5\u0a88"],
+       "History trimmed to the newest {n} - {m} removed": ["इतिहास नए {n} तक छाँटी गई - {m} हटाए गए", "ઇતિહાસ નવા {n} સુધી ટ્રિમ થઈ - {m} દૂર થયા"],
+   "History trimmed to the newest {n}": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0928\u090f {n} \u0924\u0915 \u091b\u093e\u0902\u091f\u0940 \u0917\u0908", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aa8\u0ab5\u0abe {n} \u0ab8\u0ac1\u0aa7\u0ac0 \u0a9f\u0acd\u0ab0\u0abf\u0aae \u0aa5\u0a88"],
     "Bigger history": ["\u092c\u0921\u093c\u0940 \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940", "\u0aae\u0acb\u0a9f\u0ac0 \u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"]
   });
   (function () {
@@ -70995,12 +70996,35 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     btn.addEventListener("click", function () {
       var SIZES = [20, 50, 100, 200], i = SIZES.indexOf(histCapMax395());
       var next = SIZES[(i + 1) % SIZES.length], before = lib.hist.length;
+      /* Round 15157 (w31): the trim below writes the shortened list back, so the rows it takes are gone from the
+         device - the chip said a count and never a loss, and offered nothing back. The rows are kept here before the
+         trim runs, so the line can name what went and Undo can put it back. */
+      var rowsBefore7458 = lib.hist.slice();
       prefs.histCap395 = next; var okPrefs7458 = savePrefs();
       histCapNow(); var okLib7458 = saveLib(); renderLib(); paint395();
       // Round 7458: both messages below speak for state that has to survive the next open - the cap lives in
       // prefs and the trim in the library - and neither write result was read, so a full device was told the
       // new size or the trimmed history while both came back as they were. storageWarn already said so on screen.
-      if (okPrefs7458 !== false && okLib7458 !== false) { if (lib.hist.length < before) toast(T("History trimmed to the newest {n}").replace("{n}", lib.hist.length)); else toast(T("History now keeps up to {n} videos").replace("{n}", next)); }
+      if (okPrefs7458 !== false && okLib7458 !== false) {
+        /* Round 15157 (w31): what the trim actually took, off the two lists, not off the difference of two counts. */
+        var gone7458 = [];
+        if (lib.hist.length < before) {
+          var have7458 = {}; lib.hist.forEach(function (x) { if (x && x.id) have7458[x.id] = 1; });
+          gone7458 = rowsBefore7458.filter(function (x) { return x && x.id && !have7458[x.id]; });
+        }
+        if (gone7458.length) toastUndo(
+          T("History trimmed to the newest {n} - {m} removed").replace("{n}", lib.hist.length).replace("{m}", gone7458.length),
+          function () {
+            var idsU7458 = {}; lib.hist.forEach(function (x) { if (x && x.id) idsU7458[x.id] = 1; });
+            var backU7458 = gone7458.filter(function (x) { return x && x.id && !idsU7458[x.id]; });
+            /* they are the older rows, so they go back at the end, in the order they held */
+            lib.hist = lib.hist.concat(backU7458);
+            var okU7458 = saveLib(); renderLib(); paint395();
+            if (okU7458 !== false) toast(T("History restored"));
+          }, T("History restored"));
+        else if (lib.hist.length < before) toast(T("History trimmed to the newest {n}").replace("{n}", lib.hist.length));
+        else toast(T("History now keeps up to {n} videos").replace("{n}", next));
+      }
     });
     (window.__relang = window.__relang || []).push(paint395);
     paint395();
