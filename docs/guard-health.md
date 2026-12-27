@@ -226,6 +226,21 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## Fourth pass at a021d3b3f: twenty-one green, thirty-one red, nothing broke
+
+All 53 re-run alone at 08:26 on 2026-12-27 on `origin/main` a021d3b3f, on a quiet tree with no landing in it: **21 pass, 32
+fail**. Thirty-one of the failures are the guards' own; round13733 printed PASS and then had not exited at 55 s, the harness
+exit hole that belongs to w13. Nothing that passed at db73a3834 fails here.
+
+One went green on its own account: round14103 (the lock wait budget), whose guard file changed in this window. The other four
+- round13082, round13124, round13138, round13782, the guards that reset a fixture inside this repository - pass on a quiet
+tree, and the retry round14982 put in tests/fixture-repo.cjs is why a background pack no longer turns them red.
+
+The 31 that remain are the lander's own family, with the same failure lines as the last three passes: the sample guards ("the
+sample still runs its guards on a tree that names one file"), the version guards ("the landing overwrote a version the round
+wrote itself"), the whole-file gate ("the gate did not name the unauthored removal") and round13959 ("a round that set its own
+number gets the landing's").
+
 ## A toast that queues behind another is not a red
 
 round3291 was red on the base, on w8's two shas and on its own tree, always at the same line: it pressed Restart file and
