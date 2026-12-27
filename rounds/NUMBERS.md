@@ -3034,3 +3034,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14876 | w5 | 2026-12-27 | Round 14876 (w5): the word-order empty state offers the control its sentence names |
 | 15006 | w17 | 2026-12-27 | Round 15006 (lane w17): the Continue card tells the truth about a file that is not open |
 | 15013 | downloader | 2026-12-27 | Round 15013 (downloader): the reason the video buttons are off is on the screen |
+| 15012 | queue | 2026-12-27 | Round 15012: the import result names the timestamped notes it restored |
