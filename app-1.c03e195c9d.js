@@ -4644,11 +4644,17 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       pbar.appendChild(pfill); box.appendChild(pbar);
     }
     // Round 93: Watch later rows say when the video was saved (only rows that have a saved time).
-    if (showAge && typeof item.ts === "number" && item.ts > 0) {
+    /* Round 14973 (lane w17): every list said "Added ..." because that is the word the saved-time line was built with, and
+       the history list said nothing at all - a row under "Recently watched" is not one that was added, it is one that was
+       watched, and nothing on it said when. The line is built for the history list too, with its own verb, and the verb
+       rides the row so the minute tick rebuilds the same words. */
+    var ageVerbW17 = window.__vpAgeVerbW17 || "Added";
+    if ((showAge || ageVerbW17 === "Watched") && typeof item.ts === "number" && item.ts > 0) {
       var ageDays = vpDayDiff8777(item.ts);
       var ageEl = document.createElement("span"); ageEl.className = "later-age later-added13846";
-      ageEl.dataset.lts13846 = item.ts;   // Round 13846 (w9-notes): the row keeps its saved time so its "Added ..." can be rebuilt
-      ageEl.textContent = ageDays < 0 ? T("Added") + " " + vpDayDate8777(item.ts) : ageDays === 0 ? T("Added today") : ageDays === 1 ? T("Added yesterday") : T("Added") + " " + ageDays + T(" days ago");
+      ageEl.dataset.lts13846 = item.ts;   // Round 13846 (w9-notes): the row keeps its saved time so its line can be rebuilt
+      ageEl.dataset.ltsverb13846 = ageVerbW17;
+      ageEl.textContent = window.__vpAgeTextW17 ? window.__vpAgeTextW17(item.ts, ageVerbW17) : "";
       box.appendChild(ageEl);
     }
     // Round 130/176: the learned length on list rows - added for Watch later in round
@@ -5078,6 +5084,9 @@ function paintQueue12471() {
     if (typeof decorateQueue === "function") decorateQueue();
   }
   function fillList(ul, items, emptyText, actionLabel, onAction, onOpen, extraAction, emptyIcon, emptyActions, showAge) {
+  /* Round 14973 (lane w17): the row builder is a different function from this one, so the verb the list wants is left where
+     it can read it. Only the history list wants "Watched"; every other list keeps "Added". */
+  window.__vpAgeVerbW17 = (typeof histList !== "undefined" && ul === histList) ? "Watched" : "Added";
   /* Round 14450 (w4): every list row's Remove has the same repaint hazard the history row had - the row that slides up puts
      a different Remove chip under the finger, so a second press without moving takes a video nobody aimed at (measured on the
      queue: three rows, two presses 70 ms apart, two gone). The arm is taken here, once for every list this function builds,
@@ -7470,12 +7479,18 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   // Round 13846 (w9-notes): the Watch later row's "Added today" and the bin row's "today - N days left" were written
   // when the row was built and never again, so a tab left open overnight kept yesterday's answer. They ride the 13763
   // registry: a minute tick and a repaint when the tab comes back, the text rewritten in place so no row moves.
+  /* Round 14973 (lane w17): one place builds the saved-or-watched time line, so the paint and the minute tick cannot drift
+     apart, and the history list's verb ("Watched") is as translatable as the other list's ("Added"). */
+  window.__vpAgeTextW17 = function (ts, verb) {
+    var d = vpDayDiff8777(ts), v = verb || "Added";
+    if (v === "Added") return d < 0 ? T("Added") + " " + vpDayDate8777(ts) : d === 0 ? T("Added today") : d === 1 ? T("Added yesterday") : T("Added") + " " + d + T(" days ago");
+    return d < 0 ? T(v) + " " + vpDayDate8777(ts) : d === 0 ? T(v + " today") : d === 1 ? T(v + " yesterday") : T(v) + " " + d + T(" days ago");
+  };
   function laterAdded13846() {
     var els = document.querySelectorAll('[data-lts13846]');
     for (var i = 0; i < els.length; i++) {
       var ts = Number(els[i].dataset.lts13846); if (!ts) continue;
-      var d = vpDayDiff8777(ts);
-      var t = d < 0 ? T("Added") + " " + vpDayDate8777(ts) : d === 0 ? T("Added today") : d === 1 ? T("Added yesterday") : T("Added") + " " + d + T(" days ago");
+      var t = window.__vpAgeTextW17 ? window.__vpAgeTextW17(ts, els[i].dataset.ltsverb13846 || "Added") : "";
       if (els[i].textContent !== t) els[i].textContent = t;
     }
   }
@@ -33878,6 +33893,8 @@ $("plPasteAdd").addEventListener("click", function () {
     "Up-next countdown length": ["अगले वीडियो की उल्टी गिनती की लंबाई", "આગળના વીડિયોની ઉલટી ગણતરીની લંબાઈ"],
     "Speed change pill": ["गति बदलने की सूचना", "ગતિ બદલવાની સૂચના"],
     "Added today": ["आज जोड़ा", "આજે ઉમેર્યું"],
+   "Watched today": ["आज देखा", "આજે જોયું"],
+   "Watched yesterday": ["कल देखा", "ગઈકાਲે જોયું"],
     "Pin": ["पिन करें", "પિન કરો"],
     "Pinned": ["पिन किया हुआ", "પિન કરેલું"],
     "Pinned to the top": ["सबसे ऊपर पिन किया", "સૌથી ઉપર પિન કર્યું"],
