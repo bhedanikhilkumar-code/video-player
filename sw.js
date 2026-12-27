@@ -348,10 +348,12 @@ self.addEventListener("message", function(e) {
     for (var path of SHELL) {
       var r = await cache.match(path);
       files.push({path:path, saved:!!(r && r.ok)});
-      /* Round NEXT (w19): only the page's scripts were named when missing, so a copy short of an icon or the manifest
+      /* Round 14974 (w19): only the page's scripts were named when missing, so a copy short of an icon or the manifest
          read as a bare count and the readiness line could not say which file broke. Everything but the page itself is
          named now. */
-      if (!(r && r.ok) && path !== "/") namedMissing.push(path);
+      /* Round 15018 (w19): the page itself was the one file the line never named, because it was left out of the
+         list to keep the sentence short. It is the file a person needs most, so it is named now. */
+      if (!(r && r.ok)) namedMissing.push(path === "/" ? "the page itself" : path);
     }
     // Round 12970 (worker 14): the page names the script it runs, and the loop below only counts app scripts the cache still
     // holds - so a bundle the browser evicted was not listed at all, the total shrank with it, and the check answered "Offline copy
