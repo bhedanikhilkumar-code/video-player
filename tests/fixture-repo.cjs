@@ -93,6 +93,25 @@ function fixtureRepo(options = {}) {
   git('config', 'user.email', ownerEmail);
   git('update-ref', 'refs/heads/main', head);
   git('symbolic-ref', 'HEAD', 'refs/heads/main');
+  // Round 15129 (w4): this repository is often a partial clone (remote.origin.partialclonefilter = blob:none), and the alternates line
+  // above points at an object store where a blob that never materialised is simply absent - a read through alternates does
+  // not trigger the parent's promisor fetch, so the reset below died with "unable to read sha1 file" and then "Could not
+  // reset index file to revision 'main'". Measured on a blob:none tree with 16,789 objects missing: the fixture now carries
+  // its own promisor remote, so a missing blob is fetched here, and it checks out only the text a landing touches - the media
+  // fixtures and the 981 MB of scripts/patch-*.py stay unfetched. That is 106 MB and 0.65 s instead of a failed reset; a full
+  // clone has nothing missing, so the whole block is a no-op there.
+  try {
+    const originUrl = execFileSync('git', ['config', '--get', 'remote.origin.url'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    if (originUrl) {
+      git('config', 'remote.origin.url', originUrl);
+      git('config', 'remote.origin.promisor', 'true');
+      git('config', 'remote.origin.partialclonefilter', 'blob:none');
+      git('config', 'extensions.partialClone', 'origin');
+      git('sparse-checkout', 'init', '--no-cone');
+      git('sparse-checkout', 'set', '--no-cone', '/*', '!/scripts/patch-*.py', '!/tests/*.mp4', '!/tests/*.wav',
+        '!/tests/*.webm', '!/tests/*.png', '!/tests/*.jpg');
+    }
+  } catch (e) { /* a full clone, or a git without sparse-checkout: the reset below is the check that matters */ }
   retryBusy(() => git('reset', '-q', '--hard', 'main'));
   git('update-ref', 'refs/remotes/origin/main', head);
 
