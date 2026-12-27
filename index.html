@@ -765,7 +765,11 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
      remembers stays visible even in compact rows where the title (and its marker) is clipped. */
   .lib-item.is-current { box-shadow: inset 3px 0 0 var(--accent, #3a8a77); border-radius: 10px; background: rgba(127,127,127,.09); }
   @supports (background: color-mix(in srgb, red 10%, transparent)) { .lib-item.is-current { background: color-mix(in srgb, var(--accent, #3a8a77) 12%, transparent); } }
-  .lib-item .pin-chip { min-width: 44px; padding: 6px 8px; opacity: .6; }
+  /* Round Round 15032 (w4) (w4): the row's pin chip is a control, and it was drawn at .6 opacity - its own glyph measured 4.33:1
+     against the row, under AA's 4.5, and a control that faint reads as disabled while it is perfectly clickable. Only this
+     line moves: the row's other text and the watched badge keep the values they had. */
+  .lib-item .pin-chip { min-width: 44px; padding: 6px 8px; opacity: .72; }
+
   .lib-item .pin-chip.active { opacity: 1; }
   .lib-open { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; min-height: 60px; padding: 5px 10px 5px 5px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--chipbg); color: var(--ink); cursor: pointer; font-size:0.875rem; }
   .lib-open:hover { border-color: var(--teal); }
