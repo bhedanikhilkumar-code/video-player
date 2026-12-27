@@ -42411,15 +42411,46 @@ var addedPEND4 = vpAddedSincePEND(snap);
     var row = $("notesMoreRow"); if (!row || !row.parentNode) return;
     var line = document.createElement("p"); line.className = "hint"; line.id = "notesGlance"; line.setAttribute("role", "status"); line.hidden = true;
     row.parentNode.insertBefore(line, row.nextSibling);
+    // Round 14915 (lane queue): the line promised to sum "the on-device notes" and counted only the typed store, so a person
+    // who wrote three timestamped notes saw no line at all and one who wrote both saw half the count. Both stores, one count.
+    function notesGlanceTimed() {
+      var out = { count: 0, words: 0, ids: [], longId: null, longWords: -1 };
+      var map = {};
+      try { map = JSON.parse(localStorage.getItem("vp-tnotes306.v1") || "{}") || {}; } catch (e) { return out; }
+      Object.keys(map).forEach(function (k) {
+        var a = map[k]; if (!Array.isArray(a)) return;
+        var n = 0;
+        a.forEach(function (x) {
+          if (!x || typeof x.x !== "string" || !x.x.trim()) return;
+          var w = x.x.trim().split(/\s+/).length;
+          n++; out.words += w;
+          if (w > out.longWords) { out.longWords = w; out.longId = k; }
+        });
+        if (n) { out.count += n; out.ids.push(k); }
+      });
+      return out;
+    }
     function notesGlanceRender() {
       var ids = Object.keys(notes).filter(function (k) { return typeof notes[k] === "string" && notes[k].trim(); });
-      line.hidden = ids.length === 0;
-      if (!ids.length) { line.textContent = ""; return; }
-      var words = 0, longId = null, longWords = -1;
+      var tn = notesGlanceTimed();
+      var count = ids.length + tn.count;
+      line.hidden = count === 0;
+      if (!count) { line.textContent = ""; return; }
+      var words = tn.words, longId = tn.longId, longWords = tn.longWords;
       ids.forEach(function (k) { var w = notes[k].trim().split(/\s+/).length; words += w; if (w > longWords) { longWords = w; longId = k; } });
       var longTitle = (longId && typeof titleFor === "function" ? titleFor(longId) : "") || longId || "";
-      line.textContent = window.__vpCountLine("One note", "{n} notes", ids.length, { n: ids.length }) + " · " + window.__vpCountLine("One word", "{n} words", words, { n: words }) + (longTitle ? " · " + T("Longest") + ": " + longTitle.slice(0, 40) : "");
+      line.textContent = window.__vpCountLine("One note", "{n} notes", count, { n: count }) + " · " + window.__vpCountLine("One word", "{n} words", words, { n: words }) + (longTitle ? " · " + T("Longest") + ": " + longTitle.slice(0, 40) : "");
     }
+    window.__vpNotesGlance = notesGlanceRender;
+    // The save path repaints the timestamped-notes library when a note is written, and that paint is the one hook both
+    // stores reach, so the line follows a timestamped note the same way it already followed a typed one.
+    window.addEventListener("load", function () {
+      var base = window.__vpTnoteLib382;
+      if (typeof base !== "function" || base.__vpGlanceWrapped) return;
+      var wrapped = function () { var r = base.apply(this, arguments); try { notesGlanceRender(); } catch (e) {} return r; };
+      wrapped.__vpGlanceWrapped = true;
+      window.__vpTnoteLib382 = wrapped;
+    });
     var baseNotesSaveGl = notesSave;
     notesSave = function () { var r = baseNotesSaveGl(); notesGlanceRender(); return r; };
     var baseRenderLibNG = renderLib;
