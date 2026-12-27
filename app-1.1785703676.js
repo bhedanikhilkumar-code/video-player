@@ -1685,6 +1685,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  '({n} hidden by the filter)': ['({n} फ़़िल्टर में छिपे)', '({n} ફિલ્ટરમાં છુપાયેલા)']
+});
+  Object.assign(TR_MSG, {
   'Clear the search': ['खोज खाली करें', 'શોધ ખાલી કરો'],
   'No playlist matches this search.': ['इस खोज से कोई प्लेलिस्ट नहीं मिली.', 'આ શોધ સાથે કોઈ પ્લેલિસ્ટ મળી નહીં.']
 });
@@ -86027,6 +86030,35 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
     inp.addEventListener('input', function () { setTimeout(plHiddenNote5839, 0); });
     try { new MutationObserver(function () { plHiddenNote5839(); }).observe(list, { childList: true }); } catch (e) {}
     plHiddenNote5839();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm5839); else arm5839();
+})();
+
+/* Round 15170 (w5): the queue's Filter box hides rows, and the pick bar's count said "6 picked" over a queue showing
+   two rows - nothing said the filter was hiding the rest. The count names them while the box has text, and stays the
+   plain count when nothing is hidden. */
+(function () {
+  function qPickNote5839() {
+    var bar = document.getElementById('qPickBar'), cnt = document.getElementById('qPickCount');
+    var ul = document.getElementById('queueList'), inp = document.getElementById('qFilter297');
+    if (!bar || !cnt || !ul || !inp) return;
+    if (bar.hidden) return;
+    var picked = Array.prototype.slice.call(ul.querySelectorAll('li.q-picked'));
+    var n = picked.length;
+    var q = String(inp.value || '').trim();
+    var hid = 0;
+    if (q) picked.forEach(function (li) { if (li.style.display === 'none') hid++; });
+    var base = n ? (n === 1 ? T('1 picked') : n + ' ' + T('picked')) : T('Tap videos to pick them.');
+    var want = base + (hid ? ' ' + T('({n} hidden by the filter)').replace('{n}', String(hid)) : '');
+    if (cnt.textContent !== want) cnt.textContent = want;
+  }
+  window.__vpQPickNote5839 = qPickNote5839;
+  function arm5839() {
+    var ul = document.getElementById('queueList'), inp = document.getElementById('qFilter297');
+    if (!ul || !inp) return;
+    inp.addEventListener('input', function () { setTimeout(qPickNote5839, 0); });
+    try { new MutationObserver(function () { qPickNote5839(); }).observe(ul, { childList: true, attributes: true, attributeFilter: ['style', 'class'] }); } catch (e) {}
+    qPickNote5839();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm5839); else arm5839();
 })();
