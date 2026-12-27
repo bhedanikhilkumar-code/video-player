@@ -33,6 +33,27 @@ import app as b
 _REAL_LISTDIR = os.listdir
 
 
+
+def _real_media(ext):
+    """A real, tiny media file for the fake site to hand back, made once per run with this box's own ffmpeg."""
+    global _MEDIA
+    if ext in _MEDIA:
+        return _MEDIA[ext]
+    directory = tempfile.mkdtemp(prefix='round13940-media-')
+    target = os.path.join(directory, 'real.' + ext)
+    if ext == 'm4a':
+        args = ['ffmpeg', '-nostdin', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.3', '-c:a', 'aac', target]
+    else:
+        args = ['ffmpeg', '-nostdin', '-y', '-f', 'lavfi', '-i', 'color=c=black:s=32x32:d=0.3',
+                '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.3',
+                '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', target]
+    subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+    _MEDIA[ext] = target
+    return target
+
+
+_MEDIA = {}
+
 class FakeDownloader:
     """A yt-dlp that records the options it was built with, writes the files a site would, and answers an info dict."""
 
@@ -51,8 +72,16 @@ class FakeDownloader:
     def extract_info(self, url, download):
         directory = os.path.dirname(self.opts['outtmpl'])
         for name in FakeDownloader.made['files']:
-            with open(os.path.join(directory, name), 'w', encoding='utf-8') as fh:
-                fh.write('fixture\n')
+            target = os.path.join(directory, name)
+            if name.lower().endswith(('.mp4', '.mkv', '.webm', '.m4a')):
+                # Round 14902 (w29): the shape of a download is read from the file itself (round 14207 probes it with
+                # ffmpeg), so a seven-byte text file called out.mp4 is a file with no video stream and do_download
+                # refuses it as "sound only" - the guard was red on a fixture, not on the app. The fake writes the
+                # smallest real container ffmpeg will make, so every claim below is measured on bytes a person could get.
+                shutil.copyfile(_real_media(name.rsplit('.', 1)[-1].lower()), target)
+            else:
+                with open(target, 'w', encoding='utf-8') as fh:
+                    fh.write('fixture\n')
         return {'title': 'Fixture clip', 'extractor_key': 'Fixture',
                 'requested_subtitles': FakeDownloader.made['requested']}
 
