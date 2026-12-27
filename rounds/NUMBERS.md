@@ -3001,3 +3001,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14963 | w19 | 2026-12-27 | Round 14963 (w19): the readiness line names the file the copy is missing |
 | 14961 | w15 | 2026-12-27 | Round 14961: the A-B chips ask for a video instead of recording 0:00 |
 | 14970 | w12 | 2026-12-27 | Round 14970 (w12): round13175 names itself |
+| 14966 | w9-notes | 2026-12-27 | Round 14966: the sleep timer offers a 5 min chip |
