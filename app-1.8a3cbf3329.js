@@ -6674,7 +6674,9 @@ var repl124141 = vpAddedSincePEND(snapA475);
   }
   var watchedBtn = $("watchedBtn");
   if (watchedBtn) watchedBtn.addEventListener("click", function () {
-    if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+    /* Round 15334 (w16): with a file playing from this device the button answered "Load a video first." - a request
+       for a video already on screen. Round 10490 already gave that state its own words; this button now asks for them. */
+    if (!curId) { window.toastFail9064(window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first.") : T("Load a video first.")); return; }
     var hi = findIn(lib.hist, curId);
     if (hi >= 0 && lib.hist[hi].done) {
       lib.hist[hi].done = false;
