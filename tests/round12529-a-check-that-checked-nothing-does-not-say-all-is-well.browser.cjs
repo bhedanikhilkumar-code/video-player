@@ -22,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     if (!btn) return { why: 'no chip' };
     btn.click();
     await new Promise((r) => setTimeout(r, 6000));
-    const text = document.body.textContent.replace(/\s+/g, ' ');
+    const text = document.body.innerText.replace(/\s+/g, ' ');
     const summary = (text.match(/Check done[^.]*\.[^.]*\./) || [''])[0];
     return { summary, every: /Every saved video is still there\./.test(text), nothingChecked: /Nothing could be checked/.test(text), someChecked: /could not be checked, so this says nothing about them/.test(text) };
   });
