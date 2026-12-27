@@ -13913,6 +13913,13 @@ def main():
         # is several network calls - a tag object, its ref, the workflow dispatch. A call that dies in that window leaves the claim
         # on the remote, and a claim that outlives its round is a number no other lane can use. Nothing after the merge blocks
         # another lane except the lock, and that is already back, so the claim goes back first and the release follows it.
+        # Round w13, from main and a night of queued landings: the lock goes back here, before the claim cleanup and before
+        # the Release dispatch. It exists to serialize the merge; everything after the merge is work no other lane waits on,
+        # and holding it through several network calls is what queued the fleet behind one landing (15110: 89.2 s held).
+        # The condition is the lock this call actually took, not only the one taken early: a landing that contended later
+        # (the split half) held it to the end of the call, which is the same queueing by another route.
+        if _held_early or _LOCK_TAKEN_AT:
+            release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
         _claim_gone_early = release_claims_phased(tok, recorded_numbers, args.branch)
         maybe_publish_release(tok, merge['sha'], args.files)
         phase('release')
