@@ -3210,3 +3210,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15330 | w13 | 2026-12-28 | Round 15330 (w13): the landing waits for the lock, and a dead delete target is dropped |
 | 15323 | w2 | 2026-12-28 | Round 15323: the boot's late note build keeps a note that is already up |
 | 15327 | downloader | 2026-12-28 | Round 15327 (downloader): round432 asks for the display name the app really shows |
+| 15309 | w22 | 2026-12-28 | Round 15309 (w22): the skip link, the lyrics hint and the two copy chips follow the language |

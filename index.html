@@ -15174,5 +15174,42 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   sync();
 })();
 </script>
+<script>
+/* Round 15309 (w22): four strings the app never repainted on a language switch, so Hindi showed them English
+   although every one of them has a translation. The skip link is static markup here, the two 14936 copy chips
+   are built with T() once at creation, and the lyrics hint cached its English textContent as data-base and
+   painted it back over the language pass's sentence. window.T is the same translate the bundle uses. */
+(function () {
+  var EN15309 = "Paste a song's words once and they stay with this video on this device. Show on video puts them in a glass pane on the player; tap \"Sync lines\" once while the song plays and the lines then follow it exactly.";
+  function tr15309(str) { return (window.T ? window.T(str) : str); }
+  function fixHint15309() {
+    var h = document.getElementById("lyricsHint");
+    if (!h) return;
+    if ((document.documentElement.getAttribute("lang") || "en") === "en") return;
+    var t = h.textContent || "";
+    if (t.indexOf(EN15309) !== 0) return;
+    var tail = t.slice(EN15309.length).trim();
+    h.textContent = tr15309(EN15309) + (tail ? " " + tr15309(tail) : "");
+    h.removeAttribute("data-base");
+  }
+  function repaint15309() {
+    if (typeof window.T !== "function") return;
+    var a = document.getElementById("skipLib");
+    if (a) a.textContent = tr15309("Skip to your videos");
+    var c = document.getElementById("libCopySet14936");
+    if (c) { c.textContent = tr15309("Copy settings"); c.setAttribute("aria-label", tr15309("Copy settings")); }
+    var o = document.getElementById("libCopyOne14936");
+    if (o) { o.textContent = tr15309("Copy list"); o.setAttribute("aria-label", tr15309("Copy list")); }
+    fixHint15309();
+  }
+  (window.__relang = window.__relang || []).push(repaint15309);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", repaint15309); else repaint15309();
+  /* the lyrics card is rebuilt from this page's own English markup when a file is opened, after the language
+     switch, so the hint needs the same repair whenever it is painted again - not only on the switch. */
+  if (window.MutationObserver) {
+    new MutationObserver(function () { fixHint15309(); }).observe(document.body, { childList: true, subtree: true });
+  }
+})();
+</script>
 </body>
           </html>
