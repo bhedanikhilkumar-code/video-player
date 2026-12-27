@@ -238,6 +238,14 @@ after a fetch or a commit (`Auto packing the repository in background for optimu
 and the guards that build a fixture against this repository reset inside it while that pack held the tree. A guard that
 resets a repository someone else is using is not a guard that found anything.
 
+Round 14982 put the retry where the trip happens: tests/fixture-repo.cjs now retries its own reset while
+the refusal says the tree is busy, and raises any other refusal at once. The 32 guards that build that
+fixture no longer report a background pack as a finding.
+
+Round 14982 put the retry where the trip happens: tests/fixture-repo.cjs now retries its own reset while
+the refusal says the tree is busy, and raises any other refusal at once. The 32 guards that build that
+fixture no longer report a background pack as a finding.
+
 So the rule is narrower and it costs one line to follow: a red whose line is `git reset -q --hard main` is a red about the
 tree being busy - re-run it when nothing else has the repository, and never sweep the tree a landing is landing in. The
 branch rule below still stands on its own (a sweep from a branch named `main` is cheaper to reason about), but it did not fix
