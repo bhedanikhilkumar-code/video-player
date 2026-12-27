@@ -21,7 +21,7 @@ const READ = () => {
   };
 };
 
-require('/tmp/vp/tests/round538-harness.cjs')(async ({ p, boot, errors }) => {
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot(); await p.waitForTimeout(2600); await p.setViewportSize({ width: 1000, height: 900 });
   await p.evaluate(() => { for (const d of document.querySelectorAll('details:not([open])')) { const s = d.querySelector(':scope > summary'); if (s) s.click(); } });
   await p.waitForTimeout(800);

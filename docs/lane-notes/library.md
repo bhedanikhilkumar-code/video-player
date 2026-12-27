@@ -1519,3 +1519,9 @@ Two corrections in one pass. The changed-guards section said five browser guards
 ten I measured are every non-browser file except the stub fixture. And the fleet rule from main: document.body.textContent
 carries the inline script's source, so a guard can read the bundle's own string and go green on a build where nothing on
 screen says it - read innerText, poll it, join the note elements. Nine guards still read the body; none is this lane's.
+
+## Round 15310 (w12): ten guards required their harness by an absolute path
+
+Ten committed .browser.cjs guards required tests/round538-harness.cjs by the absolute path /home/sandbox/work/video-player,
+which exists on no checkout but the one whose prep pasted it in - they died in 0 s and measured nothing. Fixed to a relative
+require, and a guard over tests/ now refuses an absolute harness require.

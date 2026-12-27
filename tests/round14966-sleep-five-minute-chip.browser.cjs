@@ -7,7 +7,7 @@
 // five minutes away, and Off still clears it.
 const assert = require('node:assert/strict');
 const ID = 'dQw4w9WgXcQ';
-require('/home/sandbox/work/video-player/tests/round538-harness.cjs')(async ({ p, boot, errors }) => {
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.route('**youtube-nocookie.com/embed/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: `<script>function post(e,i){parent.postMessage(JSON.stringify({event:e,info:i||{}}),'*');}var n=0,iv=setInterval(function(){post('onReady');post('infoDelivery',{currentTime:10,duration:100,playerState:1});if(++n>=200)clearInterval(iv);},300);</script>` }));
   await p.evaluate(() => {
     localStorage.clear();

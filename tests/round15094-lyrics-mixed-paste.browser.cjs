@@ -9,7 +9,7 @@ const ID = 'dQw4w9WgXcQ';
 const ALL_TIMED = '[00:00.00]LINE ONE\n[00:02.00]PLAIN TWO\n[00:05.00]LINE THREE\n[00:08.00]PLAIN FOUR';
 const MIXED = '[00:00.00]LINE ONE\nPLAIN TWO\n[00:05.00]LINE THREE\nPLAIN FOUR';
 const PLAIN = 'LINE ONE\nPLAIN TWO\nLINE THREE\nPLAIN FOUR';
-require('/home/sandbox/work/video-player/tests/round538-harness.cjs')(async ({ p, boot, errors }) => {
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.route('**youtube-nocookie.com/embed/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: `<script>var T=3,D=100;function post(e,i){parent.postMessage(JSON.stringify({event:e,info:i||{}}),'*');}var n=0,iv=setInterval(function(){post('onReady');post('infoDelivery',{currentTime:T,duration:D,playerState:1});if(++n>=80)clearInterval(iv);},300);</script>` }));
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1','1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang:'en', langPick360:true, lowFxHinted:true })); localStorage.setItem('vp-library.v1', JSON.stringify({ queue:[], favs:[], later:[], hist:[] })); });
   await boot(); await p.waitForTimeout(1200);

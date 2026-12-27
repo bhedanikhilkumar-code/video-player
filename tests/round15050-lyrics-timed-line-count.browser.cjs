@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const ID = 'dQw4w9WgXcQ';
 const stub = () => `<script>var T=20,D=100;function post(e,i){parent.postMessage(JSON.stringify({event:e,info:i||{}}),'*');}var n=0,iv=setInterval(function(){post('onReady');post('infoDelivery',{currentTime:T,duration:D,playerState:1});if(++n>=60)clearInterval(iv);},300);</script>`;
 const MARK = 'timed lines:';
-require('/home/sandbox/work/video-player/tests/round538-harness.cjs')(async ({ p, boot, errors }) => {
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const state = async (sync) => {
     await p.evaluate(({ ID, sync }) => {
       localStorage.clear();

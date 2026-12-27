@@ -19,7 +19,7 @@ const STRIP = () => {
   };
 };
 
-require('/tmp/vp/tests/round538-harness.cjs')(async ({ p, boot, errors }) => {
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot(); await p.waitForTimeout(2600); await p.setViewportSize({ width: 1000, height: 900 });
   const flags = [];
   const load = await p.evaluate(STRIP);

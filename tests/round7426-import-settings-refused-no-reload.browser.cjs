@@ -3,7 +3,7 @@
 // nothing said about it. savePrefs() reports a refused write only through the storage note,
 // and the import never asked, so the switch was announced and then silently dropped.
 const assert = require('node:assert/strict');
-require('/downloads/vp/tests/round538-harness.cjs')(async ({ p, boot, errors }) => {
+require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const backup = (prefs) => ({ app: 'hd-video-player', version: 2, queue: [], favourites: [], playlists: [], settings: { prefs } });
 
   // 1. Refused prefs write: no "Settings restored", the storage note instead, and no reload

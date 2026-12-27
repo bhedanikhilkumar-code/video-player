@@ -5,7 +5,7 @@
 // the moment was kept a moment before the storage note said it was not, and the dot was gone
 // at the next open.
 const assert = require('node:assert/strict');
-require('/downloads/vp/tests/round538-harness.cjs')(async ({ p, errors }) => {
+require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.evaluate(() => {
     const orig = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) { if (k === 'vp-marks.v1') throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
