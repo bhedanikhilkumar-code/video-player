@@ -47,13 +47,19 @@ run(async({p,boot,bytes,errors})=>{
     window.__origToBlob=HTMLCanvasElement.prototype.toBlob;
     HTMLCanvasElement.prototype.toBlob=function(){ throw new DOMException('tainted','SecurityError'); };
   });
+  // Round 14971 (w3-storage): the refusal was checked 400 ms after the click, but the success toast from the save
+  // above still holds the toast line for about a second and a half, so this read the sentence of the save that had
+  // already happened ("Frame saved as a download.") and called a correct refusal a red. Measured on the tip: the
+  // refusal sentence appears at about 1.5 s and the slot clears by 2.5 s. The guard waits for the sentence itself.
   await p.evaluate(()=>document.querySelector('#lpSaveFrame7598').click());
-  await p.waitForTimeout(400);
+  await p.waitForFunction(()=>/does not allow its picture to be saved/.test((document.querySelector('#vpToast')||{}).textContent||''),null,{timeout:6000})
+    .catch(()=>{});
   assert.match(await toastText(),/does not allow its picture to be saved/,'a source that refuses says so plainly: "'+await toastText()+'"');
   assert.equal(await savedCount(),1,'and nothing is saved');
   await p.evaluate(()=>{ HTMLCanvasElement.prototype.toBlob=function(cb){ cb(null); }; });
   await p.evaluate(()=>document.querySelector('#lpSaveFrame7598').click());
-  await p.waitForTimeout(400);
+  await p.waitForFunction(()=>/does not allow its picture to be saved/.test((document.querySelector('#vpToast')||{}).textContent||''),null,{timeout:6000})
+    .catch(()=>{});
   assert.match(await toastText(),/does not allow its picture to be saved/,'and the silent refusal says the same: "'+await toastText()+'"');
   assert.equal(await savedCount(),1,'still nothing saved');
   await p.evaluate(()=>{ HTMLCanvasElement.prototype.toBlob=window.__origToBlob; });
