@@ -3029,3 +3029,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14998 | queue | 2026-12-27 | Round 14998: the import result counts chapters, not the videos they sit on |
 | 15005 | w6 | 2026-12-27 | Round 15005 (w6): every state chip says the same thing to a screen reader |
 | 14997 | w2 | 2026-12-27 | Round 14997: the playlists line counts empty playlists too |
+| 15010 | w12 | 2026-12-27 | Round 15010 (w12): the jump toasts are waited for, and the app was right |

@@ -1415,3 +1415,9 @@ The detached head was not the cause of the `git reset -q --hard main` reds: at t
 13082, 13782 and 13138 all pass (4 s, 13 s, 2 s, 36.7 s). The tree was busy - a background git pack from my own landing held
 it while the guards reset a fixture against it. Re-run such a red when nothing else has the repository, and never sweep the
 tree a landing is landing in.
+
+## Round 15010 (w12): a toast that queues is not a red
+
+round3291 pressed Restart file, slept 200 ms and read the middle chip's sentence: the restart sentence queues behind it and
+arrives at about 360 ms. The playhead went to 0 the whole time. The guard now waits for the sentence it expects and pins the
+facts - where each chip lands and what it says - instead of the moment.
