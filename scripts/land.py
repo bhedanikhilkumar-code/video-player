@@ -8249,6 +8249,34 @@ def wholefile_revert_sentence(path, line, patch_paths):
             % (', '.join(str(p) for p in patch_paths) or '(no --patch was given)', path, line[:200]))
 
 
+def tree_deletions(root, base):
+    """Paths the base carries and this tree does not, from one `git diff --name-status` against the base.
+
+    Round 153xx (w13), from main and w19's ten aborts. A prep that deletes a file the round never names used to reach the gate,
+    which audits every removed line before refusing - 78,839 lines of a 12 MB bundle, 116+ s. The deletion itself is one diff.
+    """
+    try:
+        out = subprocess.run(['git', 'diff', '--name-status', '--diff-filter=D', base, '--'], cwd=root,
+                             capture_output=True, text=True, timeout=GIT_TIMEOUT)
+    except (subprocess.SubprocessError, OSError):
+        return []
+    if out.returncode != 0:
+        return []
+    gone = []
+    for line in (out.stdout or '').splitlines():
+        parts = line.split('\t')
+        if len(parts) < 2 or not parts[1].strip():
+            continue
+        path = parts[1].strip()
+        # Round 153xx (w13), from 12708's stack: a renamed bundle is a delete plus an add, and the relink does that on every
+        # bundle round - refusing it here would stop the very stack the guard exists for. The gate's own check still sees it.
+        base_name = os.path.basename(path)
+        if base_name.startswith('app-') and base_name.endswith('.js'):
+            continue
+        gone.append(path)
+    return gone
+
+
 def delete_not_declared_sentence(path, patch_paths, base):
     """What a lane is told when it deletes a file its module never declares.
 
@@ -8740,6 +8768,15 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     _stolen = wholefile_removals_unaccounted(root, base, patches)
     if _stolen:
         stop(4, wholefile_revert_sentence(_stolen[0][0], _stolen[0][1], patches))
+    # Round 153xx (w13), from main and w19's ten aborts: a file the tree deleted but the round never named is knowable here, in
+    # one `git diff --name-status`, and refusing it here costs a tenth of a second instead of the gate's 116 s audit of every
+    # removed line of a 12 MB bundle. The sentence is the one the gate's own refusal names, with the cure in it.
+    _declared_gone = set(_wholefile_absent(patches))
+    _named_paths = {os.path.normpath(f) for f in list(touched or ())}
+    _stray = [p for p in tree_deletions(root, base)
+              if os.path.normpath(p) not in _named_paths and p not in _declared_gone]
+    if _stray:
+        stop(4, delete_not_declared_sentence(_stray[0], patches, base))
     if deletes:
         gone = _wholefile_absent(patches)
         for _p in sorted(set(deletes)):
