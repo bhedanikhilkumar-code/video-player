@@ -3095,3 +3095,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15084 | w6 | 2026-12-28 | Round 15084 (w6): the import dialog names the notes and lyrics it would add |
 | 15087 | w3-storage | 2026-12-28 | Round 15087: the storage card says its sizes are counted in characters, the unit the quota uses |
 | 15088 | w19 | 2026-12-28 | Round 15088 (w19): the offline session names the copy that is missing |
+| 15101 | w13 | 2026-12-28 | Round 15101 (w13): the version is settled where every commit is built |

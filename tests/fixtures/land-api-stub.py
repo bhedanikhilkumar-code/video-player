@@ -82,6 +82,23 @@ def api(method, path, body=None, tok=None):
     if '/matching-refs/' in path:
         # Round 12708 (w4): a guard that drives --claim has to see the claims that already exist. The claim refs come from
         # VP_LAND_API_STUB_CLAIMS, {number: message}, so a guard can stage "w4 already holds this number" without a network.
+        if path.rstrip('/').endswith('versions'):
+            # Round w13: a version another lane holds, so a guard can stage the shape that makes a duplicate. VP_LAND_API_STUB_VERSION_REFS_AFTER
+            # answers it only from that read on: the landing asks this question at allocation and again at main()'s settle, so a claim
+            # staged from the first read is simply stepped past and no collision ever reaches the commit.
+            _staged = [x for x in (os.environ.get('VP_LAND_API_STUB_VERSION_REFS') or '').split(',') if x]
+            STATE['versions_reads'] = STATE.get('versions_reads', 0) + 1
+            _reads = os.environ.get('VP_STUB_READS')
+            if _reads:
+                try:
+                    with open(_reads, 'a', encoding='utf-8') as _fh:
+                        _fh.write('%d\n' % STATE['versions_reads'])
+                except OSError:
+                    pass
+            _after = int(os.environ.get('VP_LAND_API_STUB_VERSION_REFS_AFTER') or '0')
+            if _staged and _after and STATE['versions_reads'] < _after:
+                _staged = []
+            return [{'ref': 'refs/versions/' + v, 'object': {'sha': 'd' * 40}} for v in _staged]
         if not path.rstrip('/').endswith('claims'):
             return []
         out = []
