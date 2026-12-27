@@ -3110,3 +3110,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15112 | queue | 2026-12-28 | Round 15112: the timestamped notes library says how many of its videos it shows |
 | 15003 | w12 | 2026-12-28 | Round 15003: History's Continue-watching playlist saves the rows the card is hiding |
 | 15127 | w17 | 2026-12-28 | Round 15127 (lane w17): practice ends with its own sentence |
+| 15130 | w2 | 2026-12-28 | Round 15130: a history day keeps one heading, not one per row |
+| 15125 | w25/round-15125 | 2026-12-28 | Round 15125: the rest of the placeholder fields fit |
