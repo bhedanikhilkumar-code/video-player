@@ -5058,6 +5058,11 @@ function paintQueue12471() {
         var qfBox15023 = document.getElementById("qFilter297");
         if (qfBox15023 && String(qfBox15023.value || "").trim()) window.__qfFilterRefresh297();
       }
+      /* Round 15043 (w2): round 15017 taught the favourites, Watch later and history removals to refresh the search
+         summary above the lists; the queue's own Remove and its undo repaint the queue alone and were left out, so a
+         removal with the box holding "Video" left "Showing 4 of 4" over a queue of two, and the undo left it there
+         too. The same refresh runs here, only while the box has text. */
+      if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017();
       /* Round 13239 (w4): a queue edit repaints the queue and nothing else since 12471, and the bar's count, its
          aria-label and the sr-only region 10263 added were written only from the renderLib wrapper - so the removal
          left them showing the count from before the edit. The refresh goes here, where the queue changes, and not in
@@ -5095,6 +5100,11 @@ function paintQueue12471() {
         var qfBox15023 = document.getElementById("qFilter297");
         if (qfBox15023 && String(qfBox15023.value || "").trim()) window.__qfFilterRefresh297();
       }
+      /* Round 15043 (w2): round 15017 taught the favourites, Watch later and history removals to refresh the search
+         summary above the lists; the queue's own Remove and its undo repaint the queue alone and were left out, so a
+         removal with the box holding "Video" left "Showing 4 of 4" over a queue of two, and the undo left it there
+         too. The same refresh runs here, only while the box has text. */
+      if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017();
         /* Round 13239 (w4): the undo puts a row back, which changes the count the same way the removal did. */
         if (typeof window.__vpQProgStale === "function" ? window.__vpQProgStale() : true) {
           if (typeof window.__vpQProgTick === "function") window.__vpQProgTick();
