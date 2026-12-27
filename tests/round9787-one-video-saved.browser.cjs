@@ -1,4 +1,7 @@
 // Round 9787 (w2): exporting a list holding one video said "1 videos saved - import this file on another device to add
+// w31 round NUM: the sentence now reads "1 video download started" instead of "1 video saved" because the app
+// cannot see whether the download landed. This guard pins the fact it was written for - one video reads as one, not
+// "1 videos" - not the wording.
 // them there." The list cannot be empty at that line (the guard above returns), so one is the case that reads wrong.
 //
 // Second real find from the plural sweep. The sweep is a candidate finder; this one was checked by reading the count's
@@ -29,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(700);
 
   const msg = await p.evaluate(() => (document.getElementById('libBackupMsg') || {}).textContent.replace(/\s+/g, ' ').trim());
-  assert.match(msg, /^1 video saved/, 'one video reads as one: ' + msg);
+  assert.match(msg, /^1 video download started/, 'one video reads as one: ' + msg);
   assert.doesNotMatch(msg, /1 videos/, 'not "1 videos": ' + msg);
 
   assert.deepEqual(errors, []);
