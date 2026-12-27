@@ -3137,3 +3137,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15171 | queue | 2026-12-28 | Round 15171: the import preview names every store it adds |
 | 15180 | w13 | 2026-12-28 | Round 15180 (w13): two guards meet the version path, and one learns the wider held condition |
 | 15169 | w9-notes | 2026-12-28 | Round 15169: a timed paste the box has to cut keeps no times, and the counts are the box's lines |
+| 15176 | downloader | 2026-12-28 | Round 15176 (downloader): a save that fails does not take the app away, and the card claims nothing it did not see |

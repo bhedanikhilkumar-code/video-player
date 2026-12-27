@@ -1556,3 +1556,23 @@ arrived.
 
 Guards: `tests/round15085-the-finished-line-says-how-big.browser.cjs` - two finished answers against a stubbed server, one that says how many bytes came and one that does not - and
 `tests/round15085-the-answer-says-how-many-bytes_test.py`, which drives `do_download` with a fake downloader and reads the answer the route really gives.
+
+## Round 15176 (downloader lane): a save that fails does not take the app away
+
+After a good check the card handed the browser a page-level anchor, so a file route that died (dropped connection, 500) did not fail
+inside the app - the browser left the app for the file address and put its own error page where the card had been. The address the
+person had copied was gone with it. 15053 fixed this for a file the server refuses outright (404/410, which still says so with Retry);
+this is the same hole for a route that answers the check and then dies.
+
+The save goes through a frame that is never shown now, which is what the queue row has always done, and the app stays where it is.
+
+The card claims nothing it did not see. A cross-origin frame reports nothing back - no event, no status, no body - so the card cannot
+know the save failed, and it says nothing about it; the finished line stays the true thing it was when it was written. What the card
+offers instead is **Save again** beside Play, always, whether the save worked or not: the file is still on the server, so that is the
+way out without a false word. The chip re-saves the same address; it does not start a new task.
+
+A second press of Download still re-downloads the whole file (no Range request), which is what the button says it does - it is not a
+false claim, so it stays.
+
+Guard: `tests/round15176-a-save-that-fails-does-not-take-the-app-away.browser.cjs` - three finished answers against a stubbed server (the file arrives, the route drops, the route answers 500) plus the
+404 shape 15053 owns.

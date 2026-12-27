@@ -997,7 +997,7 @@ function render() {
         } catch (e920) {}
         /* Round 13837 (lane 13): the single download had the same hole - a done answer with no file handed the browser the
            server root and called it a download. */
-        lastFile = fileOne8878; $("dlPlayBtn").hidden = false; nameKept13204(s.name); var a = document.createElement("a"); a.href = fileOne8878; a.download = s.name || ""; document.body.appendChild(a); a.click(); a.remove();
+        lastFile = fileOne8878; $("dlPlayBtn").hidden = false; nameKept13204(s.name); saveFrame15176(fileOne8878); saveAgain15176();
         dlTaskClear13970();
         });
       }).catch(function (e) {
@@ -1093,6 +1093,37 @@ function render() {
     retryFn = function () { if (rec && rec.url) { urlIn.value = rec.url; } infoBtn.click(); };
     fail({ code: code });
   }
+  /* Round 15176 (downloader): the save goes through a frame that is never shown, and the card offers Save again beside
+     Play. Measured 2026-12-28: with the save as a page-level anchor, a file route that dropped the connection or answered
+     500 after a good check took the app away - the browser put its own error page where the card had been, and the address
+     that was copied went with it. A frame cannot do that: a load that fails inside it leaves the page it sits in alone.
+     The card does not say the save failed. A frame from another origin reports nothing back - no event, no status, no
+     body - so a sentence about it would be a claim nobody made, which is the thing this lane keeps taking out. Save again
+     is offered whether the save worked or not: the file is still on the server, so the way out needs no false word. */
+  function saveFrame15176(url) {
+    if (!url) return;
+    var f = document.createElement("iframe");
+    f.hidden = true;
+    f.src = url;
+    document.body.appendChild(f);
+    setTimeout(function () { f.remove(); }, 600000);
+  }
+  function saveAgain15176() {
+    var play = $("dlPlayBtn");
+    if (!play || !play.parentNode) return;
+    var btn = $("dlSaveAgainBtn");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "dlSaveAgainBtn";
+      btn.className = "chip";
+      btn.addEventListener("click", function () { saveFrame15176(lastFile); });
+      play.parentNode.appendChild(btn);
+    }
+    btn.textContent = T("Save");
+    btn.setAttribute("aria-label", T("Save"));
+    btn.hidden = false;
+  }
   function dlTaskFinish13970(rec, s) {
     var fileOne13970 = dlFile8878(s.file);
     dlTaskClear13970();
@@ -1101,9 +1132,7 @@ function render() {
     lastFile = fileOne13970; $("dlPlayBtn").hidden = false; nameKept13204(s.name);
     histAdd({ url: rec.url || "", title: rec.title || "", kind: rec.kind || "video", codec: (rec.body && rec.body.codec) || "", t: Date.now() });
     toast(T("The download finished after the page reloaded, so it was saved now."));
-    var a13970 = document.createElement("a");
-    a13970.href = fileOne13970; a13970.download = s.name || "";
-    document.body.appendChild(a13970); a13970.click(); a13970.remove();
+    saveFrame15176(fileOne13970); saveAgain15176();
   }
   function dlTaskResume13970() {
     var rec = dlTaskRead13970();
