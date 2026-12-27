@@ -1427,3 +1427,10 @@ facts - where each chip lands and what it says - instead of the moment.
 All 53 alone at a021d3b3f on a quiet tree: 21 pass, 32 fail (31 real, round13733 the harness hang). round14103 went green on
 its own; round13082, 13124, 13138 and 13782 pass on a quiet tree with the fixture retry in place. Nothing that passed at
 db73a3834 fails now.
+
+## Round 15036 (w12): a toast names the press, not the state
+
+On a Hindi phone with every section open the only English left is the app title and the four storage keys - the translation
+surface is complete. And a toast describes the press that raised it: press Restart then Middle within 30 ms and the toast
+says "वापस शुरुआत पर" for about 600 ms while the playhead is already at the middle. Guards read the toast for the sentence and
+the playhead or store for the state.
