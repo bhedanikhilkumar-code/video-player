@@ -42469,12 +42469,16 @@ var addedPEND4 = vpAddedSincePEND(snap);
       var ids = Object.keys(notes).filter(function (k) { return typeof notes[k] === "string" && notes[k].trim(); });
       var tn = notesGlanceTimed();
       var count = ids.length + tn.count;
+      // Round 14972 (lane queue): the line's own design promised "how many videos they sit on" and it never said, so a person
+      // reading "3 notes" could not tell three videos with one note each from one video with three. Counted once per video.
+      var seenVid = {}, videoCount = 0;
+      ids.concat(tn.ids).forEach(function (k) { if (!seenVid[k]) { seenVid[k] = 1; videoCount++; } });
       line.hidden = count === 0;
       if (!count) { line.textContent = ""; return; }
       var words = tn.words, longId = tn.longId, longWords = tn.longWords;
       ids.forEach(function (k) { var w = notes[k].trim().split(/\s+/).length; words += w; if (w > longWords) { longWords = w; longId = k; } });
       var longTitle = (longId && typeof titleFor === "function" ? titleFor(longId) : "") || longId || "";
-      line.textContent = window.__vpCountLine("One note", "{n} notes", count, { n: count }) + " · " + window.__vpCountLine("One word", "{n} words", words, { n: words }) + (longTitle ? " · " + T("Longest") + ": " + longTitle.slice(0, 40) : "");
+      line.textContent = window.__vpCountLine("One note", "{n} notes", count, { n: count }) + " · " + window.__vpCountLine("1 video", "{n} videos", videoCount, { n: videoCount }) + " · " + window.__vpCountLine("One word", "{n} words", words, { n: words }) + (longTitle ? " · " + T("Longest") + ": " + longTitle.slice(0, 40) : "");
     }
     window.__vpNotesGlance = notesGlanceRender;
     // The save path repaints the timestamped-notes library when a note is written, and that paint is the one hook both

@@ -716,3 +716,9 @@ Round 14915 (notes glance) was refused at the gate three times with "unauthored 
 Measured on the tip (2026-12-27, app-1.f086174111.js): three timestamped notes on one video and nothing typed left the line hidden, and one typed note beside two timestamped ones read "One note - 4 words". The line's own promise is to sum "the on-device notes: how many, how many videos they sit on, and the total word count", and it counted one store: `notes`, the typed note per video, while the timestamped notes live in `vp-tnotes306.v1` and were invisible to it - a person who wrote only those saw no answer at all.
 
 It reads both stores now: the count is the typed notes plus the timestamped ones, the word total and the longest note span both, and the line repaints when a timestamped note is saved through the timed-notes library paint the save path already calls. The guard seeds the stores the way the app does and reads the line: red on the base (hidden with three timestamped notes), green with the count.
+
+## round14972 - the notes glance line says how many videos the notes sit on
+
+The line was built to answer "how much have I written down?" in three parts - how many notes, how many videos they sit on, how many words - and it shipped with two: "3 notes - 11 words - Longest: ..." reads the same whether the three notes sit on three videos or all on one, so the number that says how much of the library the writing covers was never on screen.
+
+It is now, counted once per video: a video with both a typed note and timestamped notes counts once, which is what makes it a different number from the note count instead of a second copy of it. The guard seeds one typed note on one video and two timestamped notes on another (three notes, two videos) and then both stores on one video (two notes, one video), and reads the line.
