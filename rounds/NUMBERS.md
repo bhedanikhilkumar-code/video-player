@@ -3214,3 +3214,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15335 | w27 | 2026-12-28 | Round 15335 (lane w27): the search guard reads the row it found, after scrolling to it |
 | 15337 | w13 | 2026-12-28 | Round 15337 (w13): the CI landing-guards job tells the corpse trees where playwright is |
 | 15339 | w22 | 2026-12-28 | Round 15339 (w22): the three-sentence guard reads the surface that owns each sentence |
+| 15340 | w13 | 2026-12-28 | Round 15340 (w13): lane notes say a module gets package.json declarations-only |
