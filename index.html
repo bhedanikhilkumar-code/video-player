@@ -7120,7 +7120,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     ov.classList.add("tour-out");
     setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 220);
     document.removeEventListener("keydown", onKey, true);
-    if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} }
+    /* Round w30 (tour focus): on a first visit there is no opener - prevFocus is the page body - so dismissing the tour
+       dropped focus on the floor and the next Tab started again at the top of the page. When there is no real opener the
+       tour hands focus to the link box it just pointed at, which is the first thing it asks the person to use. */
+    var backW30 = (prevFocus && prevFocus.focus && prevFocus !== document.body && prevFocus !== document.documentElement)
+      ? prevFocus : document.getElementById("linkInput");
+    if (backW30 && backW30.focus) { try { backW30.focus(); } catch (e) {} }
   }
   ov.querySelector("#tourSkip").addEventListener("click", close);
   function go(n) {
