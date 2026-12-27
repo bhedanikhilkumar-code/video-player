@@ -5728,6 +5728,15 @@
          that is played again comes back with its place, which is what the shelf's sentence promises. */
       if (posKey && window.__vpHidden505 && window.__vpHidden505(posKey)) return;
       var pos8215 = Math.floor(vid.currentTime);
+      /* Round 15095 (w3-storage): the storage card says "Clearing is permanent", and clearing Playback positions
+         while a file was open was undone by this writer on the way out - the file still stood at its place, so the place
+         was written again and the file resumed from it. Measured: cleared at 0:13 with the file paused, reloaded, and the
+         store carried the same 0:13 back. A place this player wrote, that the store no longer carries, and that playback
+         has not moved past since, was cleared by the person: it is not written again. A person who keeps watching past
+         that second still gets a place, because that is new watching after the clear. */
+      var wrotePos14402 = window.__vpWrotePos14402 || (window.__vpWrotePos14402 = {});
+      if (!stored9384 && typeof wrotePos14402[posKey] === 'number' && pos8215 <= wrotePos14402[posKey] + 1) return;
+
       // Round 9267: the entry was deleted first and only put back when the position was worth keeping, so a
       // save that fired before the file had played erased the place the person had left. Picking another file
       // does exactly that: the pause arrives while the element still stands at 0:00 of the file it is leaving,
@@ -5743,6 +5752,7 @@
       else if (pos8215 >= saveLen8812 - 10) delete m[posKey];
       window.__vpTrimPlaces13071(m);
       localStorage.setItem(PK, JSON.stringify(m));
+      wrotePos14402[posKey] = pos8215;
       /* Round 10119: round 8208 taught the Recommended shelf to follow the file history in the same session, by telling it
          when a history row is written. The saved place is a different store, written here by the player, and it told nobody:
          a file watched in this session kept its place in the store and the shelf still said "Opened once" until the next
