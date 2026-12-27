@@ -766,3 +766,9 @@ The count comes from the file this export is about to write, so the number is wh
 A backup carrying two voice memos and one photo note read only the lists and the typed notes - the file had both stores and the card named neither. Measured on main (probe /tmp/probe-exp3.cjs): the file holds `vp-vnotes.v1` with two keys and `vp-vphotos.v1` with one, and the card says nothing about either.
 
 They are named now, in the words the storage card already uses for those two stores ("Voice notes", "Photo notes") and with the same "included: " phrasing as their neighbours. The guard seeds two memos and one photo note (hand-written stores: both are made by the recorder and the camera on a playing video, which this harness cannot load), exports, reads the file to confirm what went in, and then reads the card against it.
+
+## 00:55 IST - round15112: the timestamped notes library says how many it shows
+
+The four sibling libraries (notes, saved moments, saved lyrics, voice notes, photo notes) end with "Showing 40 of 45 videos with a note." from the one helper vpCapLine10057. The timestamped notes library drew 40 of 45 videos and said nothing, under a hint that promises "Every video with a note at a time on this device."
+
+Measured on 55043d0d with /tmp/probe-libs3.cjs: store 45 videos with a note at a time, the card draws 40 rows, its text is "Timestamped notes library" + the rows and no cap line, while the notes, moments and lyrics cards beside it all say "Showing 40 of 45 ...". Guard tests/round15112-...browser.cjs seeds the same 45 (hand-written store: a timestamped note is written on a playing video this harness cannot load), asserts the store holds 45, the card draws 40, and the card says which 40 - red on the base, green with the line.

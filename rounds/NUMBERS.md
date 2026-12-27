@@ -3107,3 +3107,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15011 | w11 | 2026-12-28 | Round 15011: the Continue-watching text export and queue chip name the filter |
 | 15104 | w25 | 2026-12-28 | Round 15104 (w25): the PIN fields show their whole label |
 | 15120 | w4 | 2026-12-28 | Round 15120 (w4): the contrast sweep also measures the page with a video open |
+| 15112 | queue | 2026-12-28 | Round 15112: the timestamped notes library says how many of its videos it shows |
