@@ -57143,7 +57143,16 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       // press left the hint line, the live region and the video untouched. On a car mount a driver cannot tell
       // a dead control from a slow one, so a press with nothing playing now says the sentence the stage's own
       // title already says, and keeps it up for long enough to read at a glance.
-      function idle8702() { var el = localVid() || document.querySelector("video"); return !el || !el.currentSrc; }
+      // Round 14857 (worker 8): the five big controls asked "is anything playing" of a <video> element's currentSrc,
+      // while the stage's own play glyph asked isPlaying() - which reads the app's YouTube state. A YouTube video has
+      // no <video> element with a currentSrc in this page, so with YouTube playing the glyph said Pause and every press
+      // answered "Nothing is playing yet - start a video first." (measured at 320x568: glyph pause, play/forward/next
+      // all refused). Both questions are isPlaying() now; the element check stays as the fallback for a loaded but
+      // paused device file, which is not idle either.
+      function idle8702() {
+        if (isPlaying()) return false;
+        var el = localVid() || document.querySelector("video"); return !el || !el.currentSrc;
+      }
       function sayIdle8702() {
         var msg = T("Nothing is playing yet - start a video first.");
         say553(msg, 2600);
