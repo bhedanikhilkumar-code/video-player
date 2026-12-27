@@ -43950,6 +43950,30 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       if (tagNew15171) parts.push(T('Video tags') + ' +' + tagNew15171);
       if (ssNew15171) parts.push(T('Saved searches') + ' +' + ssNew15171);
       if (scrNew15171) parts.push(T('Scratch pad') + ' +' + scrNew15171);
+      /* Round 15181 (lane queue): the same dialog left out the ratings, the voice and photo notes and the restore points
+         that the same file restored. Each is counted the way the import merges it: rows this device does not hold. */
+      var rateNew15181 = 0, vnNew15181 = 0, vpNew15181 = 0, rpNew15181 = 0;
+      try {
+        var set181 = d.settings && typeof d.settings === "object" ? d.settings : {};
+        var rateFile181 = d.ratings && typeof d.ratings === "object" && !Array.isArray(d.ratings) ? d.ratings : {};
+        var rateHave181 = pvStore15171("vp-rate.v1");
+        Object.keys(rateFile181).forEach(function (k) { if (rateHave181[k] === undefined && rateFile181[k]) rateNew15181++; });
+        var vnFile181 = set181["vp-vnotes.v1"];
+        if (vnFile181 && typeof vnFile181 === "object" && !Array.isArray(vnFile181)) { var vnHave181 = pvStore15171("vp-vnotes.v1"); Object.keys(vnFile181).forEach(function (k) { if (!vnHave181[k]) vnNew15181++; }); }
+        var vpFile181 = set181["vp-vphotos.v1"];
+        if (vpFile181 && typeof vpFile181 === "object" && !Array.isArray(vpFile181)) { var vpHave181 = pvStore15171("vp-vphotos.v1"); Object.keys(vpFile181).forEach(function (k) { if (!vpHave181[k]) vpNew15181++; }); }
+        var rpFile181 = set181["vp-restorepoints.v1"];
+        if (Array.isArray(rpFile181)) {
+          var rpHave181 = []; try { var rpNow181 = JSON.parse(localStorage.getItem("vp-restorepoints.v1") || "[]"); if (Array.isArray(rpNow181)) rpHave181 = rpNow181; } catch (eRpH181) {}
+          var seenRp181 = {}; rpHave181.forEach(function (p) { if (p && typeof p === "object") seenRp181[Number(p.ts) || 0] = 1; });
+          rpFile181.forEach(function (p) { if (!p || typeof p !== "object") return; if (seenRp181[Number(p.ts) || 0]) return; rpNew15181++; });
+        }
+      } catch (ePv181) {}
+      if (rateNew15181) parts.push(T('Ratings') + ' +' + rateNew15181);
+      if (vnNew15181) parts.push(T('Voice notes') + ' +' + vnNew15181);
+      if (vpNew15181) parts.push(T('Photo notes') + ' +' + vpNew15181);
+      if (rpNew15181) parts.push(T('Restore points') + ' +' + rpNew15181);
+
 
       // Round 8232: rows this device cannot take because a list is already full. news() trims to the cap, so the
       // difference between the trimmed and the untrimmed count is what the cap would refuse.

@@ -85,6 +85,9 @@ const KEPT = new Map([
   ['vp-saved-searches.v1', 'the searches the person saved'],
   ['vp-scratch.v1', 'the scratch pad text the person typed'],
   ['vp-rate.v1', 'the star ratings'],
+  /* Round 15181 (lane queue): the import preview reads the restore points to say what a file would add, so the store is
+     now touched by name. A restore point is a snapshot the person saved by hand - what they made, not a setting. */
+  ['vp-restorepoints.v1', 'the restore points the person saved'],
   ['vp-remind517.v1', 'the reminders already sent'],
   ['vp-sleep-clock.v1', 'the running sleep timer, which ends on its own'],
   ['vp-stats.v1', 'the watch stats'],
