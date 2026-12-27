@@ -1275,17 +1275,28 @@ function render() {
      only "audio" counts as sound. */
   function actionsFor686(info) {
     var fs = (info && info.formats) || [], picture = false, sound = false;
-    fs.forEach(function (f) { if (f.kind === "audio") sound = true; else picture = true; });
-    return { video: picture, muted: picture, audio: sound || picture };
+    /* Round 15016 (downloader): sound is its own answer, not the leftover of picture. A silent picture - a screen
+       recording, a stock clip - has formats of kind "video" and no audio row at all, so the four sound controls
+       could only be refused. Sound is false only when every row the site offers is a bare picture stream; a
+       direct file answers kind "other" and carries its own sound, so an unknown kind is never called silent. */
+    fs.forEach(function (f) { if (f.kind !== "audio") picture = true; });
+    sound = fs.length ? fs.some(function (f) { return f.kind !== "video"; }) : true;
+    return { video: picture, muted: picture, audio: sound || picture, sound: sound };
   }
   function actionsPaint686() {
     var a686 = actionsFor686(info);
     var why = T("This link carries sound only - there is no picture to save.");
+    var whyNoSound686 = T("This link has no sound - there is nothing to save as audio.");
     $("dlVideoBtn").disabled = !a686.video;
     $("dlMutedBtn").disabled = !a686.muted;
     $("dlQVideoBtn").disabled = !a686.video;
     $("dlQMutedBtn").disabled = !a686.muted;
-    [["dlVideoBtn", a686.video], ["dlMutedBtn", a686.muted], ["dlQVideoBtn", a686.video], ["dlQMutedBtn", a686.muted]].forEach(function (p) {
+    $("dlMp3Btn").disabled = !a686.sound;
+    $("dlAudioBtn536").disabled = !a686.sound;
+    $("dlQMp3Btn").disabled = !a686.sound;
+    $("dlQAudioBtn536").disabled = !a686.sound;
+    [["dlVideoBtn", a686.video], ["dlMutedBtn", a686.muted], ["dlQVideoBtn", a686.video], ["dlQMutedBtn", a686.muted],
+     ["dlMp3Btn", a686.sound], ["dlAudioBtn536", a686.sound], ["dlQMp3Btn", a686.sound], ["dlQAudioBtn536", a686.sound]].forEach(function (p) {
       var b = $(p[0]); if (!b) return;
       b.setAttribute("aria-disabled", p[1] ? "false" : "true");
       if (p[1]) b.removeAttribute("title"); else b.setAttribute("title", why);
@@ -1293,7 +1304,7 @@ function render() {
     /* Round 15013 (downloader): the same sentence on the screen. A title is not shown on a phone, and this card is made for
        one - so the reason the two video buttons are off was written somewhere the person could not read it. */
     var hint151 = $("dlNoPicHint151");
-    if (hint151) hint151.textContent = a686.video ? "" : why;
+    if (hint151) hint151.textContent = a686.video ? (a686.sound ? "" : whyNoSound686) : why;
   }
   function vformatPaint() {
     var c = $("dlVformatChips13964"), row = $("dlVformatRow13964");

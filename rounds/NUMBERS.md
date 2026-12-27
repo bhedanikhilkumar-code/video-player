@@ -3037,3 +3037,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15012 | queue | 2026-12-27 | Round 15012: the import result names the timestamped notes it restored |
 | 15015 | w13 | 2026-12-27 | Round 15015 (w13): the re-apply carries the version file |
 | 15001 | w22 | 2026-12-27 | Round 15001 (w31): the storage card says when the browser is refusing new saves, instead of "Plenty of room" |
+| 15016 | downloader | 2026-12-27 | Round 15016 (downloader): a link with a picture and no sound offers no sound button |
