@@ -3158,3 +3158,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15214 | w22 | 2026-12-28 | Round 15214 (w22): the over-budget guard names the file the selection is driven with |
 | 15250 | w13 | 2026-12-28 | Round 15250 (w13): the guard phase waits on the process, not on a pipe |
 | 15252 | queue | 2026-12-28 | Round 15252: the count guard reads the drawn tick |
+| 15211 | w16 | 2026-12-28 | Round 15211 (w16): the dock keeps the chips that work over a local file |
