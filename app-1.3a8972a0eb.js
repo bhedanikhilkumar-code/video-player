@@ -48449,6 +48449,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
     "Ready to add {a}; skipped 1 invalid, duplicate or over-limit row.": ["{a} जोड़ने को तैयार; 1 गलत, दोहरी या सीमा से अधिक पंक्ति छोड़ी गई.", "{a} ઉમેરવા તૈયાર; 1 અમાન્ય, નકલી કે મર્યાદા બહારની પંક્તિ છોડી."],
     "Ready to add {a}; skipped {b} invalid, duplicate or over-limit rows.": ["{a} जोड़ने को तैयार; {b} गलत, दोहरी या सीमा से अधिक पंक्तियां छोड़ीं.", "{a} ઉમેરવા તૈયાર; {b} અમાન્ય, નકલી કે મર્યાદા બહારની પંક્તિઓ છોડી."],
     "Imported 1 card": ["1 कार्ड लाया", "1 કાર્ડ લાવ્યું"], "Imported {n} cards": ["{n} कार्ड लाए", "{n} કાર્ડ લાવ્યા"], "Imported cards removed": ["लाए कार्ड हटाए", "લાવેલા કાર્ડ કાઢ્યા"],
+    "{n} more cards are not shown here.": ["{n} और कार्ड यहाँ नहीं दिखाए गए.", "{n} વધુ કાર્ડ અહીં દર્શાવ્યા નથી."],
     "No cards to export.": ["सेव करने के लिए कार्ड नहीं हैं.", "સાચવવા માટે કાર્ડ નથી."],
     "TSV file saved": ["TSV फ़ाइल सेव हुई", "TSV ફાઇલ સાચવાઈ"]
   });
@@ -48467,7 +48468,11 @@ var addedPEND5 = vpAddedSincePEND(snap);
     // row: "Ready to add 2; skipped 1 invalid, duplicate or over-limit rows.").
     $('dxStatus261').hidden=!(dxMsg261||touched261);
     $('dxStatus261').textContent=dxMsg261?T(dxMsg261):(touched261?T(skipped?(skipped===1?'Ready to add {a}; skipped 1 invalid, duplicate or over-limit row.':'Ready to add {a}; skipped {b} invalid, duplicate or over-limit rows.'):'Ready to add {a}.').replace('{a}',pending.length).replace('{b}',skipped):'');
-    var ul=$('dxPreview261');ul.textContent='';pending.slice(0,5).forEach(function(x){var li=document.createElement('li');li.textContent=x.q;ul.appendChild(li);});}
+    var ul=$('dxPreview261');ul.textContent='';pending.slice(0,5).forEach(function(x){var li=document.createElement('li');li.textContent=x.q;ul.appendChild(li);});
+    /* Round 15031 (lane w17): the list stopped at five rows and said nothing about the rest, so a file holding eight rows
+       read "Ready to add 8." above a list of five - the person checking a file before adding it saw a list that did not
+       match the count above it. The list now ends with the number of rows it leaves out. */
+    if(pending.length>5){var moreW17=document.createElement('li');moreW17.className='hint';moreW17.textContent=T("{n} more cards are not shown here.").replace("{n}",String(pending.length-5));ul.appendChild(moreW17);}}
     $('dxChoose261').addEventListener('click',function(){$('dxFile261').click();});$('dxFile261').addEventListener('change',async function(){var f=this.files&&this.files[0];this.value='';if(!f)return;pending=[];skipped=0;touched261=true;dxMsg261=null;paint();if(f.size>300*1024){dxMsg261='Choose a TSV file under 300 KB.';paint();return;}var t261=(await f.text()).replace(/^\uFEFF/,'');/* Round 14795 (w16): a plain text file, or a backup, was answered "skipped 1 invalid, duplicate or over-limit
    row." - a row was blamed and the file has no rows at all, because it is not a table. */if(t261.trim()&&t261.indexOf("\t")<0){pending=[];skipped=0;dxMsg261='That file is not a TSV table - it has no tab-separated rows.';paint();return;}try{preview(parse(t261));}catch(e){dxMsg261='Could not read this TSV file.';paint();}});
     $('dxAdd261').addEventListener('click',function(){var added=[];if(!pending.length)return;if(recall261.change(function(a){pending.forEach(function(x){if(a.length>=200||a.some(function(y){return x.q===y.q&&x.a===y.a;}))return;a.push(x);added.push(x);});})){pending=[];dxMsg261=null;paint();toastUndo(T(added.length===1?'Imported 1 card':'Imported {n} cards').replace('{n}',added.length),function(){recall261.change(function(a){added.forEach(function(x){var i=a.findIndex(function(y){return y.key===x.key&&y.q===x.q&&y.a===x.a;});if(i>=0)a.splice(i,1);});});},T('Imported cards removed'));}});
