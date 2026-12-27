@@ -6655,6 +6655,10 @@ APP_BUNDLE_RE = re.compile(r'^app-\d+\.[0-9a-f]{6,40}\.js$')
 
 GUARD_SLICE = int(os.environ.get('VP_GUARD_SLICE', '8'))
 
+# Round w13: a guard whose claim is about the landing lock says so in its own source, and the gate does not sample it inside a
+# landing - the landing holds that lock, so the guard would fail there whatever the round did.
+GUARD_NEEDS_FREE_LOCK = 'GUARD-NEEDS-FREE-LOCK'
+
 
 def guard_slice_offset():
     """The rotation for this landing's slice: its round number, so consecutive rounds take consecutive slices."""
@@ -6724,6 +6728,15 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
         if not any(name in strip_comments(src) for name in touched):
             continue
         candidates.append((path, rel, src))
+    # Round w13, from main and w16's 15212: a guard whose claim is about the landing lock cannot be measured while a landing
+    # holds it. 11608 asserts "a free round never creates the lock" - inside a landing that is false by construction, so the
+    # landing was refused for breaking a guard it never touched (w16: PASS alone in 9.2 s, abort inside a landing). Such a
+    # guard declares it in its own source and belongs to the sweep, which runs outside a landing; the skip is printed.
+    _needs_free = [c for c in candidates if GUARD_NEEDS_FREE_LOCK in c[2]]
+    if _needs_free:
+        candidates = [c for c in candidates if GUARD_NEEDS_FREE_LOCK not in c[2]]
+        print('land: %d guard(s) read the landing lock itself, so they are not run inside one - the nightly sweep runs them: %s'
+              % (len(_needs_free), ', '.join(os.path.basename(c[1]) for c in _needs_free)), flush=True)
     # Round w13c2, from main and 13097: a round's OWN new test file is a candidate whatever it says. At selection time it is
     # untracked, and it mentions the file it drives only in a comment - which the match strips - so no round's own new guard
     # was ever sampled, and 13097 measures exactly that premise. The round's own tests are added here, by name.
