@@ -570,3 +570,29 @@ Round 13987's prep is the worked example: it took the one tracked `app-1.*.js`, 
 file, wrote the page paragraph, the I18N row and the Gujarati map into the file it had just read, and rebuilt the bundle.
 Had the row lived in `app-3`, the prep would have refused instead of landing a plausible change in a bundle that never held
 the sentence.
+
+## A docs round is a tooling round: three refusals, and the flag that answers all three
+
+A round whose changed set holds no file a person using the player can see - a register section, a lane note, a sweep record -
+lands with `--tooling` and no `package.json` in its file list. Round 15291 is the worked example. It took three aborts on
+2026-12-28 to find that shape, and each abort named only the refusal that fired, never the one waiting behind it.
+
+1. The patch module is `scripts/patch-module-<N>.py`. An untracked `scripts/patch-<N>.py` is refused with "the patch module
+   scripts/patch-15279.py is inside the tree and is not gitignored, so it would be committed as source" (exit 2). Round 15256
+   scoped that rule to `scripts/`, where the committed modules live. `.gitignore` covers `patch-module-*.py`, so that name is
+   scratch, and the module stays out of `--files` - it is a tool, not a source file.
+2. No `package.json` on a base whose version is already tagged is refused (round 15270): "the version its base carries
+   (153.3.0) is already published as v153.3 - so the merge would carry a number another merge already owns, and no tag could
+   be cut for it" (exit 6). On this repo a merge that declares a version tags it at once, so a docs round meets this almost
+   every time.
+3. `package.json` with nothing user-visible in the changed set is refused in the other direction: "this landing declares
+   package.json, so it would derive a version and cut a tag, but nothing in its changed set is a file a person using the player
+   can see ... A tooling change is not a new function" (exit 6).
+
+So the two halves leave no third shape: declaring a version is refused for having no visible change, and not declaring one is
+refused because the base number is spent. `--tooling` (round 13317, this lane) is the answer to both - it must not declare
+`package.json`, the merge carries the base version, and nothing is published. Measured in order: 15279 exit 2 (module name),
+15281 exit 6 (version declared for a docs-only set), 15291 green with `--tooling` on the first attempt.
+
+Two things that do not change for a docs round: `rounds/NUMBERS.md` still takes its row from the landing, never from the prep,
+and a round that touches a `tests/` path still needs `--test` naming it.
