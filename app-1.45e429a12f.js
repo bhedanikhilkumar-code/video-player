@@ -33092,7 +33092,8 @@ $("plPasteAdd").addEventListener("click", function () {
     "Showing {n} of {m} videos with a note.": ["नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "નોંધ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
     "Showing {n} of {m} videos with a photo note.": ["फोटो नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "ફોટો નોંધ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
     "Showing {n} of {m} videos with saved words.": ["बोल वाले {m} में से {n} वीडियो दिख रहे हैं.", "બોલ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
-    "Showing {n} of {m} videos with a voice note.": ["वॉइस नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "વૉઇસ નોટ વાળા {m} માંથી {n} વીડિયો દેખાય છે."]
+    "Showing {n} of {m} videos with a voice note.": ["वॉइस नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "વૉઇસ નોટ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
+    "Showing {n} of {m} videos with a note at a time.": ["किसी समय पर नोट वाले {m} में से {n} वीडियो दिख रहे हैं.", "કોઈ સમયે નોંધ વાળા {m} માંથી {n} વીડિયો દેખાય છે."],
   });
   Object.assign(TR_MSG, {
     "Saved moments library": ["सेव किए गए पल लाइब्रेरी", "સાચવેલી ક્ષણો લાઇબ્રેરી"],
@@ -63917,6 +63918,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var all382 = readAll382();
       var ids382 = Object.keys(all382).filter(function (id) { return Array.isArray(all382[id]) && all382[id].some(window.__vpNoteUsable8217); }); /* Round 8221: the same rule the player list, the find card and the search card use. */
       if (!ids382.length) { var p382 = document.createElement("p"); p382.className = "hint"; p382.textContent = T("No notes at a time yet. Add one while a video plays."); box382.appendChild(p382); return; }
+      /* Round 15112 (lane queue): the four sibling libraries say how many videos they show (vpCapLine10057); this one drew
+         40 of 45 under a hint that promises every video and said nothing. Same line, same words, its own store. */
+      var capLine382 = window.__vpCapLine10057(40, ids382.length, "Showing {n} of {m} videos with a note at a time.");
+      if (capLine382) { var capP382 = document.createElement("p"); capP382.className = "hint"; capP382.textContent = capLine382; box382.appendChild(capP382); }
       ids382.sort(function (a, b) {
         var wa = all382[a].reduce(function (m, n) { return Math.max(m, Number(n && n.w) || 0); }, 0);
         var wb = all382[b].reduce(function (m, n) { return Math.max(m, Number(n && n.w) || 0); }, 0);
