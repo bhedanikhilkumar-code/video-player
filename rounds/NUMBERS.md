@@ -3055,3 +3055,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15036 | w12 | 2026-12-27 | Round 15036 (w12): a toast names the press, not the state |
 | 15035 | w22 | 2026-12-27 | Round 15035 (w31): round 14992's guard runs at the width its header names |
 | 15032 | w4 | 2026-12-27 | Round 15032 (w4): the row's pin chip is readable |
+| 15040 | w13 | 2026-12-27 | Round 15040 (w13): a fixture landing can load the page |
+| 15033 | w8-15033-car-glyph | 2026-12-27 | Round 15033 (worker 8): the car stage's play glyph flips with the press, not on the paint tick |
