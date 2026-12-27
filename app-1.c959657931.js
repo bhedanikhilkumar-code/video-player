@@ -25493,7 +25493,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
               box.value = pMix15094.lines.join("\n").slice(0, max);
               box.dispatchEvent(new Event("input", { bubbles: true }));
               if (curId) { try { delete lyrSync[curId]; lyrSyncSave(); } catch (eM) {} if (typeof lyricsCounter === "function") lyricsCounter(); }
-              toast(T("Timed lyrics pasted - {n} lines kept, times ignored because {m} lines had none.").replace("{n}", pMix15094.lines.length).replace("{m}", pMix15094.untimed));
+              /* Round 15133 (w9-notes): the sentence round 15094 added put a plural noun on a count of one - measured:
+                 a paste with one line without a time said "3 lines kept, times ignored because 1 lines had none". The
+                 count of one gets its own row; every other count keeps the plural sentence. */
+              toast(T(pMix15094.untimed === 1 ? "Timed lyrics pasted - {n} lines kept, times ignored because 1 line had none." : "Timed lyrics pasted - {n} lines kept, times ignored because {m} lines had none.").replace("{n}", pMix15094.lines.length).replace("{m}", pMix15094.untimed));
               return;
             }
             box.value = pLrc15064.lines.join("\n").slice(0, max);
@@ -34008,6 +34011,7 @@ $("plPasteAdd").addEventListener("click", function () {
         "The last line is timed past the end of this video, so it may never show.": ["आखिरी लाइन इस वीडियो के अंत के बाद के समय पर है, इसलिए वह कभी नहीं दिख सकती.", "છેલ્લી લાઇન આ વીડિયોના અંત પછીના સમય પર છે, તેથી તે કદી દેખાશે નહીં."],
     "Two lines share the same time, so only the later one shows.": ["दो लाइनों का समय एक ही है, इसलिए सिर्फ बाद वाली दिखती है.", "બે લાઇનનો સમય એક જ છે, તેથી ફક્ત પછીની દેખાય છે."],
     "timed lines: ": ["समय वाली लाइनें: ", "સમય વાળી લાઇન: "],
+    "Timed lyrics pasted - {n} lines kept, times ignored because 1 line had none.": ["समय वाले लिरिक्स पेस हुए - {n} लाइनें रखी गईं, समय छोड़े गए क्योंकि 1 लाइन के पास समय नहीं था।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - {n} લાઇન રાખી, સમય છોડ્યા કારણ કે 1 લાઇન પાસે સમય નહોતો."],
     "Timed lyrics pasted - {n} lines kept, times ignored because {m} lines had none.": ["समय वाले लिरिक्स पेस हुए - {n} लाइनें रखी गईं, समय छोड़े गए क्योंकि {m} लाइनों के पास समय नहीं था।", "સમય વાળા લિરિક્સ પેસ્ટ થયા - {n} લાઇન રાખી, સમય છોડ્યા કારણ કે {m} લાઇન પાસે સમય નહોતો."],
     "Timed lyrics pasted - {n} lines now follow the video.": ["समय वाले लिरिक्स पेस हुए - अब {n} लाइनें वीडियो के साथ चलेंगी.", "સમય વાળા લિરિક્સ પેસ્ટ થયા - હવે {n} લાઇન વીડિયો સાથે ચાલશે."],
 "Lines earlier": ["लाइनें थोड़ा पहले", "લાઇનો થોડી પહેલા"],
