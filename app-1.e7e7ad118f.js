@@ -6996,18 +6996,18 @@ var repl124141 = vpAddedSincePEND(snapA475);
     var snap = lib.queue.slice(), sp = qPos, add = [], eligible = 0, leftOut = 0, leftOutItems = [];
     /* Round 15263 (w5): the card's other chips queue what the card shows (round 238/454); these two read the whole
        Watch later store, so a search that hid rows still sent those hidden rows to the queue. */
-    var shownT5839 = libSearchShown5638(laterList);
+    var shownT5839 = libSearchShown5638(laterList), hidT5839 = 0;
     lib.later.map(function (it, i) { return { it: it, r: vpRateOf(it.id), i: i }; })
       .filter(function (x) { return x.r >= 4; })
       .sort(function (a, b) { return (b.r - a.r) || (a.i - b.i); })
       .forEach(function (x) {
-        if (shownT5839 && !shownT5839[x.it.id]) return;
+        if (shownT5839 && !shownT5839[x.it.id]) { hidT5839++; return; }
         if (findIn(lib.queue, x.it.id) >= 0) return;
         eligible++;
         if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(x.it); return; }
         add.push(qRow7382(x.it));
       });
-    if (!add.length) { showLibErr(eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No Watch later videos rated 4 or 5 stars to add.")); return; }
+    if (!add.length) { showLibErr(hidT5839 ? T("The filters hide every video - nothing to save.") : eligible && leftOut ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("No Watch later videos rated 4 or 5 stars to add.")); return; }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_2 = saveLib(); renderLib();
@@ -43334,9 +43334,9 @@ var addedPEND4 = vpAddedSincePEND(snap);
     (window.__relang = window.__relang || []).push(paint); paint();
     btn.addEventListener("click", function () {
       var snap = lib.queue.slice(), sp = qPos, add = [];
-      var shownQ5839 = libSearchShown5638(laterList);
+      var shownQ5839 = libSearchShown5638(laterList), hidQ5839 = 0;
       lib.later.forEach(function (x) {
-        if (shownQ5839 && !shownQ5839[x.id]) return;
+        if (shownQ5839 && !shownQ5839[x.id]) { hidQ5839++; return; }
         if (!x || !x.id || x.id === curId) return;
         if (laterSnoozed(x)) return;
         var hi = findIn(lib.hist, x.id);
@@ -43347,7 +43347,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
         if (lib.queue.length + add.length >= 50) return;
         add.push({ id: x.id, title: x.title || titleFor(x.id) || "" });
       });
-      if (!add.length) { window.toastFail9064(T("No short videos (5 minutes or less) with a learned length in Watch later.")); return; }
+      if (!add.length) { window.toastFail9064(hidQ5839 ? T("The filters hide every video - nothing to save.") : T("No short videos (5 minutes or less) with a learned length in Watch later.")); return; }
       add.forEach(function (x) { lib.queue.push(x); });
       var okLib7436_8 = saveLib(); renderLib();
       if (okLib7436_8 !== false) toastUndo(add.length === 1 ? T("1 video added to the queue") : add.length + " " + T("videos added to the queue"), function () {
