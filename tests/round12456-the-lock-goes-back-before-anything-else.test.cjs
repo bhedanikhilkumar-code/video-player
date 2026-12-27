@@ -9,7 +9,9 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 // From the first real merge call, not the sentence that describes it.
-const mergeAt = src.indexOf('merge = merge_once(');
+// Round 14957 (w29): the merge is asked for through merge_with_ledger_refresh now (round w13's merge train passes merge_once
+// to it), so the anchor is the call that really merges. This guard's subject is unchanged: where the release sits.
+const mergeAt = src.indexOf('merge = merge_with_ledger_refresh(');
 assert.ok(mergeAt > 0, 'the merge call is in the file');
 const tail = src.slice(mergeAt);
 // Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
