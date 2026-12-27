@@ -13490,6 +13490,23 @@ var repl124144 = vpAddedSincePEND(snap415);
   // bug). The zero-timeout runs right after this script finishes, when it exists.
   setTimeout(function () { WNEW.unshift(["Mini player progress bar", "#miniBar"]); WNEW.length = Math.min(10, WNEW.length); wnewRender(); }, 0);
   playerDock.appendChild(miniTools);
+  // Round 15062 (worker 8): the dock had no polite status line of its own, so anything it wanted to say went through
+  // the toast, whose own render floor is about 420 ms (measured: a seek confirmation arrived at 421-446 ms, with or
+  // without the queue jump). The car stage has had its own sr-only status line since round 287 and says things in the
+  // same turn as the press; the dock now has the same shape, and the toast stays for the visible feedback.
+  var dockNow15062 = document.createElement("p");
+  dockNow15062.className = "sr-only";
+  dockNow15062.id = "dockNow15062";
+  dockNow15062.setAttribute("role", "status");
+  dockNow15062.setAttribute("aria-live", "polite");
+  // Round 15062 (worker 8): this line goes on <body>, not inside #playerDock: appended to the dock it cost the chip
+  // about 460 ms before the video moved at all (measured 3 ms without it, 413-465 ms with it), because the dock re-renders
+  // on its own debounce. Off the dock, the chip acts in the same tick and says it in the same turn.
+  document.body.appendChild(dockNow15062);
+  function dockSay15062(msg) {
+    if (!dockNow15062) return;
+    dockNow15062.textContent = msg;
+  }
   (function () {
     var root = document.documentElement, side = $("miniSide");
     try { if (localStorage.getItem("vp-mini-side.v1") === "left") root.classList.add("mini-left"); } catch (e) {}
@@ -13950,8 +13967,38 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (miniRewB) { miniRewB.textContent = "\u2212" + st; miniRewB.setAttribute("aria-label", T("Back {n} seconds").replace("{n}", st)); miniRewB.title = T("Back {n} seconds").replace("{n}", st); }
     if (miniFwdB) { miniFwdB.textContent = "+" + st; miniFwdB.setAttribute("aria-label", T("Forward {n} seconds").replace("{n}", st)); miniFwdB.title = T("Forward {n} seconds").replace("{n}", st); }
   }
-  if (miniRewB) miniRewB.addEventListener("click", function () { if (!(duration > 0)) return; manualSeek(Math.max(0, curTime - (prefs.seekStep || 10)), curTime); });
-  if (miniFwdB) miniFwdB.addEventListener("click", function () { if (!(duration > 0)) return; manualSeek(Math.min(duration, curTime + (prefs.seekStep || 10)), curTime); });
+  // Round 15062 (worker 8): the dock's +-10 chips moved the video and said nothing - measured at 320x568 on a
+  // stateful fake player: forward took the video from 0:33 to 0:43 while the toast and every live region stayed empty,
+  // against the car stage's own +-10, which has said where it landed since round 14995. They say it now, in the same
+  // "m:ss / m:ss" sentence, through the dock's own status line (so it lands in the same turn) and the toast (so it is
+  // visible too). The clock is built here rather than with the player's fmt(): the first version called fmt() from this
+  // scope, and a ReferenceError there seeks first and dies before the sentence, so the chip moved the video silently.
+  function dockClock15062(x) {
+    x = Math.max(0, Math.floor(x || 0));
+    var h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, sec = x % 60;
+    return (h > 0 ? h + ":" + String(m).padStart(2, "0") : String(m)) + ":" + String(sec).padStart(2, "0");
+  }
+  function dockSaidSeek15062(to) {
+    var msg = dockClock15062(to) + " / " + dockClock15062(duration);
+    dockSay15062(msg);
+    // The toast is handed to the next task on purpose: with {now:true} it blocks the main thread for 370-450 ms (measured:
+    // the press's own seek repaint did not run until 371-448 ms after the click, against 3 ms without it), so the chip
+    // would look dead for half a second before it moved. The status line is written before this, in the press's own turn,
+    // so the announcement still lands with the action; only the visible toast waits its turn.
+    setTimeout(function () { toast(msg, 1200, { now: true }); }, 0);
+  }
+  if (miniRewB) miniRewB.addEventListener("click", function () {
+    if (!(duration > 0)) return;
+    var to15062 = Math.max(0, curTime - (prefs.seekStep || 10));
+    manualSeek(to15062, curTime);
+    dockSaidSeek15062(to15062);
+  });
+  if (miniFwdB) miniFwdB.addEventListener("click", function () {
+    if (!(duration > 0)) return;
+    var to15062 = Math.min(duration, curTime + (prefs.seekStep || 10));
+    manualSeek(to15062, curTime);
+    dockSaidSeek15062(to15062);
+  });
   (window.__relang = window.__relang || []).push(miniSeekPaint);
   miniSeekPaint();
   __vpAddStyle("#playerDock.is-mini #miniRew,#playerDock.is-mini #miniFwd{min-width:40px;padding-left:8px;padding-right:8px;font-weight:700}");
