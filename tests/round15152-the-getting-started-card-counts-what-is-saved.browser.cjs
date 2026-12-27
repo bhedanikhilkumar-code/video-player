@@ -47,7 +47,15 @@ const ALL8 = ['Play a video', 'Add a video to the queue', 'Make a favourite', 'S
       if (!card) return { err: 'no #startCard' };
       const msg = document.getElementById('gsMsg');
       const items = Array.from(card.querySelectorAll('#gsList li')).map((li) => (li.textContent || '').replace(/\s+/g, ' ').trim());
-      const ticked = items.filter((t) => t.charAt(0) === '\u2705').map((t) => t.replace(/^\u2705\s*/, '').replace(/\s*(Show me|Done)$/, '').trim());
+      /* Round 15252 (lane w27): this guard read the tick as the character U+2705 at the start of the row, and round
+         15153 replaced that character with an inline SVG - so on the tip this guard read no ticks at all and failed two
+         checks while the card was right. It reads the drawn mark now, and still understands the old character, so it
+         passes on both bundles. */
+      const drawn = Array.from(card.querySelectorAll('#gsList .gs-tick'));
+      const rowName = (li) => (li.textContent || '').replace(/\s+/g, ' ').trim().replace(/\s*(Show me|Done|Not done yet)$/, '').trim();
+      const ticked = drawn.length
+        ? drawn.filter((m) => m.classList.contains('is-done')).map((m) => rowName(m.parentElement))
+        : items.filter((t) => t.charAt(0) === '\u2705').map((t) => t.replace(/^\u2705\s*/, '').replace(/\s*(Show me|Done)$/, '').trim());
       const desc = card.querySelector('p.hint');
       return { desc: desc ? desc.textContent.replace(/\s+/g, ' ').trim() : null, msg: msg ? msg.textContent.replace(/\s+/g, ' ').trim() : null, items, ticked, bar: (document.getElementById('gsBar') || {}).getAttribute ? document.getElementById('gsBar').getAttribute('aria-valuenow') : null };
     });

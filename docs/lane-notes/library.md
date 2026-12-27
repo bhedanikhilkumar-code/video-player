@@ -1476,3 +1476,10 @@ box: "7 of 8 done" showed eight identical empty squares, so the one glyph that s
 nothing. Measured on the tip with the whole card open. The mark is now an inline SVG drawn in the app's own
 colour - a check inside a ring when the step is done, a dashed empty ring when it is not - so it reads the
 same on every device.
+
+## Round 15252 (lane w27): the count guard reads the drawn tick
+
+Round 15152 read a step as done by the character U+2705 at the start of the row, and round 15153 replaced that
+character with an inline SVG, so the landed guard read no ticks at all on the tip and failed two of its
+checks while the card itself was right. It reads the drawn mark now (span.gs-tick.is-done) and still
+understands the old character, so it holds on both bundles.
