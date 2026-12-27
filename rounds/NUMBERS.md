@@ -3132,3 +3132,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15124 | w26 | 2026-12-28 | Round 15124 (w31): the history cap line says where the older rows are, and the history search reaches them |
 | 15100 | w16 | 2026-12-28 | Round 15100 (w16): the dock floats over a local file |
 | 15170 | w5 | 2026-12-28 | Round 15170 (w5): the queue pick count names the rows its filter hides |
+| 15172 | w2 | 2026-12-28 | Round 15172: a video restored from the bin goes back where it stood |
