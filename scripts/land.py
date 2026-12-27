@@ -10703,8 +10703,23 @@ def version_declared_by_base_only(module):
         text = open(module, encoding='utf-8').read()
     except OSError:
         return module
+    # Round 153xx (w13), from main and w3's 15251: every WHOLEFILE that names package.json goes, whatever its shape - a copy, a
+    # pair whose result is 'absent', or a hash the strict pattern below does not match. A copy of the version file cannot be
+    # right: the version is written after every prep.
     new = re.sub(r'WHOLEFILE_(\d+) = "package\.json ([0-9a-f]{64}) [0-9a-f]{64}"',
                  lambda m: 'BASEFILE_%s = "package.json %s"' % (m.group(1), m.group(2)), text)
+    _left = [ln for ln in new.splitlines() if ln.startswith('WHOLEFILE_') and '"package.json' in ln]
+    for ln in _left:
+        new = new.replace(ln + '\n', '').replace(ln, '')
+    if _left and not re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "package\.json ', new, re.M):
+        _base_sha = None
+        for ln in _left:
+            _m = re.match(r'WHOLEFILE_\d+ = "package\.json ([0-9a-f]{64}|absent)', ln)
+            if _m and _m.group(1) != 'absent':
+                _base_sha = _m.group(1)
+                break
+        if _base_sha:
+            new = new.rstrip('\n') + '\nBASEFILE_0 = "package.json %s"\n' % _base_sha
     if new == text:
         return module
     try:
@@ -10740,7 +10755,13 @@ def refresh_patch_module(root, base, files, delete, module):
     # Round w13, from main and w24's 14996: package.json is declared here, never copied. mkpatch's copy of it drops the
     # base's version line and carries a REMOVED block for it, and the landing wrote that line itself - so the gate read the
     # module this landing had just rebuilt and refused it for a removal no patch script accounts for. Declarations only.
-    _decl = ['--declarations-only', 'package.json'] if 'package.json' in named else []
+    # Round 153xx (w13), from main and w3's 15251: package.json is declarations-only ALWAYS, not only when this call happened to
+    # name it. The landing writes its version line inside the lock, so any whole-file copy of it is the file from before that
+    # write, and mkpatch's copy then drops the version line for the gate to refuse. w3's module carried BASEFILE_6 and
+    # WHOLEFILE_6 for the same file, and the refusal named the second one.
+    _decl = ['--declarations-only', 'package.json']
+    if 'package.json' not in named:
+        named = list(named) + ['package.json']
     got = subprocess.run([sys.executable, mkpatch] + _decl + [module, base] + named, cwd=root,
                          capture_output=True, text=True, timeout=120)
     if got.returncode != 0:
@@ -11229,8 +11250,23 @@ def package_json_declared_not_copied(module):
         text = open(module, encoding='utf-8').read()
     except OSError:
         return module
+    # Round 153xx (w13), from main and w3's 15251: every WHOLEFILE that names package.json goes, whatever its shape - a copy, a
+    # pair whose result is 'absent', or a hash the strict pattern below does not match. A copy of the version file cannot be
+    # right: the version is written after every prep.
     new = re.sub(r'WHOLEFILE_(\d+) = "package\.json ([0-9a-f]{64}) [0-9a-f]{64}"',
                  lambda m: 'BASEFILE_%s = "package.json %s"' % (m.group(1), m.group(2)), text)
+    _left = [ln for ln in new.splitlines() if ln.startswith('WHOLEFILE_') and '"package.json' in ln]
+    for ln in _left:
+        new = new.replace(ln + '\n', '').replace(ln, '')
+    if _left and not re.search(r'^(?:BASEFILE|WHOLEFILE)_\d+ = "package\.json ', new, re.M):
+        _base_sha = None
+        for ln in _left:
+            _m = re.match(r'WHOLEFILE_\d+ = "package\.json ([0-9a-f]{64}|absent)', ln)
+            if _m and _m.group(1) != 'absent':
+                _base_sha = _m.group(1)
+                break
+        if _base_sha:
+            new = new.rstrip('\n') + '\nBASEFILE_0 = "package.json %s"\n' % _base_sha
     drop = set()
     kept = []
     for line in new.splitlines(True):
