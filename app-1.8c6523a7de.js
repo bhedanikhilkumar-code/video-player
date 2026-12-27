@@ -48967,6 +48967,9 @@ var addedPEND5 = vpAddedSincePEND(snap);
       if (changed) { if (log.length > MAXN) log.length = MAXN; persist(); if (card && card.open) paint(); }
       return r;
     };
+    Object.assign(TR_MSG, {
+  "Nothing logged for {list} yet - the other lists have {n} entries.": ["{list} के लिए अभी कुछ दर्ज नहीं - बाकी सूचियों में {n} प्रविष्टियाँ हैं.", "{list} માટે હજી કંઈ નોંધાયું નથી - બાકીની યાદીઓમાં {n} એન્ટ્રીઓ છે."]
+});
     card = mkCard("activityCard", "weeklyCard", '<div class="row" id="alChips" role="group"></div><ul class="lib-list" id="alList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" role="status" id="alMore9435"></p><p class="hint" role="status" id="alBad9440"></p><p class="hint" role="status" id="alSave9441"></p><p class="hint vp-empty" id="alEmpty"></p><p><button type="button" class="chip" id="alClear"></button></p>'); if (!card) return;
     var filt = "all";
     function ago(t) {
@@ -48996,7 +48999,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
         var s = document.createElement("div"); s.className = "hint"; s.textContent = ago(e.t) + " - " + e.x.join(", ") + ((e.n || e.x.length) > e.x.length ? " ..." : "");
         li.appendChild(h); li.appendChild(s); ul.appendChild(li);
       });
-      $("alEmpty").hidden = shown > 0; $("alEmpty").textContent = T("Nothing logged yet - changes to your queue, Watch later and Favourites show up here.");
+      $("alEmpty").hidden = shown > 0; $("alEmpty").textContent = (filt !== "all" && log.length) ? T("Nothing logged for {list} yet - the other lists have {n} entries.").replace("{list}", T(NAMES[filt])).replace("{n}", String(log.length)) : T("Nothing logged yet - changes to your queue, Watch later and Favourites show up here.");
       var more9435 = matching9435 - shown;
       try { $("alSave9441").textContent = state9441 ? T(state9441) : ""; } catch (eS9441) {}
       try { $("alBad9440").textContent = bad9440 > 0 ? T(bad9440 === 1 ? "1 entry in this log could not be read and was left out." : "{n} entries in this log could not be read and were left out.").replace("{n}", bad9440) : ""; } catch (eB9440) {}

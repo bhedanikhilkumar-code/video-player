@@ -3201,3 +3201,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15121 | w29 | 2026-12-28 | Round 15121 (w27): the handoff link offers its queue |
 | 15298 | w16 | 2026-12-28 | Round 15298 (w16): the dock A-B chip says which state it is in |
 | 15324 | w13 | 2026-12-28 | Round 15324 (w13): the 12708 stack declares package.json declarations-only, like a real round |
+| 15205 | w11 | 2026-12-28 | Round 15205: the activity log names the chip that is hiding its entries |
