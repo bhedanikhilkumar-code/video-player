@@ -1889,6 +1889,16 @@ VERSION_START = 'v36.3'
 # Round 13068 (w4), from main: the version this round was given, kept where the commit step can see it. It is set by
 # claim_version and read back by version_for_number when the landing is a different process from the --number call.
 _CLAIMED_VERSION = None
+# Round 153xx (w13), from main's 03:52 decision: what the base moving under this landing cost it, so the LANDED line can say it.
+# `cycles` counts the re-applies onto a moved tip, `bytes_moved` is whether the round's own bytes changed in one (that is what
+# decides whether the round's tests run again), and `retested` is whether they did.
+_CHURN = {'cycles': 0, 'bytes_moved': False, 'retested': False}
+
+
+def churn_note():
+    """One clause for the LANDED line: how much the base moved under this landing and what that cost."""
+    return ('re-apply cycles: %d, round bytes moved: %s, re-test ran: %s'
+            % (_CHURN['cycles'], 'yes' if _CHURN['bytes_moved'] else 'no', 'yes' if _CHURN['retested'] else 'no'))
 # Round 13781 (w4), from main and the refs: the version this landing ALLOCATED, as against one a round was named by. Only the
 # allocated one is the landing's to give back - a named ref belongs to the round that claimed it.
 _ALLOCATED_VERSION = None
@@ -9059,8 +9069,8 @@ def resume(pr_number):
     _PHASE['merged'] = True
     _PHASE['last'] = 'merged'
     print_fast_merge_line()
-    print('LANDED commit=%s merge=%s version=%s'
-          % (sha, merge['sha'], landed_version_line(tok, merge['sha'])))
+    print('LANDED commit=%s merge=%s version=%s, %s'
+          % (sha, merge['sha'], landed_version_line(tok, merge['sha']), churn_note()))
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
@@ -13635,6 +13645,12 @@ def main():
             # Round w13c2, from main: the re-apply produced the same bytes the gate and the tests proved, so the result still
             # stands. Nothing is re-run inside the lock - the push and the merge are all that is left, which is the whole
             # point of the split and the difference between a five-second hold and a ninety-second one.
+            _CHURN['cycles'] += 1
+            if _CHURN['cycles'] > 2:
+                stop(5, 'base churn: %d re-apply cycles, giving up. origin/main moved under this landing more than twice, so the '
+                        'tree it commits on keeps changing before the commit: the round is not wrong, the moment is. Nothing was '
+                        'committed and the claim is released - re-run the landing, and if this repeats the train is the answer '
+                        'rather than a faster lane.' % _CHURN['cycles'])
             print('land: the re-applied tree carries the same %d file(s) the gate and the round tests proved, byte for byte, so '
                   'neither runs again inside the lock - the push and the merge are what is left' % len(_gated_bytes), flush=True)
         elif outcome == 're-prepped':
@@ -13662,6 +13678,14 @@ def main():
                 run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
                 return run.returncode, (run.stdout + run.stderr)
 
+            _CHURN['cycles'] += 1
+            _CHURN['bytes_moved'] = bool(_diff)
+            if _CHURN['cycles'] > 2:
+                stop(5, 'base churn: %d re-apply cycles, giving up. origin/main moved under this landing more than twice, so the '
+                        'tree it commits on keeps changing before the commit: the round is not wrong, the moment is. Nothing was '
+                        'committed and the claim is released - re-run the landing, and if this repeats the train is the answer '
+                        'rather than a faster lane.' % _CHURN['cycles'])
+            _CHURN['retested'] = True
             verdict, failed, test_seconds, out = run_tests_inside_lock(args.test, _run_one)
             if verdict != 'passed':
                 stop(5, test_failed_sentence(failed, 1, where='on the re-prepped tree'),
@@ -14349,8 +14373,8 @@ def main():
     # path merged, printed LANDED and exited 9 because it set the flag nowhere.
     _PHASE['merged'] = True
     _PHASE['last'] = 'merged'
-    print('LANDED commit=%s merge=%s version=%s'
-          % (sha, merge['sha'], landed_version_line(tok, merge['sha'])))
+    print('LANDED commit=%s merge=%s version=%s, %s'
+          % (sha, merge['sha'], landed_version_line(tok, merge['sha']), churn_note()))
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
