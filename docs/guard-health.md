@@ -226,6 +226,23 @@ guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist i
 numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
 runs.
 
+## A red about `git reset -q --hard main` is a red about a busy tree, not a detached head
+
+The section below, written an hour earlier, blamed the detached head for four guards that stopped at
+`Error: Command failed: git reset -q --hard main`. That was wrong, and measured wrong the same day: at 07:23, at the same sha
+535b46819, on a **detached** head, all four pass - round13124 in 4 s, round13082 in 13 s, round13782 in 2 s, round13138 in
+36.7 s.
+
+What actually happened at 07:11: the tree was busy. My own landing had just run, and git packs a repository in the background
+after a fetch or a commit (`Auto packing the repository in background for optimum performance`, in the lander's own output),
+and the guards that build a fixture against this repository reset inside it while that pack held the tree. A guard that
+resets a repository someone else is using is not a guard that found anything.
+
+So the rule is narrower and it costs one line to follow: a red whose line is `git reset -q --hard main` is a red about the
+tree being busy - re-run it when nothing else has the repository, and never sweep the tree a landing is landing in. The
+branch rule below still stands on its own (a sweep from a branch named `main` is cheaper to reason about), but it did not fix
+this, and the count in that section, 20 green and 33 red, stands: those four are green either way, only the reason differs.
+
 ## Sweep from a branch called main, not from a detached head
 
 The third pass over the 53, at 07:09 on 2026-12-27 on `origin/main` db73a3834, reported 16 green and 37 red - and five of the

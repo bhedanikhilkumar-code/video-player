@@ -1408,3 +1408,10 @@ Third pass at db73a3834: 16 green, 37 red - and five of the reds were the box. r
 the tree and reset to main; my tree was a detached head, so the clone had no main. On a real main branch four of them pass
 (13959 stays red on its own claim), so the pass is 20 green and 33 red. A red whose line is `git reset -q --hard main` is a
 red about the box until it is re-run on a branch.
+
+## Round 14981 (w12): a reset red is a busy tree
+
+The detached head was not the cause of the `git reset -q --hard main` reds: at the same sha, on a detached head, round13124,
+13082, 13782 and 13138 all pass (4 s, 13 s, 2 s, 36.7 s). The tree was busy - a background git pack from my own landing held
+it while the guards reset a fixture against it. Re-run such a red when nothing else has the repository, and never sweep the
+tree a landing is landing in.
