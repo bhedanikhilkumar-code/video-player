@@ -8789,7 +8789,7 @@ def resume(pr_number):
         pages_on = merge_sha or sha
         print('land: PR #%s was already merged as %s - the call that merged it died before it could finish, so this one '
               'does the two things it left: delete the branch and read the Pages check' % (pr_number, merge_sha[:8] or '?'))
-        print('LANDED commit=%s merge=%s' % (sha, merge_sha))
+        print('LANDED commit=%s merge=%s version=%s' % (sha, merge_sha, landed_version_line(tok, merge_sha)))
         print('  proof: GitHub says this pull request is merged; the merge commit is its merge_commit_sha')
         # Round 11236: the claim goes with the round on this path too, not only on the merge path.
         clear_claims_after_resume(tok, title)
@@ -8850,7 +8850,8 @@ def resume(pr_number):
     _PHASE['merged'] = True
     _PHASE['last'] = 'merged'
     print_fast_merge_line()
-    print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
+    print('LANDED commit=%s merge=%s version=%s'
+          % (sha, merge['sha'], landed_version_line(tok, merge['sha'])))
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
     # the claim on the remote, which is the defect the round that added the cleanup was written to prevent.
@@ -8941,6 +8942,26 @@ def drop_branch(tok, branch, root):
 
 
 RELEASE_WORKFLOW = 'package-release.yml'
+
+
+def landed_version_line(tok, merge_sha):
+    """The version the MERGE carries - the number a lane may quote in its report, read from the merge itself.
+
+    Round w13, from main and today's audit: 14961's LANDED line said v123.2 while its merge carried 123.5.0, and 14972's said
+    v124.4 while its merge carried 124.2.0. The line was the round's own claim, so a lane copying it into its report published a
+    number that never existed on main. The merge is the fact, so the line reads the merge.
+    """
+    version = None
+    try:
+        version = version_in_commit(tok, merge_sha)
+    except Exception:
+        version = None
+    if not version:
+        try:
+            version = version_at_base(os.environ.get('VP_REPO_DIR') or os.getcwd(), merge_sha)
+        except Exception:
+            version = None
+    return version or 'unreadable'
 
 
 def tag_name_for(version):
@@ -13863,7 +13884,8 @@ def main():
     # path merged, printed LANDED and exited 9 because it set the flag nowhere.
     _PHASE['merged'] = True
     _PHASE['last'] = 'merged'
-    print('LANDED commit=%s merge=%s' % (sha, merge['sha']))
+    print('LANDED commit=%s merge=%s version=%s'
+          % (sha, merge['sha'], landed_version_line(tok, merge['sha'])))
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
     drop_branch(tok, args.branch, root)

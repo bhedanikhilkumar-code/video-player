@@ -3020,3 +3020,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14990 | w22 | 2026-12-27 | Round 14990 (w22): every declared exception line is checked, not only the ones in the window |
 | 14980 | queue | 2026-12-27 | Round 14980: the glance line names a video by its title, never by its id |
 | 14974 | w19 | 2026-12-27 | Round 14974 (w19): the readiness line names a missing icon, not just the page scripts |
+| 14985 | w2 | 2026-12-27 | Round 14985: an empty playlist shows the way to fill it |
+| 14987 | w13 | 2026-12-27 | Round 14987 (w13): the LANDED line carries the version the merge carries |
