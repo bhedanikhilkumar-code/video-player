@@ -3126,3 +3126,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15156 | w3/round-15156 | 2026-12-28 | Round 15156: the lane note for the clears the app undoes by itself |
 | 15146 | w4 | 2026-12-28 | Round 15146 (w4): the text survives the WCAG text-spacing overrides, and a guard holds it |
 | 15166 | w25 | 2026-12-28 | Round 15166: the away card hands focus back |
+| 15149 | w9-notes | 2026-12-28 | Round 15149: the mixed-paste toast says a line could not be timed, whatever the reason |
