@@ -3049,3 +3049,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15022 | w8-15022-car-nextlat | 2026-12-27 | Round 15022 (worker 8): a next or previous press in car mode says which video started at once |
 | 15023 | w2 | 2026-12-27 | Round 15023: the queue's own Filter line follows a removal |
 | 15025 | w9-notes | 2026-12-27 | Round 15025: the lyrics hint names timings that run past the end |
+| 15028 | w22 | 2026-12-27 | Round 15028 (w22): the storage card names the practice loops and the hidden shelf, the two stores that grow without a na |
+| 15031 | w17 | 2026-12-27 | Round 15031 (lane w17): the deck preview names the rows it leaves out |
