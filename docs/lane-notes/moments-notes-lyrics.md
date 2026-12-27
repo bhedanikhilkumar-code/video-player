@@ -3124,3 +3124,10 @@ left out."); an uncut timed paste writes one time per kept line, so it follows; 
 sentence. Nothing about the drop of a line the offset moves before the start (rounds 3305 and 3304) changed.
 
 `tests/round15169-lyrics-timed-paste-cut.browser.cjs` pins the cut shapes and both uncut ones against the box and the store.
+
+## Round 15185 (w9-notes): the cut-paste toast counts one kept line in the singular
+
+Round 15169's sentence put a plural noun on a count of one. Measured: one timed line of 5000 characters pasted into the box
+said "Timed lyrics pasted - the box holds the first 1 lines, so the times were left out." A box that keeps a single line now
+says so in its own words ("the box holds only the first line"); two or more keep the counted sentence. The kept line, the
+line-boundary cut and the no-times decision are unchanged.
