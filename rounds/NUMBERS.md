@@ -3168,3 +3168,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15270 | w13 | 2026-12-28 | Round 15270 (w13): a round with no version of its own refuses a published one |
 | 15263 | w5 | 2026-12-28 | Round 15263 (w5): the Watch later chips queue what the card shows |
 | 15264 | w17 | 2026-12-28 | Round 15264 (lane w17): the resume time is never cut off a long row title |
+| 15201 | w8-15201-nextsay | 2026-12-28 | Round 15201 (worker 8): the dock's next and previous chips say which video they moved to |
