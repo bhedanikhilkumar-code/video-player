@@ -23429,7 +23429,20 @@ var repl124149 = vpAddedSincePEND(snap415);
     };
     var nVm7649 = incCount7649("vmem", window.__vpVmKeyOk3312);
     if (nVm7649) libBackupMsg.textContent += " " + T("Per-file memories") + " " + T("included: ") + nVm7649 + ".";
-    var nCh7649 = incCount7649("vp-chapters.v1", window.__vpChKeyOk3301); /* Round 8854: count the chapter sets a reader could open, the same rule the cleaner and the Check card use */
+    // Round 15061 (lane queue): the count was the chapter sets a reader could open, and the card called that number "Chapters
+    // included" - three chapters on one video read "Chapters included: 1". The chapters themselves are counted now, so the
+    // export card and the import card (15029's sibling, 14998) name the same thing the same way.
+    var nCh7649 = 0;
+    try {
+      var chExp7649 = data.settings && data.settings["vp-chapters.v1"];
+      if (chExp7649 && typeof chExp7649 === "object" && !Array.isArray(chExp7649)) {
+        Object.keys(chExp7649).forEach(function (k) {
+          if (typeof window.__vpChKeyOk3301 === "function" && !window.__vpChKeyOk3301(k)) return;
+          var chSet7649 = chExp7649[k];
+          if (Array.isArray(chSet7649)) nCh7649 += chSet7649.length;
+        });
+      }
+    } catch (eChExp7649) {} /* Round 8854: count the chapter sets a reader could open, the same rule the cleaner and the Check card use */
     if (nCh7649) libBackupMsg.textContent += " " + T("Chapters") + " " + T("included: ") + nCh7649 + ".";
     var nSp7649 = incCount7649("vp-lpspeeds.v1");
     if (nSp7649) libBackupMsg.textContent += " " + T("Speed per file") + " " + T("included: ") + nSp7649 + ".";

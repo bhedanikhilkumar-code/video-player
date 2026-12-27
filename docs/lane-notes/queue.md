@@ -748,3 +748,9 @@ A backup carrying lyrics for two videos came back with both in the store and the
 Rounds 13049 and 10155 fixed this exact shape for the bin and the parked videos and settled the rule: a list a person builds is named on the card, in its own words. Lyrics are a thing a person types, so the clause prints now. The guard exports two lyrics, imports them into a clean device, and reads the card against the store.
 
 Left alone and reported: the "Lyrics sync restored" clause beside it carries the same flag, but whether sync lands at all is another lane's measurement, so flipping its flag could make the card claim a restore that did not happen.
+
+## round15061 - the export card counts chapters, not the videos they sit on
+
+The backup card said "Chapters included: 1" for a file that carried three chapters on one video, because the count was the chapter sets a reader could open. Measured on main (probe /tmp/probe-exp.cjs): one video with two chapters exports as "Chapters included: 1". The import card got the same correction in 14998; this is the other end of the same sentence pair, so the two cards now name the same thing the same way.
+
+The guard seeds one video with three chapters (hand-written store: the chapters card cannot add one without a playing video in this harness), exports, reads the file to confirm all three went in, and then reads the card against that number.
