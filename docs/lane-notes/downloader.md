@@ -1591,3 +1591,16 @@ sleep really looks like.
 
 Guard: `tests/round15183-a-dropped-poll-does-not-blame-the-sleeping-server.browser.cjs` - two boots against a stubbed server: one that answers twice and then drops every poll, one that never answers the start
 request at all.
+
+## Round 15208 (downloader lane): the Retry chip in the wait does what it says
+
+15183 put the Retry chip on the dropped-connection line so a person had something to press while the card was still retrying. Measured
+the same night: pressing it did nothing. `download()` returns while the card is busy, so the press was swallowed - no request left the
+page, the line did not change, and the chip answered nothing. A visible control that ignores a press is the same kind of wrong as a
+sentence nobody measured.
+
+The press now abandons the attempt in flight and starts a fresh one: the old task is marked cancelled so its poll can never paint over
+the new one (14493's rule), a DELETE asks the server to stop it, and the card is free to start again. One press, one new task, one file.
+
+Guard: `tests/round15208-the-retry-chip-in-the-wait-does-what-it-says.browser.cjs` - a stubbed server whose polls drop until the chip appears, then a press with the server answering: a second task starts,
+exactly one file is saved, and the abandoned task is asked to stop.
