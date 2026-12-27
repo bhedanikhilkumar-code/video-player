@@ -24776,7 +24776,10 @@ var repl124149 = vpAddedSincePEND(snap415);
            file carried them, so a backup that held neither is not reported as zero. */
         (function () {
           var hist9467 = "vp-lphist.v1", pos9467 = "vp-lp-pos.v1";
-          if (s && s[hist9467] !== undefined && vpTotal8260(hist9467)) add7650(T("Recent local files restored: ") + vpTotal8260(hist9467) + ".", true);
+          if (s && s[hist9467] !== undefined) { var hAdd15096 = 0; try { var hv15096 = JSON.parse(localStorage.getItem(hist9467) || "null");
+            if (hv15096 && typeof hv15096 === "object") Object.keys(hv15096).forEach(function (k) { if ((window.__histKeys15096 || []).indexOf(k) < 0) hAdd15096++; });
+          } catch (eHa15096) { hAdd15096 = 0; }
+          if (hAdd15096) add7650(T("Recent local files restored: ") + hAdd15096 + ".", true); }
           if (window.__rawAdded14662 && window.__rawAdded14662["vp-suboff.v1"]) add7650(T("Subtitle timing: {n} files from the backup.").replace("{n}", window.__rawAdded14662["vp-suboff.v1"]), true);
           if (s && s[pos9467] !== undefined && vpTotal8260(pos9467)) { var _lpAdd14640 = (typeof window.__lpPosAdded14640 === "number" ? window.__lpPosAdded14640 : vpTotal8260(pos9467)); if (_lpAdd14640) add7650(T("Saved positions for local files restored: ") + _lpAdd14640 + ".", true); }
         })();
@@ -43962,6 +43965,11 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     if(bypass){bypass=false;return;}
     var f=input.files&&input.files[0];if(!f)return;
     e.stopImmediatePropagation(); input.value='';
+     /* Round 15096 (w6): the recent-files line counted every row the store held after the import, so importing the
+        same file twice said a recent local file was restored when the store was unchanged. Keep the keys the device
+        held before this import - read here, before any store is written - so the line counts only what it added. */
+     try { var hvPre15096 = JSON.parse(localStorage.getItem("vp-lphist.v1") || "null"); window.__histKeys15096 = hvPre15096 && typeof hvPre15096 === "object" ? Object.keys(hvPre15096) : []; } catch (eHp15096) { window.__histKeys15096 = []; }
+     
     // Round 9410: same true reason as the handler above - this is one of the app's own backups, only too large to read back.
     if(f.size > 10 * 1024 * 1024){libBackupMsg.textContent=T('That backup is larger than 10 MB, so this app cannot import it.');return;}
     var go=function(){bypass=true;try{var dt=new DataTransfer();dt.items.add(f);input.files=dt.files;}catch(er){}input.dispatchEvent(new Event('change'));};
