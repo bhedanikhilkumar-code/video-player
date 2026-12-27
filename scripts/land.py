@@ -10785,7 +10785,11 @@ def version_after_reapply(root, base, files, delete, patches, claimed):
               % type(_e).__name__, flush=True)
     print('land: the version is written again after the re-apply and read back from the tree, so this commit carries %s '
           "rather than the base's %s" % (have, package_version_key_at(root, base)), flush=True)
-    return rewritten
+    # Round w13, from main and w11's third attempt on 14907: this answer is what the caller adds to the manifest, so it has to
+    # be the file the commit must carry - not only the write that was made here. A prep that writes the version itself (which
+    # is what lanes are told to do) leaves nothing to write, and the caller then carried no package.json at all and the
+    # landing's own manifest check refused the tree it had just built: "1 changed path(s) this landing does not carry".
+    return rewritten or 'package.json'
 
 
 def reserve_accepted_version(root, base, version):
