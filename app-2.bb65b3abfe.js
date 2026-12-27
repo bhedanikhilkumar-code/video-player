@@ -2229,7 +2229,7 @@ qRun = false; qRender();
     if (snap.length - Q.length > 0) window.vpToastUndo(T("Download queue cleared"), function () { Q = snap; qRender(); }, T("Download queue restored"));
   });
   $("dlQAllBtn").addEventListener("click", function () {
-    showErr(""); var ls = linkCandidates9309(urlIn.value), kind = bulkKind13262, added = 0, skipped = 0, dup14613 = 0;
+    showErr(""); var ls = linkCandidates9309(urlIn.value), kind = bulkKind13262, added = 0, skipped = 0, dup14613 = 0, noPic686 = 0;
     // Round 9308: one sentence answered two faults. An empty box and a box full of text with no link in it
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
@@ -2252,6 +2252,9 @@ qRun = false; qRender();
       return b;
     }
     function bulkDone13968() {
+      /* Round 14977 (downloader): the skip the batch already knew about. A link whose answer holds no picture cannot
+         make a video, so it is counted here rather than queued as a row that must fail. */
+      if (noPic686) toast(T("Skipped {n} link(s) with no picture to save.").replace("{n}", noPic686));
       if (!added && skipped) toast(T(skipped === 1 ? "Nothing was added. Skipped 1 YouTube link (not downloadable)." : "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
       else if (skipped && added) toast(T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
       if (!qRun && added) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");
@@ -2283,6 +2286,10 @@ qRun = false; qRender();
       runTask({ type: "info", url: u }, null, null).then(function (s) {
         if (settled13968) return; settled13968 = true; clearTimeout(deadline13968);
         var r = (s && s.result) || {}, items = (r.items || []).slice(0, 20);
+        /* Round 14977 (downloader): the batch asked for a picture and this link has none. Round 14913 made the card read
+           its own video buttons from the same answer (actionsFor686); the batch reads it too now, counts the skip and
+           spends no row on a download the server could only refuse. */
+        if (r.formats && kind !== "mp3" && kind !== "audio" && !actionsFor686(r).video) { noPic686++; bulkNext13968(); return; }
         if (items.length > 1) {
           items.forEach(function (it, i) { if (qAdd(bulkBody13968(u, i), (it && it.title) || r.title || "", true)) added++; });
         } else if (qAdd(bulkBody13968(u, null), r.title || "", true)) added++;
