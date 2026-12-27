@@ -1618,3 +1618,18 @@ the save is the thing that works (11810).
 
 Guard: `tests/round15276-save-again-asks-the-address-first.browser.cjs` - one boot, two presses: the file there (a file arrives, nothing bad said) and the file swept (the sentence, Retry, and no
 file saved).
+
+## Round 15305 (downloader lane): a frame that goes does not take the transfer with it
+
+15176 saves a download through a frame that is never shown, and removes that frame ten minutes later. The suspicion was that a
+file still arriving on a slow link would be cut when the frame went - a half-saved download with nothing said. It was measured
+instead of guessed (2026-12-28): a node http server trickled 1 KB every 400 ms with `Content-Disposition: attachment`, and
+Playwright opened the address in two iframes - one left alone as the control, one removed two seconds into the transfer. Both
+downloads completed at the full 20480 bytes, and neither reported a failure. Chromium keeps an in-flight download when its
+frame goes, so the timer is safe.
+
+Line for the next person who has the same suspicion: frame hatana chalti download ko nahi kaatta - Chromium transfer apne paas
+rakhta hai; 2 s par frame hata kar naapa, 20480/20480 bytes.
+
+The server's own cap is 64 MB (`MAX_BYTES`), so a slow link can spend longer than ten minutes on one file - and it still does
+not matter, because the frame's removal is not what ends the transfer.
