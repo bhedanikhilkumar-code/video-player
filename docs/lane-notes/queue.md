@@ -740,3 +740,11 @@ The chapters are counted as they land now, so the sentence names what it counts:
 A backup carrying three timestamped notes over two videos came back with the store holding all three and the result saying only "Imported 0 queued, 0 favourites and 0 playlists." - the same silence rounds 7647 and 7648 closed for tags, saved searches, the scratch pad and the palette picks. Measured on main (probe /tmp/probe-notes-import.cjs): typed notes get "Notes restored: 2", timestamped notes get nothing.
 
 The per-video counts are taken before the merge and compared with the store after it, so the line counts what this import added rather than what the device already held, and it is composed from the app's own words ("Timestamped notes" and "restored: "). The guard exports a backup with three timestamped notes over two videos, imports it into a clean device, and reads the result against the store.
+
+## round15029 - the import result names the lyrics it restored
+
+A backup carrying lyrics for two videos came back with both in the store and the card saying only "Imported 0 queued, 0 favourites and 0 playlists. One more kind of saved data restored." The clause that owns the sentence was there and counted them, but it was written with `matters=false`, and `add7650` only prints a clause when that flag is true - so the count went into the "one more kind" tally and the words never reached the card. Measured on main (probe /tmp/probe-import2.cjs): two lyrics land, no "Lyrics restored" line.
+
+Rounds 13049 and 10155 fixed this exact shape for the bin and the parked videos and settled the rule: a list a person builds is named on the card, in its own words. Lyrics are a thing a person types, so the clause prints now. The guard exports two lyrics, imports them into a clean device, and reads the card against the store.
+
+Left alone and reported: the "Lyrics sync restored" clause beside it carries the same flag, but whether sync lands at all is another lane's measurement, so flipping its flag could make the card claim a restore that did not happen.
