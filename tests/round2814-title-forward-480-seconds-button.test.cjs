@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const src=require('./page-source.cjs')();
+assert.ok(src.includes('"Forward 480 seconds button": ["आगे 480 सेकंड बटन", "480 સેકન્ડ આગળ બટન"]'));
+console.log('PASS Forward 480 seconds button has Hindi and Gujarati names');
