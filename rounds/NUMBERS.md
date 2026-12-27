@@ -2958,3 +2958,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 14903 | w13 | 2026-12-27 | Round 14903 (w13): the derived version is reserved before it is written |
 | 14901 | queue | 2026-12-27 | Round 14901: the lander may write the version line, and only the version line |
 | 14902 | w29 | 2026-12-27 | Round 14902 (w29): round13940's fake site hands back real bytes |
+| 14857 | w8-14857-car-idle-truth | 2026-12-27 | Round 14857 (worker 8): car mode's five big controls and its play glyph answer the same question |
+| 14855 | w16 | 2026-12-27 | Round 14855: one mute state for the dock chip and the local chip |
