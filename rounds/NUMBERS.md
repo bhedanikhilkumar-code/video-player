@@ -3144,3 +3144,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15195 | w13 | 2026-12-28 | Round 15195 (w13): a guard that has ended leaves no browser behind |
 | 15182 | w19 | 2026-12-28 | Round 15182 (w19): a pinned palette row survives a reload again |
 | 15008 | w29 | 2026-12-28 | Round 15008 (w16): the queue names the file it opens |
+| 15200 | w13 | 2026-12-28 | Round 15200 (w13): the stack fixture carries its version, and the stack lands again |
+| 15102 | w16 | 2026-12-28 | Round 15102 (w27): a speed link above the ceiling says so |
