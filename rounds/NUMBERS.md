@@ -3203,3 +3203,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15324 | w13 | 2026-12-28 | Round 15324 (w13): the 12708 stack declares package.json declarations-only, like a real round |
 | 15205 | w11 | 2026-12-28 | Round 15205: the activity log names the chip that is hiding its entries |
 | 15325 | w27 | 2026-12-28 | Round 15325: a guard reads the count the page draws, not a phrase it stopped saying |
+| 15277 | w9-notes | 2026-12-28 | Round 15277: a timed paste cut inside its first line says the line was cut |
+| 15326 | w13 | 2026-12-28 | Round 15326 (w13): a file the tree deletes and nobody named stops before the gate |
