@@ -3115,3 +3115,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15129 | w4 | 2026-12-28 | Round 15129 (w4): a fixture in a partial clone fetches what it checks out instead of failing |
 | 15126 | w3-storage | 2026-12-28 | Round 15126: clearing Restore points is permanent - the app stops putting an automatic point back at boot |
 | 15134 | w25 | 2026-12-28 | Round 15134 (w25): an undo note names the key that undoes it |
+| 15133 | w9-notes | 2026-12-28 | Round 15133: the mixed-paste toast counts one line without a time in the singular |

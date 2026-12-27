@@ -3090,3 +3090,12 @@ ignored because 2 lines had none." A fully timed paste and a paste with no times
 Probe lesson, for every lane that measures a paste: a synthetic ClipboardEvent only inserts text when the handler calls
 preventDefault. A plain-paste control through a synthetic event reads empty and looks like a defect; measure the plain case
 with typing or p.fill, and trust a synthetic paste only where the handler takes it over.
+
+## Round 15133 (w9-notes): the mixed-paste toast counts in the right number
+
+Round 15094's sentence put a plural noun on a count of one - measured: pasting "[00:00.00]A / PLAIN B / [00:05.00]C" gave
+"Timed lyrics pasted - 3 lines kept, times ignored because 1 lines had none." A count of one now has its own sentence ("...
+because 1 line has none."); every other count keeps the plural one. Same shape, same kept lines, same no-times decision.
+
+Probe note: a toast can be read a case late when a probe pastes several shapes in a row - wait for the sentence you are
+looking for ("kept") rather than a fixed sleep, or the previous case's words read as this one's.
