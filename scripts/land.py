@@ -10751,6 +10751,28 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
             version_hashes.extend((base_sha, hashlib.sha256(after).hexdigest()))
 
     check_version_step(root, base, fix=bool(_FIX_VERSION), on_write=note_version_write)
+    # Round w13, from main and w11's 14907: the lander writes package.json's version on the tree it commits, and rule 3 then
+    # read that file as a change the patch never made - 14907 was refused with "unauthored removal in package.json" after this
+    # landing wrote 120.1.0. The gate now takes the files the lander wrote, named in PREPUSH_LANDER_WRITES, and refuses any of
+    # them whose whole diff against the base is not the version line. Nothing named it. Both gate calls come through here, so
+    # the landing names it here, and only when the write was its own: the tree carries the version this landing was given and
+    # the base carries another. A round that edits package.json itself and leaves the version alone does not match, and its
+    # file is checked line by line as before.
+    _lander_wrote_version = False
+    try:
+        # The claim is held in the tag's shape (v120.1) and the file carries it as 120.1.0, so the comparison is made in the
+        # file's shape - the version this landing was given, spelled the way package.json spells it.
+        _claimed_here = str(globals().get('_CLAIMED_VERSION') or '').lstrip('v')
+        if _claimed_here and len(_claimed_here.split('.')) == 2:
+            _claimed_here += '.0'
+        _tree_here = version_in_tree(root)
+        _lander_wrote_version = bool(_claimed_here) and _tree_here == _claimed_here and \
+            version_at_base(root, base) not in (None, _tree_here)
+    except Exception:
+        _lander_wrote_version = False
+    if _lander_wrote_version or version_hashes:
+        env = dict(os.environ if env is None else env)
+        env['PREPUSH_LANDER_WRITES'] = 'package.json'
     # Round 14763 (w13), from main and w12's trim round: the write above happens INSIDE the gate, after the module was built
     # from the prepared tree - so the module declares the tree before the version and prepush-check reads package.json as "a
     # change this patch did not make" (scripts/prepush-check.sh refuses a changed file the patch never names). The module is
