@@ -1434,3 +1434,10 @@ On a Hindi phone with every section open the only English left is the app title 
 surface is complete. And a toast describes the press that raised it: press Restart then Middle within 30 ms and the toast
 says "वापस शुरुआत पर" for about 600 ms while the playhead is already at the middle. Guards read the toast for the sentence and
 the playhead or store for the state.
+
+## Round 15106 (w12): a partial clone cannot serve the fixture
+
+The four `git reset -q --hard main` reds were neither the detached head nor a busy tree: this clone is a partial clone
+(blob:none, promisor true), tests/fixture-repo.cjs resets through an alternates line into it, and 19,835 blobs of the tip's
+tree were missing - "error: unable to read sha1 file of ..." then "fatal: Could not reset index file to revision 'main'".
+Round13082, 13124, 13138 and 13782 are red on a partial clone and green on a full one. Sweep boxes must be full clones.
