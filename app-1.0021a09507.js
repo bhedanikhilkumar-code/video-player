@@ -1685,6 +1685,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  "({n} hidden by search)": ["({n} खोज में छिपे)", "({n} શોધમાં છુપાયેલા)"],
+});
+  Object.assign(TR_MSG, {
   'Choose subtitle file': ['सबटाइटल फ़ाइल चुनें', 'સબટાઇટલ ફાઇલ પસંદ કરો'],
 });
   Object.assign(TR_MSG, {
@@ -66297,8 +66300,23 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       bAll.textContent = T("All"); bNone.textContent = T("None"); bQueue.textContent = T("Queue picked");
       bPl.textContent = T("Add to playlist"); bRm.textContent = T("Remove"); bDone.textContent = T("Done");
       bar.hidden = !on328() || !lib.favs.length;
-      if (on328()) { prune328(); count.textContent = favPicked328.length ? pickCountN(favPicked328.length) : T("Tap favourites to pick them."); }
+      if (on328()) { prune328(); /* Round 14882 (w5): with a search on, "All" picks every favourite, hidden rows included, and the count said
+         "5 picked" over a screen showing one highlighted row - nothing said the search was hiding the rest, so a
+         person could send five videos to the queue believing they had picked one. The count names the hidden ones
+         while a search is on, and stays the plain count when nothing is hidden. */
+        var hidNote328 = "";
+        var hidQ328 = libSearch && libSearch.value ? String(libSearch.value).trim() : "";
+        if (hidQ328 && favPicked328.length) {
+          var hidN328 = 0;
+          for (var hidI328 = 0; hidI328 < favPicked328.length; hidI328++) {
+            var hidRow328 = lib.favs[findIn(lib.favs, favPicked328[hidI328])];
+            if (hidRow328 && !libSearchHit202(hidRow328, hidQ328)) hidN328++;
+          }
+          if (hidN328) hidNote328 = " " + T("({n} hidden by search)").replace("{n}", String(hidN328));
+        }
+        count.textContent = (favPicked328.length ? pickCountN(favPicked328.length) : T("Tap favourites to pick them.")) + hidNote328; }
     }
+    if (libSearch) libSearch.addEventListener("input", function () { paint328(); });
     function toggle328(id) {
       var i = favPicked328.indexOf(id);
       if (i >= 0) favPicked328.splice(i, 1); else favPicked328.push(id);
