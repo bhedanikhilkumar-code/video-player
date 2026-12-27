@@ -3489,9 +3489,20 @@ def check_version_step(root, base, fix=False, on_write=None):
               'and publishes nothing' % base_v)
         return have
     if not _DECLARES_VERSION:
-        # A landing that does not declare package.json is not setting a version - the fixture repositories the landing
-        # guards drive are exactly this case, and refusing them would turn a probe into a red guard. The merge will carry
-        # its base's version and cannot be released, so the line is loud rather than silent.
+        # Round w13, from main and 15145: a round that sets no version carries its base's into the merge. On a probe tree whose
+        # number nobody tagged that is harmless, and the fixtures the landing's own guards drive are exactly that. On a real
+        # tree it is silent corruption: 15145 merged carrying 143.7.0 while v143.7 already named 15133's merge, so two merges
+        # sat on one version and one of them could never be released.
+        _name = '.'.join(str(base_v or '').split('.')[:2]).lstrip('v')
+        try:
+            _published = _name and _name in {str(t).lstrip('v') for t in (tags_on_origin(root) or ())}
+        except Exception:
+            _published = False
+        if _published:
+            stop(6, 'this landing declares no package.json, and the version its base carries (%s) is already published as v%s - '
+                    'so the merge would carry a number another merge already owns, and no tag could be cut for it. Declare '
+                    'package.json in the round, or land it on a base whose version is not tagged yet. Nothing was committed.'
+                 % (base_v, _name))
         print('land: WARNING this landing does not declare package.json, so the merge carries its base version (%s) and that '
               'version cannot be released - its tag is already somebody else\'s. Fine for a probe; a real round should write '
               'the version.' % base_v)
