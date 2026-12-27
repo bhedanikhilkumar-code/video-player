@@ -24,7 +24,10 @@ const server = http.createServer((q, r) => {
     await page.evaluate(()=>{window.localPlayAttempts431=0;document.getElementById('lpVideo').play=function(){window.localPlayAttempts431++;return Promise.reject(new DOMException('Gesture needed','NotAllowedError'));};});
     await page.locator('#lpFile').setInputFiles({name:'blocked-start.wav',mimeType:'audio/wav',buffer:wav});await page.waitForFunction(()=>document.getElementById('lpVideo').readyState>=2);
     await page.locator('#carBtn287').click();
-    assert.equal(await page.locator('.car-title').textContent(),'blocked-start.wav');
+    // Round 15350 (downloader lane): the car overlay names the file the way the app's display-name rule does - without the
+    // extension it opens (13972, put in one place by 13207 and still green). This line predates that rule; the picked-file
+    // label keeps the full name, and that is what the rest of this guard is about.
+    assert.equal(await page.locator('.car-title').textContent(),'blocked-start');
     const before=await page.evaluate(()=>window.localPlayAttempts431);await page.locator('.car-play').click();
     assert.equal(await page.evaluate(()=>window.localPlayAttempts431),before+1);
     await page.locator('.car-exit').click();
