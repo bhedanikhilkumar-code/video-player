@@ -1677,7 +1677,14 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "no watching last week": ["पिछले हफ़्ते कुछ नहीं देखा", "ગયા અઠવાડિયે કંઈ જોયું નથી"]
   }
 // Round 11810 (w2): the two sentences the downloader can say about a Save link, translated in the same edit.
-Object.assign(TR_MSG, {
+/* Round 14868 (w5): five finder summaries built the line from English fragments - T("Showing ") + n + T(" of ") + m -
+   so Hindi read "दिख रहे 3 / 51" and Gujarati "દેખાય છે 3 / 51", the verb in front of its own numbers.
+   The whole line is one row now, so each language puts the count where it belongs. */
+  function showCountOrder(x) { return x; }
+  Object.assign(TR_MSG, {
+  "Showing {a} of {m}": ["{m} में से {a} दिख रहे हैं", "{m} માંથી {a} દેખાય છે"],
+});
+  Object.assign(TR_MSG, {
   "{n} video in queue": ["कतार में {n} वीडियो", "કતારમાં {n} વીડિયો"],
   "{n} videos in queue": ["कतार में {n} वीडियो", "કતારમાં {n} વીડિયો"],
   "{n} of {m} lengths known": ["{m} में से {n} की लंबाई ज्ञात", "{m} માંથી {n} ની લંબાઈ ખબર"],
@@ -19948,7 +19955,7 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? T("Showing ") + Object.keys(shownIds9872).length + T(" of ") + Object.keys(totalIds9872).length + /* Round 14486 (w4): the parts are rows per list and the headline is distinct videos, so with one video in three
+    libSearchMsg.textContent = q ? (shown ? showCountOrder(T("Showing {a} of {m}").replace("{a}", String(Object.keys(shownIds9872).length)).replace("{m}", String(Object.keys(totalIds9872).length))) + /* Round 14486 (w4): the parts are rows per list and the headline is distinct videos, so with one video in three
        lists a reader who adds them up gets more than the headline says and the line looks like a bad sum. It says why
        now, in brackets at the end, and only when the parts really do add up to more than the headline - a scoped search
        and a query that matches rows in one list only already agree, and get no note. */
@@ -32619,7 +32626,7 @@ $("plPasteAdd").addEventListener("click", function () {
       // four reasons are different, and the app already has the empty sentence: the notes library says it in all three
       // languages, so the finder says the same words here.
       if (!total) { if (msg) msg.textContent = T(anyNote10063 ? "No notes match." : "No notes yet. Write one while a video plays."); return; }
-      if (total > 0 && msg) msg.textContent = T("Showing ") + hits + T(" of ") + total;
+      if (total > 0 && msg) msg.textContent = showCountOrder(T("Showing {a} of {m}").replace("{a}", String(hits)).replace("{m}", String(total)));
     }
     inp.addEventListener("input", function () { if (deb) clearTimeout(deb); deb = setTimeout(run, 250); });
   })();
@@ -32739,7 +32746,7 @@ $("plPasteAdd").addEventListener("click", function () {
       if (!total) { if (msg) msg.textContent = T("No moments match."); return; }
       // Round 9880: a single match printed no count at all, so the line that answers the search stayed empty
       // exactly when the answer was "one". Any match says how many now.
-      if (msg && total > 0) msg.textContent = T("Showing ") + hits + T(" of ") + total;
+      if (msg && total > 0) msg.textContent = showCountOrder(T("Showing {a} of {m}").replace("{a}", String(hits)).replace("{m}", String(total)));
     }
     inp.addEventListener("input", function () { if (deb) clearTimeout(deb); deb = setTimeout(run, 250); });
     function mfLang() {
@@ -63424,7 +63431,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         });
       });
       if (!total) { if (msgF383) msgF383.textContent = T("No timed notes match."); return; }
-      if (msgF383 && total > 0) msgF383.textContent = T("Showing ") + hits + T(" of ") + total;
+      if (msgF383 && total > 0) msgF383.textContent = showCountOrder(T("Showing {a} of {m}").replace("{a}", String(hits)).replace("{m}", String(total)));
     }
     var debF383 = null;
     inpF383.addEventListener("input", function () { if (debF383) clearTimeout(debF383); debF383 = setTimeout(runF383, 250); });
@@ -63546,7 +63553,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         addHit388("\u25b6 " + title388(id) + " - " + clip388(ly[id], 40), T("Open this video at its card"), function () { goCard388(id, "#ctl-lyrics"); });
       });
       if (!total) { if (msg388) msg388.textContent = T("Nothing saved matches anywhere."); return; }
-      if (msg388 && total > 0) msg388.textContent = T("Showing ") + shown + T(" of ") + total;
+      if (msg388 && total > 0) msg388.textContent = showCountOrder(T("Showing {a} of {m}").replace("{a}", String(shown)).replace("{m}", String(total)));
     }
     var deb388 = null;
     inp388.addEventListener("input", function () { if (deb388) clearTimeout(deb388); deb388 = setTimeout(run388, 250); });
