@@ -21,7 +21,10 @@ const close = html.indexOf('*/', open);
 assert.ok(close > open, 'that comment still closes');
 const decls = [...html.matchAll(/var\s+([A-Z][A-Z0-9_]*_CAP)\s*=\s*\d+;/g)];
 assert.ok(decls.length >= CAPS.length, 'the page declares its caps where this guard can find them: ' + decls.length);
-const inside = decls.filter((m) => m.index < close).map((m) => m[1] + '@' + m.index);
+// Round 15450 (w3-storage): this counted every declaration before the comment's close as inside it, so a cap declared
+// before the comment opens (MOMENT_CAP, after a landing moved it ahead of the opening block) was reported as sitting
+// in the comment - 'MOMENT_CAP@539687' with the comment opening at a higher offset. Inside means between the opening and the close.
+const inside = decls.filter((m) => m.index >= open && m.index < close).map((m) => m[1] + '@' + m.index);
 assert.deepEqual(inside, [], 'no cap declaration sits inside the leading comment: ' + inside.join(', '));
 
 // 2. Every cap is a number once the page runs from its opening comment up to the end of that declaration. A declaration inside
