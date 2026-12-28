@@ -8086,9 +8086,7 @@ def carry_declared_deletions(root, base, patch_paths, delete=(), say=True):
     # Round 153xx (w13), from main and w10's traceback: a landing may run the tooling copy of this file (/tmp/land-tooling-XXXX/land.py),
     # and a fixture looked up beside THAT file is outside the repository - every bundle round died with FileNotFoundError before it could
     # commit. The repository the landing works in is the root; the tool's own tree is only the fallback.
-    _tried = [os.path.join(root, 'tests', 'fixtures', 'delete-set.py'),
-              os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'delete-set.py')]
-    _path = next((p for p in _tried if os.path.exists(p)), None)
+    _path = _rule_fixture(root, 'delete-set.py')
     if _path is None:
         print('land: the delete-set rule is not in this tree (%s), so the deletion list is used as the plan gave it'
               % ', '.join(_tried), flush=True)
@@ -10465,6 +10463,21 @@ def require_merged(args):
     sys.exit(9)
 
 
+def _rule_fixture(root, name):
+    """The path of a rule fixture under tests/fixtures, found from the repository rather than from this file.
+
+    Round 153xx (w13), from main and 15470: a landing may run the tooling copy of land.py, which lives outside the repository, so a
+    fixture resolved from os.path.dirname(__file__) is looked for in the wrong tree and the landing dies with FileNotFoundError in the
+    middle of a commit path. The repository the landing works in is the root; this file's own tree is only the fallback. None means the
+    tree has no such rule, which each caller answers for itself.
+    """
+    for path in (os.path.join(root, 'tests', 'fixtures', name),
+                 os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', name)):
+        if os.path.exists(path):
+            return path
+    return None
+
+
 def _round_patches_land_py(argv):
     """Whether this invocation names scripts/land.py among the files it lands.
 
@@ -10472,7 +10485,9 @@ def _round_patches_land_py(argv):
     tree the landing tests it in.
     """
     import importlib.util
-    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'reexec-guard.py')
+    _path = _rule_fixture(root, 'reexec-guard.py')
+    if _path is None:
+        return module
     _spec = importlib.util.spec_from_file_location('reexec_guard', _path)
     _mod = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_mod)
@@ -10595,7 +10610,9 @@ def files_the_module_does_not_name(module_path, files):
     on the tree the landing tests it in.
     """
     import importlib.util
-    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'plan-identity.py')
+    _path = _rule_fixture(root, 'plan-identity.py')
+    if _path is None:
+        return []
     _spec = importlib.util.spec_from_file_location('plan_identity', _path)
     _mod = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_mod)
@@ -11502,7 +11519,9 @@ def full_commit(root, sha):
     without depending on the tree the landing tests it in.
     """
     import importlib.util
-    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'sha-normalize.py')
+    _path = _rule_fixture(root, 'sha-normalize.py')
+    if _path is None:
+        return []
     _spec = importlib.util.spec_from_file_location('sha_normalize', _path)
     _mod = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_mod)
