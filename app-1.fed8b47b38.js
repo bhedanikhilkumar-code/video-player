@@ -1006,6 +1006,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Could not read that playlist. Check the link is a public playlist.": ["वह प्लेलिस्ट नहीं पढ़ी जा सकी. देखें कि लिंक सार्वजनिक प्लेलिस्ट का है.", "તે પ્લેલિસ્ટ વાંચી ન શકાઈ. જુઓ કે લિંક જાહેર પ્લેલિસ્ટની છે."],
    "Could not reach the server. Check your connection or try again in a minute (the free server may be asleep).": ["सर्वर तक नहीं पहुंच सके. कनेक्शन जांचें या एक मिनट में फिर कोशिश करें (फ्री सर्वर सोया हो सकता है).", "સર્વર સુધી પહોંચી ન શકાય. કનેક્શન જુઓ અથવા એક મિનિટમાં ફરી પ્રયાસ કરો (ફ્રી સર્વર સૂતો હોઈ શકે)."],
    "The connection dropped while the server was working. Trying again...": ["सर्वर काम कर रहा था तभी कनेक्शन टूट गया. फिर कोशिश कर रहे हैं...", "સર્વર કામ કરી રહ્યું હતું ત્યારે કનેક્શન તૂટી ગયું. ફરી પ્રયાસ કરી રહ્યા છીએ..."],
+   // Round 15365 (downloader): the sentence for a poll the server answered with an error page - not a dropped connection.
+   "The server answered with an error. Trying again...": ["सर्वर ने गड़बड़ी का जवाब दिया. फिर कोशिश कर रहे हैं...", "સર્વરે ભૂલનો જવાબ આપ્યો. ફરી કોશિશ કરી રહ્યા છીએ..."],
    "Paste a YouTube playlist link first (it has list=... in it).": ["पहले YouTube प्लेलिस्ट का लिंक पेस्ट करें (उसमें list=... होता है).", "પહેલા YouTube પ્લેલિસ્ટની લિંક પેસ્ટ કરો (તેમાં list=... હોય છે)."],
    "Watch later is full (50 videos). Remove one first.": ["बाद में देखें भरी है (50 वीडियो). पहले एक हटाएँ.", "પછી જુઓ ભરેલું છે (50 વીડિયો). પહેલા એક કાઢો."],
    "Those videos are already in the queue.": ["वे वीडियो पहले से कतार में हैं.", "તે વીડિયો પહેલેથી કતારમાં છે."],

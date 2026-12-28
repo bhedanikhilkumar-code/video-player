@@ -364,7 +364,12 @@
             if (++misses > (cfg8728.misses || 24)) return rej(e && e.code ? e : { code: "net" });
             /* Round 15183 (downloader): whether the server ever answered, so a miss can say what it is - a dropped
                connection after the server made the task, or a first contact that has not been answered at all. */
-            if (onWake && misses > 3) onWake(answered ? "lost" : 0); setTimeout(poll, cfg8728.poll || 2500);
+            /* Round 15365 (downloader): a poll answered with a 5xx page is the server speaking, not the connection
+               dropping - measured on the tip 2026-12-28: every poll answered a plain 500 and the card said "The connection
+               dropped while the server was working" from 1.2 s until the miss budget ran out, about a server that was
+               answering. The marker follows the answer: an answer that carries a status is "answered", a request that
+               never answered stays "lost" (15183). */
+            if (onWake && misses > 3) onWake(answered ? (e && e.status ? "answered" : "lost") : 0); setTimeout(poll, cfg8728.poll || 2500);
           });
         })();
       });
@@ -946,6 +951,14 @@ function render() {
          the free server is waking up about a server that has been talking to them. It says the one thing it knows and
          offers Retry, which is a way out that needs no guess. A first contact that never answered keeps the waking
          sentence, because that is what a free server waking from sleep looks like (12801). */
+      /* Round 15365 (downloader): the server answered with an error page. That is not a dropped connection, and it is not
+         a reason to offer Retry either - the task may still be running server-side and the poll is still trying. The line
+         says the one true thing; the budget still ends the attempt, and fail() then names the answer that came back. */
+      if (w === "answered") {
+        clearWake();
+        statusEl.textContent = T("The server answered with an error. Trying again...");
+        return;
+      }
       if (w === "lost") {
         clearWake();
         statusEl.textContent = T("The connection dropped while the server was working. Trying again...");
