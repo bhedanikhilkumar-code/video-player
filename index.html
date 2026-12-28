@@ -15306,31 +15306,53 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 (function () {
   var EN15309 = "Paste a song's words once and they stay with this video on this device. Show on video puts them in a glass pane on the player; tap \"Sync lines\" once while the song plays and the lines then follow it exactly.";
   function tr15309(str) { return (window.T ? window.T(str) : str); }
+  // The sentences the sync appends to the lyrics hint, in English: the app translates them
+  // with its own table, so a switch can rebuild either language from this list.
+  var TAILS15309 = [
+    "The last line is timed past the end of this video, so it may never show.",
+    "Two lines share the same time, so only the later one shows."
+  ];
+  function tail15309(t, base) {
+    var rest = (base && t.indexOf(base) === 0) ? t.slice(base.length).trim() : "";
+    if (!rest) return [];
+    var found = [];
+    for (var i = 0; i < TAILS15309.length; i++) {
+      var say = (typeof window.T === "function") ? window.T(TAILS15309[i]) : TAILS15309[i];
+      if (rest.indexOf(say) >= 0) found.push(TAILS15309[i]);
+    }
+    return found;
+  }
   function fixHint15309() {
     var h = document.getElementById("lyricsHint");
     if (!h) return;
-    // Round 15492: the hint goes back to English. The bundle paints the Hindi sentence
-    // over this one and keeps that Hindi text as the hint's own base, so switching the
-    // app back to English had nothing to paint back and an English page kept a Hindi
-    // hint. This repair remembers the Hindi sentence and owns both directions.
+    // Round 15571: the hint is the sentence plus what the sync adds ("the last line is
+    // timed past the end..."), and the app paints all of it in the picked language. A
+    // switch has to take the whole thing: remembering only the first sentence left the
+    // appended one in the old language on the new page.
     var t = (h.textContent || "").trim();
-    if ((document.documentElement.getAttribute("lang") || "en") === "en") {
-      var painted = h.getAttribute("data-hi15309");
-      if (painted && t.indexOf(painted) === 0) {
-        var backTail = t.slice(painted.length).trim();
-        h.textContent = EN15309 + (backTail ? " " + backTail : "");
-        h.setAttribute("data-base", EN15309);
-      }
-      return;
-    }
+    if (!t) return;
+    var enPage = (document.documentElement.getAttribute("lang") || "en") === "en";
+    var hiBase = h.getAttribute("data-hi15309");
     if (t.indexOf(EN15309) === 0) {
-      var tail = t.slice(EN15309.length).trim();
-      var hindi = h.getAttribute("data-hi15309");
-      if (!hindi) return;
-      h.textContent = hindi + (tail ? " " + tail : "");
+      if (!hiBase) h.setAttribute("data-en15309", t);
+      var says = tail15309(t, EN15309);
+      if (says.length) h.setAttribute("data-tail15309", says.join("|"));
+      else h.removeAttribute("data-tail15309");
       return;
     }
-    if (t && t !== EN15309 && !h.getAttribute("data-hi15309")) h.setAttribute("data-hi15309", t);
+    if (!hiBase) { h.setAttribute("data-hi15309", t); return; }
+    if (t.indexOf(hiBase) === 0 && t.length > hiBase.length) {
+      var hisays = tail15309(t, hiBase);
+      if (hisays.length) h.setAttribute("data-tail15309", hisays.join("|"));
+    }
+    var list = (h.getAttribute("data-tail15309") || "").split("|").filter(function (x) { return x; });
+    var T = window.T;
+    var want;
+    if (enPage) want = EN15309 + (list.length ? " " + list.join(" ") : "");
+    else if (typeof T === "function") want = hiBase + (list.length ? " " + list.map(T).join(" ") : "");
+    else want = null;
+    if (!want || want === t) return;
+    h.textContent = want;
   }
   function repaint15309() {
     if (typeof window.T !== "function") return;
