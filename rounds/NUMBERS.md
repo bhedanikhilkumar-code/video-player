@@ -3358,3 +3358,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15528 | w5 | 2026-12-29 | Round 15528 (w5): the history-full guard reads the note it found |
 | 15527 | downloader | 2026-12-29 | Round 15527 (downloader): the queue-row guard stubs the server the press now needs |
 | 15529 | w19 | 2026-12-29 | Round 15529 (w19): a release quotes the ledger main carries, not the one the tag was cut with |
+| 15530 | w3-storage | 2026-12-29 | Round 15530 (w3-storage): the saved-session repair guard reads the line the app paints |

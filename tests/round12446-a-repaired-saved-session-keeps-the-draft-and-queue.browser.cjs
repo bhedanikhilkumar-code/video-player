@@ -55,12 +55,19 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     await new Promise((r) => setTimeout(r, 200));
     document.getElementById('offlineRepairReview437').click();
     await new Promise((r) => setTimeout(r, 400));
-    const go = [...document.querySelectorAll('#offlineRepair437 button')].find((x) => /Replace|Repair|Save/i.test(x.textContent) && !/Review/i.test(x.textContent));
+    const go = document.getElementById('offlineRepairSave437');
     if (!go) return { ok: false, why: 'no confirm button' };
     go.click();
-    await new Promise((r) => setTimeout(r, 1200));
-    const box = document.getElementById('offlineSaved435');
-    return { ok: true, said: box ? box.textContent.replace(/\s+/g, ' ').trim().slice(0, 400) : '' };
+    // Round 15530 (w3-storage): the repair's sentence is painted in its own line at the end of the saved-sessions card,
+    // and the card's whole text runs past any window taken over it - reading the card and slicing it to 400 characters
+    // read the panel's description instead, so the guard asked for a line it could never see and went red on a repair
+    // that had said it. The line is waited for where the app paints it, and the fixed 1.2 s wait is gone with it: the
+    // write and the repaint are what the line is, not a delay.
+    const status = document.getElementById('offlineSavedStatus435');
+    if (!status) return { ok: false, why: 'no saved-status line' };
+    const t0 = Date.now();
+    while (Date.now() - t0 < 8000 && !/Saved session repaired/.test(status.textContent)) await new Promise((r) => setTimeout(r, 150));
+    return { ok: true, said: status.textContent.replace(/\s+/g, ' ').trim() };
   }, { HAVE });
   assert.ok(repaired.ok, 'the repair ran: ' + JSON.stringify(repaired.why || ''));
   assert.match(repaired.said, /Saved session repaired/, 'the repair says the session was repaired: ' + JSON.stringify(repaired.said));
