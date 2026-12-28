@@ -838,7 +838,8 @@ def verify_merged(root, merge_sha, tests, env):
                 return None
         ok = True
         for t in node:
-            run = subprocess.run(['node', t], cwd=worktree, capture_output=True, text=True, env=env)
+            run = subprocess.run(['node', t], cwd=worktree, capture_output=True, text=True,
+                                 env=round_test_env_for(root, env))
             if run.returncode != 0:
                 ok = False
                 print('land: THE MERGED TIP FAILED its own test %s (exit %d). It is merged, so fix it forward. Last '
@@ -10589,6 +10590,30 @@ def _rule_fixture(root, name):
     return None
 
 
+def round_test_env_for(root, env):
+    """The environment the round's own tests run in: a landing they drive runs the copy of the tool in this tree.
+
+    Round 155xx (w13), from main and the ordering item: a landing re-execs into origin/main's land.py when the tree's copy differs
+    (round 15460), so a guard that drives this CLI proved origin/main's behaviour rather than the round's, and a tooling round could
+    not guard its own change. The rule lives in tests/fixtures/round-test-env.py, a committed module, so the round's guard can prove
+    it without importing this file; a tree that does not carry that fixture gets the same rule applied here.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'round-test-env.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('round_test_env_rule', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return _mod.round_test_env(env)
+        except Exception as _exc:
+            print('land: the round-test env rule in %s could not be applied (%s), so it is applied here instead'
+                  % (_path, _exc))
+    _out = dict(env or {})
+    _out['VP_LAND_REEXEC'] = '1'
+    return _out
+
+
 def _round_patches_land_py(root, argv):
     """Whether this invocation names scripts/land.py among the files it lands.
 
@@ -13321,7 +13346,8 @@ def main():
             stop(2, 'the base moved in files this round does not touch, so it could be re-applied, but the prep failed on the '
                     'new tip: %s' % ((_again.stderr or _again.stdout).strip()[-300:] or 'no output'))
         for _t in (args.test or []):
-            _ran = subprocess.run(['node', _t], cwd=root, capture_output=True, text=True, env=dict(os.environ))
+            _ran = subprocess.run(['node', _t], cwd=root, capture_output=True, text=True,
+                                  env=round_test_env_for(root, dict(os.environ)))
             if _ran.returncode != 0:
                 _said = ((_ran.stdout or '') + (_ran.stderr or '')).strip()[-400:] or 'no output'
                 _why = test_failure_is_environment(_said)
@@ -14004,8 +14030,10 @@ def main():
             # would produce. The result is carried into the landing's own record so nothing downstream reads it as missing.
             ran.append(t)
             continue
-        print('land: running ' + t)
-        run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
+        # Round 155xx (w13): the round's own test proves the tree the prep produced, so a landing it drives runs this tree's
+        # copy of the tool rather than the one it re-execs into from origin/main.
+        run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True,
+                             env=round_test_env_for(root, env))
         with open('/tmp/land-test.log', 'w') as fh:
             fh.write(run.stdout + run.stderr)
         if run.returncode != 0:
@@ -14260,7 +14288,8 @@ def main():
             print('land: the re-applied tree does not carry the bytes the gate proved (%s), so the round own tests run again '
                   'here and the gate is asked again before the commit' % ', '.join(_diff)[:200], flush=True)
             def _run_one(test):
-                run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
+                run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True,
+                                     env=round_test_env_for(root, env))
                 return run.returncode, (run.stdout + run.stderr)
 
             _CHURN['cycles'] += 1
@@ -14332,7 +14361,8 @@ def main():
              deletes=args.delete)
 
         def _run_one_rp(test):
-            run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True, env=env)
+            run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True,
+                                 env=round_test_env_for(root, env))
             return run.returncode, (run.stdout + run.stderr)
 
         verdict_rp, failed_rp, test_seconds_rp, out_rp = run_tests_inside_lock(args.test, _run_one_rp)
@@ -14911,7 +14941,8 @@ def main():
                 print('land: re-running %d test file(s) on the re-applied tree, with the landing lock released'
                       % len(args.test))
                 for t in args.test:
-                    run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True, env=env)
+                    run = subprocess.run(['node', t], cwd=root, capture_output=True, text=True,
+                                         env=round_test_env_for(root, env))
                     if run.returncode != 0:
                         stop(5, test_failed_sentence(t, run.returncode, where='on the re-applied tree'), 
                              (run.stdout + run.stderr).strip().splitlines()[-12:])
