@@ -3296,3 +3296,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15437 | w3-storage | 2026-12-28 | Round 15437 (w3-storage): the recent-files import guard reads its own status line, not the whole page |
 | 15442 | w19 | 2026-12-28 | Round 15442 (w19): the cross-tab pause guard compares the state, not the glyph in the label |
 | 15432 | w30 | 2026-12-28 | Round 15432 (w30): dismissing a note leaves the keyboard where it was |
+| 15441 | w3-storage | 2026-12-28 | Round 15441 (w3-storage): the last-restore guard asserts the order, not one exact line of the bundle |
+| 15445 | w8-15445-caridle-guard | 2026-12-28 | Round 15445 (worker 8): the car idle guard waits for the press's own answer, not for a timer |
+| 15421 | downloader | 2026-12-28 | Round 15421 (downloader): an answer with no state is not a download in progress |
