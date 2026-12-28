@@ -42626,7 +42626,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
                  shape the app's other queue sentences already use. */
               toastUndo(fullQ7353
                 ? T("{n} added to the queue, {m} left out - the queue holds {c} videos.").replace("{n}", n).replace("{m}", fullQ7353).replace("{c}", QUEUE_CAP)
-                : T("Added to the queue") + " " + n, function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in that list."));
+                : T("Added to the queue") + " " + n, function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue"));
       chosen = {}; decorate(); count();
     });
     function snapLists() { return JSON.stringify({ f: lib.favs, l: lib.later }); }
