@@ -10741,7 +10741,7 @@ def adopted_delete_list(plan):
     return list((plan or {}).get('delete') or [])
 
 
-def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print, move_tree=None):
+def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print, move_tree=None, tip_now=None):
     """Re-apply the round inside the lock when the base the prep applied to has moved.
 
     Round 8563, from main. The prep runs before the first attempt and outside the lock (round 8543), so the base it applied
@@ -10784,10 +10784,27 @@ def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print, move_t
         plan = run_prep()
     finally:
         globals()['_REAPPLY_ORIGINAL_BASE'] = None
+    plan = run_prep()
     elapsed = time.time() - started
     adopt_plan(plan)
-    if move_tree and plan.get('base') != tip:
-        return ('behind', elapsed)
+    if move_tree:
+        # Round 153xx (w13), from main and w4's kit18: compare the plan's base with the tip as it is NOW, not with the one captured before
+        # the prep ran - a prep that fetches and applies onto a newer tip is not "behind" a tip that is older than the one it used.
+        _used = str(plan.get('base') or '').strip().lower()
+        _tip = str(tip or '').strip().lower()
+        _fresh = None
+        if tip_now is not None and _used and _used != _tip:
+            try:
+                _fresh = str(tip_now() or '').strip().lower()
+            except Exception:
+                _fresh = None
+            if _fresh and _fresh == _used:
+                print('land: the prep applied onto %s, which is the tip as it is now rather than the one this call read before it ran - '
+                      'the re-apply is on the base this landing commits on' % _used[:8], flush=True)
+                return ('re-prepped', elapsed)
+        if _used and _used != _tip:
+            globals()['_REAPPLY_BEHIND'] = (_used, _fresh or _tip)
+            return ('behind', elapsed)
     return ('re-prepped', elapsed)
 
 
@@ -14170,11 +14187,13 @@ def main():
         # compared with them instead of paying for the test and the gate a second time.
         _gated_bytes = globals().get('_GATED_BYTES') or {}
         _tip_now = main_tip(tok)
-        outcome, spent = reprep_if_base_moved(args.base, _tip_now, _run_prep_locked, _adopt_locked, move_tree=_move_locked)
+        outcome, spent = reprep_if_base_moved(args.base, _tip_now, _run_prep_locked, _adopt_locked, move_tree=_move_locked,
+                                              tip_now=lambda: main_tip(tok))
         if outcome == 'behind':
+            _behind = globals().get('_REAPPLY_BEHIND') or (str(args.base), str(_tip_now))
             stop(5, 'the re-apply left the tree on %s and the tip the lock holds is %s, so the round was not applied onto the '
                     'base this landing commits on. Nothing was committed - re-run the landing from the tip.'
-                 % (str(args.base)[:8], str(_tip_now)[:8]))
+                 % (str(_behind[0])[:8], str(_behind[1])[:8]))
         if outcome == 're-prepped':
             # Round 153xx (w13), from main and 15413's own run: the re-apply branch compared a tree against a file list the round's
             # module does not carry, so the round was refused for another round's files. The module is the round's identity; a plan
