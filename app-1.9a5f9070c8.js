@@ -18822,11 +18822,15 @@ function decorateQueue() {
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
     var goneBeforeCur = 0, goneBeforeAfter = 0;
     lib.queue.forEach(function (it, i) { if (qPickHas(it) >= 0) { if (i < snapP) goneBeforeCur++; if (i < sa) goneBeforeAfter++; } });
-    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) < 0; });
+    /* Round 15397 (w2): the Lock chip says "Locked - clean-up chips keep it", and this bar is a clean-up - but
+       Remove picked took locked rows with the rest. Measured: three rows, one locked, Pick all, Remove picked ->
+       queue empty. Locked rows stay now, in the app's own words for what it kept. */
+    var pinKeptQ = lib.queue.filter(function (it) { return qPickHas(it) >= 0 && it.pin === true; }).length;
+    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) < 0 || it.pin === true; });
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0) qAfter = cur ? Math.max(0, snapP - goneBeforeCur) : Math.max(-1, sa - goneBeforeAfter);
     qPicked = []; resetShuffle(); var okLib7435_2 = saveLib(); renderLib();
-    if (okLib7435_2 !== false) toastUndo(T("Removed from queue"), function () {
+    if (okLib7435_2 !== false) toastUndo(T("Removed from queue") + (pinKeptQ ? " \u00b7 " + pinKeptQ + " " + (pinKeptQ === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
       // Round 11794 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the
       // removal and the undo was dropped. A removal, so it takes round 11333's Kept helper.
       vpOrderedUndoQueueKept11333(snapQ, snapP, sa); qPicked = snapSel; saveLib(); renderLib(); }, T("Queue restored"));
@@ -18853,12 +18857,14 @@ function decorateQueue() {
     var snapQ = lib.queue.slice(), snapP = qPos, snapSel = qPicked.slice(), sa = qAfter;
     var cur = qPos >= 0 ? lib.queue[qPos] : null;
     var goneBeforeAfter = 0;
-    if (sa >= 0) lib.queue.forEach(function (it, i) { if (i < sa && qPickHas(it) < 0 && it !== cur) goneBeforeAfter++; });
-    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) >= 0 || it === cur; });
+    if (sa >= 0) lib.queue.forEach(function (it, i) { if (i < sa && qPickHas(it) < 0 && it !== cur && it.pin !== true) goneBeforeAfter++; });
+    /* Round 15397 (w2): same bar, same lock - Keep only picked removed the locked rows it did not keep. */
+    var pinKeptQ = lib.queue.filter(function (it) { return qPickHas(it) < 0 && it !== cur && it.pin === true; }).length;
+    lib.queue = lib.queue.filter(function (it) { return qPickHas(it) >= 0 || it === cur || it.pin === true; });
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = Math.max(0, sa - goneBeforeAfter);
     qPicked = []; resetShuffle(); var okLib7437_9 = saveLib(); renderLib();
-    if (okLib7437_9 !== false) toastUndo(T("Kept only the picked videos"), function () {
+    if (okLib7437_9 !== false) toastUndo(T("Kept only the picked videos") + (pinKeptQ ? " \u00b7 " + pinKeptQ + " " + (pinKeptQ === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
       // Round 11333 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the clean
       // and the undo was dropped. This site is a removal, so it needs the snapshot's rows back AND the row queued
       // since; vpOrderedUndoQueueKept11333 does both.
