@@ -3237,3 +3237,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15356 | w13 | 2026-12-28 | Round 15356 (w13): a relinked bundle keeps its slot in the commit |
 | 15365 | downloader | 2026-12-28 | Round 15365 (downloader): a poll answered with a 500 is not a dropped connection |
 | 15367 | w13 | 2026-12-28 | Round 15367 (w13): a round that does not name package.json gets no declaration for it |
+| 15368 | w16 | 2026-12-28 | Round 15368 (w16): the missing-key guard builds its own key list |
