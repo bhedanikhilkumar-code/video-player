@@ -16060,5 +16060,33 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }, true);
 })();
 </script>
+<script id="round-namehead-w17">
+/* Round NNNNNN (lane w17): the player's heading answers a hover with the whole name it is showing. The text
+   the element already carries is the name, so this only copies it onto the title; the visible text, the
+   ellipsis and the layout stay exactly as they were. */
+(function () {
+  if (window.__vpNameHeadW17) return;
+  window.__vpNameHeadW17 = 1;
+  function pass() {
+    var heads = document.querySelectorAll('.vp-name-head');
+    for (var i = 0; i < heads.length; i++) {
+      var el = heads[i];
+      var text = (el.textContent || '').trim();
+      if (!text) continue;
+      if (el.getAttribute('title') !== text) el.setAttribute('title', text);
+    }
+  }
+  var queued = 0;
+  function schedule() {
+    if (queued) return;
+    queued = 1;
+    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+  }
+  schedule();
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+})();
+</script>
 </body>
           </html>
