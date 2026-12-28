@@ -14370,10 +14370,12 @@ def main():
             _back = named_files_back_at_base(root, args.base, args.files, args.delete)
             if _back:
                 stop(5, 'the re-applied tree carries the base\'s own bytes for %s, so this round would commit a change it '
-                        'does not carry: the prep only checked %s instead of writing it, and running that prep again on the '
-                        'base put the base\'s bytes back. Nothing was committed. A prep has to write the change itself, not '
-                        'leave it to the patch.' % (', '.join(_back)[:200],
-                                                     'those files' if len(_back) > 1 else 'that file'), [])
+                        'does not carry. The prep is what has to change: a git reset --hard restores TRACKED files to the base '
+                        'and leaves untracked ones - a bundle the prep just wrote - in place, so a prep that reads "the bundle is '
+                        'already there" as proof its change is applied leaves index.html and scripts/bundles.manifest on the '
+                        "base's bytes. A prep must re-apply its change to the tree it is given on every run, writing every "
+                        'tracked file it changes from the state it computes rather than from the state it finds. Nothing was '
+                        'committed. The same contract is in docs/lane-notes/launching.md.' % (', '.join(_back)[:200],), [])
             # Round 8566, from main: the tree changed under the change, so the round's own tests run again here, inside the
             # lock, and only on the rounds that re-prepped. The gate is not re-run - it is the expensive part and its checks
             # are about the change rather than the base. A test that fails on the re-applied tree stops the landing here.

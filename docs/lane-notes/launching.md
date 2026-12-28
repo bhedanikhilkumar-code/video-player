@@ -765,3 +765,14 @@ had been signed, and the next lane inherits the assumption rather than the fact.
 The rule going forward is unchanged: **every new version is cut signed**, by a lane whose box holds the key. A lane with no
 signing key does not declare a version - it lands as tooling, or it leaves the version to a lane that can sign. The landing says
 so out loud when it cannot sign ("the tag X is cut unsigned", with the reason), so this list cannot grow silently.
+
+## A prep re-applies its change on every run, tracked files included
+
+A prep is run more than once: once before the first attempt, and again inside the lock when origin/main moved while the landing waited.
+`git reset --hard` restores **tracked** files to the base and leaves **untracked** ones in place - and a bundle a prep writes is untracked.
+So a prep that reads "the bundle is already there" as proof its change is applied leaves `index.html` and `scripts/bundles.manifest` on the
+base's bytes, and the landing refuses with "the re-applied tree carries the base's own bytes for index.html, scripts/bundles.manifest, so
+this round would commit a change it does not carry". That refusal is about the prep, not about land.py.
+
+A prep must re-apply its change to the tree it is given on every run, writing every tracked file it changes from the state it computes
+rather than from the state it finds. A bundle prep writes the bundle, then rewrites `index.html` and the manifest, every time.
