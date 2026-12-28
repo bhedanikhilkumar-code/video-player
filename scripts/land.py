@@ -10435,6 +10435,20 @@ def require_merged(args):
     sys.exit(9)
 
 
+def _round_patches_land_py(argv):
+    """Whether this invocation names scripts/land.py among the files it lands.
+
+    The rule lives in tests/fixtures/reexec-guard.py, a committed module, so the round's guard can prove it without depending on the
+    tree the landing tests it in.
+    """
+    import importlib.util
+    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'reexec-guard.py')
+    _spec = importlib.util.spec_from_file_location('reexec_guard', _path)
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    return _mod.round_patches_land_py(argv)
+
+
 def reexec_from_main(root, argv):
     """Re-exec into origin/main's land.py, once, when this copy is older.
 
@@ -10442,6 +10456,14 @@ def reexec_from_main(root, argv):
     an offline lane lands with the copy it has rather than stopping.
     """
     if os.environ.get('VP_LAND_REEXEC'):
+        return
+    # Round 153xx (w13), from main and 15438/15455: a round that changes scripts/land.py must run the copy it prepared. The prep applies
+    # the round to this file, and the re-exec then replaces the running code with main's - so every change the round made is invisible
+    # at the point it matters and the round aborts for reasons that belong to the copy that ran instead. Measured: a trace on the
+    # aborting line never printed in the tree whose grep showed it present.
+    if _round_patches_land_py(argv):
+        print('land: this round changes scripts/land.py, so it runs the copy it prepared rather than re-execing into origin/main\'s '
+              '- a round that edits this tool cannot be run by a different copy of it', flush=True)
         return
     try:
         with open(os.path.abspath(__file__), encoding='utf-8') as fh:
@@ -14287,6 +14309,7 @@ def main():
             if not subject_names_round(_sr_head, _sr_no):
                 stop(2, subject_mismatch_sentence(_sr_head, _sr_no, _sr.get('patch')))
     else:
+        print('land: SUBJ-TRACE patch=%r prep=%r files=%r' % (args.patch, getattr(args, 'prep', None), args.files), flush=True)
         _round_no = round_number_of(args.patch)
         _headline = ''
         try:
