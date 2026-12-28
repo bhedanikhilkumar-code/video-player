@@ -21,6 +21,27 @@ const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.css': 'text/css' };
 const TINY = ['/tmp/t.mp4', '/tmp/t2.mp4', '/tmp/t3.mp4'];
 const BIG = '/tmp/big.mp4';
+
+// Round 15409 (w9-notes): this guard plays /tmp/t.mp4, /tmp/t2.mp4, /tmp/t3.mp4 and /tmp/big.mp4, and nothing in the repo
+// wrote them - on a clean box it died at "ENOENT: no such file or directory" before a single assertion, so it read as a
+// guard that exists rather than one that proves anything. The four files are written here, once, only when they are
+// missing: a plain tone in a WAV container, the shape tests/local-fixture.cjs writes for the same reason (round 14633).
+function toneWav15409(secs, rate) {
+  rate = rate || 8000;
+  const frames = rate * secs;
+  const b = Buffer.alloc(44 + frames * 4);
+  b.write('RIFF'); b.writeUInt32LE(b.length - 8, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16);
+  b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 4, 28);
+  b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(frames * 4, 40);
+  for (let i = 0; i < frames; i++) {
+    const t = i / rate;
+    const tone = Math.round(4000 * Math.sin(2 * Math.PI * 220 * t));
+    b.writeInt16LE(tone, 44 + i * 4); b.writeInt16LE(tone, 46 + i * 4);
+  }
+  return b;
+}
+TINY.forEach((f) => { try { if (fs.statSync(f).size > 44) return; } catch (e) {} try { fs.writeFileSync(f, toneWav15409(2)); } catch (e) {} });
+try { if (fs.statSync(BIG).size <= 44) throw new Error('small'); } catch (e) { try { fs.writeFileSync(BIG, toneWav15409(20, 44100)); } catch (e2) {} }
 function serve(req, res) {
   const url = new URL(req.url, 'http://localhost');
   const file = path.join(root, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname));
