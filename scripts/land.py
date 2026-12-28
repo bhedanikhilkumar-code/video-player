@@ -3920,6 +3920,10 @@ def lock_stale(committer_iso, now=None, max_age=LOCK_MAX_AGE):
     return (now - held).total_seconds() > max_age
 
 
+REQUEUE_MAX_HOPS = 3
+REQUEUE_LIVENESS_SECONDS = 1.0
+
+
 def requeue_after_lock(wait=None):
     """Start this landing again as a new process when the lock is the only thing that stopped it.
 
@@ -3930,7 +3934,13 @@ def requeue_after_lock(wait=None):
     One child, never a chain: the child carries VP_REQUEUED, and a child that gives up on the lock too stops the way this used
     to. VP_REQUEUE_DRY names a file and the command is written there instead of started, which is how the guard reads it.
     """
-    if os.environ.get('VP_REQUEUED') or os.environ.get('VP_NO_REQUEUE'):
+    if os.environ.get('VP_NO_REQUEUE'):
+        return False
+    # Round 153xx (w13), from main: three hops, counted, instead of one - a lane that loses the lock twice in a row was being told to run
+    # the whole cycle by hand, and the lock is still the only thing that stopped it. The depth travels with the child so a chain cannot
+    # run away, and VP_REQUEUED is still honoured so an old launcher's setting keeps its meaning.
+    _depth = int(os.environ.get('VP_REQUEUE_DEPTH') or ('1' if os.environ.get('VP_REQUEUED') else '0') or 0)
+    if _depth >= REQUEUE_MAX_HOPS:
         return False
     argv = [sys.executable, os.path.abspath(__file__)] + list(sys.argv[1:])
     dry = os.environ.get('VP_REQUEUE_DRY')
@@ -3945,12 +3955,22 @@ def requeue_after_lock(wait=None):
         return True
     try:
         child = subprocess.Popen(argv, cwd=os.environ.get('VP_REPO_DIR') or os.getcwd(),
-                                 env=dict(os.environ, VP_REQUEUED='1'), stdin=subprocess.DEVNULL,
-                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                                 env=dict(os.environ, VP_REQUEUED='1', VP_REQUEUE_DEPTH=str(_depth + 1)),
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                 start_new_session=True)
     except Exception:
         return False
-    print('land: the landing lock was the only thing in the way, so this round is requeued as a new process (pid %d) with a '
-          'fresh budget instead of giving the lane a whole cycle to run again by hand' % child.pid, flush=True)
+    # Round 153xx (w13), from main and w10's defunct pid: a child that has already exited is not a requeue. Say so, and fall through to
+    # the abort, because a lane told "requeued" that is not running loses the whole cycle.
+    time.sleep(REQUEUE_LIVENESS_SECONDS)
+    if child.poll() is not None:
+        print('land: the requeued process exited at once (code %s), so it is not running and this landing stops here rather than '
+              'claiming a requeue that is not there - the lock is still the only thing in the way, so run the landing again by hand'
+              % child.poll(), flush=True)
+        return False
+    print('land: the landing lock was the only thing in the way, so this round is requeued as a new process (pid %d, hop %d of %d) '
+          'with a fresh budget instead of giving the lane a whole cycle to run again by hand'
+          % (child.pid, _depth + 1, REQUEUE_MAX_HOPS), flush=True)
     return True
 
 
