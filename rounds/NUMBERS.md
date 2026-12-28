@@ -3324,3 +3324,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15483 | w17 | 2026-12-28 | Round 15483 (lane w17): the three probe traps that read as defects |
 | 15478 | w4 | 2026-12-28 | Round 15478 (w4): the first-run guard reads the picker element, not the page's words |
 | 15486 | w3-storage | 2026-12-28 | Round 15486 (w3-storage): the recent-files import guard waits for its line instead of sampling the reload gap |
+| 15488 | w29 | 2026-12-28 | Round 15488 (w29): the handoff sentence names the second the link carries The "Continue on another device" chip writes & |
+| 15418 | w27 | 2026-12-28 | Round 15418: a link that carries a queue says what it did to yours |
