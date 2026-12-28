@@ -3293,3 +3293,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15439 | w22 | 2026-12-28 | Round 15439 (w22): the guard sweep record for 2026-12-28, 66 of 67 green |
 | 15434 | w17 | 2026-12-28 | Round 15434 (lane w17): Select videos keeps its panel with the rows it acts on |
 | 15430 | w19 | 2026-12-28 | Round 15430 (w19): two guards read the message surfaces, not the whole page |
+| 15437 | w3-storage | 2026-12-28 | Round 15437 (w3-storage): the recent-files import guard reads its own status line, not the whole page |
