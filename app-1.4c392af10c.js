@@ -3847,6 +3847,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
      and the card says so instead of leaving a stopped-looking screen. */
   TR_MSG["The cancel did not reach the server, so the download may still finish. Tap Retry to start it again."] = ["कैंसिल सर्वर तक नहीं पहुँचा, तो डाउनलोड अब भी पूरा हो सकता है. फिर से शुरू करने के लिए Retry दबाएं.", "કૅન્સલ સર્વર સુધી પહોંચ્યું નથી, તેથી ડાઉનલોડ હજી પૂરું થઈ શકે છે. ફરીથી શરૂ કરવા Retry દબાવો."];
   TR_MSG["The cancel did not reach the server, so the download may still finish."] = ["कैंसिल सर्वर तक नहीं पहुँचा, तो डाउनलोड अब भी पूरा हो सकता है.", "ક્યાન્સલ સર્વર સુધી પહોંચ્યું નથી, તેથી ડાઉનલોડ હજી પૂરું થઈ શકે છે."];
+  TR_MSG["Same download as another row"] = ["दूसरी पंक्ति के उसी डाउनलोड के साथ", "બીજી પંક્તિના એ જ ડાઉનલોડ સાથે"];
   /* Round 14552 (downloader): the refusal a range past the end gets, in words a person can act on. */
   TR_MSG["That time is past the end of the clip. Pick a time inside it."] = ["वह समय क्लिप के अंत से आगे है. क्लिप के अंदर का समय चुनें.", "એ સમય ક્લિપના અંતથી આગળ છે. ક્લિપની અંદરનો સમય પસંદ કરો."];
   /* Round 14621 (downloader): the resolution the file really came in, when it is not the one picked. */

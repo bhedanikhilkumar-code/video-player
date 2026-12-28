@@ -336,7 +336,7 @@
     }
     return post().then(function (r) {
       if (r.error) throw r.error;
-      if (onStart) onStart(r.id);
+      if (onStart) onStart(r.id, r);
       answered = true;
       return new Promise(function (res, rej) {
         var misses = 0, polls = 0;
@@ -1869,6 +1869,11 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       else { st.className = "st err"; st.textContent = it.err ? T(it.err) : T("The download failed, and the free server did not say why. Try again, or try another link."); }
       it._st = st;
       var right = document.createElement("span"); right.className = "row"; right.style.gap = "8px"; right.appendChild(st);
+      /* Round 16070 (downloader): one download, two rows - said on the row the server gave it to. */
+      if (it.shared) {
+        var sh = document.createElement("span"); sh.className = "st"; sh.setAttribute("data-qkind", "shared");
+        sh.textContent = T("Same download as another row"); right.appendChild(sh);
+      }
       /* Round 15570 (downloader): the row a cancel was pressed on says the cancel did not arrive, in the card's own words. */
       if (it.status === "running" && it.cancelFailed15570) {
         var cf15570 = document.createElement("span"); cf15570.className = "st err"; cf15570.setAttribute("data-qkind", "cancelfailed");
@@ -1937,7 +1942,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         // failed from one that was taken away. Said plainly, in the app's words.
         if (wasRun12974) qSrWith(qSrRemoved(), it.title || hostOf(it.body.url)); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); else queueResult9061(); }); right.appendChild(xb); }
       li.appendChild(l); li.appendChild(right);
-      qPlaceN(it, li, [it.body.kind, it.title || "", it.status, it.status === "running" ? Math.min(99, Math.floor(it.progress || 0)) : "", it.err || "", it.saveState8878 || "", it.cancelFailed15570 ? "cancel-failed" : ""].join("|"));
+      qPlaceN(it, li, [it.body.kind, it.title || "", it.status, it.status === "running" ? Math.min(99, Math.floor(it.progress || 0)) : "", it.err || "", it.saveState8878 || "", it.cancelFailed15570 ? "cancel-failed" : "", it.shared ? "shared" : ""].join("|"));
     });
     // The list is swapped in one go, and the caret is put back on the same row's same control. Moving a focused node out of
     // the document blurs it, which is why a row that was kept needs this as much as one that was rebuilt.
@@ -2218,7 +2223,13 @@ function qNext() {
       // Round 13956 (queue lane): the row says it is in the server's line, and how many downloads are ahead of it.
       if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = ahead > 0
         ? T("Waiting for a free slot: {n} ahead.").replace("{n}", String(ahead)) : T("Waiting for a free slot.");
-    }, function (id) { it.taskId14189 = id; }).then(function (s) {
+    }, function (id, ans) {
+      it.taskId14189 = id;
+      /* Round 16070 (downloader): the server reuses the running task for an identical request and says so with "reused": true.
+         This card never read it, so a second row for the same link said "Downloading N%" over one download, and a Cancel on
+         either row ended both - the other row then said "You cancelled this download." about a row nobody had touched. */
+      if (ans && ans.reused) { it.shared = true; qRender(); }
+    }).then(function (s) {
       /* Round 13837 (lane 13): "done" with no file is not a download. Measured with the task answering done and file "":
          the card said "The download finished.", the row offered Save, and its address was the server root - the store kept
          that too, so the person had a finished download whose file was an HTML page. A done answer that names no path is
