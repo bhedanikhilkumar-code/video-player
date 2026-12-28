@@ -26079,7 +26079,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     btn.addEventListener("click", function () {
       var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
       if (!h.length) { window.toastFail9064(T("Nothing to copy yet.")); return; }
-      var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n");
+      var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (" + (({ mp3: "MP3", m4a: "M4A", wav: "WAV", ogg: "OGG", opus: "OPUS" })[x.codec] || "MP3") + ")" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(" + (({ mp3: "MP3", m4a: "M4A", wav: "WAV", ogg: "OGG", opus: "OPUS" })[x.codec] || "MP3") + ") " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n");
       window.vpCopySafe(text, function (ok) { toast(ok ? T("Download list copied.") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
     });
     (window.__relang = window.__relang || []).push(function () {
@@ -26102,7 +26102,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     btn.addEventListener("click", function () {
       var h = []; try { h = window.__dlHistClean(JSON.parse(localStorage.getItem("vp-dl-hist"))); } catch (e) { h = []; }
       if (!h.length) { window.toastFail9064(T("Nothing to copy yet.")); return; }
-      var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (MP3)" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(MP3) " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n") + "\n";
+      var text = h.map(function (x, i) { return (i + 1) + ". " + (x.title ? String(x.title) + (x.kind === "mp3" ? " (" + (({ mp3: "MP3", m4a: "M4A", wav: "WAV", ogg: "OGG", opus: "OPUS" })[x.codec] || "MP3") + ")" : x.kind === "audio" ? " (audio)" : "") + " - " : (x.kind === "mp3" ? "(" + (({ mp3: "MP3", m4a: "M4A", wav: "WAV", ogg: "OGG", opus: "OPUS" })[x.codec] || "MP3") + ") " : x.kind === "audio" ? "(audio) " : "")) + x.url; }).join("\n") + "\n";
       try {
         var a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
