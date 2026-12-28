@@ -3225,3 +3225,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15347 | w15 | 2026-12-28 | Round 15347: the search headline names the unit it counts |
 | 15349 | w29 | 2026-12-28 | Round 15349 (w29): the handoff sentence says what the link actually carries |
 | 15351 | w2 | 2026-12-28 | Round 15351: the undo key answers right after a reload |
+| 15359 | w12 | 2026-12-28 | Round 15359 (w12): a sweep three at a time on one CPU measures the box |

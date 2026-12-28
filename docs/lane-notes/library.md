@@ -1575,3 +1575,10 @@ The search guard's last failure looked like an app defect - the search counted a
 document.body.innerText. Measured at 390x844: the span carries a 104x14 box with an empty innerText, because the lists run
 content-visibility: auto; scrollIntoView then reads "Playlist Only Video" and the title appears in the body text. The guard now
 finds the row by its text, scrolls to it, and asserts its box and text.
+
+## Round 15359 (w12): a sweep three at a time on one CPU measures the box
+
+Two of the four reds from the sixteen-guard re-sweep pass alone in 22 s and 38 s (14966, 14167) - they were the box, not the
+app. The two that survived (15133, 15094) failed on the toast sentence and are fixed. And the "PASS then rc=124" pair (15124,
+15157) exits alone in 62 s and 75 s, so that was the ceiling too. Sweep one at a time on this box, and never write a boot
+timeout, a page.evaluate timeout or a PASS-then-killed row down as a red.
