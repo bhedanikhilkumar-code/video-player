@@ -31,8 +31,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   };
   const runItem = async (label) => {
     await openMenu();
+    // Round (w2, guard hygiene): the item was looked for among every button in the document, and the file panel's own
+    // "Sort A to Z" chip comes first in document order - measured: the press answered "Choose files first, then sort
+    // them." and the playlist never moved. The playlist's menu item is the one inside the playlist card.
     const clicked = await p.evaluate((l) => {
-      const b = Array.prototype.slice.call(document.querySelectorAll('button')).filter(x => (x.textContent || '').trim() === l)[0];
+      const b = Array.prototype.slice.call(document.querySelectorAll('#plList button')).filter(x => (x.textContent || '').trim() === l)[0];
       if (!b) return 'missing';
       b.click(); return 'clicked';
     }, label);
@@ -56,7 +59,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
 
   // Each site: run it with room and undo (the store must come back), then run it with the store refusing and undo (the store must
   // keep the operation and the page must not show the restore).
-  for (const label of ['Reverse order', 'Shuffle order', 'Sort A-Z', 'Remove duplicates', 'Remove watched']) {
+  for (const label of ['Reverse order', 'Shuffle order', 'Sort A to Z', 'Remove duplicates', 'Remove watched']) {
     await allowWrites();
     const before = await stored();
     await runItem(label);
