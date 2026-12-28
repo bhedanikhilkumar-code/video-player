@@ -668,7 +668,7 @@ def needs_prep(files, delete=()):
     have waved it through. The deletion side counts too, because a relink removes the bundle it replaces, and reading
     the names off the files instead of a list means the next bundle is covered without anyone remembering this.
     """
-    both = list(files) + list(delete or ())
+    both = list(files or ()) + list(delete or ())
     return [c for c in both if c == 'index.html'
             or re.match(r'app-\d+\.[0-9a-f]{10}\.js$', os.path.basename(c))]
 
@@ -8424,7 +8424,7 @@ def landing_files(files, delete):
     nobody had changed. A file the commit does not carry cannot land a stale copy of itself, so the check belongs on the commit's
     own file list.
     """
-    return sorted(set(files + delete))
+    return sorted(set(list(files or ()) + list(delete or ())))
 
 
 DECLARED_PATH = re.compile(r'^(?:WHOLEFILE|BASEFILE)_\d+\s*=\s*"([^" ]+) ')
@@ -12070,7 +12070,7 @@ def sample_named_files(files):
     """
     if files is None:
         return None
-    return {os.path.basename(f) for f in files if str(f).endswith(GUARDED_EXTENSIONS)}
+    return {os.path.basename(f) for f in (files or ()) if str(f).endswith(GUARDED_EXTENSIONS)}
 
 
 def sample_tree_id(root='.'):

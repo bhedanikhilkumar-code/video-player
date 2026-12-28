@@ -3342,3 +3342,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15504 | w4 | 2026-12-29 | Round 15504 (w4): the to-top and by-rating undo guard reads the named lines |
 | 15499 | w16 | 2026-12-29 | Round 15499 (w16): nothing focusable hides from the screen reader |
 | 15492 | w9-notes | 2026-12-29 | Round 15492 (w9-notes): the lyrics hint goes back to English when the app does |
+| 15508 | w13 | 2026-12-29 | Round 15508: land: a landing with no files of its own |
