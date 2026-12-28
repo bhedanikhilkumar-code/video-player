@@ -337,6 +337,13 @@
         // 900 polls and said "running"; what stopped was the file. It gets its own code so the row can say that.
         if (++polls > 900) return rej({ code: "stalled" });
           api("/tasks/" + r.id).then(function (s) {
+            /* Round 15421 (downloader): an answer with no state is not a state. Measured on the tip 2026-12-28: a poll answered
+               200 with an empty JSON body was read as progress, so the card said "Downloading... 0%" and kept polling until the
+               nine-hundred-poll budget ran out - twenty-two minutes at the app's own interval - while an answer it could not read
+               at all failed in about a minute. The state is what the poll is for; an answer without one is an answer this app
+               cannot use, and it counts as one. A status the server does name, even one this build does not know, still rides
+               along as progress, so a server that adds a state is not broken by an older page. */
+            if (!s || typeof s.status !== "string" || !s.status) throw { code: "bad_answer", status: 200 };
             misses = 0;
             /* Round 14493 (downloader): the person stopped this download, so nothing it says may paint over that - the card
                said "You cancelled this download." and one tick later wrote "Downloading... 90%" under it again. The poll
