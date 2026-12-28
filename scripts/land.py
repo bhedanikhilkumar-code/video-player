@@ -7298,6 +7298,35 @@ def settle_checks_before_merge(sha, tok, wait=None, poll=None):
     return time.monotonic() - started
 
 
+def merge_unknown_state_delays(root):
+    """The pauses between reads of a pull request whose mergeable state GitHub has not computed yet.
+
+    Round 155xx (w13), from main and w24's six pull requests: the rule lives in tests/fixtures/merge-unknown-state.py, a committed module, so
+    the round's guard can drive it. A tree without it asks twice, four seconds apart, which is the older behaviour.
+    """
+    return _merge_unknown_rule(root, 'poll_delays', lambda: [4, 4])
+
+
+def merge_unknown_state_closes(root):
+    """Whether an unsettled pull request may be closed. Unsettled is not conflicted, so no."""
+    return _merge_unknown_rule(root, 'closes_on_unknown', lambda: True)
+
+
+def _merge_unknown_rule(root, name, default):
+    import importlib.util
+    _path = _rule_fixture(root, 'merge-unknown-state.py')
+    if _path is None:
+        return default()
+    try:
+        _spec = importlib.util.spec_from_file_location('merge_unknown_state', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return getattr(_mod, name)()
+    except Exception as _exc:
+        print('land: the merge-unknown rule in %s could not be applied (%s), so the older answer stands' % (_path, _exc))
+        return default()
+
+
 def merge_conflict_retry(pr_state, has_prep):
     """Decide what to do when the merge call was refused, from the pull request's own mergeable state.
 
@@ -14959,9 +14988,21 @@ def main():
         state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
         verdict, why = merge_conflict_retry(state, bool(args.prep))
         if verdict == 'ask_again':
-            time.sleep(4)
-            state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
-            verdict, why = merge_conflict_retry(state, bool(args.prep))
+            # Round 155xx (w13), from main and w24's six pull requests: GitHub computes `mergeable` asynchronously after a push, so a landing
+            # that pushes and merges at once gets a 405 with the state still null. Two reads four seconds apart then fell through to the
+            # branch that closes the pull request - unsettled is not conflicted, and closing it cost w24 six pull requests and four rounds.
+            for _pause in merge_unknown_state_delays(root):
+                time.sleep(_pause)
+                state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
+                verdict, why = merge_conflict_retry(state, bool(args.prep))
+                if verdict != 'ask_again':
+                    break
+            if verdict == 'ask_again' and not merge_unknown_state_closes(root):
+                stop(5, 'the merge call failed (http %s) and GitHub has still not computed whether PR #%s can merge, after %.0f s of '
+                        'asking: %s. That is not a conflict, so the pull request is left open - finish it with python3 scripts/land.py '
+                        '--resume %s. Branch %s is in place; main is %s.'
+                     % (e.code, pr['number'], sum(merge_unknown_state_delays(root)), why, pr['number'], args.branch,
+                        (api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok) or {}).get('object', {}).get('sha', 'unknown')[:8]))
         if verdict == 'wait':
             runs = api('GET', '/repos/%s/commits/%s/check-runs' % (REPO, sha), tok=tok).get('check_runs', [])
             name = holding_check(runs)
