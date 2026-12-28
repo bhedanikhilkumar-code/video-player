@@ -26,6 +26,7 @@ import sys
 import time
 
 PR_SET_CHILD_SUBREAPER = 36
+PR_SET_PDEATHSIG = 1
 DRAIN_SECONDS = 10.0
 
 
@@ -89,6 +90,17 @@ def main(argv):
         return 128 - code if code < 0 else code
     before = zombie_count()
     child = subprocess.Popen(argv)          # inherits stdin, stdout and stderr: the bytes are untouched
+    # Round 15530 (w12): a sweep that kills a run with SIGKILL kills the node process it started, and this wrapper used to
+    # carry on: measured on this box, `kill -9` on the run left 20 chrome processes, 4 crashpad handlers and this wrapper alive
+    # for the next 72 seconds and longer, still driving a browser nobody was reading - the run did not stop, it only stopped
+    # being watched, and when it finally exits its children land on PID 1 as zombies. The kernel tells this process when its
+    # parent dies, and the SIGTERM handler above already knows what to do with it: forward it to the run, which closes its
+    # browser and exits.
+    try:
+        _libc = ctypes.CDLL('libc.so.6', use_errno=True)
+        _libc.prctl(PR_SET_PDEATHSIG, signal.SIGTERM, 0, 0, 0)
+    except (OSError, AttributeError):
+        pass
     # Round 15453 (w12): a sweep's timeout signals the process it started, and this wrapper sat between that signal and the
     # run that owns the browser. Measured on this box: `timeout -s TERM 18` on a booting guard added 8 zombies and printed no
     # last line, because the default action killed the wrapper and left its child under PID 1. The signal is forwarded now, so
