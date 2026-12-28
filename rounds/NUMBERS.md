@@ -3296,3 +3296,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15437 | w3-storage | 2026-12-28 | Round 15437 (w3-storage): the recent-files import guard reads its own status line, not the whole page |
 | 15442 | w19 | 2026-12-28 | Round 15442 (w19): the cross-tab pause guard compares the state, not the glyph in the label |
 | 15432 | w30 | 2026-12-28 | Round 15432 (w30): dismissing a note leaves the keyboard where it was |
+| 15441 | w3-storage | 2026-12-28 | Round 15441 (w3-storage): the last-restore guard asserts the order, not one exact line of the bundle |
