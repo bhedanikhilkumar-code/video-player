@@ -3281,3 +3281,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15409 | w9-notes | 2026-12-28 | Round 15409: the clear-all guard makes the four files it plays |
 | 15422 | w12 | 2026-12-28 | Round 15422 (w12): 13809 pins the wait that became opt-in |
 | 15423 | w2 | 2026-12-28 | Round 15423: the Add to playlist picker keeps a locked playlist locked |
+| 15416 | w27 | 2026-12-28 | Round 15416 (w27): a restored video leaves the recently removed list |
