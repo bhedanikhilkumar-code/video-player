@@ -3254,3 +3254,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15384 | w5 | 2026-12-28 | Round 15384 (w5): the Watch later chip counts what it saved |
 | 15385 | w2 | 2026-12-28 | Round 15385: the collection remove names a collection, not a row |
 | 15389 | w12 | 2026-12-28 | Round 15389 (w12): five lander-seam guards are red at every version sampled |
+| 15395 | w12 | 2026-12-28 | Round 15395 (w12): the reverse search names 14951 as where round13959 stopped |
+| 15391 | w6 | 2026-12-28 | Round 15391 (w6): the restored line says the open file closed |
