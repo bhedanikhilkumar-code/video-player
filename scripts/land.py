@@ -10780,11 +10780,13 @@ def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print, move_t
         move_tree(tip)
     # The base this round was prepared on, for the prep to compute its delete set against - see prep_env.
     globals()['_REAPPLY_ORIGINAL_BASE'] = prep_base
+    # Round 15536 (w13): the prep runs ONCE, inside the try that gives it the base this round was written against - the base
+    # the delete set is computed from. A second call after the finally clears that base, so the plan adopted would be the new
+    # base's delete set, and the prep would run twice while the landing holds the lock.
     try:
         plan = run_prep()
     finally:
         globals()['_REAPPLY_ORIGINAL_BASE'] = None
-    plan = run_prep()
     elapsed = time.time() - started
     adopt_plan(plan)
     if move_tree:
