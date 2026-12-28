@@ -26,7 +26,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // the cover mosaic is the playlist's first four videos: its images are the count a person sees on the card
   const countOnCard = () => p.evaluate(() => String(document.querySelectorAll('.pl-cover img').length));
   const click = () => p.evaluate(() => {
-    const b = Array.prototype.slice.call(document.querySelectorAll('button')).filter(x => /^Add queue:/.test(x.getAttribute('aria-label') || ''))[0];
+    // Round (w2, guard hygiene): the chip was looked for by a label the app no longer uses ("Add queue:") and among every
+    // button in the document. Its own name is "Add the queue to this playlist", and it is the one inside the playlist card.
+    const b = Array.prototype.slice.call(document.querySelectorAll('#plList button'))
+      .filter(x => /^Add the queue to this playlist:/.test(x.getAttribute('aria-label') || ''))[0];
     if (!b) return 'no chip'; b.click(); return 'clicked';
   });
   const msg = () => p.evaluate(() => (document.getElementById('plMsg') || {}).textContent.trim());
