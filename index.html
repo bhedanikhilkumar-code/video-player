@@ -15572,5 +15572,42 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.__w30FocusRestore = 4;
 })();
 </script>
+<script>
+/* Round 15448 (w16): the dock's seek strip is a real slider - role="slider", arrow keys, a translated label - and it
+   reported aria-valuenow=0 while a twelve-second file played, so a screen reader heard "0 of 0" and never learned where
+   the video was. The strip's own painters move the visual fill; this keeps the values a screen reader reads in step with
+   the video, and says the position in words as well as a percentage. */
+(function () {
+  "use strict";
+  function fmt(t) {
+    t = Math.max(0, Math.floor(t || 0));
+    var m = Math.floor(t / 60), s = t % 60;
+    return m + ":" + (s < 10 ? "0" + s : s);
+  }
+  function paint() {
+    var bar = document.getElementById("miniBar");
+    var v = document.getElementById("lpVideo");
+    if (!bar || !v || !isFinite(v.duration) || v.duration <= 0) return;
+    var pct = Math.max(0, Math.min(100, Math.round((v.currentTime / v.duration) * 100)));
+    bar.setAttribute("aria-valuemin", "0");
+    bar.setAttribute("aria-valuemax", "100");
+    bar.setAttribute("aria-valuenow", String(pct));
+    bar.setAttribute("aria-valuetext", fmt(v.currentTime) + " of " + fmt(v.duration));
+    bar.setAttribute("data-r15448", "1");
+  }
+  function watch() {
+    var v = document.getElementById("lpVideo");
+    if (!v) return;
+    ["timeupdate", "durationchange", "loadedmetadata", "seeked", "play", "pause"].forEach(function (ev) {
+      v.addEventListener(ev, paint);
+    });
+    paint();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
+  window.addEventListener("load", watch);
+  setInterval(paint, 1000);
+})();
+</script>
 </body>
           </html>
