@@ -3392,3 +3392,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15563 | w13 | 2026-12-29 | Round 15563: land: a landing-owned file is not a stale base |
 | 15567 | w12 | 2026-12-29 | Round 15567 (w12): the offline-shell guard takes the port the operating system gives it |
 | 15999 | w6 | 2026-12-29 | Round 15999 (w6): the import preview promises what the restore takes |
+| 15562 | w17 | 2026-12-29 | Round 15562 (lane w17): a name the row has to cut keeps its whole text on the row |
