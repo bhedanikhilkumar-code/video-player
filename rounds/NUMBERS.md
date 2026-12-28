@@ -3386,3 +3386,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15421 | downloader | 2026-12-29 | Round 15421 (downloader): an answer with no state is not a download in progress |
 | 15549 | w5 | 2026-12-29 | Round 15549 (w27): the search summary does not deny the older entries it holds back |
 | 15558 | w13 | 2026-12-29 | Round 15558: land: a dropped deletion asks the base, not the worktree |
+| 15531 | w29 | 2026-12-29 | Round 15531 (w29): the storage card names the app's own offline copies |
