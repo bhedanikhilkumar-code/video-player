@@ -1674,3 +1674,10 @@ a set - and it is six of six with every assertion unchanged.
 round13821 and round13823 both broke at 14408: their fake guard was `// names thing.html`, and since 14408 the sample reads the
 source with comments removed, so the runner was never called and each guard said its own fixture proved nothing. One line each
 - the file named in code - and both are green with every check they had.
+
+## Round 15422 (w12): 13809 pins the wait that became opt-in
+
+The guard pinned a 90 s Pages wait that w13p2 removed for a measured reason (the base went stale inside the wait and w24 lost
+two merges to a 405). On the tip all four cases return 0 s and read nothing. The repair moves each question to the door that
+still answers it: no wait unless --pages-watch, and with the flag the wait still polls and still names the check. Call site now
+reads the pages_watch argument too. Six of six.

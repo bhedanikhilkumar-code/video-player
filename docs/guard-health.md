@@ -917,3 +917,21 @@ ignores. One line each - `const page = 'thing.html';` - and both are green again
 That is the third kind of lander-seam red in this register: a rule replaced (13812), a question added (13959), and now a place
 the lander stopped reading (13821, 13823). The fixture is part of the measurement, and a fixture that answers in a comment is
 answering a lander that no longer reads comments.
+
+## The fifth repair: 13809 pins the wait that became opt-in
+
+The last of the five lander-seam reds, and the largest change of the five. round13809 was written when a landing waited up to 90
+seconds for the Cloudflare Pages preview before asking for the merge, and it pinned that wait in four places: no read for a
+landing with no app code, one read for a settled check, a real wait for a check still running, and `main()` calling the decision
+with the landing's own flags. Round w13p2 removed the wait entirely, for a measured reason in its own docstring: the Pages check
+takes about 90 s, the fleet moves main every ten to thirty, and the pull request's base went stale inside that window - w24 lost
+two merges to a 405 after a wait that bought nothing. The deploy happens after the merge and cannot gate it.
+
+So on the tip every one of the four cases returns 0.0 s and reads the check runs zero times, including app code with the check
+in progress, and the log says why in one sentence. The wait is now opt-in through `--pages-watch`.
+
+The repair keeps every question the guard was asking and moves each to the door that still answers it: a landing that does not
+wait says so (all four cases), and a landing that asks for the wait still waits, still polls, and its give-up line still names
+the check - the two cases that ask are driven with the flag. The call-site check reads the new argument list, `pages_watch`
+included, so a decision nobody calls is still caught. Six checks, six passing, and the two that need the wait are the two that
+ask for it.
