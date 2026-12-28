@@ -38688,6 +38688,15 @@ var repl1241412 = vpAddedSincePEND(snap415);
         rm.setAttribute("aria-label", T("Remove from playlist") + ": " + nm10093);
         rm.addEventListener("click", function () {
           if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
+          /* Round 15382 (w2): every other removal chip takes the 900 ms arm (rounds 14416/14450) so the row that slides up
+              under the finger is not taken by a second press - this one did not, and it removes from the playlist's own video
+              list, where the rows are tight. Measured on the base: three videos, two presses 60 ms apart on the first row's
+              chip, and two videos left the playlist (AAA,BBB,CCC -> CCC) with nothing said. The arm is taken here too, and the
+              refusal names the wait in the card's own line. */
+          if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416 && !window.__vpRemoveKey14416) {
+            plSay(T("Just removed a row - wait a moment, then press again for the next one."));
+            return;
+          }
           // Round 10002 (playlists lane): the sentence was gated on the save but the row came off the page anyway, so
           // a refused remove vanished and came back at the next open - the same shape round 8773 fixed for the library.
           // The snapshot is taken BEFORE the row comes out, or the rollback restores the removal.
@@ -38695,6 +38704,8 @@ var repl1241412 = vpAddedSincePEND(snap415);
           var gone = pl.items.splice(i, 1)[0];
           var okP27467 = savePlaylists();
           if (okP27467 === false) { pl.items = before10002b; renderPlaylists(); return; }
+          window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+          plSay("");
           renderPlaylists();
           toastUndo(T("Removed from the playlist."), function () {
             var at = Math.min(i, pl.items.length);
