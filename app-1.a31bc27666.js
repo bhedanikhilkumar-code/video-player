@@ -49138,6 +49138,9 @@ var addedPEND5 = vpAddedSincePEND(snap);
     "Skip parts: {n} seconds saved in total": ["छोड़ने वाले हिस्से: कुल {n} सेकंड बचेंगे", "છોડવાના ભાગ: કુલ {n} સેકંડ બચશે"],
     "Skip parts: 1 second saved in total": ["छोड़ने वाले हिस्से: कुल 1 सेकंड बचेगा", "છોડવાના ભાગ: કુલ 1 સેકંડ બચશે"]
   });
+  Object.assign(TR_MSG, {
+  "Skip parts are for YouTube videos - this file cannot have any.": ["हिस्से छोड़ना YouTube वीडियो के लिए है - इस फ़ाइल में कोई हिस्सा नहीं छूट सकता.", "ભાગ છોડવા YouTube વિડિયો માટે છે - આ ફાઇલમાં કોઈ ભાગ છૂટી શકતો નથી."]
+});
   (function () {
     var card = mkCard("skipPartsCard", "weeklyCard", '<div class="row"><button type="button" class="chip" id="spStart"></button> <button type="button" class="chip" id="spCancel" hidden></button></div><p class="hint" id="spMsg" role="status"></p><ul class="lib-list" id="spList" style="list-style:none;padding:0;margin:6px 0"></ul><p class="hint" id="spTotal"></p>'); if (!card) return;
     var pending = null, pendId = null, lastJump = 0;
@@ -49151,6 +49154,20 @@ var addedPEND5 = vpAddedSincePEND(snap);
     function paint() {
       card.querySelector("summary").textContent = T("Skip parts");
       card.querySelector(".r239-desc").textContent = T("Mark parts of this video to skip - an ad read, a recap, a slow stretch. They are skipped by themselves every time it plays.");
+      /* Round 15495 (w11): with a file from this device open the card offered to mark parts on it - the list said
+         "No skip parts for this video yet." and the description promised the parts would be skipped every time it plays -
+         while the chip refused with "Play a YouTube video first, then mark a part to skip." One card, two answers. A
+         file cannot hold skip parts (they live on the video id), so the card says that once and stops offering. */
+      if (!curId) {
+        $("spStart").hidden = true; $("spStart").textContent = T("Start skip here"); $("spCancel").hidden = true;
+        var ul0 = $("spList"); ul0.textContent = "";
+        var p0 = document.createElement("li"); p0.className = "hint";
+        p0.textContent = T("Skip parts are for YouTube videos - this file cannot have any.");
+        ul0.appendChild(p0);
+        $("spMsg").textContent = ""; $("spTotal").textContent = "";
+        return;
+      }
+      $("spStart").hidden = false;
       if (pendId !== curId) pending = null;
       $("spStart").textContent = pending == null ? T("Start skip here") : T("End skip here");
       $("spCancel").hidden = pending == null; $("spCancel").textContent = T("Cancel");
