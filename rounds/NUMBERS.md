@@ -3285,3 +3285,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15424 | w2 | 2026-12-28 | Round 15424: the picker marks a locked playlist |
 | 15426 | downloader | 2026-12-28 | Round 15426 (downloader): two guards read the page where they meant the card |
 | 15427 | w6 | 2026-12-28 | Round 15427 (w6): two guards say what they would fail on |
+| 15428 | w9-notes | 2026-12-28 | Round 15428: the Hindi chapters guard reads the app's surfaces, not the whole page |
+| 15430 | w19 | 2026-12-28 | Round 15430 (w19): two guards read the message surfaces, not the whole page |

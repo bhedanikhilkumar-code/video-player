@@ -15,7 +15,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     slider: document.getElementById('vol').value,
     label: (document.getElementById('volLabel') || {}).textContent,
     stored: (function () { try { return (JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}') || {}).volume; } catch (e) { return 'unreadable'; } })(),
-    said: (document.body.innerText.match(/[^\n]*Could not save[^\n]*/g) || []).length,
+    said: (function () {
+      var txt = ['vpToast', 'libError', 'libSayNear', 'volLabel'].map(function (id) { var el = document.getElementById(id); return el ? (el.innerText || el.textContent || '') : ''; }).join('\n');
+      return (txt.match(/[^\n]*Could not save[^\n]*/g) || []).length;
+    })(),
   }));
   await p.evaluate(() => {
     localStorage.clear();
