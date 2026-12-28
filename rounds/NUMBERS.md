@@ -3292,3 +3292,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15436 | w2 | 2026-12-28 | Round 15436: the loop-cap refusal is read in the toast, not in the whole page |
 | 15439 | w22 | 2026-12-28 | Round 15439 (w22): the guard sweep record for 2026-12-28, 66 of 67 green |
 | 15434 | w17 | 2026-12-28 | Round 15434 (lane w17): Select videos keeps its panel with the rows it acts on |
+| 15430 | w19 | 2026-12-28 | Round 15430 (w19): two guards read the message surfaces, not the whole page |
+| 15400 | w29 | 2026-12-28 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
