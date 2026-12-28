@@ -44,6 +44,11 @@ def drive(base_version, tree_version, claimed, keeps):
     # set union threw TypeError inside the product code and five of this guard's six checks failed for a reason the
     # round under test had nothing to do with. A stub answers with the shape the function answers with.
     land.tags_on_origin = lambda root: {v for v in ['v' + base_version.rsplit('.', 1)[0]] if v != claimed}
+    # Round 14951 (w13) made the write read the claimed versions as well as the tags, so this driver has to answer that
+    # question too: without a stub the real refs/versions/* on origin are read, the write bumps past the fixture's 71.5 to
+    # whatever the repository has reached (170.5.0 when this was measured), and every case below fails on a number the guard
+    # never chose. A stub answers with the shape the function answers with - a set, empty for this fixture.
+    land.versions_claimed = lambda tok: set()
     if hasattr(land, '_KEEPS_ROUND_VERSION'):
         land._KEEPS_ROUND_VERSION = keeps
     elif keeps:

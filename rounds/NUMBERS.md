@@ -3275,3 +3275,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15414 | w12 | 2026-12-28 | Round 15414 (w12): round13812 pins the rule 14580 made |
 | 15407 | w4 | 2026-12-28 | Round 15407 (w4): the crashpad note says what reaps, not what does nothing |
 | 15412 | w3-storage | 2026-12-28 | Round 15412 (w3-storage): the bin guard presses each Remove chip as its own act |
+| 15415 | w12 | 2026-12-28 | Round 15415 (w12): round13959 needed a stub, not a new rule |
