@@ -1698,3 +1698,26 @@ status) is read as progress today - the fix is prepared and waits for a landing 
 
 Guard: `tests/round15313-an-answer-that-is-not-json-is-not-a-sleeping-server.browser.cjs` - a plain 500 on the start request (a sentence within three seconds, not the waking line, Retry offered) and a dropped
 connection (still the waking line, still retried).
+
+### The cancel lifecycle, measured (2026-12-29)
+
+Every path a person can leave a download by was driven on the tip at 390x844:
+
+- **Cancel on the single card.** The DELETE goes at once, the card says "You cancelled this download." and offers Retry, and the
+  server really stops the task: the flag is read in the download's own progress hook and before a task that is still waiting for a
+  slot starts its work, the work directory is removed, and the id answers `cancelled` for the next fifteen minutes instead of 404.
+- **A cancel that never arrives.** The card says so since 14493, and the queue row says so since 15570: "The cancel did not reach
+  the server, so the download may still finish." A failed cancel is never silent, on either surface.
+- **Cancel on a queue row.** The row sends the same DELETE, and the row then answers with the server's own `cancelled` code and
+  Retry. A batch can be stopped one row at a time.
+- **A reload mid-download.** The record in localStorage names the running task, the reloaded page polls that id rather than starting
+  a second download, and a file that finished while the page was away is saved with "The download finished after the page reloaded,
+  so it was saved now." (13990/15176).
+- **Retry.** Inside the waking window a Retry starts a fresh attempt and cancels the old task, so its poll cannot paint over the new
+  one (15208). After a 429 the chip is held for the pause the server asks for (14585), and the queue stops marching into the same
+  refusal (11946).
+
+**The one case that stays a caveat, not a defect:** a cancel that lands while the server is converting (the phase after the bytes
+are down) does not stop the ffmpeg work. The person's download is cancelled and the file is gone, which is what the card says - the
+server's slot stays busy until the convert ends. Nothing the app says is false. If the free server's queue ever looks long, that
+slot is the thing to look at, and it becomes a round then.
