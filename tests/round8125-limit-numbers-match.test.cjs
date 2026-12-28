@@ -34,8 +34,11 @@ const cases = [
     check: /list\.length >= (\d+)\)/, unit: 1, checkUnit: 1, sameLine: true },
   { label: 'chapter lists kept', sentence: 'Chapter lists are full at 50 files. The chapters saved for',
     check: /while \(ks\.length > (\d+)\) \{ var dk466/, unit: 1, checkUnit: 1 },
+  /* Round 15360 (w22): the cap on this list is now counted with the rows the save is about to add - the code reads
+     lib.later.length + add358.length >= 50 nine lines above the sentence - so the row follows the shape the code has
+     now instead of the one it had when the check sat on the sentence's own line. The stated 50 is unchanged. */
   { label: 'watch later size', sentence: 'Watch later is full (50 videos). Remove one first.',
-    check: /lib\.later\.length >= (\d+)\)/, unit: 1, checkUnit: 1, sameLine: true },
+    check: /lib\.later\.length \+ [A-Za-z_$][\w$]*\.length >= (\d+)\)/, unit: 1, checkUnit: 1, nearLine: 12 },
   { label: 'undo window', sentence: 'Available for 12 seconds',
     check: /setTimeout\(clearUndoSeek, (\d+)\)/, unit: 1000, checkUnit: 1 },
   { label: 'parked rows trimmed after', sentence: 'Nothing parked over 30 days.',
