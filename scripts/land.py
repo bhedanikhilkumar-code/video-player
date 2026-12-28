@@ -12974,7 +12974,7 @@ def main():
         if took:
             print('land: --from-gate - %s came from the report, which is the list the gate approved, not from this '
                   'command line' % ', '.join('--' + k for k in took))
-            print('land:   files: %s' % ', '.join(args.files))
+            print('land:   files: %s' % ', '.join(args.files or ()))
         # Round 13162 (w4), from main: the finish is the call that samples, so no flag skips it. A finish asked to
         # skip the guards refuses: the gate-only call never ran one, so a split landing that also skipped them here
         # landed with no guard that names its files ever having run, while the comment said the gate had.
@@ -13037,7 +13037,7 @@ def main():
     if _wall:
         print(_wall)
     print('land: starting branch %s from %s with %d file(s), %d deletion(s) and %d test(s)'
-          % (args.branch, (args.base or 'unknown')[:8], len(args.files), len(args.delete), len(args.test)))
+          % (args.branch, (args.base or 'unknown')[:8], len(args.files or ()), len(args.delete or ()), len(args.test or ())))
     if marker:
         print('land: round marker %r' % marker)
     print('land: if this call dies before it prints a sha, read git: branch %s, base %s, and '
@@ -13451,7 +13451,7 @@ def main():
         if _folded:
             print('land: the file list already named %s, so it is named once' % ', '.join(_folded))
         print('land: prep applied the round onto %s with %d file(s) and %d deletion(s)'
-              % (args.base[:8], len(args.files), len(args.delete)))
+              % (args.base[:8], len(args.files or ()), len(args.delete or ())))
 
     # Round 8939, from main: a stack's rounds each produce their own tree. Each round's prep runs in order - on the previous
     # round's tree - and the bytes of the files it produced are read right there, because after the last prep the earlier trees
@@ -13531,7 +13531,7 @@ def main():
             args.round_blobs.append(blobs)
         args.files = [p for r in args.rounds for p in r['files']]
         args.delete = [p for r in args.rounds for p in (r.get('delete') or [])]
-        globals()['_STACK_RESTORE'] = (root, sorted(set(args.files + args.delete)))
+        globals()['_STACK_RESTORE'] = (root, sorted(set(list(args.files or ()) + list(args.delete or ()))))
         if last_plan:
             args.base = last_plan['base']
             print('land: the last prep applied onto %s, which is the base this stack lands on' % args.base[:8])
@@ -13564,7 +13564,7 @@ def main():
     # Round 153xx (w13), from main and w11/w17: --delete was decided before the lock, and the re-apply can retire a different
     # bundle than the one it names. The module's own absent declarations are the truth; the base answers which of them exist.
     args.delete = carry_declared_deletions(root, args.base, patches_for_check(args), args.delete)
-    touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
+    touched = sorted(set(list(args.files or ()) + list(args.delete or ()) + [c for c in changed if not c.endswith('/')]))
     # Round 12588 (lane 13): the subject and the body are refused when they still carry a placeholder, before anything is
     # committed and in --check-only too, because a subject cannot be fixed after the merge.
     check_placeholders_in_words(([r['message_file'] for r in args.rounds] if args.rounds else [args.message_file])
@@ -14059,7 +14059,8 @@ def main():
             args.files = _keep_ledger_row(args.files)
             # Round 153xx (w13): the re-apply is the moment the base moved, so it is the moment the delete list is recomputed.
             args.delete = carry_declared_deletions(root, args.base, patches_for_check(args), args.delete)
-            preflight(root, args.base, patches_for_check(args), sorted(set(args.files + args.delete)), args.markers, deletes=args.delete)
+            preflight(root, args.base, patches_for_check(args), sorted(set(list(args.files or ()) + list(args.delete or ()))), args.markers,
+                      deletes=list(args.delete or ()))
 
         def _move_locked(moved_to):
             """Put the tree on the tip the lock holds, so the re-apply is an apply onto that base.
@@ -14446,7 +14447,7 @@ def main():
             stop(4, 'this commit does not carry %d of the %d path(s) this round was handed, so it is not reported as '
                     'landed and no pull request was opened: %s. The commit is on branch %s as %s; a note or a test that '
                     'says it landed while it did not is the failure this check exists for.'
-                    % (len(missing), len(args.files), ', '.join(missing), args.branch, new_sha[:8]))
+                    % (len(missing), len(args.files or ()), ', '.join(missing), args.branch, new_sha[:8]))
         # Round 13663 (w4), from main: and the rows the round declares it corrected must be in the commit it made.
         verify_committed_ledger(root, new_sha, args.patch)
         try:
