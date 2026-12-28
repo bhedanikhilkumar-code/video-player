@@ -1092,3 +1092,22 @@ script the page names and serves them offline.
 
 This is the port half of the same family as the fixed paths and the eight-second goto: a guard that hard-codes something the box
 owns is measuring the box.
+
+## The dock-mini wait was 9 s on a box that needs 7.6
+
+Fourteen guards scroll the page and wait for the dock to become mini, most of them on nine seconds and round15201 on ten. On this
+box, alone, that step takes 7.6 seconds - 76 per cent of the budget before anything else is running. Measured with one probe on
+one sha, three cases:
+
+- alone: the player's iframe is up 856 ms after the click starts, the click settles at 3.9 s, and the dock-mini step takes
+  7654 ms.
+- three guards at once: the iframe takes 4.0-4.3 s, the click does not settle inside its 8 s in 3 of 3 runs, and the dock-mini
+  step times out in 3 of 3.
+- six guards at once: five of the six never boot ("the page did not boot: readyState=loading").
+
+So the wait was not a promise, it was a budget, and it was already nearly spent on an idle box. The fourteen guards ask for 30
+seconds now; the click's own 8 s is not touched here (that is w8's round 16018).
+
+The assertion still bites: with the app's own `playerDock.classList.toggle("is-mini", on)` changed to `false` in both places it
+appears, `round3557w4-mini-single-slider.browser.cjs` goes red on its own mini wait, and with the bundle put back it passes.
+Measured green alone (16.5 s) and in three at once (3 of 3 PASS).

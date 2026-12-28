@@ -20,7 +20,7 @@ require('./round538-harness.cjs')(async({p,origin})=>{
  };
  const dockUp=async()=>{
    await p.evaluate(()=>{window.scrollTo({top:Math.round(document.documentElement.scrollHeight*0.5),behavior:'instant'});window.dispatchEvent(new Event('scroll'));});
-   await p.waitForFunction(()=>document.getElementById('playerDock').classList.contains('is-mini'),null,{timeout:10000});
+   await p.waitForFunction(()=>document.getElementById('playerDock').classList.contains('is-mini'),null,{timeout:30000});
    await p.waitForTimeout(500);
  };
  // read the dock's own status line by its text, whatever its visibility, and wait for a sentence that is not `prev`

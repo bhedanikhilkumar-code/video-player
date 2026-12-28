@@ -18,7 +18,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   await p.setViewportSize({ width: 568, height: 320 });
   await boot(); await p.waitForTimeout(400);
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'); await p.click('#loadBtn');
-  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 9000 });
+  await p.waitForFunction(() => Number(document.getElementById('seek').value) >= 9, null, { timeout: 30000 });
   await p.waitForTimeout(600);
   await p.evaluate(() => { window.scrollTo({ top: Math.round(document.documentElement.scrollHeight * 0.5), behavior: 'instant' }); window.dispatchEvent(new Event('scroll')); });
   await p.waitForFunction(() => document.getElementById('playerDock').classList.contains('is-mini'), null, { timeout: 8000 });
