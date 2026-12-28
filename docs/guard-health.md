@@ -822,3 +822,25 @@ it was before the claims were bumped past, so the round that fixes it reads 1495
 
 round13812 is red at 14800 as well, so its break is older than this sample and its own bisect has to go further back. The
 register will carry each of the five the same way, one measured commit at a time, rather than a shared story about tonight.
+
+## round13812 stopped passing at 14580, where the version became the landing's to write
+
+The same backwards bisect over `scripts/land.py`, one commit at a time, on the second of the five:
+
+    8eff2abbb (14200)  round13812 green
+    83b0252c4 (14400)  green
+    0b8d7c3c3 (14397)  green
+    4f7bb6de0 (14463)  green
+    ea6aa30c3 (14485)  green
+    753c3827e (14508)  green
+    a92fa4eac (14543)  green
+    84527d283 (14570)  green
+    093e76df8 (14580)  RED, 2 checks
+
+Round 14580 (w13), "the version is the landing's to write", is where this guard and the lander parted. That round made the
+landing write its own version, so a tree that carries a version the landing never allocated is now overwritten rather than
+refused - which is precisely the two checks round13812 still asserts. It is a stale guard with a named cause, and the repair
+is to pin the new rule (the landing writes it, and the log says which number it took) rather than the old refusal.
+
+Two of the five now have their commit. The other three - 13809, 13821, 13823 - still need the same walk, and the register will
+carry them the same way: a commit, not a story.
