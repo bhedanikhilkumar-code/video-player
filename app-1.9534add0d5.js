@@ -34214,6 +34214,10 @@ $("plPasteAdd").addEventListener("click", function () {
   function lyrSyncStop(saved) {
     if (lyrSyncState && lyrSyncState.bar) lyrSyncState.bar.remove();
     lyrSyncState = null;
+    /* Round 15390 (w9-notes): the save reached the store and the toast said the lines follow the song, but the count
+       beside the box still said "9 / 4000" - the plain count of a box with no timings - because that line is
+       recomputed only by lyricsCounter() and this path never called it. Measured through "Sync lines" and four taps. */
+    if (typeof lyricsCounter === "function") lyricsCounter();
     lyrForId = null; lyricsPaintBtns(); lyricsPaintOv();
     if (saved === "saved") toast(T("Lyrics synced - lines now follow the song exactly."));
     // Round 9818: the sync claim went up whether or not the device took the times - the merge helper returns the stored
