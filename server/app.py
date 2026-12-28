@@ -13,6 +13,7 @@ os.makedirs(WORK, exist_ok=True)
 MAX_TASKS = 3          # concurrent running tasks (512 MB host)
 TTL = 15 * 60          # files/tasks live 15 min
 MAX_SECONDS = 3 * 3600 # refuse very long media
+LIVE_SENTENCE = ("This link is a live stream, and the free server keeps only finished videos. Wait until it ends, or try another link.")
 TASKS = {}
 # Round 14017 (downloader): a download nobody wants any more. Measured before this round: DELETE /tasks/<id> answered 405 for a
 # queued task and for a running one, the task stayed in TASKS with its status on "running" for ever, and its work directory kept
@@ -235,6 +236,15 @@ def base_opts():
             "external_downloader_args": {"ffmpeg_i": ["-protocol_whitelist", "file,crypto,data"]},
             "postprocessor_args": local_ffmpeg_args()}
 
+def is_live(i):
+    """A stream that has not finished. yt-dlp says so in live_status ("is_live", "is_upcoming") or in is_live; a stream
+    that has ended is was_live and is an ordinary video. Measured 2026-12-29 on the live server: a live HLS link answered
+    the lookup with formats and no duration, the download then failed with extract_failed, and the card told the person the
+    link "may be private, or the site may block the free server" - neither of which was true of a public live stream."""
+    if not isinstance(i, dict): return False
+    if (i.get("live_status") or "") in ("is_live", "is_upcoming"): return True
+    return bool(i.get("is_live"))
+
 def classify(f):
     v, a = f.get("vcodec") not in (None, "none"), f.get("acodec") not in (None, "none")
     return "video+audio" if v and a else "video" if v else "audio" if a else "other"
@@ -267,6 +277,7 @@ def do_info(url, item=None):
     with SafeYoutubeDL(base_opts()) as y:
         i = y.extract_info(url, download=False)
     if (i.get("extractor_key") or "").lower().startswith("youtube"): raise Bad("youtube_blocked", "YouTube blocked.")
+    if is_live(i): raise Bad("live_stream", LIVE_SENTENCE)
     items, picked = [], 0
     if i.get("_type") == "playlist" and i.get("entries"):
         items = item_list(i)
@@ -421,6 +432,7 @@ def do_download(t, p):
                     except OSError: pass
             if n == len(attempts) - 1: raise
     if (i.get("extractor_key") or "").lower().startswith("youtube"): raise Bad("youtube_blocked", "YouTube blocked.")
+    if is_live(i): raise Bad("live_stream", LIVE_SENTENCE)
     # Round 14163 (downloader): the kind a person chose is the shape of the file they get. yt-dlp's own fallback is what broke
     # that promise in both directions: "Audio file (no conversion)" on a link whose only stream carries video downloaded the video
     # and saved it as .mp4, and "Video" on an audio-only link downloaded the sound and saved it as .m4a - both with the queue row
