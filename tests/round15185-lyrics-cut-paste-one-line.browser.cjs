@@ -47,7 +47,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const a = await paste('[00:00.00]' + 'y'.repeat(4990));
   assert.equal(a.lines, 1, 'one line: the box holds one line, got ' + a.lines);
   assert.ok(a.chars <= 4000, 'one line: the box holds no more than its limit, got ' + a.chars);
-  assert.ok(/the box holds only the first line/.test(a.toast), 'one line: the toast says one line in the singular, got ' + JSON.stringify(a.toast));
+  // Round 15371 (w12), measured on the tip: one timed line of 4,990 characters now says "the first line was cut at the
+  // 4000-character limit, so the times were left out" - round 15277 added the cut to the sentence on purpose, and this guard
+  // still asked for the older, less specific one. The two-line case below still says "the box holds the first 2 lines".
+  assert.ok(/the first line was cut at the 4000-character limit/.test(a.toast), 'one line: the toast names the cut and its limit, got ' + JSON.stringify(a.toast));
+  assert.ok(/times were left out/.test(a.toast), 'one line: the toast still says the times were left out, got ' + JSON.stringify(a.toast));
   assert.ok(!/first 1 lines/.test(a.toast), 'one line: no plural noun on a count of one, got ' + JSON.stringify(a.toast));
   assert.equal(a.sync, null, 'one line: no times are stored, got ' + JSON.stringify(a.sync && a.sync.length));
   // 2. two kept lines - still plural

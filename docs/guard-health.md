@@ -715,3 +715,19 @@ ceiling is a guard that was still finishing, and the ceiling is the thing to rai
 So the sweep rule for this box is one guard at a time, or two at most, and a red that is a boot timeout, a `page.evaluate`
 timeout or a PASS followed by rc=124 is not written down as a red. The table in the changed-guards section above was taken
 three at a time and is superseded by this: the two reds that were real are fixed, and the rest were the box.
+
+## The seventeenth one landed after the guard that refuses the shape
+
+Round 15310 fixed sixteen guards that required `tests/round538-harness.cjs` by an absolute path into one clone, and added
+`tests/round15310-no-guard-requires-the-harness-by-an-absolute-path.test.cjs` so the shape could not come back. It came back
+the same night: round15277, landed after that guard was on main, requires
+`/home/sandbox/work/video-player/tests/round538-harness.cjs`, and dies in 0 s with MODULE_NOT_FOUND on this box like the other
+sixteen did.
+
+The guard was right and it was not run. The gate samples guards rather than running every one on every landing, so a rule that
+lives only in a guard is a rule that is checked when the sample happens to include it. That is the same lesson as the family
+itself: the file was there, the check existed, and the shape walked past both.
+
+Round 15277's own guard is the one that pins the current sentence - "the first line was cut at the 4000-character limit, so the
+times were left out" - which is why the older round15185 fails today: it still expects "the box holds only the first line" for
+the same single-line cut. Two dead guards and one stale one, all on one sentence, and only the stale one was red.
