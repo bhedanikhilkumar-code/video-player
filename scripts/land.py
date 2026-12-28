@@ -7347,44 +7347,23 @@ def merge_refusal_decision(root, detail, has_prep, attempts_left):
         return ''
 
 
-def merge_refusal_decision(root, detail, has_prep, attempts_left):
-    """What a refused merge means, from the body GitHub sent with it - 'retry', 'wait', or '' when it settles nothing.
+def merge_base_decision(root, main_now, base, has_prep, attempts_left):
+    """Whether the merge may go ahead, must re-apply first, or has to stop - asked of the base, immediately before the merge.
 
-    Round 155xx (w13), from main and w24's four PRs: the rule lives in tests/fixtures/merge-refusal.py, a committed module, so the round's
-    guard can drive every answer. A tree without it settles nothing, which is the older behaviour.
+    Round 16021 (w13), from main and w2's four 405s: the rule lives in tests/fixtures/merge-base-moved.py, a committed module, so the round's
+    guard can drive all three answers without a landing. A tree without it merges, which is the older behaviour.
     """
     import importlib.util
-    _path = _rule_fixture(root, 'merge-refusal.py')
-    if _path is None:
-        return ''
-    try:
-        _spec = importlib.util.spec_from_file_location('merge_refusal', _path)
-        _mod = importlib.util.module_from_spec(_spec)
-        _spec.loader.exec_module(_mod)
-        return _mod.refusal_decision(detail, has_prep, attempts_left)
-    except Exception as _exc:
-        print('land: the merge-refusal rule in %s could not be applied (%s), so the pull request state decides' % (_path, _exc))
-        return ''
-
-
-def merge_refusal_decision(root, detail, has_prep, attempts_left):
-    """What a refused merge means, from the body GitHub sent with it - 'retry', 'wait', or '' when it settles nothing.
-
-    Round 155xx (w13), from main and w24's four PRs: the rule lives in tests/fixtures/merge-refusal.py, a committed module, so the round's
-    guard can drive every answer. A tree without it settles nothing, which is the older behaviour.
-    """
-    import importlib.util
-    _path = _rule_fixture(root, 'merge-refusal.py')
-    if _path is None:
-        return ''
-    try:
-        _spec = importlib.util.spec_from_file_location('merge_refusal', _path)
-        _mod = importlib.util.module_from_spec(_spec)
-        _spec.loader.exec_module(_mod)
-        return _mod.refusal_decision(detail, has_prep, attempts_left)
-    except Exception as _exc:
-        print('land: the merge-refusal rule in %s could not be applied (%s), so the pull request state decides' % (_path, _exc))
-        return ''
+    _path = _rule_fixture(root, 'merge-base-moved.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('merge_base_moved', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return _mod.merge_decision(main_now, base, has_prep, attempts_left)
+        except Exception as _exc:
+            print('land: the merge-base rule in %s could not be applied (%s), so the merge goes ahead' % (_path, _exc))
+    return 'merge'
 
 
 def merge_conflict_retry(pr_state, has_prep):
@@ -14619,6 +14598,9 @@ def main():
     # 2. The commit, the PR and the merge, as one step, so a conflicted round can be re-applied and this same step run
     # again inside the same call.
     def push_and_merge(base, files, delete, patches):
+        # Round 16021 (w13): the base this commit is built on, for the merge to compare main against. The first attempt builds on
+        # args.base and the re-apply builds on the newer tip, so a merge that compared args.base would call a correct re-apply stale.
+        globals()['_MERGE_BASE'] = {'base': base}
         # Round 14840 (w13), from main and four lost versions in one night (14767, 14801, 14771, 14826): every path that
         # builds a commit comes through here - the first attempt, the re-prep onto a moved base, and the 405 retry - and each
         # of them can have reset the tree after the version was written. The version is written here, on the tree this commit
@@ -14854,10 +14836,32 @@ def main():
         return new_sha, pull, pr_title, shas
 
     def merge_once(pull, pr_title):
+        # Round 16021 (w13), from main and w2's four 405s: the branch ref is force-updated after a re-apply, so a refused merge is the base
+        # moving between that push and this call, and GitHub can still report the pull request clean while refusing it - the handler then
+        # read that as "not conflicted" and stopped. The base is read here, immediately before the merge, off the base the commit was
+        # actually built on - the re-apply path lands on a newer base than args.base names - and a moved one is answered the way a conflict
+        # is: re-apply onto it, push, and merge again.
+        _built = (globals().get('_MERGE_BASE') or {}).get('base') or args.base
+        _now = ''
+        try:
+            _now = (api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok) or {}).get('object', {}).get('sha', '')
+        except Exception:
+            _now = ''
+        _decision = merge_base_decision(root, _now, _built, bool(args.prep), _MERGE_ATTEMPTS['left'])
+        if _decision == 'retry':
+            globals()['_MERGE_BASE_MOVED'] = _now
+            print('land: origin/main is at %s and this landing built on %s, so the round is re-applied onto it before the merge'
+                  % (_now[:8], str(_built)[:8]), flush=True)
+        elif _decision == 'stop':
+            globals()['_MERGE_BASE_MOVED'] = _now
+            print('land: origin/main is at %s and this landing built on %s, and this round has no --prep to re-apply with'
+                  % (_now[:8], str(_built)[:8]), flush=True)
         return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
 
     _LEDGER_REFRESHED = {'done': False}
+    # Round 16021 (w13): how many re-applies the merge may still spend, and whether the base moved just before the merge was asked.
+    _MERGE_ATTEMPTS = {'left': 3}
 
     def refresh_ledger_at_merge():
         """Derive the ledger text once more, just before the merge, and rebuild the branch head with it.
@@ -15066,34 +15070,23 @@ def main():
         verdict, why = merge_conflict_retry(state, bool(args.prep))
         # Round 155xx (w13), from main and w24's four PRs: a 405 is not one condition, and the body says which. "Base branch was modified"
         # is main moving under the landing, "not mergeable" is a conflict, a pending check is a wait - and the handler used to read all of
-        # them as a conflict and close the pull request, so the lane opened a new one and met the same 405 again.
+        # them as a conflict and close the pull request, so the lane opened a new one and met the same 405 again. The body is read once,
+        # and the attempts left come from the merge's own counter rather than from a literal.
         _detail = http_detail(e)
-        _said = merge_refusal_decision(root, _detail, bool(args.prep), 2)
+        _said = merge_refusal_decision(root, _detail, bool(args.prep), _MERGE_ATTEMPTS['left'])
         if _said:
             if _said != verdict:
                 print('land: the merge was refused and GitHub said: %s - so this is %s, not %s'
                       % ((_detail or '')[:160].replace('\n', ' ') or 'nothing it explains', _said, verdict), flush=True)
             verdict, why = _said, 'the merge was refused: %s' % ((_detail or '')[:160].replace('\n', ' ') or why)
-        # Round 155xx (w13), from main and w24's four PRs: a 405 is not one condition, and the body says which. "Base branch was modified"
-        # is main moving under the landing, "not mergeable" is a conflict, a pending check is a wait - and the handler used to read all of
-        # them as a conflict and close the pull request, so the lane opened a new one and met the same 405 again.
-        _detail = http_detail(e)
-        _said = merge_refusal_decision(root, _detail, bool(args.prep), 2)
-        if _said:
-            if _said != verdict:
-                print('land: the merge was refused and GitHub said: %s - so this is %s, not %s'
-                      % ((_detail or '')[:160].replace('\n', ' ') or 'nothing it explains', _said, verdict), flush=True)
-            verdict, why = _said, 'the merge was refused: %s' % ((_detail or '')[:160].replace('\n', ' ') or why)
-        # Round 155xx (w13), from main and w24's four PRs: a 405 is not one condition, and the body says which. "Base branch was modified"
-        # is main moving under the landing, "not mergeable" is a conflict, a pending check is a wait - and the handler used to read all of
-        # them as a conflict and close the pull request, so the lane opened a new one and met the same 405 again.
-        _detail = http_detail(e)
-        _said = merge_refusal_decision(root, _detail, bool(args.prep), 2)
-        if _said:
-            if _said != verdict:
-                print('land: the merge was refused and GitHub said: %s - so this is %s, not %s'
-                      % ((_detail or '')[:160].replace('\n', ' ') or 'nothing it explains', _said, verdict), flush=True)
-            verdict, why = _said, 'the merge was refused: %s' % ((_detail or '')[:160].replace('\n', ' ') or why)
+        # Round 16021 (w13), from main and w2's four 405s: a base that moved before the merge is the conflict this handler is for, even when
+        # GitHub reports the pull request clean - which it does while the branch is a moment behind main.
+        if globals().get('_MERGE_BASE_MOVED'):
+            _moved = globals()['_MERGE_BASE_MOVED']
+            globals()['_MERGE_BASE_MOVED'] = None
+            verdict, why = merge_base_decision(root, _moved, (globals().get('_MERGE_BASE') or {}).get('base') or args.base,
+                                               bool(args.prep), _MERGE_ATTEMPTS['left']), \
+                'origin/main moved to %s before the merge' % _moved[:8]
         if verdict == 'ask_again':
             # Round 155xx (w13), from main and w24's six pull requests: GitHub computes `mergeable` asynchronously after a push, so a landing
             # that pushes and merges at once gets a 405 with the state still null. Two reads four seconds apart then fell through to the
@@ -15148,10 +15141,11 @@ def main():
             # bound because each attempt costs a prep, a commit and a merge against a tree that moves every ten to
             # thirty seconds - more than one more is a lane spinning, not a lane landing.
             last = None
-            for attempt in (1, 2):
+            for attempt in (1, 2, 3):
+                _MERGE_ATTEMPTS['left'] = 3 - attempt
                 main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
                 print('land: the merge conflicted (%s); main is now %s, so the round is re-applied with --prep '
-                      '(attempt %d of 2)' % (why, main_now[:8], attempt))
+                      '(attempt %d of 3)' % (why, main_now[:8], attempt))
                 # Round 8503: the prep is the slow half of a bundle landing - a fetch, an apply, a relink and a module
                 # regeneration - and it needs nothing the lock protects. It runs with the lock released, and the lock
                 # is taken again for the commit and the merge only.
