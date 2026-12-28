@@ -7863,6 +7863,13 @@ def prep_env(title_text, message_text, base_env=None):
     # when the plain apply refuses a base that moved, and refuses instead when the patch's pre-image is
     # missing - that mode of git apply writes the post-image over whatever is there.
     env['VP_APPLY_3WAY'] = '1'
+    # Round 153xx (w13), from main and w10/w24/w21: a prep that computes what the round retires needs the base the round was PREPARED
+    # on. Inside the lock the tree has already moved to the tip and the round is applied to it, so the prep's own comparison finds
+    # nothing gone - w10's 15418 measured gone=[] - and the deletion never reaches the commit. The landing is the only thing that holds
+    # that base at that moment, so it hands it over the way it hands over the number and the tip, and only for the re-apply.
+    _reapply_base = globals().get('_REAPPLY_ORIGINAL_BASE')
+    if _reapply_base:
+        env['VP_REAPPLY_BASE'] = str(_reapply_base)
     if number:
         env['VP_ROUND_NUMBER'] = str(number)
         env['ROUND_NUMBER'] = str(number)
@@ -10670,7 +10677,12 @@ def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print, move_t
     started = time.time()
     if move_tree:
         move_tree(tip)
-    plan = run_prep()
+    # The base this round was prepared on, for the prep to compute its delete set against - see prep_env.
+    globals()['_REAPPLY_ORIGINAL_BASE'] = prep_base
+    try:
+        plan = run_prep()
+    finally:
+        globals()['_REAPPLY_ORIGINAL_BASE'] = None
     elapsed = time.time() - started
     adopt_plan(plan)
     if move_tree and plan.get('base') != tip:
