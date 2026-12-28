@@ -15,3 +15,4 @@ cut later from this file rather than reconstructed from reports.
 | v163.2 | 163.2.0 | f9f571d9 | the tag could not be published (http 422) | 2026-12-28 |
 | v164.3 | 164.3.0 | 3a830280 | the tag could not be published (http 422) | 2026-12-28 |
 | v165.5 | 165.5.0 | 9cb6e0b0 | the tag could not be published (http 422) | 2026-12-28 |
+| v175.5 | 175.5.0 | 14de6dd4 | the tag could not be published (http 422) | 2026-12-28 |
