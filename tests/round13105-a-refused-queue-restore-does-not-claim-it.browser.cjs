@@ -14,7 +14,7 @@ const path = require('node:path');
 const harness = require('./round538-harness.cjs');
 process.chdir(path.join(__dirname, '..'));
 
-harness(async ({ p }) => {
+harness(async ({ p, openSource }) => {
   await p.evaluate(() => {
     localStorage.setItem('vp-tour.v1', '1');
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
@@ -30,6 +30,15 @@ harness(async ({ p }) => {
   });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(1400);
+  // Round 15433 (w3-storage): with nothing open, the Undo of a cleared queue takes the page with it - measured: the click
+  // navigates, the execution context this guard reads from is destroyed, and the note it asserts on is gone after the
+  // reload. A person doing this has something open, and with a local file playing the same Undo stays on the page (a
+  // marker set before the click survived, the same source stayed loaded, the position advanced), so the guard opens one
+  // first and reads the note where the app writes it. The claim is unchanged: a refused queue write is never called
+  // "Queue restored", and the note names what went wrong.
+  await openSource();
+  await p.evaluate(() => { try { lpVideo.play(); } catch (e) {} });
+  await p.waitForTimeout(900);
 
   const out = await p.evaluate(async () => {
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

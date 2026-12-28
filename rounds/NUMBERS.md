@@ -3286,3 +3286,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15426 | downloader | 2026-12-28 | Round 15426 (downloader): two guards read the page where they meant the card |
 | 15427 | w6 | 2026-12-28 | Round 15427 (w6): two guards say what they would fail on |
 | 15428 | w9-notes | 2026-12-28 | Round 15428: the Hindi chapters guard reads the app's surfaces, not the whole page |
+| 15433 | w3-storage | 2026-12-28 | Round 15433 (w3-storage): the refused-queue-restore guard keeps its page and reads the note |
