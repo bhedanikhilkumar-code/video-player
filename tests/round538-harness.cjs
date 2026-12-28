@@ -95,7 +95,11 @@ module.exports=async function(test){
  // every other run gets exactly the browser it had before.
  const mediaArgs=process.env.VP_TEST_MEDIA==='fake'?['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']:[];
  let passesFinished=0;
- try{b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'].concat(mediaArgs)});const runPass=async(pointer)=>{
+ try{b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,// Round 15196 (w4): no crashpad handler. Chrome spawns chrome_crashpad_handler children of its own, and when a guard is killed at
+// its budget the main process dies first and those grandchildren land on PID 1, which never reaps them: measured on
+// this box at 02:25, 119 chrome processes, every one <defunct>, age ~1,000 s, and kill(2) on a zombie is a no-op.
+// Prevention is the only lever - a sweep cannot clear a pile that already exists.
+    args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--disable-crash-reporter','--disable-breakpad'].concat(mediaArgs)});const runPass=async(pointer)=>{
  // Round 8573, from main: a phone meets `@media (hover:none) and (pointer:coarse)` and a mouse-driven harness never enters that
  // state, so every "at 390" measurement could have been the fine-pointer branch. Each pass gets its own context, and the coarse
  // one is a touch device at 390x844 - the state a phone is actually in.
