@@ -124,7 +124,7 @@ const state = () => {
     // Round 13148 (worker 14): 12812 made the read-back say why the press did not work, so the note that comes back
     // carries that sentence and not the first raise's. What the guard is about - the note comes back at all, with the
     // one chip - is unchanged.
-    assert.ok(/Could not reach the server\./.test(after.note.text), 'the note must say why the press did not work, in the read-back\'s own sentence: ' + JSON.stringify(after));
+    assert.ok(/This page is still on the old version - the new one did not load/.test(after.note.text), 'the note must say why the press did not work, in the read-back\'s own sentence: ' + JSON.stringify(after));
     assert.equal(after.chip, 'Reload now', 'and it must offer the chip again: ' + JSON.stringify(after));
     assert.equal(after.marker, null, 'the record of the press is read once and cleared, so a later reload does not resurrect the note: ' + JSON.stringify(after));
     assert.deepEqual(errors, [], 'the page must run without errors: ' + errors.join(' | '));
