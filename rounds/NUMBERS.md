@@ -3257,3 +3257,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15395 | w12 | 2026-12-28 | Round 15395 (w12): the reverse search names 14951 as where round13959 stopped |
 | 15391 | w6 | 2026-12-28 | Round 15391 (w6): the restored line says the open file closed |
 | 15380 | w29 | 2026-12-28 | Round 15380 (w31): the CSV export writes the whole history its sentence promises The "History as CSV" chip promised the  |
+| 15397 | w2 | 2026-12-28 | Round 15397: the pick bar keeps locked rows and says how many it kept |
