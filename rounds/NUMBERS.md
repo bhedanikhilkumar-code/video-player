@@ -3373,3 +3373,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15501 | w3-storage | 2026-12-29 | Round 15501 (w3-storage): a saved position that arrives as a bare number is restored, not dropped |
 | 15543 | w13 | 2026-12-29 | Round 15543: land: the claim cache fetches only the refs whose messages are missing |
 | 15472 | w4 | 2026-12-29 | Round 15472 (w4): three more refused-save playlist guards read the named lines |
+| 15546 | w13 | 2026-12-29 | Round 15546: land: the re-apply retires a bundle the page no longer names |

@@ -14,7 +14,45 @@ git repository, and the landing uses the same code, so what the guard proves is 
 import ast
 import hashlib
 import os
+import re
 import subprocess
+
+
+BUNDLE = re.compile(r'^app-\d+\.[0-9a-f]{6,}\.js$')
+BUNDLE_IN_TEXT = re.compile(r'app-\d+\.[0-9a-f]{6,}\.js')
+
+
+def unreferenced_bundles(root, base):
+    """The bundles the base carries and the tree's page no longer names, when this tree carries a new bundle of its own.
+
+    A relink writes app-1.<new>.js and rewrites index.html to name it. The bundle the base had is then dead weight, and a re-apply
+    onto a base that has moved leaves the dead one in the tree: nothing declares it absent, so nothing retires it, and the commit
+    carries a bundle no page names (w6's ad96497b carried two). Only a round that really did write a new bundle can retire the old
+    ones, so a landing that touches no bundle is never handed a deletion it did not ask for.
+    """
+    def named(text):
+        return set(BUNDLE_IN_TEXT.findall(text or ''))
+
+    def listing(rev):
+        got = subprocess.run(['git', 'ls-tree', '--name-only', rev], cwd=root, capture_output=True)
+        if got.returncode != 0:
+            return set()
+        return {p for p in got.stdout.decode('utf-8', 'replace').split() if BUNDLE.match(p)}
+
+    at_base = listing(base)
+    if not at_base:
+        return []
+    in_tree = sorted(p for p in os.listdir(root) if BUNDLE.match(p))
+    if not [p for p in in_tree if p not in at_base]:
+        return []
+    page = os.path.join(root, 'index.html')
+    if os.path.exists(page):
+        html = open(page, encoding='utf-8', errors='replace').read()
+    else:
+        got = subprocess.run(['git', 'show', '%s:index.html' % base], cwd=root, capture_output=True)
+        html = got.stdout.decode('utf-8', 'replace') if got.returncode == 0 else ''
+    live = named(html)
+    return sorted(p for p in at_base if p not in live)
 
 
 def declared_absent(patch_paths):
@@ -55,6 +93,10 @@ def carry_declared_deletions(root, base, patch_paths, delete=(), say=True, log=N
     wanted = {os.path.normpath(p) for p in (delete or ())}
     named = set(wanted)
     wanted |= {os.path.normpath(p) for p in declared_absent(patch_paths)}
+    # Round 155xx (w13), from main and w6's ad96497b: a relink leaves the base's bundle behind, and nothing declared it absent, so
+    # nothing retired it and the commit carried a bundle no page names. The stale ones join the list here.
+    stale = [p for p in unreferenced_bundles(root, base) if os.path.normpath(p) not in wanted]
+    wanted |= {os.path.normpath(p) for p in stale}
     carried, dropped = [], []
     for path in sorted(wanted):
         if sha_of_blob(root, base, path) is None:
@@ -66,6 +108,9 @@ def carry_declared_deletions(root, base, patch_paths, delete=(), say=True, log=N
         if added:
             log('land: %s declared absent and present at %s, so the deletion is carried even though the plan did not name it - a '
                 'declaration is a change only when the commit carries it' % (', '.join(added), str(base)[:8]))
+        if stale:
+            log('land: %s is a bundle %s carries and the page no longer names, so this round retires it - a re-apply leaves the '
+                'old one in the tree and nothing else declares it absent' % (', '.join(sorted(stale)), str(base)[:8]))
         if dropped:
             log('land: %s is not at %s, so there is nothing to delete and it is dropped from the plan - a name decided before '
                 'the lock is a guess about a base that has moved' % (', '.join(dropped), str(base)[:8]))
