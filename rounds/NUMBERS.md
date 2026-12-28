@@ -3315,3 +3315,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15461 | w16 | 2026-12-28 | Round 15461 (w16): a control that names its key says the key |
 | 15463 | w13 | 2026-12-28 | Round 15463: land: the delete set is recomputed at commit time |
 | 15465 | w2 | 2026-12-28 | Round 15465: the refused-add guard names the chip the app has |
+| 15467 | w13 | 2026-12-28 | Round 15467: land: the re-apply keeps this round identity |
