@@ -368,6 +368,10 @@ def api(method, path, body=None, tok=None, quiet=False):
                       % (method, path, getattr(e, 'reason', e), transient + 1))
                 time.sleep(3)
                 continue
+            # Round 153xx (w13), from main and w3's report: this handler comes first in the same try, so the 13476 sentence below it
+            # could never print for the failure it was written for. It is said here, before the raise, so an unreachable API is one
+            # sentence a runner can recognise on every route rather than a bare traceback.
+            print(api_unreachable_sentence(e), file=sys.stderr)
             raise
         except urllib.error.HTTPError as e:
             raw = ''
@@ -419,10 +423,18 @@ def api(method, path, body=None, tok=None, quiet=False):
             # stop: retrying here is what put a test against the harness wall with nothing in its log.
             # Round 13496 (w3-storage): stderr for the same reason as the fetch below - a guard that truncates what the
             # child said must keep the sentence rather than the traceback.
-            print('land: the GitHub API could not be reached from this box (%s). Not waiting on it: retry once, then'
-                  ' report the lock state rather than sitting - a lane told the API is unreachable can act, a lane that'
-                  ' sits for two minutes cannot.' % (e,), file=sys.stderr)
+            print(api_unreachable_sentence(e), file=sys.stderr)
             raise
+
+
+def api_unreachable_sentence(e):
+    """What a landing says when the API cannot be reached from this box at all.
+
+    Round 13476 wrote this sentence for a handler that a URLError never reached, because the connection handler above it caught that first
+    and re-raised. One function, printed from both handlers, so the sentence is the same wherever the failure is caught.
+    """
+    return ('land: the GitHub API could not be reached from this box (%s). Not waiting on it: retry once, then report the lock '
+            'state rather than sitting - a lane told the API is unreachable can act, a lane that sits for two minutes cannot.' % (e,))
 
 
 def rate_limit_wait(code, body, headers, now=None):
