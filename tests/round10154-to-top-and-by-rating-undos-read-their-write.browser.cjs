@@ -25,7 +25,14 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => window.__vpMainOk325);
   const items = () => p.evaluate(() => { try { const a = JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]'); const m = a.filter(x => x.name === 'Mix')[0]; return m ? m.items.map(y => y.id) : []; } catch (e) { return ['unreadable']; } });
   const order = () => p.evaluate(() => { try { return (JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]') || []).map(x => x.name); } catch (e) { return ['unreadable']; } });
-  const said = () => p.evaluate(() => (document.body.innerText || ''));
+  // Round 15504 (w4): a save refusal is said on a named line, not across the page. Measured with a write refused:
+  // the sentence lands in #plMsg (the playlist hint) and #vpToast; #dvMsg, #rtMsg and #libError stay empty. A
+  // whole-page read answers "is this string anywhere", which a What's-new row or a help card would satisfy with no
+  // refusal shown, and it cannot say which line spoke.
+  const said = () => p.evaluate(() => ['plMsg', 'vpToast', 'dvMsg', 'rtMsg', 'libError'].map((id) => {
+    const e = document.getElementById(id);
+    return e && !e.hidden ? (e.innerText || '').trim() : '';
+  }).filter(Boolean).join(' | '));
   const openMenu = async (name) => {
     await p.evaluate((n) => {
       const b = Array.prototype.slice.call(document.querySelectorAll('#plList button'))
