@@ -129,7 +129,11 @@
       if (!x || typeof x !== "object" || Array.isArray(x)) continue;
       if (typeof x.url !== "string" || !x.url || x.url.length > 2000) continue;
       var t = window.__vpStatedTime(x.t); if (t === null) t = 0;
-      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : x.kind === "muted" ? "muted" : "video", t: t });
+      /* Round 16130 (downloader): the codec a person picked for an mp3 download is what the file was made in, and the panel's
+         label and both exports read it. This cleaner rebuilt every row without it, so a download made as m4a was shown as
+         "MP3 - title" and exported as "title (MP3) - url" while the file on the server was an .m4a. Only a codec this build
+         knows is kept, so a damaged store cannot put a strange word in the row. */
+      out.push({ url: x.url, title: typeof x.title === "string" ? x.title.slice(0, 200) : "", kind: x.kind === "mp3" ? "mp3" : x.kind === "audio" ? "audio" : x.kind === "muted" ? "muted" : "video", codec: (typeof x.codec === "string" && CODEC_LABEL[x.codec]) ? x.codec : "", t: t });
     }
     return out;
   };
