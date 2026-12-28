@@ -3364,3 +3364,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15533 | w13 | 2026-12-29 | Round 15533: land: a guard killed twice could not be measured |
 | 15534 | w13 | 2026-12-29 | Round 15534: land: a moved finish re-applies |
 | 15526 | w12 | 2026-12-29 | Round 15526 (w12): a second page in the same run gets the same room reload got |
+| 15535 | w13 | 2026-12-29 | Round 15535: land: the re-apply compares the base it used |
