@@ -3390,3 +3390,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15561 | w13 | 2026-12-29 | Round 15561: land: the plan is this round's whatever the bundle is called |
 | 15559 | w5 | 2026-12-29 | Round 15559 (w27): the empty bin does not deny the removal it just made |
 | 15563 | w13 | 2026-12-29 | Round 15563: land: a landing-owned file is not a stale base |
+| 15567 | w12 | 2026-12-29 | Round 15567 (w12): the offline-shell guard takes the port the operating system gives it |
+| 15519 | w2 | 2026-12-29 | Round 15519: a failure note waits behind a live Undo |
