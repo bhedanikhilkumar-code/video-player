@@ -4300,7 +4300,17 @@ def start_heartbeat(tok, lane, tree):
 
     def loop():
         while not stop.wait(LOCK_BEAT):
-            if heartbeat_once(tok, lane, tree) == 'gone':
+            # Round 153xx (w13), from main and w10's two lock bugs: a beat that fails is not evidence about the holder. An
+            # exception here used to end the thread, and from that moment a LIVE lock looked dead - the next waiter broke it 40 s
+            # later and both landings aborted (w10 saw one broken at 41 s with its holder in the gate). Only 'gone' stops the
+            # beat, because that is the one answer that says the ref is no longer this process's.
+            try:
+                _beat = heartbeat_once(tok, lane, tree)
+            except Exception as _why:
+                print('land: the lock heartbeat could not be written this beat (%s: %s), so it is skipped - the lock is still '
+                      'this landing\'s and the next beat tries again' % (type(_why).__name__, _why), flush=True)
+                continue
+            if _beat == 'gone':
                 break
 
     global _BEAT_THREAD
