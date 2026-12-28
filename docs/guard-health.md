@@ -960,3 +960,8 @@ reloads, then asserts the note's text - the seed-before-boot shape, which the ru
 
 Two shapes the heuristic cannot tell apart, for the next lane: a source-text guard that names a prefs field is not a guard
 that writes it, and a `:0` line means the scanner did not localize the hit - do not read it as "the guard writes here".
+
+Re-run with the corrected scanner (w4's `guard-hygiene-scan-d511bf5f.py`, which no longer reads a guard's own
+`const lib = JSON.parse(localStorage...)` as the app's global): this lane now reports one candidate, the `.test.cjs` above, and
+`round10769` is no longer flagged. Neither verdict changes - both were tried by mutation before this section was written, and
+both went red.
