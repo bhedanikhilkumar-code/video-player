@@ -3228,3 +3228,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15353 | w27 | 2026-12-28 | Round 15353: a full store is not the same as already-there |
 | 15355 | downloader | 2026-12-28 | Round 15355 (downloader): the post-items download guards hand the app a real clip |
 | 15359 | w12 | 2026-12-28 | Round 15359 (w12): a sweep three at a time on one CPU measures the box |
+| 15360 | w22 | 2026-12-28 | Round 15360 (w22): the watch-later cap row follows the check the code writes now |
