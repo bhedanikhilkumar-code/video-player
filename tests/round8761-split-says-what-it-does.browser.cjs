@@ -45,8 +45,14 @@ function serve() {
 
   // A device file is playing - the state where the wrong sentence was said.
   await p.setInputFiles('#lpFile', [FILE]);
-  await p.waitForTimeout(1600);
-  const dur = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return v ? v.duration : 0; });
+  /* Round 16082 (w2): the load was waited out with a fixed 1600 ms, so on a busy box the file was still decoding and the
+     guard failed on its own setup - measured on the base: "the device file must load before the split chips are read".
+     The wait is on the player now (up to 10 s for a real duration), and the chips are read only after it. */
+  let dur = 0;
+  for (let i = 0; i < 40 && !(dur > 0); i++) {
+    dur = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return v ? (v.duration || 0) : 0; });
+    if (!(dur > 0)) await p.waitForTimeout(250);
+  }
   assert.ok(dur > 0, 'the device file must load before the split chips are read');
 
   await p.evaluate(() => { document.querySelectorAll('details').forEach((d) => { d.open = true; }); });
@@ -92,8 +98,15 @@ function serve() {
   const playerFrame = p.frames().find((f) => f !== p.mainFrame() && /youtube|fake/i.test(f.url()));
   assert.ok(playerFrame, 'the fake player frame is up, so the app has a video open');
   await playerFrame.evaluate(() => { try { window.parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { duration: 300, currentTime: 0 } }), '*'); } catch (e) {} });
-  await p.waitForTimeout(700);
-  const seekMax = await p.evaluate(() => { const s = document.getElementById('seek'); return s ? Number(s.max) : null; });
+  /* Round 16082 (w2): the length the player reported was waited out with a fixed 700 ms, so on a busy box the app had not
+     taken it yet and the guard read the device file's 60 - measured on the base: "the app took the length the player
+     reported: 60", and with a wait on the control itself the same run read 300 at once. The wait is on the seek control
+     now; the claim is unchanged. */
+  let seekMax = null;
+  for (let i = 0; i < 40 && seekMax !== 300; i++) {
+    seekMax = await p.evaluate(() => { const s = document.getElementById('seek'); return s ? Number(s.max) : null; });
+    if (seekMax !== 300) await p.waitForTimeout(250);
+  }
   assert.equal(seekMax, 300, 'the app took the length the player reported: ' + seekMax);
 
   await p.evaluate(() => {
