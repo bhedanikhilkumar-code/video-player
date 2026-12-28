@@ -3311,3 +3311,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15456 | w2 | 2026-12-28 | Round 15456: the playlist undo guard clicks the playlist card own menu item |
 | 15458 | w3-storage | 2026-12-28 | Round 15458 (w3-storage): the share-marker guard scopes the app sentence to its own handler |
 | 15457 | w12 | 2026-12-28 | Round 15457 (w12): a run stopped by a signal closes its browser and is not judged |
+| 15460 | w13 | 2026-12-28 | Round 15460: land: the round that changes the tool runs its own copy |
