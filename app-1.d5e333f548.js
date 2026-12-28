@@ -3927,6 +3927,8 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
   /* Round 15124 (w31): the rows the history cap sets aside at load are still in the store, so the search can reach
      them and the cap line can count them. Read only - nothing here is written back or deleted. */
   var histHeld395 = [];
+  /* Round 15399 (w31): the word the rows set aside were drawn for, so a press is what draws them, not every crossing. */
+  var histHeldDrawn395 = "";
   // Round 320 new 3: rows marked Keep (the pin chip below) survive the 20-row history
   // cap too - the cap drops the oldest rows that are not kept, and only ever goes past
   // 20 when every row is kept.
@@ -5456,6 +5458,9 @@ function paintQueue12471() {
   // five times. It is drawn inside fillList so every repaint, from any wrapper, carries it.
   Object.assign(TR_MSG, {
     "History holds the last {n} videos - older ones are dropped.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે."],
+      "{k} older entries match this word": ["इस शब्द से {k} पुरानी प्रविष्टियाँ मिलती हैं", "આ શબ્દ સાથે {k} જૂની એન્ટ્રીઓ મળે છે"],
+   "Show them": ["दिखाएं", "બતાવો"],
+   "Draw the older entries this word matches": ["इस शब्द से मिलने वाली पुरानी प्रविष्टियाँ दिखाएं", "આ શબ્દ સાથે મળતી જૂની એન્ટ્રીઓ બતાવો"],
    "History holds the last {n} videos - {m} older entries stay on this device and are not shown.": ["इतिहास में आखिरी {n} वीडियो ही दिखते हैं - {m} पुरानी प्रविष्टियाँ इस डिवाइस पर रहती हैं और नहीं दिखतीं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ દેખાય છે - {m} જૂની એન્ટ્રીઓ આ ડિવાઇસ પર રહે છે અને દેખાતી નથી."],
    "older entry": ["पुरानी प्रविष्टि", "જૂની એન્ટ્રી"],
    "History holds the last {n} videos - older ones are dropped, except the {k} you kept.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं, सिवाय उन {k} के जिन्हें आपने रखा.", "ઇતિહાસમાં છેલ્લા {n} વીડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે, સિવાય કે તમે રાખેલા {k}."]
@@ -5468,6 +5473,8 @@ function paintQueue12471() {
     /* Round 15124 (w31): with a word in the box the list is a set of matches and the older rows it reached are drawn
        and marked, so this line would be claiming rows are not shown while they are. The summary line speaks for a
        search; this line is about the list. */
+    /* Round 15399 (w31): with a word in the box the offer beside the list speaks for the rows the cap set aside - it is
+       drawn by the search pass, which runs on every keystroke, and this line is about the list itself. */
     if (typeof libSearchOn5638 === "function" && libSearchOn5638()) return;
     if (!(lib.hist.length >= cap10059 || heldN10059 > 0)) return;
     // Round 13743 (w17): kept rows survive the cap (Round 320), so a list over the cap is a list nothing is going to be
@@ -5504,6 +5511,29 @@ function paintQueue12471() {
     });
   }
   window.__vpHeldMark395 = histOlderMark395;
+  /* Round 15399 (w31): the offer beside the list - how many of the rows the cap set aside the word matches, and the chip
+     that draws them. It is drawn by the search pass, so it follows every keystroke without the list being rebuilt. */
+  function histHeldOffer395() {
+    if (!histList) return;
+    Array.prototype.forEach.call(histList.querySelectorAll(".hist-held-note"), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+    if (typeof libSearchOn5638 !== "function" || !libSearchOn5638()) { if (typeof histCapNote10059 === "function") histCapNote10059(); return; }
+    Array.prototype.forEach.call(histList.querySelectorAll(".hist-cap-note"), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+    var qO395 = String(($("libSearch") || {}).value || "").trim().toLowerCase();
+    if (!qO395 || qO395 === histHeldDrawn395) return;
+    var heldO395 = histHeldNow395().filter(function (x) { return libSearchHit202(x, qO395); });
+    if (!heldO395.length) return;
+    var liO395 = document.createElement("li"); liO395.className = "hist-held-note"; liO395.style.cssText = "list-style:none;margin:8px 2px 2px";
+    var pO395 = document.createElement("p"); pO395.className = "hint";
+    pO395.textContent = T("{k} older entries match this word").replace("{k}", heldO395.length);
+    var bO395 = document.createElement("button"); bO395.type = "button"; bO395.className = "chip hist-held-show"; bO395.textContent = T("Show them");
+    bO395.setAttribute("aria-label", T("Draw the older entries this word matches"));
+    bO395.addEventListener("click", function () {
+      histHeldDrawn395 = qO395;
+      try { paintHist11358(function () {}); if (typeof paintHistDays === "function") paintHistDays(); applyLibSearch(); } catch (eO395) {}
+    });
+    liO395.appendChild(pO395); liO395.appendChild(bO395); histList.appendChild(liO395);
+  }
+  window.__vpHeldOffer395 = histHeldOffer395;
   /* Round 15124 (w31): the crossing above, in one place - paint the library again only when the box crosses between
      empty and a word, and only when there is something set aside to draw. The paint is deferred so it cannot re-enter
      the pass that asked for it, and a box that had focus keeps it. */
@@ -5515,7 +5545,10 @@ function paintQueue12471() {
     if (!histHeld395.length) return;
     var hadFocus395 = document.activeElement === libSearch;
     setTimeout(function () {
-      try { renderLib(); } catch (eH395) {}
+      /* Round 15399 (w31): the list is not painted on the crossing any more - the word draws the cap's own rows and the
+         line offers the older matches (measured: painting them on the way in cost 4.5 s at 400 rows). */
+      histHeldDrawn395 = "";
+      if (typeof histHeldOffer395 === "function") histHeldOffer395();
       if (hadFocus395) { try { libSearch.focus(); } catch (eF395) {} }
     }, 0);
   }
@@ -9409,7 +9442,12 @@ var repl124144 = vpAddedSincePEND(snap415);
     /* Round 15124 (w31): a word in the library search box is looked for in the rows the cap sets aside too - the cap is
        about what the list draws, not about what the device holds (measured: "number 100" matched nothing while the
        row sat in the store). No word means the list is the list, exactly as before. */
-    var poolH395 = (typeof libSearchOn5638 === "function" && libSearchOn5638()) ? lib.hist.concat(histHeldNow395()) : lib.hist;
+    /* Round 15399 (w31): a word does not draw the rows the cap set aside by itself - that paint is what made the first
+       search four seconds long. It draws them when the line beside the list was pressed for them, and then only the
+       ones the word matches. */
+    var qH395 = (typeof libSearchOn5638 === "function" && libSearchOn5638()) ? String(($("libSearch") || {}).value || "").trim().toLowerCase() : "";
+    var poolH395 = lib.hist;
+    if (qH395 && qH395 === histHeldDrawn395) poolH395 = lib.hist.concat(histHeldNow395().filter(function (x) { return libSearchHit202(x, qH395); }));
     var v = typeof histSort !== "undefined" && histSort ? histSort.view(poolH395) : poolH395; if (prefs.histUnwatched === true) v = v.filter(function (x) { return !(x && x.done === true); });
     // Round 5601: history may omit a duration that the library already knows.
     if (prefs.histHideShorts === true) v = v.filter(function (x) { var d = x ? queueRowDur(x.id) : 0; return !(d > 0 && d <= 60); });
@@ -18397,64 +18435,51 @@ function decorateQueue() {
     if (!histList) return;
     Array.prototype.forEach.call(histList.querySelectorAll(".hist-day"), function (n) { n.remove(); });
     if (typeof histSort !== "undefined" && histSort && histSort.mode && histSort.mode() !== "new") return;
-    /* Round 15130 (w2): the store keeps a day's finished rows before its in-progress ones, so the walk below met the same
-       day label again after another day and put a heading over every row - four day headings for two days, each day's two
-       rows under different headings. Measured on the base with two days of one finished and one in-progress row each: a
-       plain load and a "Clear this day" Undo both painted Today / Today done / Yesterday / Yest done / Today / Today open /
-       Yesterday / Yest open. The rows are gathered under their day first, in the order the days already appear. */
-    var vpDayRowsN = Array.prototype.slice.call(histList.children).filter(function (li) { return li.getAttribute && li.getAttribute("data-vid"); });
-    if (vpDayRowsN.length > 1) {
-      var vpDayMapN = histRowById11368(), vpDayOrderN = [], vpDayGroupsN = {};
-      vpDayRowsN.forEach(function (li) {
-        var rowN = vpDayMapN[li.getAttribute("data-vid")];
-        if (!rowN) return;
-        var labN = histDayLabel(rowN.ts);
-        if (!vpDayGroupsN[labN]) { vpDayGroupsN[labN] = []; vpDayOrderN.push(labN); }
-        vpDayGroupsN[labN].push(li);
-      });
-      var vpDayMarkN = document.createComment("days");
-      histList.insertBefore(vpDayMarkN, vpDayRowsN[0]);
-      vpDayOrderN.forEach(function (labN) { vpDayGroupsN[labN].forEach(function (li) { histList.insertBefore(li, vpDayMarkN); }); });
-      if (vpDayMarkN.parentNode) vpDayMarkN.parentNode.removeChild(vpDayMarkN);
-    }
-    var last = null, curIds = null;
-    Array.prototype.slice.call(histList.children).forEach(function (li) {
-      var id = li.getAttribute && li.getAttribute("data-vid"); if (!id) return;
-      /* Round 12568 (w15): the day headings walk every row of the history list and asked findIn over the history for each -
-         200 rows times a 200-row scan on every paint, 120,000 rows read at boot. The map answers the same question. */
-      var hrow12568 = histRowById11368()[id]; if (!hrow12568) return;
-      var lab = histDayLabel(hrow12568.ts);
-      if (lab === last) { if (curIds && curIds.indexOf(id) < 0) curIds.push(id); return; }
-      last = lab;
-      var h = document.createElement("li"); h.className = "hist-day"; h.setAttribute("role", "presentation");
-      var hl = document.createElement("span"); hl.textContent = lab; h.appendChild(hl);
-      var hb = document.createElement("button"); hb.type = "button"; hb.className = "chip hist-day-q"; hb.textContent = T("Queue this day");
-      hb.setAttribute("aria-label", T("Queue this day") + ": " + lab);
-      /* Round 12455 (w3): these chips were built from the rows the list was showing, so with Only unwatched (or a
-         length filter) on they acted on part of the day while saying the whole day - "Clear this day" took the one row it
-         could see and said "Day removed from history." The ids come from the day itself now. */
-      curIds = lib.hist.filter(function (x) { return x && x.id && histDayLabel(x.ts) === lab; }).map(function (x) { return x.id; });
-      if (curIds.indexOf(id) < 0) curIds.push(id);
-      hb._ids = curIds;
-      hb.addEventListener("click", histDayQueue);
-      h.appendChild(hb);
-      var hc = document.createElement("button"); hc.type = "button"; hc.className = "chip hist-day-x"; hc.textContent = T("Clear this day");
-      hc.setAttribute("aria-label", T("Clear this day") + ": " + lab);
-      hc._ids = curIds;
-      hc.addEventListener("click", histDayClear);
-      h.appendChild(hc);
-      var hcp = document.createElement("button"); hcp.type = "button"; hcp.className = "chip hist-day-c"; hcp.textContent = T("Copy this day");
-      hcp.setAttribute("aria-label", T("Copy this day") + ": " + lab);
-      hcp._ids = curIds;
-      hcp.addEventListener("click", histDayCopy);
-      h.appendChild(hcp);
-      var hpl = document.createElement("button"); hpl.type = "button"; hpl.className = "chip hist-day-p"; hpl.textContent = T("Save day as playlist");
-      hpl.setAttribute("aria-label", T("Save day as playlist") + ": " + lab);
-      hpl._ids = curIds; hpl._lab = lab;
-      hpl.addEventListener("click", histDayToPlaylist);
-      h.appendChild(hpl);
-      histList.insertBefore(h, li);
+    /* Round NUM (w31): this walked the list twice - once moving every row into its day with its own insertBefore, then
+       inserting a heading with another - and asked for a day label once per row of the store for every day it drew. On a
+       400-row store with 119 days that is 357 layout-forcing insertions and 47,600 date formats, and a search that drew
+       238 rows spent 3.5 s of its 4.4 s here. The list is built in a detached fragment now, where moving a node costs no
+       layout, and the label of every row is worked out once. What it says is unchanged: a day's rows are gathered under it
+       in the order the days already appear (round 15130), and each heading's chips carry every id that day holds in the
+       store (round 12455). */
+    var rowsN = Array.prototype.slice.call(histList.children).filter(function (li) { return li.getAttribute && li.getAttribute("data-vid"); });
+    if (!rowsN.length) return;
+    var labOfN = {}, labIdsN = {};
+    lib.hist.forEach(function (x) {
+      if (!x || !x.id || (x.id in labOfN)) return;
+      var lN = histDayLabel(x.ts);
+      labOfN[x.id] = lN;
+      (labIdsN[lN] = labIdsN[lN] || []).push(x.id);
     });
+    var mapN = histRowById11368(), orderN = [], groupsN = {};
+    rowsN.forEach(function (li) {
+      var idN = li.getAttribute("data-vid"), rowN = mapN[idN];
+      if (!rowN) return;
+      var labN = labOfN[idN] || histDayLabel(rowN.ts);
+      if (!groupsN[labN]) { groupsN[labN] = []; orderN.push(labN); }
+      groupsN[labN].push(li);
+    });
+    if (!orderN.length) return;
+    var firstN = rowsN[0], prevN = firstN ? firstN.previousSibling : null;
+    var fragN = document.createDocumentFragment();
+    orderN.forEach(function (labN) {
+      var idsN2 = (labIdsN[labN] || []).slice();
+      groupsN[labN].forEach(function (li) { var idG = li.getAttribute("data-vid"); if (idsN2.indexOf(idG) < 0) idsN2.push(idG); });
+      var h = document.createElement("li"); h.className = "hist-day"; h.setAttribute("role", "presentation");
+      var hl = document.createElement("span"); hl.textContent = labN; h.appendChild(hl);
+      var hb = document.createElement("button"); hb.type = "button"; hb.className = "chip hist-day-q"; hb.textContent = T("Queue this day");
+      hb.setAttribute("aria-label", T("Queue this day") + ": " + labN); hb._ids = idsN2; hb.addEventListener("click", histDayQueue); h.appendChild(hb);
+      var hc = document.createElement("button"); hc.type = "button"; hc.className = "chip hist-day-x"; hc.textContent = T("Clear this day");
+      hc.setAttribute("aria-label", T("Clear this day") + ": " + labN); hc._ids = idsN2; hc.addEventListener("click", histDayClear); h.appendChild(hc);
+      var hcp = document.createElement("button"); hcp.type = "button"; hcp.className = "chip hist-day-c"; hcp.textContent = T("Copy this day");
+      hcp.setAttribute("aria-label", T("Copy this day") + ": " + labN); hcp._ids = idsN2; hcp.addEventListener("click", histDayCopy); h.appendChild(hcp);
+      var hpl = document.createElement("button"); hpl.type = "button"; hpl.className = "chip hist-day-p"; hpl.textContent = T("Save day as playlist");
+      hpl.setAttribute("aria-label", T("Save day as playlist") + ": " + labN); hpl._ids = idsN2; hpl._lab = labN; hpl.addEventListener("click", histDayToPlaylist); h.appendChild(hpl);
+      fragN.appendChild(h);
+      groupsN[labN].forEach(function (li) { fragN.appendChild(li); });
+    });
+    if (prevN && prevN.parentNode === histList) histList.insertBefore(fragN, prevN.nextSibling);
+    else histList.insertBefore(fragN, histList.firstChild);
   }
   __vpAddStyle(".hist-day{list-style:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 2px 2px;font-size:0.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}.hist-day:first-child{margin-top:2px}:root[data-theme=\"dark\"] .hist-day,:root[data-theme=\"midnight\"] .hist-day{color:#aab2bd}");
   var baseRenderLibHD = renderLib;

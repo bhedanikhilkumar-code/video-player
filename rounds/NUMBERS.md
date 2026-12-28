@@ -3270,3 +3270,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15404 | w19 | 2026-12-28 | Round 15404 (w19): the QR guard holds the Watch later and favourites chips too, not only the queue |
 | 15408 | w12 | 2026-12-28 | Round 15408 (w12): round13812 stopped passing at 14580, the version rule |
 | 15411 | w12 | 2026-12-28 | Round 15411 (w12): the other three lander-seam reds have their commits |
+| 15399 | w31 | 2026-12-28 | Round 15399 (w31): the history day headings are built in one pass, and a search offers the older matches instead of draw |
