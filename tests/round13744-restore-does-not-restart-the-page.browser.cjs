@@ -39,7 +39,7 @@ require(R + 'round538-harness.cjs')(async ({ p, boot, openSource }) => {
     time: window.lpVideo ? Math.round(lpVideo.currentTime * 10) / 10 : null,
     hist: (JSON.parse(localStorage.getItem('vp-library.v1') || '{}').hist || []).map(r => ({ id: r.id, title: r.title })),
     refusedLeft: (JSON.parse(localStorage.getItem('vp-library.refused.v1') || '{}').rows || []).length,
-    onScreen: (document.body.innerText || '').includes('Wrong-shape id row'),
+    onScreen: (function () { var el = document.getElementById('refusedList9418'); return !!el && (el.innerText || el.textContent || '').includes('Wrong-shape id row'); })(),
     say: (document.getElementById('refusedSay9418') || {}).textContent || ''
   }));
 
