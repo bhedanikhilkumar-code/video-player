@@ -44,7 +44,11 @@ const API = 'https://vp-downloader.onrender.com';
   });
   const p = await ctx.newPage(); p.setDefaultTimeout(25000);
   const sayIt = 'That format was not available, so the file came as M4A.';
-  const seen = () => p.evaluate((s) => document.body.innerText.indexOf(s) >= 0, sayIt);
+  /* Round 15426 (guard hygiene, downloader lane): the sentence is a toast, so this reads the toast. A whole-page read
+     found the same words anywhere on the page - the store, a row, another card - and could not tell the card's own
+     note from anything else that says them. */
+  const toastText = () => p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? t.innerText : ''; });
+  const seen = async () => (await toastText()).indexOf(sayIt) >= 0;
   const lookUp = async () => {
     await p.evaluate(() => { const el = document.getElementById('dlUrl'); el.value = 'https://fixture.example/clip'; el.dispatchEvent(new Event('input', { bubbles: true })); });
     await p.evaluate(() => document.getElementById('dlInfoBtn').click());
@@ -56,7 +60,8 @@ const API = 'https://vp-downloader.onrender.com';
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
     await lookUp();
     const first = await download();
-    await p.waitForFunction((s) => document.body.innerText.indexOf(s) >= 0, sayIt, { timeout: 8000 });
+    await p.waitForFunction((s) => { const t = document.getElementById('vpToast'); return !!t && t.innerText.indexOf(s) >= 0; },
+      sayIt, { timeout: 8000 });
     const saidWithMarker = await seen();
     assert.equal(saidWithMarker, true, 'the substitution is said out loud, with the extension it arrived as');
 
