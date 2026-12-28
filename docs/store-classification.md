@@ -103,6 +103,7 @@ hand-written, and each one carries the round that decided it.
 | `vp-remindntf521.v1` | device only | a device choice: this device's notification permission |
 | `vp-remindsnd519.v1` | device only | a device choice: this device's chime |
 | `vp-resume.v1` | the backup's settings list | the list the export and the restore share |
+| `vp-room-probe-` | device only | written and removed again by the storage panel's own free-space probe (round 15001), which asks whether a save would be refused; it exists only while the card is open, so it carries nothing to another device - round 15498 |
 | `vp-search-hist.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-sections.v1` | the backup's settings list | the list the export and the restore share |
 | `vp-sleep-clock.v1` | device only | the clock face of the countdown armed right now |
