@@ -898,3 +898,22 @@ stub that returned a list where the real function returns a set (round 14830), w
 The repair is one stub with the shape the function has: `land.versions_claimed = lambda tok: set()`. With it the guard is six
 of six, and every assertion it makes is the assertion it made before. A fixture that answers only the questions it was written
 for measures the fixture, not the lander.
+
+## The third repair: two fixtures named the file only in a comment
+
+round13821 and round13823 both stopped passing at 14408 - "a comment or a docs file does not put a guard in the sample" - and
+they are the same failure twice. Each builds a fake tree whose guard is one line, `// names thing.html`, and then asks
+`guards_naming` to run the guards that name `thing.html`. Since 14408 the match reads the source with its comments removed, so
+the fixture's guard names nothing, the fake runner is never called, and both guards report that their own fixture proved
+nothing:
+
+    round13821: "the fake runner saw no guard at all"
+    round13823: "the fixture retried nothing, so the case proves nothing"
+
+Neither guard was wrong about the lander: they were asking whether a guard that names a touched file runs, and whether a guard
+that fails once and passes alone is counted as retried. The fixtures just named the file in the one place the lander now
+ignores. One line each - `const page = 'thing.html';` - and both are green again with every check they had.
+
+That is the third kind of lander-seam red in this register: a rule replaced (13812), a question added (13959), and now a place
+the lander stopped reading (13821, 13823). The fixture is part of the measurement, and a fixture that answers in a comment is
+answering a lander that no longer reads comments.

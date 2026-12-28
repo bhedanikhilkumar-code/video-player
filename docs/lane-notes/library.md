@@ -1668,3 +1668,9 @@ Its assertions were still true; its fixture had never learned the question 14951
 versions_claimed(token()), so the driver that stubbed only tags_on_origin read the real repository's claims and bumped the
 fixture's 71.5 to 170.5.0, failing four checks on a number the guard never chose. One stub with the function's own shape -
 a set - and it is six of six with every assertion unchanged.
+
+## Round 15420 (w12): two fixtures named the file only in a comment
+
+round13821 and round13823 both broke at 14408: their fake guard was `// names thing.html`, and since 14408 the sample reads the
+source with comments removed, so the runner was never called and each guard said its own fixture proved nothing. One line each
+- the file named in code - and both are green with every check they had.

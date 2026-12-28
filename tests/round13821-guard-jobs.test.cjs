@@ -25,7 +25,7 @@ tmp = tempfile.mkdtemp()
 os.makedirs(os.path.join(tmp, 'tests'))
 open(os.path.join(tmp, 'thing.html'), 'w').write('<p>hi</p>')
 for n in (1, 2):
-    open(os.path.join(tmp, 'tests', 'round%d-a-guard.test.cjs' % n), 'w').write('// names thing.html\n')
+    open(os.path.join(tmp, 'tests', 'round%d-a-guard.test.cjs' % n), 'w').write("const page = 'thing.html';\n")
 seen = []
 class _R(object):
     returncode = 0
