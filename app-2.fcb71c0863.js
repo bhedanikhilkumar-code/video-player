@@ -94,6 +94,16 @@
     try { var h = new URL(u).hostname.toLowerCase(); return /(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com|youtubekids\.com|yt\.be)$/.test(h); } catch (e) { return false; }
   }
   var retryFn = null, retryBtn = $("dlRetryBtn"), lastErrMsg = "";
+  /* Round 16090 (downloader): the server answered this download with a task that is already running for the same request - a
+     queue row's. The card says so, and says what its Cancel chip does to both. */
+  var cardShared = false;
+  function noteShared() {
+    if (!cardShared) return;
+    try {
+      var t = T("Same download as another row - Cancel stops both.");
+      if ((statusEl.textContent || "").indexOf(t) < 0) statusEl.appendChild(document.createTextNode(" " + t));
+    } catch (eS) {}
+  }
   // Round 14585 (downloader): the timer that gives the Retry chip back after the pause a rate-limited answer asks for.
   var rateHold14585 = null;
   var copyBtn = $("dlCopyErr"), lastRaw = "";
@@ -965,13 +975,14 @@ function render() {
          was already here and ffmpeg was working. The server now names the step; a server with no phase keeps the old line. */
       /* Round 14490 (downloader): the trim between the download and the convert is a step of its own, and the card said
          "Downloading... 90%" through it. The server names the step; a server with no phase keeps the line it had. */
-      if (st && st.phase === "trim") { statusEl.textContent = T("Trimming the clip..."); return; }
+      if (st && st.phase === "trim") { statusEl.textContent = T("Trimming the clip..."); noteShared(); return; }
       if (st && st.phase === "convert") {
         var want = String(body.vformat || "").toUpperCase();
         statusEl.textContent = want ? T("Converting to {f}...").replace("{f}", want) : T("Converting the file...");
+        noteShared();
         return;
       }
-      w30Progress(statusEl, (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) , p); }, function (w) {
+      w30Progress(statusEl, (kind === "mp3" ? (dlCodec === "mp3" ? T("Making the MP3... ") : T("Making the {f} file...").replace("{f}", CODEC_LABEL[dlCodec]) + " ") : kind === "audio" ? T("Fetching the audio... ") : kind === "muted" ? T("Fetching the video without sound... ") : T("Downloading... ")) , p); noteShared(); }, function (w) {
       /* Round 15183 (downloader): the server had already answered this download - it made the task -
          so a poll that stops answering is a dropped connection, not a sleeping server, and the card may not tell the person
          the free server is waking up about a server that has been talking to them. It says the one thing it knows and
@@ -1013,16 +1024,17 @@ function render() {
            Round 13956; the card says the same two sentences now, and its waking line goes with them. */
         clearWake();
         statusEl.textContent = ahead > 0 ? T("Waiting for a free slot: {n} ahead.").replace("{n}", String(ahead)) : T("Waiting for a free slot.");
-      }, function (id) {
+      }, function (id, ans) {
       var rec = dlTaskRead13970() || { body: body, kind: kind, url: body.url || "", title: (info && info.title) || "", started: Date.now() };
       rec.id = id; dlTaskSave13970(rec);
+      if (ans && ans.reused) { cardShared = true; noteShared(); }
     })
       .then(function (s) { clearWake();
         var fileOne8878 = dlFile8878(s.file);
         if (!fileOne8878) throw { code: "extract_failed" };
         return oneThere14700(fileOne8878).then(function (there) {
         if (!there) throw { code: "file_gone" };
-        fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file") + sizeSuffix15085(s.bytes));
+        fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file") + sizeSuffix15085(s.bytes)); noteShared();
         /* Round 14621 (downloader): the format list is the info answer, so a fallback to a smaller file kept a 720p label on a
            480p file and nothing on the card said so. The server reports the height it produced; when it is not the one picked, the
            line says both. */
