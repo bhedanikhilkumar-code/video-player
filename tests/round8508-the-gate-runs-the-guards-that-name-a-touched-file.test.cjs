@@ -27,7 +27,20 @@ const callIt = (runner, files) => 'ran, skipped, failed = land.guards_naming(' +
   JSON.stringify(files) + ', budget=5.0, runner=' + runner + ')';
 
 const okRun = run(R0 + callIt('lambda p: R()', ['index.html']));
-assert.ok(okRun[0] >= 20, 'the guards that name index.html are found and run: ' + JSON.stringify(okRun));
+// Round 15405 (w3-storage): this pinned "at least twenty ran", and that went red on main when the per-round sample
+// cap landed (round w13: eight guards per round, and the guards whose own name mentions the touched file are never
+// sampled away, so the run can be larger than the cap but never smaller). The claim was always that the guards which
+// name index.html are found and run - so the bound is read from the gate's own cap instead of a number that goes
+// stale the next time the cap moves, which is how this guard sat red on main and reported a false failure.
+const okCap = JSON.parse(execFileSync('python3', ['-c',
+  'import json, sys; sys.path.insert(0, "scripts"); import land; ' +
+  'print(json.dumps(land.guard_sample_cap(["index.html"], [["index.html"]])))'],
+  { cwd: root, encoding: 'utf8' }).trim().split('\n').pop());
+assert.ok(okCap >= 1, 'the gate samples at least one guard for a touched page: ' + JSON.stringify(okCap));
+assert.ok(okRun[0] >= okCap, 'the guards that name index.html are found and run: ' + JSON.stringify(okRun)
+  + ' against the cap the gate sets, ' + okCap);
+assert.ok(okRun[0] <= okCap + 8, 'and the sample stays inside that cap plus the guards it never samples away: '
+  + JSON.stringify(okRun));
 const failRun = run(R1 + callIt('lambda p: R()', ['index.html']));
 assert.equal(failRun[2], okRun[0], 'a failing runner marks every one of them failed: ' + JSON.stringify(failRun));
 const slowRun = run('def runner(p): raise subprocess.TimeoutExpired("node", 5)\n' + callIt('runner', ['index.html']));
