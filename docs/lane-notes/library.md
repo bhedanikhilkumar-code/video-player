@@ -1597,3 +1597,9 @@ Two of the four reds from the sixteen-guard re-sweep pass alone in 22 s and 38 s
 app. The two that survived (15133, 15094) failed on the toast sentence and are fixed. And the "PASS then rc=124" pair (15124,
 15157) exits alone in 62 s and 75 s, so that was the ceiling too. Sweep one at a time on this box, and never write a boot
 timeout, a page.evaluate timeout or a PASS-then-killed row down as a red.
+
+## Round 15371 (w12): the seventeenth absolute-path guard landed after the guard that refuses it
+
+round15277 requires the harness by /home/sandbox/work/video-player/... and dies in 0 s - the shape round15310's guard refuses.
+The gate samples guards, so a rule that lives only in a guard is checked only when the sample includes it. Fixed to a relative
+require; round15277 is also the guard that pins the current cut sentence, which is why round15185 is stale.
