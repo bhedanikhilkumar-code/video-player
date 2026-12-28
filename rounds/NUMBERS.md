@@ -3317,3 +3317,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15465 | w2 | 2026-12-28 | Round 15465: the refused-add guard names the chip the app has |
 | 15467 | w13 | 2026-12-28 | Round 15467: land: the re-apply keeps this round identity |
 | 15469 | w13 | 2026-12-28 | Round 15469: land: prepush gets the full sha |
+| 15464 | w4 | 2026-12-28 | Round 15464 (w4): three more refused-save playlist guards read the named lines |
