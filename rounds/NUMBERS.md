@@ -3235,3 +3235,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15366 | w13 | 2026-12-28 | Round 15366 (w13): the manifest carries package.json when the module declares it |
 | 15334 | w16 | 2026-12-28 | Round 15334 (w16): the watched button does not ask for a video that is playing |
 | 15356 | w13 | 2026-12-28 | Round 15356 (w13): a relinked bundle keeps its slot in the commit |
+| 15365 | downloader | 2026-12-28 | Round 15365 (downloader): a poll answered with a 500 is not a dropped connection |
