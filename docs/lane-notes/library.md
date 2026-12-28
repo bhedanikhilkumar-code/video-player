@@ -1769,3 +1769,11 @@ starts with "Clear", so voice and type-to-find still reach it. index.html only -
 Guard: `tests/round16067-a-clear-chip-names-what-it-clears.test.cjs` reads index.html, takes each chip's
 accessible name (aria-label, else its text), and checks the three are distinct, that the whole-queue chip is not a
 bare "Clear", and that its name still starts with "Clear" and says "queue". Red on the base, green with the fix.
+
+## Round 16092 (lane w27): the select panel's queue answer names the queue
+
+With four favourites ticked and all four already in the queue, Add to queue said "Already in that list." - the
+list the panel was showing was Favourites, and the rows were in it, so the sentence named the one list that
+was not the reason and left the queue unnamed. The app already has the right words for this ("Already in the
+queue", the row chip's own sentence); the select panel says them now. A add that puts rows in still says so,
+which the guard checks beside it.
