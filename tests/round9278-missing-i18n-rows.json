@@ -1,0 +1,4 @@
+{
+ "note": "Every key here is a T() call-site string in index.html with no row in TR_MSG, so it renders English on a Hindi or Gujarati screen. Each batch of rounds adds its rows and deletes its keys here. The guard asserts both directions: a key on this list must still be missing, and a key off it must have a row.",
+ "keys": []
+}
