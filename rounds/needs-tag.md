@@ -18,3 +18,4 @@ cut later from this file rather than reconstructed from reports.
 | v175.5 | 175.5.0 | 14de6dd4 | the tag could not be published (http 422) | 2026-12-28 |
 | v176.0 | 176.0.0 | 89572fdd | the tag could not be published (http 422) | 2026-12-28 |
 | v183.5 | 183.5.0 | f4485d70 | the tag could not be published (http 422) | 2026-12-28 |
+| v186.4 | 186.4.0 | 0795e59f | the tag could not be published (http 422) | 2026-12-28 |
