@@ -25,9 +25,14 @@ require('./round445-harness.cjs')(async({p,origin})=>{
   return {glyph:btn.textContent.trim(),aria:btn.getAttribute('aria-label'),hint:q('.car-hint').textContent.trim(),
    live:(document.getElementById('carNow287')||{}).textContent,yt:!!(window.__vpIsPlaying&&window.__vpIsPlaying())};});
  const press=(sel)=>p.evaluate((sel)=>{const b=document.querySelector('#vpCar287 '+sel);if(b)b.click();},sel);
+ // Round 15428 (worker 8): a fixed wait after a press is the guard measuring its own timer, not the app. Each press now
+ // waits for the state its assertion reads, and gives up after a bound so a silent app still fails rather than hangs.
+ const waitFor=async(fn,ms)=>{const t0=Date.now();let last=null;while(Date.now()-t0<ms){last=await read();if(fn(last))return last;await p.waitForTimeout(100);}return last;};
  // side 1: nothing is playing at all - the sentence the stage already had must stay
- await press('.car-play');await p.waitForTimeout(400);
- const idle=await read();
+ const beforeIdle=await read();
+ await press('.car-play');
+ // the press has to change something: a hint that was already there is not this press's answer
+ const idle=(await waitFor(h=>h.hint!==beforeIdle.hint||h.live!==beforeIdle.live,3000))||await read();
  assert.equal(idle.hint,IDLE,'with nothing playing a press still says so: '+JSON.stringify(idle));
  assert.equal(idle.live,IDLE,'with nothing playing the live region says so too: '+JSON.stringify(idle));
  // wait for the idle sentence to time out on its own, then go on
@@ -41,8 +46,9 @@ require('./round445-harness.cjs')(async({p,origin})=>{
  assert.equal(yt.yt,true,'this guard needs the app to report a playing video ('+JSON.stringify(yt)+')');
  assert.equal(yt.glyph,'⏸','the stage already knows a video is playing - its glyph says Pause: '+JSON.stringify(yt));
  const beforePress=await read();
- await press('.car-play');await p.waitForTimeout(400);
- const after=await read();
+ await press('.car-play');
+ // wait for the press's own answer, not for any sentence the stage happened to be showing already
+ const after=(await waitFor(h=>h.hint!==beforePress.hint||h.live!==beforePress.live,3000))||await read();
  assert.notEqual(after.hint,IDLE,'with a video playing no control may answer "Nothing is playing yet": '+JSON.stringify(after));
  // the live region keeps its last sentence by design, so the check is that this press added nothing to it
  assert.equal(after.live,beforePress.live,'and the live region may not announce it either: '+JSON.stringify({before:beforePress.live,after:after.live}));
