@@ -1609,7 +1609,16 @@
   //     so the count can change while the row and the name stay the same (8811).
   // Both are why the sentence is built from a position rather than read back from the copy kept on the element.
   var fileLine5555 = null;
-  function fileLineText5555(index, name) { return T("File ") + (index + 1) + T(" of ") + localFiles.length + ": " + name + (session ? T(". Media controls available where your browser allows them.") : T(". This browser does not support Media Session controls.")); }
+  /* Round 16077 (w3-storage): this line added "Media controls available where your browser allows them" to every pick,
+     including a file whose own type says it is not media at all. Measured on a fresh page with notes.txt (text/plain):
+     the line read "File 1 of 1: notes.txt. Media controls available where your browser allows them." for six seconds
+     and the sentence about the file - the one the byte sniff below already knows how to say - never appeared. The
+     browser names the type at pick time, so a type that is neither video nor audio is a fact the app already holds, and
+     the line says what that fact means instead of promising controls over a text file. A type that is empty says
+     nothing about the file (a .mkv can arrive with no type at all), so it keeps the old wording and the sniff decides. */
+  function fileLineNotMedia5555(f) { var t = f && typeof f.type === "string" ? f.type : ""; return !!t && !/^(video|audio)\//i.test(t); }
+  window.__vpFileLineNotMedia5555 = fileLineNotMedia5555;
+  function fileLineText5555(index, name) { if (fileLineNotMedia5555(localFiles[index])) return T("This file is not a video or audio file. Choose a media file."); return T("File ") + (index + 1) + T(" of ") + localFiles.length + ": " + name + (session ? T(". Media controls available where your browser allows them.") : T(". This browser does not support Media Session controls.")); }
   function setFileLine5555(i, name) { fileLine5555 = { index: i, name: name, text: "" }; fileLine5555.text = fileLineText5555(i, name); sessionMsg.textContent = fileLine5555.text; }
   // Round 7688: a local file that reached its end looked exactly like one paused on the last frame - the
   // element is paused at the end in both cases, so the only thing telling "watched it" from "stopped in the
@@ -2047,7 +2056,14 @@
     // Round 5574: "or choose Next file" was offered even when this was the only file picked,
     // where Next is greyed out - advice the user cannot follow. Offer it only when a next file
     // really exists (one file picked, or the last file of a batch, has no next).
-    setFailMsg5553(empty5548?window.__vpEmptyFileLine8660():stopped5562?window.__vpStoppedFileLine8661():window.__vpCouldNotPlayFile8669());
+    /* Round 16077 (w3-storage): a file whose own type says it is not media is known not to be media before a byte of it is
+       read, so its failure line says so at once instead of "This file could not be played. Try a format your browser
+       supports." - the sentence that sends a person off to convert a text file. Measured on a fresh page with notes.txt
+       (text/plain): the line read the could-not-play sentence until the byte sniff answered a moment later. The sniff
+       still runs and still decides for a file whose type claims media and whose bytes are not. */
+    var notMedia5548 = !empty5548 && typeof window.__vpFileLineNotMedia5555 === "function" && window.__vpFileLineNotMedia5555(f5548);
+    setFailMsg5553(empty5548?window.__vpEmptyFileLine8660():notMedia5548?window.__vpNotMediaLine8660():stopped5562?window.__vpStoppedFileLine8661():window.__vpCouldNotPlayFile8669());
+    if (notMedia5548) { try { vid.dataset.notMedia5737 = "1"; var nm5548 = window.__vpNotMediaLine8660(); if (window.__vpCardNote5593) window.__vpCardNote5593(nm5548); var elNM5548 = $("lpFileErr"); if (elNM5548) { elNM5548.hidden = false; window.lpSay3451("lpFileErr", nm5548); } } catch (eNM5548) {} }
     // Round 5593: a file whose first bytes are not a media container at all - a text file renamed
     // .mp4, say - was answered with "try a format your browser supports", which sends the user
     // off to convert something that was never a video. The bytes decide, not the name.
