@@ -36,7 +36,14 @@ require('./round538-harness.cjs')(async ({ p, boot, c }) => {
   await p.locator('#practiceSave').click();
   await p.waitForTimeout(500);
 
-  const said = await p.evaluate(() => document.body.innerText);
+  // Round 15436 (w2, guard hygiene): this read document.body.innerText, so the positive assertion below could be answered
+  // by any text anywhere on the page. Measured: a line added elsewhere on the page answered "200 videos" while the toast
+  // said nothing about it. The refusal is a toast (toastFail9064), so the toast is what is read now.
+  const said = await p.evaluate(() => {
+    const t = document.querySelector('#vpToast .vp-toast-text3391');
+    return t ? (t.innerText || '').replace(/\s+/g, ' ').trim() : '';
+  });
+  assert.ok(said, 'the refusal reaches the toast: ' + JSON.stringify(said));
   assert.doesNotMatch(said, /12 loops per video/, 'a video with no loops is not told to remove one of its twelve: ' + said.slice(0, 400));
   assert.match(said, /200 videos/i, 'the line names the limit that actually stopped it: ' + said.slice(0, 400));
   console.log('PASS a full set of 200 looped videos is answered with its own limit');
