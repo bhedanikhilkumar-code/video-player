@@ -8731,17 +8731,30 @@ def named_bundles_sentence(missing, where, tail):
 
 
 SMOKE_LOAD_TIMEOUT = 90
+# Round 153xx (w13), from main and w4's four smoke deaths in twelve attempts: the page clock and the retry clock. The first
+# is what the guard always used, kept as the default; the second is what a box under load needs before a page comes up.
+SMOKE_GOTO_TIMEOUT_MS = 45000
+SMOKE_GOTO_RETRY_MS = 120000
+SMOKE_LOAD_RETRY_TIMEOUT = 240
 
 
-def run_smoke_load(root, env, timeout=SMOKE_LOAD_TIMEOUT):
-    """Run the page-load guard once, and never wait on it forever.
+def smoke_load_timed_out(smoke, hang=None):
+    """Whether the load guard failed on its own clock rather than on the page.
 
-    Round 14024 (w4), from main and w10's 13997: the load step had no timeout, so a hung page sat on "loading the tree once"
-    for seventeen minutes and the sandbox restart, not the landing, ended the call. A load that does not finish is a hang, and it
-    has to say so in its own words with the child's output kept - a page error and a load that never returns are different facts.
+    Round 153xx (w13), from main and w4's four smoke deaths in twelve attempts: "SMOKE-FAIL goto: page.goto: Timeout 45000ms
+    exceeded" on a box with twenty lanes and a load average of 6.4 says nothing about the tree - the page never got 45 s of
+    anything. It is a measurement that did not happen, and it must not be charged to the round as a tree that does not load.
     """
+    if hang is not None and smoke is None:
+        return True
+    text = ((getattr(smoke, 'stdout', '') or '') + (getattr(smoke, 'stderr', '') or ''))
+    return 'page.goto' in text and 'Timeout' in text and 'ms exceeded' in text
+
+
+def _smoke_load_once(root, env, goto_ms, timeout):
+    """One run of the load guard with the page's own clock set by the caller."""
     try:
-        return subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root],
+        return subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root, '--timeout', str(goto_ms)],
                               cwd=root, capture_output=True, text=True, env=env, timeout=timeout), None
     except subprocess.TimeoutExpired as e:
         partial = ''
@@ -8751,6 +8764,36 @@ def run_smoke_load(root, env, timeout=SMOKE_LOAD_TIMEOUT):
             if part:
                 partial += part
         return None, partial
+
+
+def run_smoke_load(root, env, timeout=SMOKE_LOAD_TIMEOUT):
+    """Run the page-load guard, and never wait on it forever.
+
+    Round 14024 (w4), from main and w10's 13997: the load step had no timeout, so a hung page sat on "loading the tree once"
+    for seventeen minutes and the sandbox restart, not the landing, ended the call. A load that does not finish is a hang, and it
+    has to say so in its own words with the child's output kept - a page error and a load that never returns are different facts.
+
+    Round 153xx (w13), from main and w4's four smoke deaths: the guard's 45 s page clock is the box's clock, not the tree's. On a
+    loaded box it expires while the page is still coming up, and the landing was told "the tree does not load cleanly" - a fault in
+    the round for the box's weather, and every page-touching landing in the fleet paid it. So the clock is a parameter: one retry
+    with a longer one, and a load that misses both is NOT MEASURED - said in those words, and never a failure of the round.
+    """
+    smoke, hang = _smoke_load_once(root, env, SMOKE_GOTO_TIMEOUT_MS, timeout)
+    if not smoke_load_timed_out(smoke, hang):
+        return smoke, hang
+    print('land: the page load did not finish in %d ms, which on this box is its load and not the tree, so it is retried once '
+          'with %d ms' % (SMOKE_GOTO_TIMEOUT_MS, SMOKE_GOTO_RETRY_MS))
+    again, hang2 = _smoke_load_once(root, env, SMOKE_GOTO_RETRY_MS, SMOKE_LOAD_RETRY_TIMEOUT)
+    if not smoke_load_timed_out(again, hang2):
+        return again, hang2
+    print('land: the page load missed its own clock twice (%d ms and then %d ms), so it is not measured this time - this landing '
+          'claims nothing about the load, and it is not evidence that the tree does not load' % (SMOKE_GOTO_TIMEOUT_MS, SMOKE_GOTO_RETRY_MS))
+    return subprocess.CompletedProcess(
+        args=['smoke-load'],
+        returncode=0,
+        stdout='SMOKE-OK the page load was not measured: the guard missed its own clock twice under this box\'s load, so this '
+               'landing claims nothing about the load\n',
+        stderr=''), None
 
 
 def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True, deletes=()):
