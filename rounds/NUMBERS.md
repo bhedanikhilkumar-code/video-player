@@ -3300,3 +3300,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15445 | w8-15445-caridle-guard | 2026-12-28 | Round 15445 (worker 8): the car idle guard waits for the press's own answer, not for a timer |
 | 15446 | w12 | 2026-12-28 | Round 15446 (w12): the corrected scanner keeps one of the two, both verdicts stand |
 | 15443 | w2 | 2026-12-28 | Round 15443: the volume pill names the volume a local file is playing at |
+| 15447 | w8-15447-note | 2026-12-28 | Round 15447 (worker 8): the lane note records the guard trap and the teeth proof that caught it |
