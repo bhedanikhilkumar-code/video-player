@@ -14245,7 +14245,44 @@ var repl124144 = vpAddedSincePEND(snap415);
   (function () {
     var mv = $("miniVol"), main = $("vol"); if (!mv || !main) return;
     mv.value = main.value;
-    mv.addEventListener("input", function () { main.value = mv.value; main.dispatchEvent(new Event("input", { bubbles: true })); });
+    // Round 15394 (worker 8): the dock's own volume slider changed the level and said nothing. Measured at 320x568:
+    // a drag from 80 to 18 left #vol at 18 and every live region exactly as it was, while the car stage's slider has
+    // said "Volume 18%" since round 15046 and the stage's swipe gesture before that. The dock is the only volume control
+    // a phone has once the player is scrolled away, so it says the level it lands on, in the app's own "Volume {n}%"
+    // words, on the dock's status line (the same line the dock's seek and queue chips speak through) - at most one
+    // sentence every 400 ms so a drag does not become a stream, and the level it lands on when the drag stops.
+    var dockVolSay15394 = (function () {
+      // the dock's status line is created later in this bundle than this block runs, so the node is resolved when it is
+      // spoken to, not at load - a node looked up here would be the fallback one and the dock's own line would stay empty
+      var last = 0, tail = 0;
+      return function (level, force) {
+        var now = Date.now();
+        if (!force && now - last < 400) {
+          // a drag must still land on a sentence: the last level is said once the finger stops
+          clearTimeout(tail);
+          tail = setTimeout(function () { dockVolSay15394(level, true); }, 450);
+          return;
+        }
+        var node = document.getElementById("dockNow15201") || document.getElementById("dockNow15394");
+        if (!node) {
+          node = document.createElement("p");
+          node.className = "sr-only";
+          node.id = "dockNow15394";
+          node.setAttribute("role", "status");
+          node.setAttribute("aria-live", "polite");
+          document.body.appendChild(node);
+        }
+        last = now;
+        var msg = typeof T === "function" ? T("Volume {n}%").replace("{n}", level) : "Volume " + level + "%";
+        if (node.textContent === msg) { node.textContent = ""; setTimeout(function () { node.textContent = msg; }, 0); return; }
+        node.textContent = msg;
+      };
+    })();
+    mv.addEventListener("input", function () {
+      main.value = mv.value;
+      main.dispatchEvent(new Event("input", { bubbles: true }));
+      dockVolSay15394(mv.value);
+    });
     main.addEventListener("input", function () { if (mv.value !== main.value) mv.value = main.value; });
     function mvLang() { mv.setAttribute("aria-label", T("Mini player volume")); }
     (window.__relang = window.__relang || []).push(mvLang); mvLang();
