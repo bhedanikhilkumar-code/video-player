@@ -13,6 +13,10 @@ os.makedirs(WORK, exist_ok=True)
 MAX_TASKS = 3          # concurrent running tasks (512 MB host)
 TTL = 15 * 60          # files/tasks live 15 min
 MAX_SECONDS = 3 * 3600 # refuse very long media
+# Round 16030 (downloader): the extractor's own words for the two answers that are the link's own state, not the site's.
+AGE_RE = re.compile(r"confirm your age|age[- ]restricted|age[- ]gate|inappropriate for some users|age verification", re.I)
+PRIVATE_RE = re.compile(r"private video|this video is private|\bis private\b|members[- ]only|join this channel|"
+                        r"available to this channel's members|login required|requires? (?:a )?login", re.I)
 LIVE_SENTENCE = ("This link is a live stream, and the free server keeps only finished videos. Wait until it ends, or try another link.")
 TASKS = {}
 # Round 14017 (downloader): a download nobody wants any more. Measured before this round: DELETE /tasks/<id> answered 405 for a
@@ -619,7 +623,13 @@ def run(t, fn, p):
     except Exception as e:
         m = str(e)
         code = "extract_failed"
-        if re.search(r"429|403|sign in|login|blocked|Forbidden|bot", m, re.I): code = "site_blocked"
+        # Round 16030 (downloader): a private video and an age-restricted one are different answers, and the extractor says
+        # which in its own words. Measured 2026-12-29: "Sign in to confirm your age" carries "sign in", so an age-gated video
+        # was landing in site_blocked - the card told the person the site was blocking the free server, about a site that was
+        # answering perfectly. These two are read first, and anything this does not recognise keeps extract_failed.
+        if AGE_RE.search(m): code = "age_restricted"
+        elif PRIVATE_RE.search(m): code = "private_video"
+        elif re.search(r"429|403|sign in|login|blocked|Forbidden|bot", m, re.I): code = "site_blocked"
         if re.search(r"Unsupported URL|No suitable extractor|not a valid URL", m, re.I): code = "unsupported"
         # Round 13298 (downloader): which failure it was. A page the extractor matched but could not read is not a page with
         # nothing on it - the video is there and the parse failed, which usually means the site changed. One sentence for both
@@ -638,6 +648,11 @@ def run(t, fn, p):
         msg = "The media request failed. Try another supported link."
         if code == "too_large":
             msg = "That file is larger than this free server can pull. Pick a smaller format, or trim it somewhere else."
+        elif code == "age_restricted":
+            msg = ("This video is age-restricted, and the free server cannot sign in, so it cannot download it. "
+                   "Try another link.")
+        elif code == "private_video":
+            msg = "This video is private, so the free server cannot download it. Ask the owner for access, or try another link."
         elif code == "unsupported":
             msg = "That link is a page with no video on it. Open the page it came from and use its download button."
         elif code == "unreadable":
