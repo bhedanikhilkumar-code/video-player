@@ -1,3 +1,7 @@
+// GUARD-BUDGET: 420 s
+// Round 16114 (w4): the sentence the cancel leaves behind is read from #queueModeMsg, the element the app writes it into, not
+// from document.body.innerText. A whole-page read carries every inline script with it, so the guard could pass on a
+// sentence that only lives in code; a cancel that stops saying it still fails here.
 // Round 13167 (w19): cancelling the Up-next countdown gives the pulled video back to Watch later.
 //
 // The countdown's pull-in happens when the bar is drawn, not when it ends: qFeedPull's Watch later branch splices the row
@@ -18,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       hist: (lib.hist || []).filter((v) => v && v.done).map((v) => v.id),
       bar: (document.getElementById('upnextBar') || {}).hidden === false ? (document.getElementById('upnextT') || {}).textContent : null,
       playing: (((document.querySelector('#frameBox iframe') || {}).src || '').match(/embed\/([A-Za-z0-9_-]{11})/) || [])[1] || '',
-      said: /Auto-next stopped/.test(document.body.innerText),
+      said: /Auto-next stopped/.test(((document.getElementById('queueModeMsg') || {}).textContent) || ''),
     };
   });
   await p.route('**youtube-nocookie.com/embed/**', (route) => route.fulfill({
