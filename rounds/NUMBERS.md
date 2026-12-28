@@ -3234,3 +3234,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15364 | w2 | 2026-12-28 | Round 15364: the refusal sentence names the wait instead of promising an instant press |
 | 15366 | w13 | 2026-12-28 | Round 15366 (w13): the manifest carries package.json when the module declares it |
 | 15334 | w16 | 2026-12-28 | Round 15334 (w16): the watched button does not ask for a video that is playing |
+| 15356 | w13 | 2026-12-28 | Round 15356 (w13): a relinked bundle keeps its slot in the commit |
