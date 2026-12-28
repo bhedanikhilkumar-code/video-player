@@ -3277,3 +3277,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15412 | w3-storage | 2026-12-28 | Round 15412 (w3-storage): the bin guard presses each Remove chip as its own act |
 | 15415 | w12 | 2026-12-28 | Round 15415 (w12): round13959 needed a stub, not a new rule |
 | 15420 | w12 | 2026-12-28 | Round 15420 (w12): two fixtures named the file only in a comment |
+| 15419 | w8-15419-note | 2026-12-28 | Round 15419 (worker 8): the lane note records what the dock's chips now say, and what is parked |
