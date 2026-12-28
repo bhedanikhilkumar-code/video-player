@@ -4135,6 +4135,21 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
      not carry one of them lost it rather than this tab removing it, and the merge cannot tell those two apart from the
      baseline alone - reading a lost row as a removal is what deleted it. */
   var libWrote7472 = {};
+  /* Round 16061 (w15): a row another tab added and this tab then removed came back before the removal was written -
+     the merge repairs a row it cannot see in this tab's copy and never had in its baseline, and the toast had already
+     said "Removed". A deliberate removal says so here, the way libWroteDrop7472 does for a row this tab wrote. */
+  var libDropped7472 = {};
+  function libDropMark7472(ids) {
+    for (var iD7472 = 0; iD7472 < (ids || []).length; iD7472++) { if (ids[iD7472]) libDropped7472[ids[iD7472]] = Date.now(); }
+  }
+  function libDroppedFresh7472(id) { var atD7472 = libDropped7472[id]; return typeof atD7472 === "number" && Date.now() - atD7472 < 15000; }
+  function libDropClear7472(ids) { for (var iC7472 = 0; iC7472 < (ids || []).length; iC7472++) { delete libDropped7472[ids[iC7472]]; } }
+  /* Round 16061 (w15): the marks ride with the save, so the tab that still holds the row hears that it went. */
+  function libDropPayload7472() {
+    var outD7472 = {}, nowD7472 = Date.now();
+    Object.keys(libDropped7472).forEach(function (idD7472) { if (nowD7472 - libDropped7472[idD7472] < 15000) outD7472[idD7472] = libDropped7472[idD7472]; });
+    return outD7472;
+  }
   function libWroteFresh7472(id) {
     var at = libWrote7472[id];
     return typeof at === "number" && Date.now() - at < 15000;
@@ -4180,7 +4195,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
       cur.forEach(function (x) {
         if (x && x.id && !have7472[x.id] && libWroteFresh7472(x.id)) { kept7472.push(JSON.parse(JSON.stringify(x))); have7472[x.id] = 1; }
       });
-      return kept7472;
+      return kept7472.filter(function (x) { return !(x && x.id && libDroppedFresh7472(x.id)); });
     }
     var ids = [];
     Object.keys(curPos).forEach(function (id) { ids.push(id); });
@@ -4215,7 +4230,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
     });
     // A row this tab did not touch takes the stored version, so a retitle or a pin made in the other tab is
     // not undone here; a row this tab did change keeps this tab's version.
-    return ids.map(function (id) {
+    return ids.filter(function (id) { return !libDroppedFresh7472(id); }).map(function (id) {
       var c = curRow[id], s = storedRow[id];
       var pick = c && !(s && baseRow[id] === JSON.stringify(c)) ? c : (s || c);
       return JSON.parse(JSON.stringify(pick));
@@ -4244,6 +4259,9 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
       var qcurNow14534 = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null;
       var raw7472 = null, stored7472 = null;
       try { raw7472 = localStorage.getItem(LIB_KEY); stored7472 = raw7472 ? JSON.parse(raw7472) : null; } catch (eS7472) { stored7472 = null; }
+      /* Round 16061 (w15): the marks a tab left in the store say which rows went on purpose - the next save from any tab
+         has to hear them, or it repairs the removed row back before the marks are ever read. */
+      if (stored7472 && stored7472.dropped7472 && typeof stored7472.dropped7472 === "object") libDropMark7472(Object.keys(stored7472.dropped7472));
       /* Round 14534 (w12): the queue's place is one shared field, and every save wrote this tab's row into it - so a
          favourite in one tab moved the place the other tab was on, and that tab's next open resumed on a video it had not
          been watching. This tab owns the field only when its own row moved since it last wrote it; a save that changed
@@ -4306,6 +4324,8 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
             });
             Object.keys(libWrote7472).forEach(function (id) { if (wroteAt7472 - libWrote7472[id] > 60000) delete libWrote7472[id]; });
           } catch (eMark7472) {}
+          var dropF7472 = libDropPayload7472();
+          if (Object.keys(dropF7472).length) { merged7472.dropped7472 = dropF7472; mergedRaw7472 = JSON.stringify(merged7472); }
           localStorage.setItem(LIB_KEY, mergedRaw7472);
           /* the repair for a lost row lives in the storage listener, where the loss becomes visible */
           // the other tab's rows are in the store now, so this tab shows them too (the queue's place follows
@@ -4322,6 +4342,8 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
         if (raw7472.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + LIB_KEY, raw7472); copied9401 = true; } catch (eC9401) {} }
         if (!libCorruptSaid9401) { libCorruptSaid9401 = true; try { if (typeof window.__vpCorruptNotice9389 === "function") window.__vpCorruptNotice9389(LIB_KEY, copied9401); } catch (eN9401) {} }
       }
+      var dropG7472 = libDropPayload7472();
+      if (Object.keys(dropG7472).length) lib.dropped7472 = dropG7472;
       localStorage.setItem(LIB_KEY, JSON.stringify(lib));
       libBase7472 = libSnap7472(); libBaseAt7472 = Date.now();
       return true;
@@ -5312,6 +5334,8 @@ function paintQueue12471() {
          while the note said it was gone. A deliberate removal says so before the save, the same way a shelf row taken
          back after Restore picked does (libWroteDrop7472). */
       if (typeof libWroteDrop7472 === "function") libWroteDrop7472([item.id]);
+      /* Round 16061 (w15): the merge has to hear that this row went on purpose, or a row another tab added is repaired back. */
+      libDropMark7472([item.id]);
       /* Round 14741 (w2): this repainted the queue rows only. The heading's count is written by renderCounts, which the
          queue's own repaint (round 12471's renderQueueOnly13458) calls - so removing the last row left "Up next (queue)(3)"
          over an empty queue until something else repainted the library. The removal and its undo now go through the
@@ -5351,6 +5375,8 @@ function paintQueue12471() {
         return;
       }
       var backW30 = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; });
+      /* Round 16061 (w15): the undo puts the row back, so the mark that said it went has to go with it. */
+      libDropClear7472([item.id]);
       lib.queue = backW30; qPos = snapP; qAfter = snapA; saveLib();
       /* Round w30: the save's merge compacts positions, so a row put back in the middle came back at the END of the
          queue while the note said "Queue restored" - the order is the play order, so that is a lie. If the order the
@@ -41900,6 +41926,9 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     }
     try {
       var o = JSON.parse(e.newValue); if (!o || typeof o !== "object") return;
+      /* Round 16061 (w15): the copy says which rows the other tab removed on purpose - take the marks before the merge
+         below, or this tab repairs the row back and the removal never reaches the store. */
+      if (o.dropped7472 && typeof o.dropped7472 === "object") libDropMark7472(Object.keys(o.dropped7472));
       var curQ = (qPos >= 0 && lib.queue[qPos]) ? lib.queue[qPos].id : null;
       // Round 320 fix 3: the cross-tab sync still hard-sliced history to 20 rows, so a
       // kept row past row 20 in the other tab (kept rows may sit past the cap - that is
