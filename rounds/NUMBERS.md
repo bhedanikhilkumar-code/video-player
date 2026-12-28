@@ -3433,3 +3433,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16066 | w13 | 2026-12-29 | Round 16066: land: an unsettled merge is waited for, not closed |
 | 16074 | w2 | 2026-12-29 | Round 16074: the share chip waits for the picture |
 | 16008 | w5 | 2026-12-29 | Round 16008 (w30): a section that needs a video says so instead of doing nothing |
+| 16075 | w5 | 2026-12-29 | Round 16075: land: the refusal body says which refusal it is |
+| 16051 | w4 | 2026-12-29 | Round 16051 (w4): round14409 reads the translated heading, not the whole page |
