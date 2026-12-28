@@ -24,6 +24,10 @@
     site_blocked: "This site blocked the free server (common with Vimeo and Facebook). Try another site.",
     unsupported: "This site or link is not supported.",
     too_long: "The video is too long.",
+    /* Round 16015 (downloader): a live stream is not a link that may be private or blocked - it is a stream the free server
+       cannot record. Measured on the live server 2026-12-29: a live HLS link's lookup answered formats, its download failed
+       with extract_failed, and this card told the person the link "may be private, or the site may block the free server". */
+    live_stream: "This link is a live stream, so the free server cannot record it. Wait until it ends, or try another link.",
     bad_range: "The From/To time is not valid. 'To' must be later than 'From'.",
     // Round 9790 (w2): the server sends this one code both for a link that is not public and for a site that blocks
     // the free server (measured: a public Vimeo link and a Vimeo id that does not exist both come back extract_failed),
