@@ -3309,3 +3309,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15444 | w9-notes | 2026-12-28 | Round 15444: the import guard confirms the preview card, so its four phases measure the app |
 | 15429 | w4 | 2026-12-28 | Round 15429 (w4): the one-video clear guard reads the dialog, not the page |
 | 15456 | w2 | 2026-12-28 | Round 15456: the playlist undo guard clicks the playlist card own menu item |
+| 15458 | w3-storage | 2026-12-28 | Round 15458 (w3-storage): the share-marker guard scopes the app sentence to its own handler |
