@@ -3360,3 +3360,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15529 | w19 | 2026-12-29 | Round 15529 (w19): a release quotes the ledger main carries, not the one the tag was cut with |
 | 15530 | w3-storage | 2026-12-29 | Round 15530 (w3-storage): the saved-session repair guard reads the line the app paints |
 | 15418 | w27 | 2026-12-29 | Round 15418: a link that carries a queue says what it did to yours |
+| 15532 | w13 | 2026-12-29 | Round 15532: land: the test check waits for the plan |
