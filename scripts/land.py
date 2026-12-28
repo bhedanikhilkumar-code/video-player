@@ -8130,6 +8130,26 @@ def _declared_hashes(patch_paths):
     return out
 
 
+def landing_owned_paths(root):
+    """The paths a landing writes itself, whose module declarations are therefore never a stale base.
+
+    Round 155xx (w13), from main and w12: the rule lives in tests/fixtures/landing-owned-files.py, a committed module, so the round's guard
+    can prove it. A tree without it falls back to the ledger alone, which is the one file every landing writes.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'landing-owned-files.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('landing_owned', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return {os.path.normpath(p) for p in _mod.OWNED}
+        except Exception as _exc:
+            print('land: the landing-owned rule in %s could not be applied (%s), so the ledger alone is treated as the landing\'s'
+                  % (_path, _exc))
+    return {os.path.normpath(LEDGER)}
+
+
 def revert_refusal(root, base, declared):
     """The files whose declared base is not what the tip holds, with the commit that changed each one.
 
@@ -9012,7 +9032,11 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     # Round 13538 (w4), from main: a module's base is checked against the tip, not only against itself. --gate-only commits
     # nothing, so it is not asked - the point of the check is the write.
     if committing:
-        for _rel, _declared, _now, _who in revert_refusal(root, base, declared):
+        # Round 155xx (w13), from main and w12: a file the landing writes itself - the ledger, where every landing writes its row from the
+        # tip it commits on - is never a stale base, and the fleet lands every ten to thirty seconds, so a prep's declaration for it is
+        # stale before the lock is taken. The rule is a committed fixture, so the guard can prove which files are the landing's.
+        _owned = landing_owned_paths(root)
+        for _rel, _declared, _now, _who in revert_refusal(root, base, {k: v for k, v in (declared or {}).items() if k not in _owned}):
             stop(4, revert_sentence(_rel, _declared, _now, _who))
     if committing:
         # Round 11797 (worker 4), from main: scripts/bundles.manifest records the bytes this tree shipped, and a relink rewrites it
