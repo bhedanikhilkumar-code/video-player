@@ -1101,7 +1101,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Notes included: ": ["नोट्स शामिल: ", "નોંધો સામેલ: "],
    "Nothing in this file to restore.": ["इस फ़ाइल में वापस लाने के लिए कुछ नहीं है.", "આ ફાઇલમાં પાછું લાવવા માટે કંઈ નથી."],
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
-   "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
+   "memory.": ["याद.", "યાદ."],
+    "memories.": ["यादें.", "યાદો."],
+    "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
    "Per-file memories: {n} videos on this device, {m} of them from the backup.": ["प्रति-वीडियो यादें: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "પ્રતિ-વિડિયો યાદો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Not restored - could not be read: ": ["बहाल नहीं हुआ - पढ़ा नहीं जा सका: ", "બહાલ નથયું - વંચી ન શકાયું: "],
     "chapter.": ["अध्याय.", "ચેપ્ટર."],
@@ -24742,7 +24744,16 @@ var repl124149 = vpAddedSincePEND(snap415);
           if (s.vmem && typeof s.vmem === "object" && !Array.isArray(s.vmem)) {
             // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
             var vmIds7642 = [];
-            Object.keys(s.vmem).forEach(function (k) { if (!window.__vpVmKeyOk3312(k)) return; var ent = cleanVmem3312(s.vmem[k]); if (ent) { vmem[k] = ent; vmIds7642.push(k); } });
+            /* Round 16060 (w6): cleanVmem3312 returns an object even when it refused every field in it, so a
+               memory whose only value was unreadable was stored as {} and counted as restored. Count those rows
+               and refuse them, so the line can say what did not come back. */
+            var vmDropW6 = 0;
+            Object.keys(s.vmem).forEach(function (k) {
+              if (!window.__vpVmKeyOk3312(k)) { vmDropW6++; return; }
+              var ent = cleanVmem3312(s.vmem[k]);
+              if (ent && Object.keys(ent).length) { vmem[k] = ent; vmIds7642.push(k); }
+              else vmDropW6++;
+            });
             /* Round 9346: the import counted the settings as back whatever this write did, so a device that refused
                the per-video write still read a clean restore. A refused write here takes the same storage line a
                refused settings write takes (7426), and the page does not reload over it. */
@@ -25229,6 +25240,7 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
         /* Round 8259: this store already merged - a restore never dropped the memories this device held - but the line
            gave a bare count beside it, which reads as the total. When the device holds more than the backup brought,
            it says both; the file wins on a video both know, which is what the merge already did. */
+        if (vmDropW6) add7650(T("Not restored - could not be read: ") + vmDropW6 + " " + T(vmDropW6 === 1 ? "memory." : "memories."), true);
         if (vmN7642) add7650(vmTotal8259 > vmN7642 ? T("Per-file memories: {n} videos on this device, {m} of them from the backup.").replace("{n}", vmTotal8259).replace("{m}", vmN7642) : T("Per-file memories restored: ") + vmN7642 + ".", true);
         // Round 8133 (w2): the stores a cleaner reshaped, named once with what did not come back.
         try { var drops8133 = window.__vpDropReport8133 ? window.__vpDropReport8133(dropRaw8133, s) : []; if (drops8133.length) add7650(T("Not restored from the file: ") + drops8133.join(", ") + ".", true); } catch (eRpt8133) {}
