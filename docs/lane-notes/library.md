@@ -1746,3 +1746,11 @@ Favourites filtered with "alpha" in the search box, and a video called "Mango fa
 note now reads the search: with a query on and the row not drawn it says "Restored - your search is hiding
 it", and with no query it keeps "Restored" / "Restored to the top". The search is left alone, because
 clearing it would throw away the list the person was reading.
+
+## Round 16069 (lane w27): the select count and the row ticks agree
+
+Four favourites, the select panel open, "alpha" in the search box: Select all put "4 selected" beside four
+ticked rows. Clearing the search drew all four rows again with no tick box on any of them, the panel still
+saying "4 selected", and Remove took all four. The search repaints the rows after renderLib has returned, so
+decorate() had run against rows that were then replaced. The list is watched while the panel is open and
+boxes are put back on rows that arrive without them, so the count and the ticks describe the same set.
