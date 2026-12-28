@@ -32,6 +32,31 @@ SUBJECT_ROUND = re.compile(r'Round (\d+)(?: \(([^)]+)\))?:')
 SUBJECT_ROUND_TRAILING = re.compile(r'Round (\d+)(?: \(([^)]+)\))?\s*$')
 
 
+def read_ledger():
+    """Round 15529 (w19), from v173.9: the ledger a release quotes is main's, not the tag's.
+
+    A release checks out the TAG, so rounds/NUMBERS.md in the worktree is the file as that tag was cut. A row corrected
+    after the tag was cut - 15468's stray number was one - could never reach a repair release: the body quoted the old
+    text from a file the tag cannot change. The ledger is the record of what landed, and main is where it is current, so
+    it is read from origin/main and the worktree copy is only the fallback for a tree with no remote (a guard's temp
+    repo, or a checkout with no network).
+    """
+    try:
+        subprocess.run(['git', 'fetch', '--quiet', '--depth', '1', 'origin', 'main'],
+                       capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    got = subprocess.run(['git', 'show', 'FETCH_HEAD:rounds/NUMBERS.md'], capture_output=True, text=True)
+    if got.returncode == 0 and got.stdout.strip():
+        return got.stdout, 'origin/main'
+    try:
+        with open('rounds/NUMBERS.md', encoding='utf-8') as fh:
+            return fh.read(), 'this tree'
+    except OSError as e:
+        print('release-notes: rounds/NUMBERS.md cannot be read (%s)' % (e.strerror or e), file=sys.stderr)
+        return None, None
+
+
 def main(argv):
     if len(argv) != 1:
         print('usage: release-notes.py TAG', file=sys.stderr)
@@ -47,12 +72,10 @@ def main(argv):
               % (tag, subject.stdout.strip()), file=sys.stderr)
         return 1
     number, lane = found.group(1), (found.group(2) or '').strip()
-    try:
-        with open('rounds/NUMBERS.md', encoding='utf-8') as fh:
-            ledger = fh.read()
-    except OSError as e:
-        print('release-notes: rounds/NUMBERS.md cannot be read (%s)' % (e.strerror or e), file=sys.stderr)
+    ledger, ledger_source = read_ledger()
+    if ledger is None:
         return 1
+    print('release-notes: the ledger came from %s' % ledger_source, file=sys.stderr)
     row = next((line.strip() for line in ledger.split('\n') if re.match(r'^\|\s*%s\s*\|' % number, line)), None)
     if not row:
         print('release-notes: round %s has no row in rounds/NUMBERS.md, so this release cannot say what landed'
