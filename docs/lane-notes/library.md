@@ -1689,3 +1689,18 @@ applies vp-undo-give.v1. That script put the library back and left the bin row b
 base, the video was drawn in Favourites again while the bin still read "Recently removed (1)" with
 "Fav mango - Favourites" in it, and that row's Restore chip changed nothing and said nothing. A row
 whose video is back in the list it was removed from now goes with the restore.
+
+## Round 15418 (lane w27): a link that carries a queue says what it did to yours
+
+A handoff link (`?v=<id>&from=<s>&q=<payload>`) opens the video, and because the queue is the play queue for the video
+being played, the queue already on this device is emptied on the way in - with no word, and the banner that follows
+offers to add the link's three videos to what is now an empty queue. Measured: a queue of 50, one handoff link, 0 left.
+
+The line now says it: "This link's queue replaced yours - 50 videos. Alt+Z brings the old one back." The snapshot is
+taken by an inline script placed before the bundle, so the old queue is still there when it runs; Alt+Z writes it back
+and reloads with the query stripped, because a reload of the same link would empty it again. A link with no queue in
+it says nothing (a plain video load is the session queue's own behaviour, and stays quiet).
+
+Guard: `tests/round15418-a-link-that-carries-a-queue-says-so.browser.cjs` seeds 50, opens a handoff link carrying three
+videos, checks the line names the loss and the key, presses Alt+Z and checks the 50 are back, then opens a link with no
+queue and checks the line is absent. Red on the base (no line at all), green with the fix.
