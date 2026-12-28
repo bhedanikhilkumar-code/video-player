@@ -17,15 +17,23 @@ require('./round538-harness.cjs')(async ({ p }) => {
   });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(2500);
-  const removed = await p.evaluate(() => {
-    if (window.vpExpandSection) window.vpExpandSection('library');
-    const out = [];
-    ['Video A', 'Video B'].forEach((name) => {
-      const rm = [...document.querySelectorAll('#favList button')].find((b) => (b.getAttribute('aria-label') || '') === 'Remove: ' + name);
-      if (rm) { rm.click(); out.push(name); }
-    });
-    return out;
-  });
+  // Round 15412 (w3-storage): round 14416 made a Remove chip inert for 900 ms after a removal, so that a second press in
+  // the same spot cannot take the row that slid up under the finger. This guard pressed both chips inside one task, 0 ms
+  // apart, and then measured the bin as if both removals had happened - the second press was refused by design, and the
+  // guard read one row where a person who waited would have two. Each press is its own act now, with the arm given the
+  // moment the app's own line asks for, which is the same thing the person is told to do.
+  await p.evaluate(() => { if (window.vpExpandSection) window.vpExpandSection('library'); });
+  const removed = [];
+  for (const name of ['Video A', 'Video B']) {
+    const pressed = await p.evaluate((n) => {
+      const rm = [...document.querySelectorAll('#favList button')].find((b) => (b.getAttribute('aria-label') || '') === 'Remove: ' + n);
+      if (!rm) return false;
+      rm.click();
+      return true;
+    }, name);
+    if (pressed) removed.push(name);
+    await p.waitForTimeout(950);
+  }
   assert.equal(removed.length, 2, 'both videos can be taken out of Favourites: ' + JSON.stringify(removed));
   await p.waitForTimeout(600);
 
