@@ -30,8 +30,14 @@ const root = path.resolve(__dirname, '..');
     // a 320x240 file, so a 720p choice can only be a ceiling
     require('./local-fixture.cjs')();
     await p.setInputFiles('#lpFile', '/tmp/clip-320x240.mp4');
-    await p.waitForTimeout(2200);
-    const size = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return { w: v.videoWidth, h: v.videoHeight }; });
+    /* Round 16080 (w2): the load was waited out with a fixed 2200 ms, so on a busy box the file was still decoding and the
+       guard failed on its own setup - measured on the base: "the file is 320x240: {w:0,h:0}". The wait is on the player
+       now (up to 10 s for a real videoHeight); the claim and its control are unchanged. */
+    let size = { w: 0, h: 0 };
+    for (let i = 0; i < 40 && !(size.h > 0); i++) {
+      size = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return { w: v ? v.videoWidth : 0, h: v ? v.videoHeight : 0 }; });
+      if (!(size.h > 0)) await p.waitForTimeout(250);
+    }
     assert.equal(size.h, 240, 'the file is 320x240: ' + JSON.stringify(size));
     const pick = (val) => p.evaluate((val) => { const s = document.getElementById('clipRes587'); s.value = val; s.dispatchEvent(new Event('change', { bubbles: true })); }, val);
     const note = () => p.evaluate(() => { const n = document.getElementById('clipResNote5891'); return n ? { hidden: n.hidden, text: n.textContent.trim() } : null; });
