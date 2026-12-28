@@ -5349,7 +5349,60 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
    own label width, as the backup row does since round 3367. */
 #rampCard .chip { flex: 0 1 auto; }
 </style>
-<script src="app-1.3393d3fe25.js"></script>
+<script>
+/* Round 15418 (lane w27): a link that carries a queue (?v=...&q=...) opens the video, and because the queue is the play
+   queue for the video being played, the queue already on this device is emptied on the way in - with no word. This
+   snapshot runs before the app boots, so the old queue is still there; after the load the line names what happened
+   and Alt+Z puts the old queue back. */
+(function () {
+  var KEY = "vp-library.v1", SNAP = "vp-qhandoff-undo", REST = "vp-qhandoff-restore";
+  // The undo reloads the page, and a reload of a ?v=&q= link empties the queue again - so the restore is written
+  // here, before the app boots, and the URL is stripped of its query first.
+  try {
+    var pend = sessionStorage.getItem(REST);
+    if (pend) {
+      var libR = JSON.parse(localStorage.getItem(KEY) || "{}");
+      libR.queue = JSON.parse(pend);
+      localStorage.setItem(KEY, JSON.stringify(libR));
+      sessionStorage.removeItem(REST);
+    }
+  } catch (e) {}
+  var carried = "";
+  try { carried = new URLSearchParams(location.search).get("q") || ""; } catch (e) { carried = ""; }
+  if (!carried) return;
+  var before = null;
+  try {
+    var lib0 = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (lib0 && Array.isArray(lib0.queue) && lib0.queue.length) before = lib0.queue.slice();
+  } catch (e) { before = null; }
+  if (!before) return;
+  try { sessionStorage.setItem(SNAP, JSON.stringify(before)); } catch (e) {}
+  function tr(s) { return (typeof window.T === "function") ? window.T(s) : s; }
+  function say() {
+    var line = tr("This link's queue replaced yours - {n} videos. Alt+Z brings the old one back.").replace("{n}", before.length);
+    var m = document.getElementById("queueModeMsg");
+    if (m) m.textContent = line;
+    if (window.toast) window.toast(line);
+  }
+  function undo() {
+    var raw = null;
+    try { raw = sessionStorage.getItem(SNAP); } catch (e) { raw = null; }
+    if (!raw) return;
+    try {
+      sessionStorage.setItem(REST, raw);
+      sessionStorage.removeItem(SNAP);
+    } catch (e) { return; }
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    location.reload();
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); }
+  });
+  function boot() { setTimeout(say, 400); setTimeout(say, 1200); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+})();
+</script>
+<script src="app-1.e325181bed.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
