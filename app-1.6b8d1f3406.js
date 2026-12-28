@@ -8622,7 +8622,14 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   // Only-unwatched filter or a view sort on, the clipboard held rows the card was hiding and
   // missed the on-screen order. Both now copy the same visible list the card shows.
   if (favCopyBtn) favCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(favView(), favList), "No favourites yet. Load a video and tap Add to favourites.", "Favourites list copied", favCopyBtn, copyLenExtra412, null, favList); });
-  if (histCopyBtn) histCopyBtn.addEventListener("click", function () { copyLibList(window.__vpHistAll395 ? window.__vpHistAll395() : histView(), "Videos you play will show up here.", "History list copied", histCopyBtn, copyLenExtra412, null, histList); });
+  if (histCopyBtn) histCopyBtn.addEventListener("click", function () { copyLibList(window.__vpHistAll395 ? window.__vpHistAll395() : histView(), "Videos you play will show up here.",
+    /* Round 15568 (w31): the clipboard said only "History list copied" over rows nobody had counted - the count is the
+       copied rows' own, and the rows the cap set aside are named, the way the text-file line names them. Round 15540
+       made this chip copy the whole history the card keeps, so the count is that list's own. */
+    (function () { var rowsC395 = (window.__vpHistAll395 ? window.__vpHistAll395() : histView()) || []; var heldC395 = (typeof histHeldIds395 === "function") ? histHeldIds395() : {}; var nC395 = 0;
+      rowsC395.forEach(function (x) { if (x && x.id && heldC395[x.id]) nC395++; });
+      return T("History list copied") + " " + (rowsC395.length === 1 ? T("1 video") : T("{n} videos").replace("{n}", rowsC395.length)) + (nC395 ? ", " + T("{k} of them older entries").replace("{k}", nC395) : ""); })(),
+    histCopyBtn, copyLenExtra412, null, histList); });
   function copyListBtnsPaint() { [laterCopyBtn, favCopyBtn, histCopyBtn, contCopyBtn].forEach(function (bb) { if (bb) bb.textContent = T("Copy list"); }); }
   (window.__relang = window.__relang || []).push(copyListBtnsPaint);
   copyListBtnsPaint();
@@ -33868,6 +33875,9 @@ $("plPasteAdd").addEventListener("click", function () {
       "Save Watch later as a text file": ["बाद में देखें टेक्स्ट फ़ाइल में", "પછી જુઓ ટેક્સ્ટ ફાઇલમાં"],
       "Save favourites as a text file": ["पसंदीदा टेक्स्ट फ़ाइल में", "મનપસંદ ટેક્સ્ટ ફાઇલમાં"],
       "History saved as a text file": ["हिस्ट्री टेक्स्ट फ़ाइल में सेव हुई", "હિસ્ટ્રી ટેક્સ્ટ ફાઇલમાં સેવ થઈ"],
+       "{n} of {m} videos": ["{n} / {m} वीडियो", "{n} / {m} વિડિયો"],
+       "{k} of them older entries": ["उनमें {k} पुरानी प्रविष्टियाँ", "એમાંથી {k} જૂની એન્ટ્રીઓ"],
+       "your search and filters narrow the file.": ["आपकी खोज और फ़िल्टर फ़ाइल छोटी करते हैं.", "તમારી શોધ અને ફિલ્ટર ફાઇલ નાની કરે છે."],
       "Finished": ["पूरा देखा", "પૂરું જોયું"]
     });
     var hb = $("histTxtBtn");
@@ -33882,7 +33892,18 @@ $("plPasteAdd").addEventListener("click", function () {
         var s = (i + 1) + ". " + (x.title || x.id) + "\nhttps://youtu.be/" + x.id;
         if (x.ts) { var d = new Date(x.ts); var hxLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : undefined; s += "\n" + T("Watched") + " " + d.toLocaleDateString(hxLoc) + ", " + d.toLocaleTimeString(hxLoc, { hour: "2-digit", minute: "2-digit" }); if (x.done) s += " - " + T("Finished"); }
         return s;
-      }).join("\n\n") + "\n", "video-player-history.txt", T("History saved as a text file") + (lib.hist.length > hv7364.length ? " " + T("{n} of {m} videos - your search and filters narrow the file.").replace("{n}", hv7364.length).replace("{m}", lib.hist.length) : ""));
+      }).join("\n\n") + "\n", "video-player-history.txt", T("History saved as a text file") + " " +
+        /* Round 15568 (w31): the "of {m}" half counted the list the search started from, while the file can carry rows from
+           beyond the cap as well - it counts the rows the list is drawing now, and names the ones that came from beyond
+           the cap. With no such row the sentence reads exactly as before. */
+        (function () {
+          var drawnE395 = (typeof histView === "function") ? histView().length : lib.hist.length;
+          var heldE395 = (typeof histHeldIds395 === "function") ? histHeldIds395() : {}; var nE395 = 0;
+          hv7364.forEach(function (x) { if (x && x.id && heldE395[x.id]) nE395++; });
+          return T("{n} of {m} videos").replace("{n}", hv7364.length).replace("{m}", drawnE395) +
+            (nE395 ? ", " + T("{k} of them older entries").replace("{k}", nE395) : "") +
+            (drawnE395 > hv7364.length ? " - " + T("your search and filters narrow the file.") : "");
+        })());
     });
     var sb = $("surpriseBtn");
     if (sb) sb.addEventListener("click", function () {
