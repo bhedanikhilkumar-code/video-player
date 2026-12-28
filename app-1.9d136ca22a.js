@@ -25150,7 +25150,10 @@ var repl124149 = vpAddedSincePEND(snap415);
           if (s && s[hist9467] !== undefined) { var hAdd15096 = 0; try { var hv15096 = JSON.parse(localStorage.getItem(hist9467) || "null");
             if (hv15096 && typeof hv15096 === "object") Object.keys(hv15096).forEach(function (k) { if ((window.__histKeys15096 || []).indexOf(k) < 0) hAdd15096++; });
           } catch (eHa15096) { hAdd15096 = 0; }
-          if (hAdd15096) add7650(T("Recent local files restored: ") + hAdd15096 + ".", true); }
+          /* Round 16011 (w3-storage): the same merge was named twice - "Local file history restored: 40." from round 14435 and
+   "Recent local files restored: 40." from this raw-key path, back to back - and the drop sentence named the history
+   view's cap (20) where the list's own cap is 40. The import names one merge once. */
+if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local files restored: ") + hAdd15096 + ".", true); }
           if (window.__rawAdded14662 && window.__rawAdded14662["vp-suboff.v1"]) add7650(T("Subtitle timing: {n} files from the backup.").replace("{n}", window.__rawAdded14662["vp-suboff.v1"]), true);
           if (s && s[pos9467] !== undefined && vpTotal8260(pos9467)) { var _lpAdd14640 = (typeof window.__lpPosAdded14640 === "number" ? window.__lpPosAdded14640 : vpTotal8260(pos9467)); if (_lpAdd14640) add7650(T("Saved positions for local files restored: ") + _lpAdd14640 + ".", true); }
         })();
@@ -25170,7 +25173,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         /* Round 12836 (w3-storage): every other capped list the import trims says so in the same line; the recent files list was
            the one that did not, because it had no cleaner on the way in. */
         var histDrop505 = 0; try { histDrop505 = window.__vpHistDrop505 || 0; } catch (eHist505) {}
-        if (histDrop505) add7650(T("Not added because the recent files list is full at {n}: ").replace("{n}", histCapMax395()) + histDrop505 + ".", true);
+        if (histDrop505) add7650(T("Not added because the recent files list is full at {n}: ").replace("{n}", window.__vpRecentMax12836) + histDrop505 + ".", true);
         // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
         // came back, and kept in the ledger the storage card shows, so the count survives the message.
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);

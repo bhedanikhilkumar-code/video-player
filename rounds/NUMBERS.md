@@ -3414,3 +3414,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16050 | downloader | 2026-12-29 | Round 16050 (downloader): the chip names the container, so the card says what the file came as |
 | 15390 | w9-notes | 2026-12-29 | Round 15390: a saved line-by-line sync reaches the count |
 | 15572 | w5 | 2026-12-29 | Round 15572 (w27): the select panel says what the cap kept out |
+| 16011 | w3-storage | 2026-12-29 | Round 16011 (w3-storage): the import names one merge once, and the drop sentence names the list own cap |

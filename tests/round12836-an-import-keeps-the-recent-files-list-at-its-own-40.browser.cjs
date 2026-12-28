@@ -37,7 +37,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(out.keys.indexOf('file-1.mp4') < 0 && out.keys.indexOf('file-5.mp4') < 0, 'the five least recently opened files are the ones that did not fit');
   assert.ok(out.keys.indexOf('file-6.mp4') >= 0 && out.keys.indexOf('file-45.mp4') >= 0, 'the 40 most recently opened files all came back');
   assert.match(out.line, /recent files list is full at 40: 5/, 'the result line names the five that did not fit; it reads ' + JSON.stringify(out.line));
-  assert.match(out.line, /Recent local files restored: 40/, 'and still says what landed; it reads ' + JSON.stringify(out.line));
+  // Round 16011 (w3-storage): one merge is named once now - round 14435's sentence is the one that says what came
+  // back, and this guard pinned the other one, which the same import used to say back to back with it.
+  assert.match(out.line, /Local file history restored: 40/, 'and still says what landed; it reads ' + JSON.stringify(out.line));
   assert.deepEqual(errors, []);
   console.log('PASS an import keeps the recent files list at its own 40 and names the rest');
 }).catch(error => { console.error(error); process.exitCode = 1; });
