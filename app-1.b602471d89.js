@@ -5136,7 +5136,8 @@ Object.assign(TR_MSG, {
 });
 /* Round 14785 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
 Object.assign(TR_MSG, {
-  "Just removed a video everywhere - press again to take the next one.": ["अभी एक वीडियो हर जगह से हटा है - अगला लेने के लिए फिर दबाएँ।", "હમણાં જ એક વીડિયો બધેથી ગયો છે - આગલો લેવા માટે ફરી દબાવો."]
+  /* Round 15369 (w2): round 15364 fixed the row sentence and said it had covered the other two as well - it had not. Both siblings sat behind the same 900 ms arm (rounds 14416/14450) with the same words, and measured on the base both still promised an instant press that the arm refuses: the day chip (two days in history, second press 150 ms later) and the dead-video chip (three dead rows, second press 150 ms later). Both name the wait now. */
+  "Just removed a video everywhere - wait a moment, then press again for the next one.": ["अभी एक वीडियो हर जगह से हटा है - थोड़ी देर रुकें, फिर दबाएँ तो अगला हटेगा।", "હમણાં જ એક વિડિયો બધે થી દૂર થયો છે - થોડી વાર થોભો, પછી દબાવો તો આગળનો દૂર થશે."]
 });
 /* Round 14800 (w2): the two new sentences are spoken in the playlists card, so they carry their Hindi and Gujarati rows. */
 Object.assign(TR_MSG, {
@@ -5145,7 +5146,7 @@ Object.assign(TR_MSG, {
 });
 /* Round 14839 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
 Object.assign(TR_MSG, {
-  "Just removed a day from history - press again to take the next one.": ["अभी हिस्ट्री से एक दिन हटा है - अगला लेने के लिए फिर दबाएँ।", "હમણાં જ હિસ્ટ્રીમાંથી એક દિવસ ગયો છે - આગલો લેવા માટે ફરી દબાવો."]
+  "Just removed a day from history - wait a moment, then press again for the next one.": ["अभी हिस्ट्री से एक दिन हटा है - थोड़ी देर रुकें, फिर दबाएँ तो अगला हटेगा।", "હમણાં જ હિસ્ટ્રીમાંથી એક દિવસ ગયો છે - થોડી વાર થોભો, પછી દબાવો તો આગળનો દૂર થશે."]
 });
 /* Round 14859 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
 Object.assign(TR_MSG, {
@@ -18306,7 +18307,7 @@ function decorateQueue() {
        The chip takes the 900 ms arm the list rows have carried since round 14450 now, and it says why on the card's
        status line instead of leaving the chip looking broken. A pointer movement releases the arm. */
     if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416) {
-      if (typeof libSay === "function") libSay(T("Just removed a day from history - press again to take the next one."));
+      if (typeof libSay === "function") libSay(T("Just removed a day from history - wait a moment, then press again for the next one."));
       return;
     }
     var drop = {}; ids.forEach(function (id) { drop[id] = 1; });
@@ -18315,7 +18316,7 @@ function decorateQueue() {
     if (lib.hist.length === snapH.length) { window.toastFail9064(T("That day only has kept rows - unpin them first.")); return; }
     window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
     var line14839 = document.getElementById("libListMsg");
-    if (line14839 && typeof libSay === "function" && line14839.textContent === T("Just removed a day from history - press again to take the next one.")) libSay("");
+    if (line14839 && typeof libSay === "function" && line14839.textContent === T("Just removed a day from history - wait a moment, then press again for the next one.")) libSay("");
     /* Round 12436 (w3): Clear history, Clear today and a row's own Remove all drop vp-resume.v1 when it points at
        a row they take. This one did not, so clearing a day left the Continue card offering a video that was no longer in
        history, with the note saying "Day removed from history." and the card still on screen. The record goes with the
@@ -66930,14 +66931,14 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
          status line instead of leaving the chip looking broken. The line is cleared by the press that goes through. */
         rm.addEventListener("click", function () {
           if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416&&!window.__vpRemoveKey14416) {
-            if (typeof libSay === "function") libSay(T("Just removed a video everywhere - press again to take the next one."));
+            if (typeof libSay === "function") libSay(T("Just removed a video everywhere - wait a moment, then press again for the next one."));
             return;
           }
           removeEverywhere328(id, li);
           if (!li.isConnected) {
             window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
             var line14785 = document.getElementById("libListMsg");
-            if (line14785 && typeof libSay === "function" && line14785.textContent === T("Just removed a video everywhere - press again to take the next one.")) libSay("");
+            if (line14785 && typeof libSay === "function" && line14785.textContent === T("Just removed a video everywhere - wait a moment, then press again for the next one.")) libSay("");
           }
         });
         li.appendChild(tx); li.appendChild(rm); list328.appendChild(li);
