@@ -3343,3 +3343,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15499 | w16 | 2026-12-29 | Round 15499 (w16): nothing focusable hides from the screen reader |
 | 15492 | w9-notes | 2026-12-29 | Round 15492 (w9-notes): the lyrics hint goes back to English when the app does |
 | 15508 | w13 | 2026-12-29 | Round 15508: land: a landing with no files of its own |
+| 15512 | w4 | 2026-12-29 | Round 15512 (w4): the search-box guard drops the page-wide read it never used |
+| 15506 | w13 | 2026-12-29 | Round 15506: land: a dropped deletion takes its declaration |
+| 15999 | w6 | 2026-12-29 | Round 15999 (w6): the import preview promises what the restore takes |
