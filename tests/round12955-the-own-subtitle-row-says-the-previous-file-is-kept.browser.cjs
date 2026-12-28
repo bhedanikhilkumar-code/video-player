@@ -33,6 +33,10 @@ test(async ({ p, boot, errors }) => {
       document.getElementById('linkInput').value = 'https://www.youtube.com/watch?v=' + id;
       document.getElementById('loadBtn').click();
     }, id);
+    // Round 16081 (w11): the controls panel opens on its own 2.1-3.7 s after a link loads, measured on the
+    // base with the fake player and no player events at all, so a fixed 2.4 s wait sometimes read a panel
+    // that had not opened yet and reported it as "waiting for locator". Wait for the panel itself.
+    await p.waitForSelector('#controls:not([hidden])', { timeout: 30000 });
     await p.waitForTimeout(2400);
     const frame = await fake.playerFrame(p);
     await frame.evaluate(() => reply({ event: 'onReady' }));
