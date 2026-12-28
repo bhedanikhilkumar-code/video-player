@@ -1,3 +1,7 @@
+// GUARD-BUDGET: 420 s
+// Round 16093 (w4): the damaged-store notice is read from #vpToast, the element the app says it in, not from
+// document.body.innerText. A whole-page read carries every inline script with it, so a notice that only lives in code
+// could satisfy it; the toast is what a person actually sees, and a store that stops announcing still fails here.
 // Round 10056: a damaged store is announced wherever it lives.
 //
 // The empty-states seam had one open question: the corrupt-store notice names six keys, and whether every damage path in the
@@ -18,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     }, key);
     await boot();
     await p.waitForTimeout(1300);
-    const said = await p.evaluate(() => (document.body.innerText || '').replace(/\s+/g, ' '));
+    const said = await p.evaluate(() => (((document.getElementById('vpToast') || {}).textContent) || '').replace(/\s+/g, ' '));
     if (!/Could not read your saved [A-Za-z ]+\. Starting fresh\. (A copy was kept\.|No copy could be kept\.)/.test(said)) missing.push(key);
   }
   assert.deepEqual(missing, [], 'every store that cannot be read says so: ' + JSON.stringify(missing));
