@@ -3312,3 +3312,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15458 | w3-storage | 2026-12-28 | Round 15458 (w3-storage): the share-marker guard scopes the app sentence to its own handler |
 | 15457 | w12 | 2026-12-28 | Round 15457 (w12): a run stopped by a signal closes its browser and is not judged |
 | 15460 | w13 | 2026-12-28 | Round 15460: land: the round that changes the tool runs its own copy |
+| 15461 | w16 | 2026-12-28 | Round 15461 (w16): a control that names its key says the key |
+| 15463 | w13 | 2026-12-28 | Round 15463: land: the delete set is recomputed at commit time |
