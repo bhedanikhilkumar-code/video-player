@@ -6639,6 +6639,10 @@ var repl124141 = vpAddedSincePEND(snapA475);
   function plRowAddTo(i, keepOpen333) {
     var item = plPopItem; if (!item) { plPopClose(); return; }
     var pl = playlists[i]; if (!pl) { plPopClose(); return; }
+    /* Round 15423 (w2): the picker was the one path into a playlist that ignored the lock - measured: a locked
+       "Mix" with two rows took a third from the row's Add to playlist chip and said "Added to "Mix"." while the
+       row remove, rename, sort and the bulk chips all refused. It refuses now, in the app's own words. */
+    if (pl.lock === true) { toast(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); if (!keepOpen333) plPopClose(); return; }
     if (item.multi) {
       var okN = 0, skN = 0, fullN13896 = 0;
       /* Round 10157: the picked batch had the same shape as the single row beside it - the pushes stayed on the card when
