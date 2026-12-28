@@ -24,7 +24,10 @@ process.chdir(path.join(__dirname, '..'));
     const reveal = () => p.evaluate(() => {
       document.querySelectorAll('details').forEach((d) => { d.open = true; });
       const c = document.getElementById('controls');
-      if (c) { c.hidden = false; c.removeAttribute('hidden'); c.style.display = 'flex'; }
+      /* Round 16086 (w2): this forced display:flex on the panel, which is a grid now - every card collapsed into a narrow
+         column (measured: #ctl-gestures 34 px wide, 30,628 px tall) and the scroll to it timed out. The panel is only
+         unhidden here; its own layout stays the app's. */
+      if (c) { c.hidden = false; c.removeAttribute('hidden'); }
     });
     const pointer = (type, x, y) => p.evaluate(([type, x, y]) => {
       document.getElementById('gesturePad').dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true }));
@@ -34,12 +37,20 @@ process.chdir(path.join(__dirname, '..'));
       return p ? (p.textContent || '').replace(/\s+/g, ' ').trim() : null;
     });
     const padMsg = () => p.evaluate(() => ((document.getElementById('gpMsg') || {}).textContent || '').replace(/\s+/g, ' ').trim());
+    /* Round 16086 (w2): one tap and a double tap are not the same press to this pad. A single press on a pad that is not
+       ready answers with the refusal; a double press is what a skip needs, and two dispatched pointerdown/up pairs on one
+       pointerId read as a second finger there (the pad keeps its pointers in a set and captures them), so the multi gesture
+       returned before it said anything - measured on the base: #gpMsg empty, while the same double tap through the browser
+       said "Back 10 seconds, now at 1:14.". The refusal is measured with one press, the skip with a real double click. */
+    const padCentre = () => p.evaluate(() => { const el = document.getElementById('gesturePad'); const r = el.getBoundingClientRect(); return { x: r.left + r.width * 0.2, y: r.top + r.height / 2 }; });
     const tapPad = async () => {
-      const b = await p.locator('#gesturePad').boundingBox();
-      const x = b.x + b.width * 0.2, y = b.y + b.height / 2;
-      await pointer('pointerdown', x, y); await pointer('pointerup', x, y);
-      await p.waitForTimeout(120);
-      await pointer('pointerdown', x, y); await pointer('pointerup', x, y);
+      const b = await padCentre();
+      await pointer('pointerdown', b.x, b.y); await pointer('pointerup', b.x, b.y);
+      await p.waitForTimeout(450);
+    };
+    const doubleTapPad = async () => {
+      const b = await padCentre();
+      await p.mouse.dblclick(b.x, b.y);
       await p.waitForTimeout(450);
     };
 
@@ -51,11 +62,16 @@ process.chdir(path.join(__dirname, '..'));
 
     // 2: one of the person's own files loaded - the pad refuses, and says the same words as the card
     await p.setInputFiles('#lpFile', fx.clip('pad.mp4', 6));
-    await p.waitForTimeout(1200);
-    const own = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return !!(v && v.src && !v.hidden && v.readyState > 0); });
+    /* Round 16086 (w2): the load was waited out with a fixed 1200 ms, so on a busy box the file was still decoding and the
+       guard failed on its own setup. The wait is on the player now; the claim and its control are unchanged. */
+    let own = false;
+    for (let i = 0; i < 40 && !own; i++) {
+      own = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return !!(v && v.src && !v.hidden && v.readyState > 0); });
+      if (!own) await p.waitForTimeout(250);
+    }
     assert.equal(own, true, 'the local file is loaded in the player');
     await reveal();
-    await p.locator('#ctl-gestures').scrollIntoViewIfNeeded();
+    await p.evaluate(() => { const el = document.getElementById('ctl-gestures'); if (el) el.scrollIntoView({ block: 'center' }); });
     await p.waitForTimeout(300);
     await tapPad();
     const refused = await padMsg();
@@ -72,10 +88,10 @@ process.chdir(path.join(__dirname, '..'));
     await p.locator('#loadBtn, #load, button:has-text("Load video")').first().click();
     await p.waitForFunction(() => window.__vpIsPlaying && window.__vpIsPlaying(), null, { timeout: 20000 });
     await reveal();
-    await p.locator('#ctl-gestures').scrollIntoViewIfNeeded();
+    await p.evaluate(() => { const el = document.getElementById('ctl-gestures'); if (el) el.scrollIntoView({ block: 'center' }); });
     await p.waitForTimeout(300);
     await p.evaluate(() => { const m = document.getElementById('gpMsg'); if (m) m.textContent = ''; });
-    await tapPad();
+    await doubleTapPad();
     const withLinked = await padMsg();
     assert.equal(/linked video/i.test(withLinked), false, 'with a linked video the pad acts instead of refusing: ' + JSON.stringify(withLinked));
     assert.match(withLinked, /Back 10 seconds|Forward 10 seconds/, 'and it reports the skip it made: ' + JSON.stringify(withLinked));

@@ -3460,3 +3460,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16114 | w4 | 2026-12-29 | Round 16114 (w4): round13167 reads the sentence where the app writes it |
 | 16018 | w8-16018-loadclick | 2026-12-29 | Round 16018 (worker 8): the Load video click returns when the link has loaded, not when the player frame stops moving |
 | 16130 | downloader | 2026-12-29 | Round 16130 (downloader): a download history row and its exports name the codec the file was made in |
+| 16118 | w2 | 2026-12-29 | Round 16118: the pad guard presses what it means |
