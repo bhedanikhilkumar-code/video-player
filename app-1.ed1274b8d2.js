@@ -3333,6 +3333,32 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     }
     return null;
   }
+  /* Round 16006 (w3-storage): the offer a reload finishes checks the list it left when it is raised and never again, so a
+     queue write after it - a move chip, a reorder, a row added - left the line promising an undo the boot script would
+     refuse, and the refusal was said only in a screen-reader region: measured, press it and the queue did not change and
+     nothing was said. The offer is withdrawn the moment the list it named is no longer the list the store holds. */
+  function vpUndoDrop13900() {
+    try {
+      var raw = sessionStorage.getItem(UNDO_KEEP13900);
+      if (!raw) return false;
+      var rec = JSON.parse(raw);
+      if (!rec || typeof rec !== "object" || typeof rec.sig !== "string" || typeof rec.store !== "string") return false;
+      var cur = null; try { cur = localStorage.getItem(rec.store); } catch (eCur) { return false; }
+      var same = (rec.store === LIB_KEY) ? (libSig13900(cur) === rec.sig) : (((cur === null || cur === undefined) ? "" : cur) === rec.sig);
+      if (same) return false;
+      sessionStorage.removeItem(UNDO_KEEP13900);
+      try {
+        /* The chip on the line is the one that runs the reload, and the line carries the promise in its words: both go
+           with the record. Measured on the tip, the chip is classed "chip vp-undo" on this path, not vp-offer. */
+        if (toastEl && /Still undoable after the reload/.test(toastEl.textContent || "")) {
+          var chips = toastEl.querySelectorAll(".vp-undo");
+          for (var ci = 0; ci < chips.length; ci++) chips[ci].remove();
+          toastEl.classList.remove("show"); toastEl.textContent = "";
+        }
+      } catch (eChip) {}
+      return true;
+    } catch (e) { return false; }
+  }
   function vpUndoOffer13900() {
     var rec = null;
     try {
@@ -3369,7 +3395,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       if (said) { sessionStorage.removeItem(UNDO_SAID13900); vpUndoSaid13901(said, 1200); }
       if (sessionStorage.getItem(UNDO_LEFT13900)) {
         sessionStorage.removeItem(UNDO_LEFT13900);
-        vpUndoSaid13901(T("Could not undo the clear - the list changed since."), 1200);
+        /* Round 16006 (w3-storage): this sentence was said only in the screen-reader region, so a person who pressed an Undo
+           that could not be kept saw the queue unchanged and heard nothing at all. It is said on the line as well. */
+        var saidLeft13900 = T("Could not undo the clear - the list changed since.");
+        vpUndoSaid13901(saidLeft13900, 1200);
+        setTimeout(function () { try { toast(saidLeft13900); } catch (eLeft13900) {} }, 300);
       }
     } catch (e) {}
   })();
@@ -4322,7 +4352,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
       libPostRaw13900 = localStorage.getItem(LIB_KEY);
     } catch (e) { libPreRaw13900 = null; libPostRaw13900 = null; } }
     libWriteRefused8851 = (ok === false);
-    if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} return ok; }
+    if (ok) { try { document.dispatchEvent(new Event("vp-lib-change")); } catch (e) {} /* Round 16006 (w3-storage): a save is where the list changes, so it is where an offer that named the older list stops being offered. */ try { vpUndoDrop13900(); } catch (eDrop) {} return ok; }
     /* Round 8773: a refused library write left the lists holding rows the device never took, so a removed row vanished
        from the page and came back on the next open, and a favourite chip read "in" over a store that never changed.
        Round 8851 taught the undo paths to read the answer; every other path was left alone. One place now decides what
