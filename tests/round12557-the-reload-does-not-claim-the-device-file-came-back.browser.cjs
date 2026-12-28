@@ -1,3 +1,7 @@
+// GUARD-BUDGET: 420 s
+// Round 16019 (w4): the dead whole-page read is gone from this guard's state(). It read document.body.innerText for the
+// file's name and nothing ever asserted on it - the name is checked where the app actually writes it, in the
+// [id^=lpLocalGone] row, so the read only carried every inline script into the guard for nothing.
 // Run with: node tests/round-pending-the-reload-does-not-claim-the-device-file-came-back.browser.cjs
 //
 // Worker 14, round 12557. The note offers "Reload now" while a video is playing. Measured on a real https origin with a
@@ -49,7 +53,6 @@ const state = () => {
     video: v ? { src: v.currentSrc || '', t: Number(v.currentTime.toFixed(2)), paused: v.paused, hidden: v.hidden } : null,
     resume: (function () { try { return localStorage.getItem('vp-resume.v1'); } catch (e) { return 'err'; } })(),
     card: card ? { hidden: card.hidden, shown: card.getBoundingClientRect().height > 0, text: (card.textContent || '').trim().slice(0, 80) } : null,
-    pageText: (document.body.innerText || '').indexOf('clip.webm') >= 0,
   };
 };
 

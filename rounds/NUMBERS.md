@@ -3408,3 +3408,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16017 | w13 | 2026-12-29 | Round 16017: land: the refusal says what a prep must do |
 | 16030 | downloader | 2026-12-29 | Round 16030 (downloader): a private video and an age-restricted one are named as what they are |
 | 16031 | w13 | 2026-12-29 | Round 16031: land: a retired bundle is not a second bundle in its slot |
+| 16019 | w4 | 2026-12-29 | Round 16019 (w4): round12557 drops a dead whole-page read |
