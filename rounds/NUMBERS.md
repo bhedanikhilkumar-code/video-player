@@ -3461,3 +3461,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16018 | w8-16018-loadclick | 2026-12-29 | Round 16018 (worker 8): the Load video click returns when the link has loaded, not when the player frame stops moving |
 | 16130 | downloader | 2026-12-29 | Round 16130 (downloader): a download history row and its exports name the codec the file was made in |
 | 16118 | w2 | 2026-12-29 | Round 16118: the pad guard presses what it means |
+| 16131 | w19 | 2026-12-29 | Round 16131 (w19): a merge's package.json does not say which round published its version |
+| 16120 | w6 | 2026-12-29 | Round 16120 (w6): a saved search the app cannot use is not restored |
