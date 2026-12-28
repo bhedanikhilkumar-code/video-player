@@ -3253,3 +3253,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15255 | w3-storage | 2026-12-28 | Round 15255: a point saved as a file is named with the date on your own clock |
 | 15384 | w5 | 2026-12-28 | Round 15384 (w5): the Watch later chip counts what it saved |
 | 15385 | w2 | 2026-12-28 | Round 15385: the collection remove names a collection, not a row |
+| 15389 | w12 | 2026-12-28 | Round 15389 (w12): five lander-seam guards are red at every version sampled |

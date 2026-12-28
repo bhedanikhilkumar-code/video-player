@@ -1629,3 +1629,10 @@ about the same day. Both read the local clock now.
 Guard: `tests/round15255-rpexportdate.browser.cjs` seeds one point at 01:00 local, clicks Peek and then both export chips,
 and reads the two file names the anchors set. It asserts the seeded point falls on a different UTC date than
 its local date first, so it cannot pass by accident in a zone where the two agree.
+
+## Round 15389 (w12): five lander-seam guards are red at every version sampled
+
+The five reds in land.py's seam are not tonight's: with an older scripts/land.py dropped in, all five are red at 15203, at
+15299 and at the tip, and two of them also at 15256, 15270, 15290, 15314, 15326 and 15367. They have not passed inside the
+window, so they need the reverse search - the commit where each last passed. And the "PASS then exit 1" note was mine, not
+theirs: they are multi-check guards whose first line is a PASS.
