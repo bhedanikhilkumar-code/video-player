@@ -10574,6 +10574,25 @@ def main_tip(tok):
         return None
 
 
+def files_the_module_does_not_name(module_path, files):
+    """The paths in a plan that the round's patch module never mentions.
+
+    Round 153xx (w13), from main and seven lanes' parked bundle rounds: the re-apply branch ran with a file list from another round and
+    refused this one for files it does not carry ("the re-applied tree carries the base's own bytes for scripts/smoke-load.cjs" on a
+    round whose module has no such line). A module names every path it writes - BASEFILE_n, WHOLEFILE_n, a carried blob - so a path the
+    module never mentions cannot be this round's plan, and comparing the tree against it is comparing against the wrong round.
+
+    The rule itself lives in tests/fixtures/plan-identity.py, a committed module, so the round's guard can prove it without depending
+    on the tree the landing tests it in.
+    """
+    import importlib.util
+    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'plan-identity.py')
+    _spec = importlib.util.spec_from_file_location('plan_identity', _path)
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    return _mod.files_the_module_does_not_name(module_path, files)
+
+
 def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print, move_tree=None):
     """Re-apply the round inside the lock when the base the prep applied to has moved.
 
@@ -13227,6 +13246,10 @@ def main():
                     'nothing was committed. It printed:', prep_first.stdout.strip().splitlines()[-8:])
         args.base = plan_first['base']
         args.files = plan_first['files']
+        # Round 153xx (w13), from this round's own runs: the plan adopted inside the lock can be another round's plan outright -
+        # module and file list together - so the module-agreement check alone cannot see it. The files this round's own first prep
+        # printed are the constant, and a re-applied plan that does not carry them is not this round's.
+        globals()['_ROUND_FILES'] = list(args.files)
         if plan_first['delete'] is not None:
             args.delete = plan_first['delete']
         # Round 13777 (w4), from main and w3's fourth attempt: the declaration below is made into args.patch, so the module
@@ -13841,10 +13864,13 @@ def main():
         def _adopt_locked(plan_again):
             args.base = plan_again['base']
             args.files = plan_again['files']
-            if plan_again['delete'] is not None:
-                args.delete = plan_again['delete']
-            if plan_again['patch'] is not None:
-                args.patch = plan_again['patch']
+            # Round 153xx (w13), from main and w24's kit28 attempt: the prep's plan replaced --files but not --delete, so the
+            # re-apply retired a bundle the new base has while the commit carried the CLI's old name - "app-1.d00f43c4c0.js is
+            # declared absent, but the commit does not carry its deletion". All three come from the plan the prep just printed;
+            # the patch is the one exception, kept from the command line only when the prep printed none, because without a module
+            # there is nothing to commit.
+            args.delete = list(plan_again['delete'] or [])
+            args.patch = list(plan_again['patch'] or args.patch or [])
             args.files = _keep_ledger_row(args.files)
             # Round 153xx (w13): the re-apply is the moment the base moved, so it is the moment the delete list is recomputed.
             args.delete = carry_declared_deletions(root, args.base, patches_for_check(args), args.delete)
@@ -13879,6 +13905,31 @@ def main():
             stop(5, 'the re-apply left the tree on %s and the tip the lock holds is %s, so the round was not applied onto the '
                     'base this landing commits on. Nothing was committed - re-run the landing from the tip.'
                  % (str(args.base)[:8], str(_tip_now)[:8]))
+        if outcome == 're-prepped':
+            # Round 153xx (w13), from main and 15413's own run: the re-apply branch compared a tree against a file list the round's
+            # module does not carry, so the round was refused for another round's files. The module is the round's identity; a plan
+            # that names a path it never mentions is not this round's plan, and this says so instead of comparing.
+            _stray_plan = []
+            for _mod in (args.patch or []):
+                _stray_plan.extend(files_the_module_does_not_name(os.path.join(root, _mod) if not os.path.isabs(_mod) else _mod,
+                                                                  args.files))
+            _round_files = globals().get('_ROUND_FILES') or []
+            _missed = []
+            for _mod in (args.patch or []):
+                _missed.extend(files_the_module_does_not_name(os.path.join(root, _mod) if not os.path.isabs(_mod) else _mod,
+                                                              []) or [])
+            if _round_files:
+                _missing = [f for f in _round_files if f not in set(args.files or ())]
+                if _missing:
+                    stop(5, 'the plan this landing adopted inside the lock does not carry this round\'s own files (%s), so it is '
+                            'another round\'s plan and not a re-application of this one. Nothing was committed and nothing is '
+                            'compared against it - re-run the landing from the tip.'
+                         % ', '.join(sorted(_missing)[:4]))
+            if _stray_plan:
+                stop(5, 'the re-apply is holding a plan this round does not carry: %s is in the file list and the patch module %s '
+                        'never mentions it. That is another round\'s plan, not a base that moved, so nothing was committed and '
+                        'nothing is compared against it - re-run the landing from the tip.'
+                     % (', '.join(sorted(set(_stray_plan))[:4]), ', '.join(args.patch or ['(none)'])))
         if outcome == 're-prepped' and same_bytes(_gated_bytes, tree_hashes(root, args.files, args.delete)):
             # Round w13c2, from main: the re-apply produced the same bytes the gate and the tests proved, so the result still
             # stands. Nothing is re-run inside the lock - the push and the merge are all that is left, which is the whole
@@ -13900,6 +13951,11 @@ def main():
             _diff_all = sorted(set(_gated_bytes) ^ set(_now_bytes)) or [rel for rel in _gated_bytes
                                                                        if _gated_bytes[rel] != _now_bytes.get(rel)]
             _diff = [rel for rel in _diff_all if rel not in _lander_own]
+            # Round 153xx (w13): one line that says which base this comparison is asking about, because every candidate for the
+            # "carries the base's own bytes" abort has been ruled out and the base is the last one standing.
+            print('land: REAPPLY-TRACE base=%s files=%s round_files=%s' % (str(args.base)[:12], ','.join(args.files or [])[:200],
+                                                                          ','.join(globals().get('_ROUND_FILES') or [])[:200]),
+                  flush=True)
             _back = named_files_back_at_base(root, args.base, args.files, args.delete)
             if _back:
                 stop(5, 'the re-applied tree carries the base\'s own bytes for %s, so this round would commit a change it '
