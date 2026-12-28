@@ -15741,5 +15741,12 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   setInterval(fix, 1000);
 })();
 </script>
+<style id="r15523-hidden-w16">
+/* Round 15523 (w16): the quality card and the bin panel carried the hidden attribute and were still on screen - the author
+   display rule beat the browser's own [hidden] rule - so a sighted person saw, and could Tab into, a panel the app called
+   hidden, while a screen reader treated it as absent. Per-element guards, the shape rounds 280/306/537 use. The hidden
+   favourite bar keeps its reserved space on purpose (visibility:hidden), so it is left alone. */
+#ctl-quality[hidden],#binPanel[hidden]{display:none !important}
+</style>
 </body>
           </html>
