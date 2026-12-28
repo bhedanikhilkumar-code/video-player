@@ -1737,3 +1737,12 @@ out, and the note read "Added to the queue 2 2 left out - the queue holds 50 vid
 nothing between them say neither how many went in nor how many did not. The sentence now names both, in the
 shape the app's other queue sentences use, and a add that fits every ticked row keeps the plain wording
 with no "left out" in it.
+
+## Round 15571 (lane w27): a restored row the search is hiding says so
+
+Favourites filtered with "alpha" in the search box, and a video called "Mango fav" in the bin: Restore put
+"Restored to the top" on screen while the list drew one row ("Alpha one") and the headline went from
+"Showing 1 of 3 videos · Favourites 1" to "1 of 4" - the row was not on the screen the note was about. The
+note now reads the search: with a query on and the row not drawn it says "Restored - your search is hiding
+it", and with no query it keeps "Restored" / "Restored to the top". The search is left alone, because
+clearing it would throw away the list the person was reading.

@@ -42136,6 +42136,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     "Nothing removed lately. Videos you take out of Favourites or Watch later wait here for 30 days.": ["हाल में कुछ नहीं हटाया. पसंदीदा या बाद में देखें से हटाए वीडियो यहां 30 दिन रहते हैं.", "તાજેતરમાં કંઈ કાઢ્યું નથી. મનપસંદ કે પછી જોવામાંથી કાઢેલા વીડિયો અહીં 30 દિવસ રહે છે."],
     "Restored to the top": ["ऊपर वापस लाया गया", "ઉપર પાછું લાવ્યું"],
     "Restored": ["वापस लाया गया", "પાછું લાવ્યા"],
+    "Restored - your search is hiding it": ["वापस आया - तुम्हारी खोज इसे छिपा रही है", "પાછું આવ્યું - તમારી શોધ તેને છુપાવી રહી છે"],
     "Already in that list.": ["पहले से उसी सूची में है.", "પહેલેથી તે યાદીમાં છે."],
     "Bin emptied": ["बिन खाली हुआ", "બિન ખાલી થયું"],
     // Round 5948 fix (w2): these three bin notes had no translation row, so Empty bin's two
@@ -42419,7 +42420,22 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
              removal and the restore's own "Restored" waited behind it. The removal's offer is dropped here, because this is
              the person taking it, and the restore speaks now. */
           try { sessionStorage.removeItem("vp-undo-keep.v1"); } catch (eBinR) {}
-          var binSayRestored = true; toast(posBinN >= 0 ? T("Restored") : T("Restored to the top"), 4000, { now: true });
+          /* Round 15571 (lane w27): "Restored to the top" was said while an active search was hiding the row, so the
+             person read where it went and could not see it anywhere on the screen. Measured with "alpha" in the search
+             box and the restored video titled "Mango fav": the note said "Restored to the top", the list drew one row
+             ("Alpha one"), and the headline went from "Showing 1 of 3 videos · Favourites 1" to "1 of 4". The row is
+             drawn only when the search is not hiding it, and the note says which it is. The search itself is left
+             alone: clearing it for the person would throw away the list they were reading. */
+          var hidW27 = false;
+          try {
+            var qW27 = (document.getElementById("libSearch") || {}).value || "";
+            if (qW27.trim()) {
+              var rowW27 = document.querySelector((b.list === "favs" ? "#favList" : "#laterList") + ' li[data-vid="' + b.item.id + '"]');
+              if (rowW27) { var rW27 = rowW27.getBoundingClientRect(); hidW27 = !(rW27.height > 0 && rW27.width > 0); }
+              else { hidW27 = true; }
+            }
+          } catch (eW27hid) { hidW27 = false; }
+          var binSayRestored = true; toast(hidW27 ? T("Restored - your search is hiding it") : (posBinN >= 0 ? T("Restored") : T("Restored to the top")), 4000, { now: true });
           // Round 12944 (w19): the row is repainted away with the chip that was pressed, so when that was the last row
           // the browser dropped focus to the document and a keyboard user who restored the final video landed outside
           // the panel with nothing said. Focus goes to the next row's Restore chip; with no row left, to the panel's own
