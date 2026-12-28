@@ -1646,7 +1646,40 @@ says what it knows at once, with Retry. A request that never answered still retr
 free server waking from sleep really looks like (12801). The server's own codes (bad_body, bad_codec, bad_format, bad_id) already
 answered in under half a second with their own sentences - re-measured on the same tip, both as 400 and as 500 with a JSON body.
 
-Still open, not measured: a 5xx on the *poll* is read the same way and still spends the poll's miss budget before it says anything.
+Closed by 15365 and 15372: a 5xx on the poll, measured on the same tip, and what each surface says now.
+
+## Round 15365 and 15372: a poll the server answered with an error is not a dropped connection, and not a sleeping server
+
+`runTask`'s poll caught every failure the same way: a dropped connection and a 5xx page both arrived as an error with no status on
+it, so the miss budget counted them together and the lines above the card blamed the connection. Measured on the tip 2026-12-28 at
+390x844, poll every 120 ms and the app's own 24-miss budget:
+
+- every poll answered with a plain 500 page: the download card said "The connection dropped while the server was working. Trying
+  again..." from 1.2 seconds, and the lookup card said "Still waking the free server - trying again automatically..." from 1.6
+  seconds. Both about a server that answered every request.
+- the true sentence only arrived when the attempt failed, and it named the answer: "The free server answered with something that
+  was not a task. Try again in a minute.", with Retry.
+
+`runTask` now marks an answer that carried a status as `"answered"` and leaves a request that never answered as `"lost"`. The
+download card and both lookup cards (the link's formats, and one item of a post) say "The server answered with an error. Trying
+again..." for it, with no Retry chip - the task may still be running server-side and the poll is still working; the budget still
+ends the attempt and `fail()` names the answer. A dropped connection keeps its own sentence and its Retry chip.
+
+Measured the same evening, and NOT defects - do not re-measure:
+
+- a queued download whose polls answer 500: the row reads "Downloading 0%", then the true failure sentence with Retry; the row's
+  own waking timers never paint over it.
+- a queued download whose START request answers 500: the row names the answer at once, with Retry - the start path 15313 fixed,
+  and the row gets it for free.
+- the card's armed waking timers (w6 at six seconds, w60 at a minute) are cleared by the answered line, so no "still waking"
+  flash follows it.
+- `oneThere14700`, the file check before a download is called finished, answers true for every status except 404 and 410, so a 5xx
+  on the file leaves the row as it was - unknown is not gone (13826's rule).
+- the server rate-limits only `create`, `playlist` and `chapters`, so the poll never sees a 429; a 429 there would need its own
+  line, and today it cannot happen.
+
+Guards: `tests/round15365-a-poll-answered-with-an-error-is-not-a-dropped-connection.browser.cjs` and
+`tests/round15372-a-lookup-answered-with-an-error-is-not-a-sleeping-server.browser.cjs`.
 
 Guard: `tests/round15313-an-answer-that-is-not-json-is-not-a-sleeping-server.browser.cjs` - a plain 500 on the start request (a sentence within three seconds, not the waking line, Retry offered) and a dropped
 connection (still the waking line, still retried).
