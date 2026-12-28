@@ -1,7 +1,13 @@
+// GUARD-BUDGET: 40 s - measured 36.9 s alone on 2026-12-28 by scripts/guard-budget.py
 /* Round 15297 (w19): a queue too long for one QR code told the person their browser could not
    make QR codes, and offered no way forward. Measured: 40 queued videos overflow the QR payload, the
    library throws, and the toast blamed the browser. The truth is the list length, and Share already
-   copies a link that carries up to fifty videos. This guard holds the honest message. */
+   copies a link that carries up to fifty videos. This guard holds the honest message.
+
+   Round 15404 (w19): the same chip sits beside the Watch later and favourites Share chips, and
+   all three go through one showQr. The queue case alone would let a later change to that function
+   keep the queue honest while the other two went back to blaming the browser, so all three are
+   checked here. */
 const { chromium } = require('playwright');
 const https = require('node:https');
 const fs = require('node:fs');
@@ -29,17 +35,22 @@ async function openPage(browser, base) {
   await A.waitForTimeout(1200);
   return A;
 }
-async function qrFor(A, count) {
-  await A.evaluate((n) => {
-    const queue = [];
-    for (let i = 0; i < n; i++) queue.push({ id: ('id' + i).padEnd(11, 'x').slice(0, 11), title: 'Video number ' + i + ' with a fairly typical title length here' });
-    localStorage.setItem('vp-library.v1', JSON.stringify({ queue, later: [], favs: [] }));
-  }, count);
+const CHIP = { queue: 'shareQueueBtn', later: 'laterShareBtn', favs: 'favShareBtn282' };
+async function qrFor(A, count, source) {
+  source = source || 'queue';
+  await A.evaluate(({ n, src }) => {
+    const items = [];
+    for (let i = 0; i < n; i++) items.push({ id: ('id' + i).padEnd(11, 'x').slice(0, 11), title: 'Video number ' + i + ' with a fairly typical title length here' });
+    const lib = { queue: [], later: [], favs: [] };
+    lib[src] = items;
+    localStorage.setItem('vp-library.v1', JSON.stringify(lib));
+  }, { n: count, src: source });
   await A.reload({ waitUntil: 'load' });
   await A.waitForTimeout(1800);
-  return await A.evaluate(async () => {
-    const btn = Array.from(document.querySelectorAll('button')).find((b) => b.textContent.trim() === 'QR');
-    if (!btn) return { err: 'no QR button' };
+  return await A.evaluate(async (shareId) => {
+    const share = document.getElementById(shareId);
+    const btn = share && share.parentNode ? Array.from(share.parentNode.querySelectorAll('button')).find((b) => b.textContent.trim() === 'QR') : null;
+    if (!btn) return { err: 'no QR button beside ' + shareId };
     btn.click();
     await new Promise((r) => setTimeout(r, 1600));
     const t = document.getElementById('vpToast');
@@ -52,7 +63,7 @@ async function qrFor(A, count) {
       code: !!svg,
       hint: hintEl ? (hintEl.innerText || hintEl.textContent || '') : ''
     };
-  });
+  }, CHIP[source]);
 }
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-qr-'));
@@ -78,7 +89,20 @@ async function qrFor(A, count) {
     assert(small.open && small.code, 'a three-video queue showed no QR: toast ' + JSON.stringify(small.toast));
     assert(!/left out/i.test(small.hint), 'a three-video queue claims videos are left out: ' + JSON.stringify(small.hint));
     assert(/camera/i.test(small.hint), 'a three-video queue lost its plain hint: ' + JSON.stringify(small.hint));
-    console.log('OK 40 videos -> ' + JSON.stringify(big.hint) + ' | 3 videos -> ' + JSON.stringify(small.hint));
+    const twin = {};
+    for (const src of ['later', 'favs']) {
+      const r = await qrFor(A, 40, src);
+      assert(!r.err, r.err || '');
+      assert(r.open && r.code, 'the ' + src + ' list showed no QR for 40 videos: ' + JSON.stringify(r.toast));
+      const t = /first (\d+) videos?; (\d+) are left out/.exec(r.hint);
+      assert(t, 'the ' + src + ' hint does not say how many travel and how many are left out: ' + JSON.stringify(r.hint));
+      assert(Number(t[1]) + Number(t[2]) === 40, 'the ' + src + ' numbers do not add up to 40: ' + r.hint);
+      assert(!/browser/i.test(r.hint), 'the ' + src + ' hint blames the browser: ' + JSON.stringify(r.hint));
+      twin[src] = r.hint;
+      await A.evaluate(() => { const d = document.querySelector('dialog[open]'); if (d) d.close(); });
+      await A.waitForTimeout(300);
+    }
+    console.log('OK 40 videos -> ' + JSON.stringify(big.hint) + ' | 3 videos -> ' + JSON.stringify(small.hint) + ' | twins -> ' + JSON.stringify(twin));
     process.exit(0);
   } finally { await browser.close(); server.close(); }
 })().catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });
