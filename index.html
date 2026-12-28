@@ -15609,5 +15609,37 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   setInterval(paint, 1000);
 })();
 </script>
+<script>
+/* Round 15461 (w16): a control whose own name says "Hide with the ` key" carried no aria-keyshortcuts, so a screen reader
+   read the sentence as prose and never offered the key as a shortcut. Any control that names its key now declares it in
+   the attribute assistive tech reads. */
+(function () {
+  "use strict";
+  function keyFrom(name) {
+    var m = name.match(/(?:with the|press)\s+`?([A-Za-z`])`?\s+key/i);
+    if (m) return m[1];
+    return null;
+  }
+  function mark() {
+    var els = document.querySelectorAll("button, [role='button'], a[href]");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      var name = (e.getAttribute("aria-label") || e.innerText || e.getAttribute("title") || "").trim();
+      if (!name) continue;
+      var k = keyFrom(name);
+      if (!k) continue;
+      if (e.getAttribute("aria-keyshortcuts") !== k) e.setAttribute("aria-keyshortcuts", k);
+      e.setAttribute("data-r15461", "1");
+    }
+  }
+  function watch() {
+    mark();
+    if (window.MutationObserver) new MutationObserver(mark).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
+  window.addEventListener("load", mark);
+})();
+</script>
 </body>
           </html>
