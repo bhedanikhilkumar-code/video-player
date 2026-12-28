@@ -1698,6 +1698,10 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  'Saved 1 video to Watch later.': ['1 वीडियो बाद में देखें में सेव हुआ.', '1 વીડિયો પછી જુઓમાં સેવ થયો.'],
+  'Saved {n} videos to Watch later.': ['{n} वीडियो बाद में देखें में सेव हुए.', '{n} વીડિયો પછી જુઓમાં સેવ થયા.'],
+});
+  Object.assign(TR_MSG, {
   '({n} hidden by the filter)': ['({n} फ़़िल्टर में छिपे)', '({n} ફિલ્ટરમાં છુપાયેલા)']
 });
   Object.assign(TR_MSG, {
@@ -18747,7 +18751,11 @@ function decorateQueue() {
     });
     qPicked = []; var okLib7456 = saveLib(); renderLib();
     // Round 258 fix: a full Watch later said "Already in Watch later." for videos that were not in it.
-    var msgPL7409 = (added ? T("Saved to Watch later.") : noRoom ? "" : T("Already in Watch later.")) + (noRoom ? (added ? " " : "") + T("Watch later is full (" + LATER_CAP + " videos). Remove one first.") : "");
+    var msgPL7409 = (added ? (function () { /* Round 15384 (w5): the pick bar's other chips count what they did - "Added picked to
+        favourites (+2)" - and this one said "Saved to Watch later." whatever the number was. */
+        var wlCount5839 = added;
+        return wlCount5839 === 1 ? T("Saved 1 video to Watch later.") : T("Saved {n} videos to Watch later.").replace("{n}", String(wlCount5839));
+      })() : noRoom ? "" : T("Already in Watch later.")) + (noRoom ? (added ? " " : "") + T("Watch later is full (" + LATER_CAP + " videos). Remove one first.") : "");
     // Round 7456: saveLib() has reported a refused write since round 7424 (storageWarn says so on
     // screen), but this chip toasted "Saved to Watch later." from the rows it had just put in memory,
     // so a full device was promised a list that was gone at the next open. The toast waits for the write.
