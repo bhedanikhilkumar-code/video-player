@@ -15945,5 +15945,41 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<style id="round-toastcap-w17-style">
+/* Round NNNNNN (lane w17): a note with a long name stops at three lines on a short screen; the whole text
+   stays on the element as title and aria-label, so nothing is lost to the clamp. Above 600 px nothing changes. */
+@media (max-height: 599px) {
+  #vpToast .vp-toast-text3391 {
+    display: -webkit-box !important;
+    -webkit-box-orient: vertical !important;
+    -webkit-line-clamp: 3 !important;
+    overflow: hidden !important;
+  }
+}
+</style>
+<script id="round-toastcap-w17">
+(function () {
+  if (window.__vpToastCapW17) return;
+  window.__vpToastCapW17 = 1;
+  function mark() {
+    var t = document.querySelector('#vpToast .vp-toast-text3391');
+    if (!t) return;
+    var s = (t.textContent || '').trim();
+    if (!s) return;
+    if (t.getAttribute('title') !== s) t.setAttribute('title', s);
+    if (t.getAttribute('aria-label') !== s) t.setAttribute('aria-label', s);
+  }
+  var queued = 0;
+  function schedule() {
+    if (queued) return;
+    queued = 1;
+    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; mark(); }, 16);
+  }
+  schedule();
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+})();
+</script>
 </body>
           </html>
