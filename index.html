@@ -16092,5 +16092,52 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script>
+/* Round 16073 (w16): one file pick repainted seventy-eight live regions - every card's default hint ("Load a YouTube video
+   first", "Ready to scan original file headers", "Battery: 100%") - so a screen reader heard a wall of text and the pick's
+   own two lines were lost in it. While a source change is being painted, the cards' status lines are quiet; the pick's own
+   two lines and the toast keep announcing. */
+(function () {
+  "use strict";
+  var KEEP = { lpPickName: 1, lpSessionMsg: 1 };
+  var quiet = false, timer = 0;
+  function all() {
+    return Array.prototype.slice.call(document.querySelectorAll('[aria-live],[role="status"],[role="alert"]'));
+  }
+  function keep(e) {
+    if (e.id && KEEP[e.id]) return true;
+    return !!(e.closest && e.closest("#vpToast"));
+  }
+  function hush() {
+    if (quiet) { clearTimeout(timer); timer = setTimeout(open, 900); return; }
+    quiet = true;
+    all().forEach(function (e) {
+      if (keep(e)) return;
+      if (e.getAttribute("data-r-storm-w16") === null) e.setAttribute("data-r-storm-w16", e.getAttribute("aria-live") || "status");
+      e.setAttribute("aria-live", "off");
+    });
+    clearTimeout(timer);
+    timer = setTimeout(open, 900);
+  }
+  function open() {
+    quiet = false;
+      all().forEach(function (e) {
+        var was = e.getAttribute("data-r-storm-w16");
+        if (was === null) return;
+        if (was === "status") e.removeAttribute("aria-live");
+        else e.setAttribute("aria-live", was);
+        e.removeAttribute("data-r-storm-w16");
+      });
+  }
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && (t.id === "lpFile" || t.id === "lpFolder" || (t.type === "file"))) hush();
+  }, true);
+  document.addEventListener("drop", hush, true);
+  ["vp-local-playing", "vp-youtube-selected", "vp-video-loaded", "loadedmetadata", "durationchange", "canplay", "canplaythrough"].forEach(function (n) {
+    document.addEventListener(n, hush, true);
+  });
+})();
+</script>
 </body>
           </html>
