@@ -1078,3 +1078,17 @@ pauses it and says so.
 
 Same shape as round10773 one round earlier, and worth saying plainly: two guards in this family wrote their deadline before
 their own setup and measured the box's boot instead of the app.
+
+## The offline-shell guard was holding a fixed port
+
+`round9156-the-offline-shell-carries-the-app-script.browser.cjs` served the repo on port 8461 and died in setup with
+`EADDRINUSE` whenever anything else held that port - a sweep and the gate, two lanes, or one earlier run that had not let go.
+The red said nothing about the app, and it was the guard's own server: measured on this box, with 8461 held by another
+process, the guard failed before it ever opened a browser.
+
+The port is the operating system's to pick now (`listen(0)`), and the route and both page loads read the port it actually got.
+Measured the same way: with 8461 still held by another process, the guard passes in 14 s and the worker installs, saves every
+script the page names and serves them offline.
+
+This is the port half of the same family as the fixed paths and the eight-second goto: a guard that hard-codes something the box
+owns is measuring the box.

@@ -18,7 +18,10 @@ const scripts = [...document.matchAll(/<script\b[^>]*\ssrc\s*=\s*["']([^"']+)["'
   .map(src => (src.charAt(0) === '/' ? src : '/' + src));
 assert.ok(scripts.length > 0, 'index.html names no app-*.js file, so this test could not prove anything');
 for (const src of scripts) assert.ok(fs.existsSync(path.join(root, src)), 'the page asks for a file that is not on disk: ' + src);
-const PORT = 8461;
+// Round 15544 (w12): the shell was served on a fixed port, so two runs of this guard at once - a sweep and the gate, or two
+// lanes - met EADDRINUSE and the second one died in setup with a line about a busy port rather than about the app. The port is
+// the operating system's to pick now, and the route and both loads read the port it actually got.
+let PORT = 0;
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
   const file = path.join(root, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname));
@@ -30,7 +33,8 @@ const server = http.createServer((req, res) => {
   } catch { res.statusCode = 404; res.end(); }
 });
 (async () => {
-  await new Promise(r => server.listen(PORT, r));
+  await new Promise(r => server.listen(0, r));
+  PORT = server.address().port;
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox'] });
   try {
     const context = await browser.newContext(), page = await context.newPage();
