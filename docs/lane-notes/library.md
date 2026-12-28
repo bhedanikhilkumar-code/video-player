@@ -1661,3 +1661,10 @@ The two failing checks asked for a refusal that 14580 replaced - the landing now
 repair pins what the guard was protecting (the landing decides the number and says so) and drops the mechanism that is gone.
 Red first, green after; the tag-collision case still refuses and still names the tag. The guard makes a network call, so it
 asserts the sentence, not the number.
+
+## Round 15415 (w12): round13959 needed a stub, not a new rule
+
+Its assertions were still true; its fixture had never learned the question 14951 added. put_version_in_tree now reads
+versions_claimed(token()), so the driver that stubbed only tags_on_origin read the real repository's claims and bumped the
+fixture's 71.5 to 170.5.0, failing four checks on a number the guard never chose. One stub with the function's own shape -
+a set - and it is six of six with every assertion unchanged.

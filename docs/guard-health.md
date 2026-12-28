@@ -882,3 +882,19 @@ tag.
 One thing the repair also records: `check_version_step` asks origin for the published versions, so this guard makes a network
 call and returns a number from it (169.9.0 on this box). The check asserts the sentence, not the number, because the number is
 the repository's and not the guard's.
+
+## The second repair: round13959 needed a stub, not a new rule
+
+The five lander-seam reds are not one kind of red, and the second repair shows the difference. round13812 asserted a rule the
+lander had replaced, so its repair rewrote the assertions. round13959 asserts things that are still true - the landing writes
+its own number, a declared number is kept only when it is not behind the allocation - and it failed because its fixture never
+learned about a question the lander started asking.
+
+Round 14951 made `put_version_in_tree` read the claimed versions as well as the tags (`versions_claimed(token())`), so the
+guard's driver, which stubbed `tags_on_origin` and nothing else, went to the real origin, read the repository's own claims, and
+bumped past the fixture's 71.5 to 170.5.0. All four checks then failed on a number the guard never chose - the same shape as the
+stub that returned a list where the real function returns a set (round 14830), which this guard's own comment already records.
+
+The repair is one stub with the shape the function has: `land.versions_claimed = lambda tok: set()`. With it the guard is six
+of six, and every assertion it makes is the assertion it made before. A fixture that answers only the questions it was written
+for measures the fixture, not the lander.
