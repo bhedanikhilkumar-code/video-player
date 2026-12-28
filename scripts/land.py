@@ -10672,6 +10672,15 @@ def files_the_module_does_not_name(root, module_path, files):
     return _mod.files_the_module_does_not_name(module_path, files)
 
 
+def adopted_delete_list(plan):
+    """The deletions a re-apply commits, taken from the plan the prep just printed.
+
+    Round 153xx (w13), from main and w24's 15400: a plan with no delete line means the round deletes nothing, and the command line's list
+    was decided before the base moved. Keeping it is the stale name 15467 fixed on the other adopt path, reached by the other door.
+    """
+    return list((plan or {}).get('delete') or [])
+
+
 def reprep_if_base_moved(prep_base, tip, run_prep, adopt_plan, say=print, move_tree=None):
     """Re-apply the round inside the lock when the base the prep applied to has moved.
 
@@ -14771,7 +14780,7 @@ def main():
                     stop(5, 'the --prep command re-applied onto %s but main is %s, so a retry would carry the same conflict. '
                             'Nothing else was attempted.' % (plan['base'], main_now))
                 files2 = dedupe_paths(carry_bundle_pointers(root, plan['files'], plan['base']))
-                delete2 = plan['delete'] if plan['delete'] is not None else args.delete
+                delete2 = adopted_delete_list(plan)
                 # Round 153xx (w13), from main and w14's measurement: the in-lock prep is idempotent, so the bundle names agree -
                 # but its delete list can still name a bundle the base retired, and the tree no longer has it. A delete target
                 # that is not in the tree deletes nothing, and stopping the landing on it is what killed 15202 and 15251.

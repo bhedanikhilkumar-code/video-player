@@ -3351,3 +3351,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15518 | w5 | 2026-12-29 | Round 15518 (w5): Move to end and Play next count what they moved |
 | 15520 | w17 | 2026-12-29 | Round 15520 (lane w17): a tap target is at least 44x44 |
 | 15477 | w5 | 2026-12-29 | Round 15477 (w5): Copy picked counts the rows it copied |
+| 15522 | w13 | 2026-12-29 | Round 15522: land: the re-apply takes its deletions from the plan |
