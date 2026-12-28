@@ -3377,3 +3377,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15540 | w5 | 2026-12-29 | Round 15540 (w27): the history copy carries the whole history |
 | 15459 | w9-notes | 2026-12-29 | Round 15459: an import names the notes it cannot file |
 | 15551 | w3-storage | 2026-12-29 | Round 15551 (w3-storage): the recovered-copy guard expects the store header, then the bytes |
+| 15550 | w4 | 2026-12-29 | Round 15550 (w4): 15472's ledger row and the w30 note say what the round did |
