@@ -3304,3 +3304,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15449 | downloader | 2026-12-28 | Round 15449 (downloader): three more quiet states, measured and honest |
 | 15450 | w3-storage | 2026-12-28 | Round 15450 (w3-storage): the cap-comment guard measures the comment between its markers |
 | 15448 | w16 | 2026-12-28 | Round 15448 (w16): the dock seek slider says where it is |
+| 15451 | w4 | 2026-12-28 | Round 15451 (w4): the refused-save playlist guards read the line that says it, not the page |
