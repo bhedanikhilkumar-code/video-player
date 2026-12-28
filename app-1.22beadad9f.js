@@ -1698,6 +1698,12 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  'Removed 1 video from the queue': ['कतार से 1 वीडियो हटाया', 'કતારમાંથી 1 વીડિયો દૂર કર્યો'],
+  'Removed {n} videos from the queue': ['कतार से {n} वीडियो हटाए', 'કતારમાંથી {n} વીડિયો દૂર કર્યા'],
+  'Kept the picked videos and removed 1': ['चुने वीडियो रखे और 1 हटाया', 'પસંદ કરેલા વીડિયો રાખ્યા અને 1 દૂર કર્યો'],
+  'Kept the picked videos and removed {n}': ['चुने वीडियो रखे और {n} हटाए', 'પસંદ કરેલા વીડિયો રાખ્યા અને {n} દૂર કર્યા'],
+});
+  Object.assign(TR_MSG, {
   'Saved 1 video to Watch later.': ['1 वीडियो बाद में देखें में सेव हुआ.', '1 વીડિયો પછી જુઓમાં સેવ થયો.'],
   'Saved {n} videos to Watch later.': ['{n} वीडियो बाद में देखें में सेव हुए.', '{n} વીડિયો પછી જુઓમાં સેવ થયા.'],
 });
@@ -18830,7 +18836,11 @@ function decorateQueue() {
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0) qAfter = cur ? Math.max(0, snapP - goneBeforeCur) : Math.max(-1, sa - goneBeforeAfter);
     qPicked = []; resetShuffle(); var okLib7435_2 = saveLib(); renderLib();
-    if (okLib7435_2 !== false) toastUndo(T("Removed from queue") + (pinKeptQ ? " \u00b7 " + pinKeptQ + " " + (pinKeptQ === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
+    if (okLib7435_2 !== false) toastUndo((function () { /* Round 15396 (w5): the pick bar's other chips count what they did; these two said
+        "Removed from queue" and "Kept only the picked videos" whatever the number was. */
+        var qRmCount5839 = snapQ.length - lib.queue.length;
+        return qRmCount5839 === 1 ? T("Removed 1 video from the queue") : T("Removed {n} videos from the queue").replace("{n}", String(qRmCount5839));
+      })() + (pinKeptQ ? " \u00b7 " + pinKeptQ + " " + (pinKeptQ === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
       // Round 11794 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the
       // removal and the undo was dropped. A removal, so it takes round 11333's Kept helper.
       vpOrderedUndoQueueKept11333(snapQ, snapP, sa); qPicked = snapSel; saveLib(); renderLib(); }, T("Queue restored"));
@@ -18864,7 +18874,10 @@ function decorateQueue() {
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = Math.max(0, sa - goneBeforeAfter);
     qPicked = []; resetShuffle(); var okLib7437_9 = saveLib(); renderLib();
-    if (okLib7437_9 !== false) toastUndo(T("Kept only the picked videos") + (pinKeptQ ? " \u00b7 " + pinKeptQ + " " + (pinKeptQ === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
+    if (okLib7437_9 !== false) toastUndo((function () {
+        var qKeepCount5839 = snapQ.length - lib.queue.length;
+        return qKeepCount5839 === 1 ? T("Kept the picked videos and removed 1") : T("Kept the picked videos and removed {n}").replace("{n}", String(qKeepCount5839));
+      })() + (pinKeptQ ? " \u00b7 " + pinKeptQ + " " + (pinKeptQ === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
       // Round 11333 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the clean
       // and the undo was dropped. This site is a removal, so it needs the snapshot's rows back AND the row queued
       // since; vpOrderedUndoQueueKept11333 does both.
