@@ -3152,3 +3152,15 @@ Version and guard notes carried from this round's landing:
 - A guard reads a rendered sentence from its own element with `innerText`, polling for it. Never from
   `document.body.textContent`: that carries the page's inline `<script>` source too, so the bundle's own string makes a silent
   chip look green.
+
+## Round 15459 (w9-notes): an import names the notes it cannot file
+
+A note is filed under its video's id, and the app keeps only an 11-character video id or a device file's name up to 300
+characters (`impKey14028`). An import that met a note filed under anything else dropped it in silence - measured: a backup
+holding one note for a device file whose name is 320 characters imported as "Imported 0 queued, 0 favourites and 0
+playlists. Settings restored." with the note nowhere on the device and nothing said about it.
+
+The import now counts those notes and names them: "Not added because the name it is filed under cannot be kept: 1." The
+counter is separate from the cap counter, because a full list and a name the app cannot keep are different reasons and a
+person can act on only one of them. A note the app can file is counted as restored exactly as before, and the preview card
+is unchanged.

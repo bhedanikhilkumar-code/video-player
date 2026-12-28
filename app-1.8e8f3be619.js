@@ -1569,6 +1569,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Not added because history is full at {n}: ": ["जोड़े नहीं गए क्योंकि हिस्ट्री भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે હિસ્ટ્રી ભરાઈ ગઈ છે ({n} સુધી): "],
     "Not added because the recent downloads list is full at {n}: ": ["जोड़े नहीं गए क्योंकि हाल के डाउनलोड की सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે તાજેતરના ડાઉનલોડની યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the playlist list is full at {n}: ": ["जोड़ी नहीं गईं क्योंकि प्लेलिस्ट सूची भरी है ({n} तक): ", "ઉમેરી નથી કારણ કે પ્લેલિસ્ટ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
+   "Not added because the name it is filed under cannot be kept: ": ["नहीं जोड़ा गया क्योंकि जिस नाम से यह रखा गया है वह रखा नहीं जा सकता: ", "ઉમેરાયું નહીં કારણ કે જે નામ હેઠળે રખેલ છે તે રાખી શકાતું નથી: "],
    "Not added because the notes list is full at {n}: ": ["जोड़े नहीं गए क्योंकि नोट्स सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે નોટ્સ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the channel list is full at {n}: ": ["जोड़े नहीं गए क्योंकि चैनल सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે ચેનલ યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
    "Not added because the recently removed list is full at {n}: ": ["जोड़े नहीं गए क्योंकि हाल में हटाए गए की सूची भरी है ({n} तक): ", "ઉમેર્યા નથી કારણ કે તાજેતરમાં કાઢેલા યાદી ભરાઈ ગઈ છે ({n} સુધી): "],
@@ -24468,10 +24469,16 @@ var repl124149 = vpAddedSincePEND(snap415);
         }
         // Round 3323 fix 1: notes beyond the device 200 were dropped in silence.
         var ncapN3323 = 0;
+        /* Round 15459 (w9-notes): a note filed under a name this app cannot keep was dropped in silence - measured:
+           a backup holding a note for a device file whose name is 320 characters imported as "Imported 0 queued, 0
+           favourites and 0 playlists. Settings restored." with the note nowhere and nothing said. The app refuses
+           such a name by its own rule (impKey14028), so the import counts what it left out and names it. */
+        var nidDrop15459 = 0;
         var nnSnap10013 = JSON.parse(JSON.stringify(notes));
         if (d.notes && typeof d.notes === "object" && !Array.isArray(d.notes) && typeof notes === "object" && notes) {
           Object.keys(d.notes).forEach(function (id) {
-            if (!impKey14028(id) || typeof d.notes[id] !== "string") return;
+            if (typeof d.notes[id] !== "string") return;
+            if (!impKey14028(id)) { if (d.notes[id].trim()) nidDrop15459++; return; }
             var v = d.notes[id].slice(0, 600); if (!v.trim()) return;
             if (typeof notes[id] === "string" && notes[id].trim()) return;
             if (Object.keys(notes).length >= NOTES_CAP) { ncapN3323++; return; }
@@ -24946,6 +24953,7 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (dcapN3321) libBackupMsg.textContent += " " + T("Not added because the recent downloads list is full at {n}: ").replace("{n}", DL_HIST_CAP) + dcapN3321 + ".";
         if (pcapN3320) libBackupMsg.textContent += " " + T("Not added because the playlist list is full at {n}: ").replace("{n}", PL_MAX) + pcapN3320 + ".";
         if (ncapN3323) libBackupMsg.textContent += " " + T("Not added because the notes list is full at {n}: ").replace("{n}", NOTES_CAP) + ncapN3323 + ".";
+        if (nidDrop15459) libBackupMsg.textContent += " " + T("Not added because the name it is filed under cannot be kept: ") + nidDrop15459 + ".";
         // Round 7661: the recently removed list holds 20, and an import that overflowed it dropped the rest in
         // silence - the count existed (binDrop7332) but was only ever printed on the "nothing new to import"
         // path, so a backup with 25 removed items landed 20 and said nothing about the 5 that did not fit.
