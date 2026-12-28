@@ -3354,3 +3354,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15522 | w13 | 2026-12-29 | Round 15522: land: the re-apply takes its deletions from the plan |
 | 15507 | w19 | 2026-12-29 | Round 15507 (w19): the row for 15468 names its round once, so the release quotes it clean |
 | 15524 | w13 | 2026-12-29 | Round 15524: land: no reader assumes a file list |
+| 15523 | w16 | 2026-12-29 | Round 15523 (w16): a hidden panel is not on screen |
