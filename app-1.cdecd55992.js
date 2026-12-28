@@ -42483,7 +42483,8 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     "Moved {n}": ["ले गए: {n}", "ખસેડ્યા: {n}"],
     "Nothing was moved.": ["कुछ नहीं ले जाया गया.", "કંઈ ખસેડ્યું નથી."],
     "Nothing was moved - those videos were already in the other list, and they are no longer in this one.": ["कुछ नहीं ले जाया गया - वे वीडियो पहले से दूसरी सूची में थे, और अब इस सूची में नहीं हैं.", "કંઈ ખસેડ્યું નથી - તે વિડિયો પહેલેથી બીજી યાદીમાં હતા, અને હવે આ યાદીમાં નથી."],
-    "Restored the selection": ["चयन वापस आया", "પસંદગી પાછી આવી"]
+    "Restored the selection": ["चयन वापस आया", "પસંદગી પાછી આવી"],
+    "{n} added to the queue, {m} left out - the queue holds {c} videos.": ["{n} कतार में जुड़े, {m} छोड़े गए - कतार में {c} वीडियो ही रहते हैं.", "{n} કતારમાં ઉમેરાયા, {m} બાકી રહ્યા - કતારમાં {c} વીડિયો જ રહે છે."]
   });
   (function () {
     var btn = $("selBtn"), panel = $("selPanel"); if (!btn || !panel) return;
@@ -42534,7 +42535,13 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         lib.queue.push(q); n++;
       });
 var addedPEND4 = vpAddedSincePEND(snap);
-              if (n) { var okLib7442_14 = saveLib(); renderLib(); if (okLib7442_14 !== false) toastUndo(T("Added to the queue") + " " + n + (fullQ7353 ? " " + fullQ7353 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : ""), function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in that list."));
+              if (n) { var okLib7442_14 = saveLib(); renderLib(); if (okLib7442_14 !== false) /* Round 15572 (lane w27): the counts of a partly-full add ran together - measured with 48 in the queue and four
+                 ticked rows, the note read "Added to the queue 2 2 left out - the queue holds 50 videos." Two numbers with
+                 nothing between them say neither how many went in nor how many did not. The sentence names both, in the
+                 shape the app's other queue sentences already use. */
+              toastUndo(fullQ7353
+                ? T("{n} added to the queue, {m} left out - the queue holds {c} videos.").replace("{n}", n).replace("{m}", fullQ7353).replace("{c}", QUEUE_CAP)
+                : T("Added to the queue") + " " + n, function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in that list."));
       chosen = {}; decorate(); count();
     });
     function snapLists() { return JSON.stringify({ f: lib.favs, l: lib.later }); }
