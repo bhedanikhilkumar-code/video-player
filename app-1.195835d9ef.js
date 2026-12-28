@@ -1101,7 +1101,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Notes included: ": ["नोट्स शामिल: ", "નોંધો સામેલ: "],
    "Nothing in this file to restore.": ["इस फ़ाइल में वापस लाने के लिए कुछ नहीं है.", "આ ફાઇલમાં પાછું લાવવા માટે કંઈ નથી."],
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
-   "memory.": ["याद.", "યાદ."],
+   "saved search.": ["सेव किया गया सर्च.", "સેવ કરેલી શોધ."],
+    "saved searches.": ["सेव किए गए सर्च.", "સેવ કરેલી શોધો."],
+    "memory.": ["याद.", "યાદ."],
     "memories.": ["यादें.", "યાદો."],
     "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
    "Per-file memories: {n} videos on this device, {m} of them from the backup.": ["प्रति-वीडियो यादें: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "પ્રતિ-વિડિયો યાદો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
@@ -24980,11 +24982,22 @@ var repl124149 = vpAddedSincePEND(snap415);
             }
           } catch (eChA7642) {}
           var miscNew7647 = {};
+          /* Round 16120 (w6): the saved-search reader keeps an array of strings, and the import wrote the
+             file's array as it found it - a 42 or a blank row stayed in the store and was counted as restored.
+             The rows the reader cannot use are dropped here, and counted so the line can say how many. */
+          var ssDropW6 = 0;
           ["vp-tags.v1", "vp-saved-searches.v1", "vp-scratch.v1"].forEach(function (k) {
             var now = null, before = miscPre7647[k];
             try { now = JSON.parse(localStorage.getItem(k) || "null"); } catch (eNow7647) { now = null; }
             var file = s[k];
             if (now === null || now === undefined || file === undefined) return;
+            if (k === "vp-saved-searches.v1" && Array.isArray(now)) {
+              var keptSsW6 = now.filter(function (x) { return typeof x === "string" && x.trim(); });
+              if (keptSsW6.length !== now.length) {
+                ssDropW6 += now.length - keptSsW6.length;
+                if (impSet3314(k, JSON.stringify(keptSsW6))) now = keptSsW6;
+              }
+            }
             if (k === "vp-scratch.v1") { if (typeof now === "string" && now.trim() && now !== before) miscNew7647[k] = 1; return; }
             if (Array.isArray(now) && Array.isArray(file)) {
               var wasRaw = Array.isArray(before) ? before.map(function (x) { return JSON.stringify(x); }) : [];
@@ -25297,7 +25310,8 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
         if (pvNew7646["vp-lpeqs.v1"]) add7650(T("Equalizer per file") + " " + T("restored: ") + pvNew7646["vp-lpeqs.v1"] + ".", false);
         if (pvNew7646["vp-lpview.v1"]) add7650(T("Player view") + " " + T("restored: ") + pvNew7646["vp-lpview.v1"] + ".", false);
         if (miscNew7647["vp-saved-searches.v1"]) add7650(T("Saved searches") + " " + T("restored: ") + miscNew7647["vp-saved-searches.v1"] + ".", true);
-        if (miscNew7647["vp-scratch.v1"]) add7650(T("Scratch pad restored."), true);
+        if (ssDropW6) add7650(T("Not restored - could not be read: ") + ssDropW6 + " " + T(ssDropW6 === 1 ? "saved search." : "saved searches."), true);
+                if (miscNew7647["vp-scratch.v1"]) add7650(T("Scratch pad restored."), true);
         if (lastNew7648["vp-pal-recent.v1"] || lastNew7648["vp-pal-pins.v1"]) add7650(T("Palette picks") + " " + T("restored: ") + ((lastNew7648["vp-pal-recent.v1"] || 0) + (lastNew7648["vp-pal-pins.v1"] || 0)) + ".", false);
         if (lastNew7648["vp-restorepoints.v1"]) add7650(T("Restore points") + " " + T("restored: ") + lastNew7648["vp-restorepoints.v1"] + ".", true);
         if (lastNew7648["vp-offline-links.v1"]) add7650(T("Links saved while offline") + " " + T("restored: ") + lastNew7648["vp-offline-links.v1"] + ".", true);
