@@ -51,7 +51,9 @@ const API = 'https://vp-downloader.onrender.com';
   const p = await ctx.newPage();
   p.setDefaultTimeout(25000);
   p.on('download', (d) => d.cancel().catch(() => {}));
-  const bodyText = () => p.evaluate(() => document.body.innerText);
+  /* Round 15426 (guard hygiene, downloader lane): the card's note is a toast, so this reads the toast. A whole-page
+     read found the words anywhere on the page and could not tell the card's note from a row's. */
+  const bodyText = () => p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? t.innerText : ''; });
 
   async function lookUp() {
     await p.waitForFunction(() => !!document.getElementById('dlUrl'), null, { timeout: 30000 });
@@ -66,7 +68,7 @@ const API = 'https://vp-downloader.onrender.com';
 
     await lookUp();
     await p.evaluate(() => document.getElementById('dlVideoBtn').click());
-    await p.waitForFunction(() => /not available/i.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+    await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return !!t && /not available/i.test(t.innerText); }, null, { timeout: 20000 }).catch(() => {});
     const cardSaid = await bodyText();
     assert.match(cardSaid, /not available/i, 'the card says the format was not available: ' + cardSaid.slice(0, 300));
     assert.match(cardSaid, /WEBM/, 'and names the format the file came as: ' + cardSaid.slice(0, 300));
