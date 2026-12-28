@@ -1754,3 +1754,18 @@ ticked rows. Clearing the search drew all four rows again with no tick box on an
 saying "4 selected", and Remove took all four. The search repaints the rows after renderLib has returned, so
 decorate() had run against rows that were then replaced. The list is watched while the panel is open and
 boxes are put back on rows that arrive without them, so the count and the ticks describe the same set.
+
+## Round 16067 (lane w27): every clear chip names the list it empties
+
+The queue head carries three chips that empty something: "Clear watched", "Clear upcoming" and a bare "Clear". The
+third clears the whole queue - its own confirm asks "Clear the queue? N videos will be removed." - but its
+accessible name was the single word "Clear", so a screen-reader user heard three chips that all say "Clear" with
+nothing saying which list each one empties. Measured on the base: #clearPlayedBtn "Clear watched",
+#clearUpcomingBtn "Clear upcoming", #clearQueueBtn "Clear" with no aria-label.
+
+The chip keeps the word on it and gains the name it was missing: aria-label="Clear the queue". The label still
+starts with "Clear", so voice and type-to-find still reach it. index.html only - no bundle change.
+
+Guard: `tests/round16067-a-clear-chip-names-what-it-clears.test.cjs` reads index.html, takes each chip's
+accessible name (aria-label, else its text), and checks the three are distinct, that the whole-queue chip is not a
+bare "Clear", and that its name still starts with "Clear" and says "queue". Red on the base, green with the fix.
