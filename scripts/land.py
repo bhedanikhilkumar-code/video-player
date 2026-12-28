@@ -7298,6 +7298,25 @@ def settle_checks_before_merge(sha, tok, wait=None, poll=None):
     return time.monotonic() - started
 
 
+def merge_base_decision(root, main_now, base, has_prep, attempts_left):
+    """Whether the merge may go ahead, must re-apply first, or has to stop - asked of the base, immediately before the merge.
+
+    Round 155xx (w13), from main and w2's four 405s: the rule lives in tests/fixtures/merge-base-moved.py, a committed module, so the round's
+    guard can drive all three answers without a landing. A tree without it merges, which is the older behaviour.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'merge-base-moved.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('merge_base_moved', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return _mod.merge_decision(main_now, base, has_prep, attempts_left)
+        except Exception as _exc:
+            print('land: the merge-base rule in %s could not be applied (%s), so the merge goes ahead' % (_path, _exc))
+    return 'merge'
+
+
 def merge_conflict_retry(pr_state, has_prep):
     """Decide what to do when the merge call was refused, from the pull request's own mergeable state.
 
@@ -14728,10 +14747,30 @@ def main():
         return new_sha, pull, pr_title, shas
 
     def merge_once(pull, pr_title):
+        # Round 155xx (w13), from main and w2's four 405s: the branch ref is force-updated after a re-apply, so a refused merge is the base
+        # moving between that push and this call, and GitHub can still report the pull request clean while refusing it - the handler then
+        # read that as "not conflicted" and stopped. The base is read here, immediately before the merge, and a moved one is answered the
+        # way a conflict is: re-apply onto it, push, and merge again.
+        _now = ''
+        try:
+            _now = (api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok) or {}).get('object', {}).get('sha', '')
+        except Exception:
+            _now = ''
+        _decision = merge_base_decision(root, _now, args.base, bool(args.prep), _MERGE_ATTEMPTS['left'])
+        if _decision == 'retry':
+            globals()['_MERGE_BASE_MOVED'] = _now
+            print('land: origin/main is at %s and this landing built on %s, so the round is re-applied onto it before the merge'
+                  % (_now[:8], str(args.base)[:8]), flush=True)
+        elif _decision == 'stop':
+            globals()['_MERGE_BASE_MOVED'] = _now
+            print('land: origin/main is at %s and this landing built on %s, and this round has no --prep to re-apply with'
+                  % (_now[:8], str(args.base)[:8]), flush=True)
         return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
 
     _LEDGER_REFRESHED = {'done': False}
+    # Round 155xx (w13): how many re-applies the merge may still spend, and whether the base moved just before the merge was asked.
+    _MERGE_ATTEMPTS = {'left': 3}
 
     def refresh_ledger_at_merge():
         """Derive the ledger text once more, just before the merge, and rebuild the branch head with it.
@@ -14938,6 +14977,13 @@ def main():
                     % (e.code, http_detail(e), pr['number'], args.branch))
         state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
         verdict, why = merge_conflict_retry(state, bool(args.prep))
+        # Round 155xx (w13), from main and w2's four 405s: a base that moved before the merge is the conflict this handler is for, even when
+        # GitHub reports the pull request clean - which it does while the branch is a moment behind main.
+        if globals().get('_MERGE_BASE_MOVED'):
+            _moved = globals()['_MERGE_BASE_MOVED']
+            globals()['_MERGE_BASE_MOVED'] = None
+            verdict, why = merge_base_decision(root, _moved, args.base, bool(args.prep), _MERGE_ATTEMPTS['left']), \
+                'origin/main moved to %s before the merge' % _moved[:8]
         if verdict == 'ask_again':
             time.sleep(4)
             state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
@@ -14980,10 +15026,11 @@ def main():
             # bound because each attempt costs a prep, a commit and a merge against a tree that moves every ten to
             # thirty seconds - more than one more is a lane spinning, not a lane landing.
             last = None
-            for attempt in (1, 2):
+            for attempt in (1, 2, 3):
+                _MERGE_ATTEMPTS['left'] = 3 - attempt
                 main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
                 print('land: the merge conflicted (%s); main is now %s, so the round is re-applied with --prep '
-                      '(attempt %d of 2)' % (why, main_now[:8], attempt))
+                      '(attempt %d of 3)' % (why, main_now[:8], attempt))
                 # Round 8503: the prep is the slow half of a bundle landing - a fetch, an apply, a relink and a module
                 # regeneration - and it needs nothing the lock protects. It runs with the lock released, and the lock
                 # is taken again for the commit and the merge only.
