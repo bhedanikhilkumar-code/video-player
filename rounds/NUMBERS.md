@@ -3464,3 +3464,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16131 | w19 | 2026-12-29 | Round 16131 (w19): a merge's package.json does not say which round published its version |
 | 16119 | w4 | 2026-12-29 | Round 16119 (w4): the app's message hosts, written down and generated |
 | 16133 | w2 | 2026-12-29 | Round 16133: the fixed-wait rule goes in the lane note |
+| 15400 | w5 | 2026-12-29 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
+| 16134 | w4 | 2026-12-29 | Round 16134 (w4): the host scanner tells a presence claim from an absence claim |
