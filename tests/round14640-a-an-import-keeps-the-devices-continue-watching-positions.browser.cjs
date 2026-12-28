@@ -25,8 +25,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       inp.dispatchEvent(new Event('change', { bubbles: true }));
     }, file);
     await p.waitForTimeout(2000);
+    // Round 16083 (w3-storage): the app says "Reloading to apply..." and then reloads to put the import in place, and this
+    // guard slept a fixed 2.5 s and read the page that was about to go away - so the reload landed inside the NEXT case's
+    // evaluate and killed it. Measured on the tip: three runs in three, "Execution context was destroyed, most likely
+    // because of a navigation" at the third import. The reload is awaited where the app makes it, so each case reads the
+    // page the import actually landed on.
+    const nav = p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 15000 }).catch(() => null);
     await p.evaluate(() => { const b = [...document.querySelectorAll('#vpAskBg button')].find((x) => /restore|import|add/i.test(x.textContent)); if (b) b.click(); });
-    await p.waitForTimeout(2500);
+    await nav;
+    await p.waitForTimeout(400);
     return readStore();
   };
 
