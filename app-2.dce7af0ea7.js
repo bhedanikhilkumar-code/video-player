@@ -393,6 +393,15 @@
     var w60 = setTimeout(function () { if (busy) { el._late8728 = true; el.innerHTML = '<span class="dl-spin"></span>' + T("Still waking the free server - this is taking longer than a minute."); } }, cfg8728.wake60 || 60000);
     return function () { clearTimeout(w6); clearTimeout(w60); };
   }
+  /* Round 15372 (downloader): a lookup whose poll the server answered with an error page is not a server that is asleep.
+     Measured on the tip 2026-12-28: every poll came back a plain 500 page and the card said "Still waking the free server -
+     trying again automatically..." about a server that answered every request. 15365 gave the download card the difference
+     runTask already knows; the two lookup cards ignored the marker and went straight to the waking line. */
+  function answeredLine(el, w) {
+    if (w !== "answered") return false;
+    el.textContent = T("The server answered with an error. Trying again...");
+    return true;
+  }
   function dlWakeMsg(el, isText, host7623) {
     // Round 12801 (w2): nothing promised yet, so "still" would be a wait that has not happened; and while the promise is
     // on screen and still true it says more than "still trying", so the retry stays quiet unless it can add the one thing
@@ -453,9 +462,10 @@
     // request that never answers: at 7 s and again at 65 s the line read the same promise, and only the 90-second
     // abort changed it. The promise now expires at the minute it names, and what replaces it is true at that moment.
     var clearWake = armWakeLine(statusEl);
-    var wake7623 = function () {
+    var wake7623 = function (w) {
       var cur = urlIn.value.trim(), same = (cur === u || "https://" + cur === u), host = "";
       if (!same) { try { host = new URL(u).hostname.replace(/^www\./i, ""); } catch (e) { host = ""; } }
+      if (answeredLine(statusEl, w)) return;
       dlWakeMsg(statusEl, false, host);
     };
     runTask({ type: "info", url: u }, null, wake7623).then(function (s) {
@@ -563,9 +573,10 @@
     showErr(""); retryFn = function () { pickItem(k); };
     setBusy(true, "Looking up formats...");
     var clearWake = armWakeLine(statusEl);
-    var wake = function () {
+    var wake = function (w) {
       var cur = urlIn.value.trim(), same = (cur === u || "https://" + cur === u), host = "";
       if (!same) { try { host = new URL(u).hostname.replace(/^www\./i, ""); } catch (e) { host = ""; } }
+      if (answeredLine(statusEl, w)) return;
       dlWakeMsg(statusEl, false, host);
     };
     runTask({ type: "info", url: u, item: k }, null, wake).then(function (s) {
