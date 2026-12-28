@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Round 13812 (w4): the version check accepts the number this landing allocated and wrote, even when the base moved under it,
-// and still refuses every version it did not choose.
+// and, since 14580, writes over a version it did not choose rather than refusing it.
 //
 // GUARD-BUDGET: 25
 // The cases drive check_version_step itself against a real git tree, so the red on the base is the refusal w9 met at 04:35 and
@@ -72,13 +72,18 @@ check('a tree carrying the version this landing allocated is accepted when its b
   assert.match(r.allocated_and_moved.text, /the version this landing allocated/, 'the log does not say which number it took: ' + r.allocated_and_moved.text);
 });
 
-check('a tree carrying a version the landing did not allocate still refuses', () => {
-  assert.notEqual(r.not_allocated.code, 0, 'it accepted a version this landing never allocated');
-  assert.match(r.not_allocated.text, /can never be released|may publish/, 'the refusal does not explain itself: ' + r.not_allocated.text);
+// Round 14580 made the landing write the number itself, so a tree that carries one it did not allocate is overwritten
+// rather than refused. Measured on the tip: code 0, and the log says "The landing writes that number itself: a prep does not
+// have to carry it". The guard keeps what it was really protecting - that the landing decides the number and says so -
+// instead of the refusal that used to carry it.
+check('a tree carrying a version the landing did not allocate is written over by the landing', () => {
+  assert.equal(r.not_allocated.code, 0, 'it refused a tree version the landing writes itself: ' + r.not_allocated.text);
+  assert.match(r.not_allocated.text, /The landing writes that number itself/, 'the log does not say who writes the number: ' + r.not_allocated.text);
 });
 
-check('a tree carrying a version with no allocation at all still refuses on the base rule', () => {
-  assert.notEqual(r.no_allocation.code, 0, 'it accepted a hand-written version with no allocation');
+check('a tree carrying a version with no allocation at all is written over too', () => {
+  assert.equal(r.no_allocation.code, 0, 'it refused a hand-written version it would overwrite: ' + r.no_allocation.text);
+  assert.match(r.no_allocation.text, /The landing writes that number itself/, 'the log does not say who writes the number: ' + r.no_allocation.text);
 });
 
 check('an allocated version that has since been tagged refuses, and names the tag', () => {

@@ -865,3 +865,20 @@ what a stale guard looks like when nobody runs it: the lander moved five times, 
 trace was a red nobody had run alone. The repair for all five is the same shape - pin the rule the lander has now, and keep the
 one sentence the old guard was really protecting (that the landing says which number it took, that a sample is about the files
 it names) rather than the mechanism that used to carry it.
+
+## The first repair: round13812 pins the rule 14580 made
+
+Of the five lander-seam reds, round13812 is the one whose cause was a single rule, so it is the first repair. Its two failing
+checks asked for a refusal that round 14580 replaced: a tree carrying a version the landing never allocated used to be refused,
+and since 14580 the landing writes its own number over it. Measured on the tip before the change, the guard drives
+`check_version_step` and gets code 0 with the log saying "The landing writes that number itself: a prep does not have to carry
+it" - the behaviour is the new rule, not a regression.
+
+The repair keeps what the guard was really protecting: that the landing decides the number and says so in its log. It drops the
+refusal that used to carry that promise, because the refusal is gone. Red first (two checks, measured), green after (five of
+five), and the two cases that still have to refuse - a version whose tag is already on origin - still refuse and still name the
+tag.
+
+One thing the repair also records: `check_version_step` asks origin for the published versions, so this guard makes a network
+call and returns a number from it (169.9.0 on this box). The check asserts the sentence, not the number, because the number is
+the repository's and not the guard's.
