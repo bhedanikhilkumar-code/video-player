@@ -3356,3 +3356,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15524 | w13 | 2026-12-29 | Round 15524: land: no reader assumes a file list |
 | 15523 | w16 | 2026-12-29 | Round 15523 (w16): a hidden panel is not on screen |
 | 15528 | w5 | 2026-12-29 | Round 15528 (w5): the history-full guard reads the note it found |
+| 15527 | downloader | 2026-12-29 | Round 15527 (downloader): the queue-row guard stubs the server the press now needs |
