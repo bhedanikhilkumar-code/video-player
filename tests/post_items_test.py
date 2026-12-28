@@ -3,8 +3,10 @@
 Measured before this change against a post with three items: do_info() returned the first entry's title and formats
 and nothing about the other two, and do_download() wrote one file per item with no way to ask for a particular one.
 """
+import atexit
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -29,6 +31,29 @@ CAROUSEL = {
 SINGLE = {"id": "vid", "title": "Just one", "duration": 40, "extractor_key": "Vimeo", "formats": [fmt(720, "v")]}
 
 
+_CLIP = {}
+
+
+def real_clip():
+    """A real, tiny clip for the fake site to hand back, made once per run with this box's own ffmpeg.
+
+    Round 15355 (downloader): this used to be one byte written to out.mp4, and round 14207 reads the shape of a download from the
+    file itself - a one-byte file has no video stream, so both download guards below died with no_video while the app was right.
+    The fake was measuring itself. 160x120 for 0.4 s is a real h264 stream, so a guard can also read back the resolution the app
+    reports for the file it saved.
+    """
+    if "clip" in _CLIP:
+        return _CLIP["clip"]
+    directory = tempfile.mkdtemp(prefix="post-items-media-")
+    atexit.register(shutil.rmtree, directory, True)
+    target = os.path.join(directory, "real.mp4")
+    subprocess.run(["ffmpeg", "-nostdin", "-y", "-f", "lavfi", "-i", "testsrc=size=160x120:rate=10", "-t", "0.4",
+                    "-pix_fmt", "yuv420p", target],
+                   check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+    _CLIP["clip"] = target
+    return target
+
+
 class FakeDL:
     """Stands in for SafeYoutubeDL: hands back the info dict, and writes the file a download expects."""
 
@@ -45,7 +70,7 @@ class FakeDL:
         if download and self.write:
             d = os.path.dirname(self.opts.get("outtmpl") or "")
             if d: os.makedirs(d, exist_ok=True)
-            with open(os.path.join(d, "out.mp4"), "wb") as fh: fh.write(b"x")
+            shutil.copyfile(real_clip(), os.path.join(d, "out.mp4"))
         return self.info
 
 
@@ -108,6 +133,9 @@ class PostItems(unittest.TestCase):
             self.assertEqual(made["opts"].get("playlist_items"), "3",
                              "item 2 is the third item to the extractor: " + repr(made["opts"].get("playlist_items")))
             self.assertEqual(task["file"], "out.mp4")
+            # The file the task names is the clip the site served, read back from the file itself: 160x120 is this fixture's.
+            self.assertEqual(task.get("height"), 120,
+                             "the saved file is the clip the site handed back, not a placeholder: " + repr(task.get("height")))
         finally:
             b.WORK = old
             shutil.rmtree(work, ignore_errors=True)
