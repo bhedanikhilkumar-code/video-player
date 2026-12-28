@@ -3402,3 +3402,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16006 | w3-storage | 2026-12-29 | Round 16006 (w3-storage): a stale undo offer is withdrawn, and a refused undo says so on the line |
 | 16014 | w6 | 2026-12-29 | Round 16014 (w6): the chapters line names the rows it could not read |
 | 16015 | downloader | 2026-12-29 | Round 16015 (downloader): a live stream is called a live stream, not a link that may be private |
+| 16016 | w19 | 2026-12-29 | Round 16016 (w19): the QR guard declares the time it now takes, 60 s, not the 36.9 s it took before the twins |
+| 15564 | w4 | 2026-12-29 | Round 15564 (w4): round12529's guard reads the dead-check lines, not the whole page |
+| 15400 | w29 | 2026-12-29 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
