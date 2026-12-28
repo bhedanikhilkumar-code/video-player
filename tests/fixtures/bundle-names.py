@@ -26,7 +26,7 @@ def _split(paths):
     return plain, slots
 
 
-def missing_round_files(round_files, plan_files):
+def missing_round_files(round_files, plan_files, retired=()):
     """The round's own files the plan does not carry, bundles matched by slot. A sentence per problem, empty when the plan is this
     round's.
 
@@ -36,6 +36,11 @@ def missing_round_files(round_files, plan_files):
     """
     round_plain, round_slots = _split(round_files)
     plan_plain, plan_slots = _split(plan_files)
+    # Round 155xx (w13), from main and w3's 16011: a re-apply inside the lock can leave the base's bundle in the tree while the plan carries
+    # its deletion - the plan retires it by name, so two bundles in one slot is exactly right at that moment and not a stale one riding
+    # along. What is retired is not carried, so it is not counted here.
+    gone = {os.path.normpath(str(p)) for p in (retired or ())}
+    plan_slots = {slot: [p for p in paths if p not in gone] for slot, paths in plan_slots.items()}
     out = [p for p in sorted(round_plain - plan_plain)]
     for slot in sorted(round_slots):
         carried = plan_slots.get(slot) or []

@@ -10786,7 +10786,7 @@ def main_tip(tok):
         return None
 
 
-def missing_round_files(root, round_files, plan_files):
+def missing_round_files(root, round_files, plan_files, retired=()):
     """The round's own files the plan does not carry, bundles matched by slot rather than by name.
 
     Round 155xx (w13), from main and w10: the rule lives in tests/fixtures/bundle-names.py, a committed module, so the round's guard can
@@ -10799,11 +10799,11 @@ def missing_round_files(root, round_files, plan_files):
             _spec = importlib.util.spec_from_file_location('bundle_names', _path)
             _mod = importlib.util.module_from_spec(_spec)
             _spec.loader.exec_module(_mod)
-            return _mod.missing_round_files(round_files, plan_files)
+            return _mod.missing_round_files(round_files, plan_files, retired)
         except Exception as _exc:
             print('land: the bundle-name rule in %s could not be applied (%s), so the file lists are compared literally'
                   % (_path, _exc))
-    return [f for f in (round_files or ()) if f not in set(plan_files or ())]
+    return [f for f in (round_files or ()) if f not in set(plan_files or ()) and f not in set(retired or ())]
 
 
 def files_the_module_does_not_name(root, module_path, files):
@@ -14330,7 +14330,10 @@ def main():
                 # it - so this plan names app-1.<new>.js where the round was written against app-1.<old>.js, and a literal comparison
                 # refused every bundle round as "another round's plan". Bundles are matched by slot, and a slot carried twice is
                 # reported, because that is the stale bundle riding beside the new one.
-                _missing = missing_round_files(root, _round_files, args.files)
+                # Round 155xx (w13), from main and w3's 16011: a re-apply inside the lock can leave the base's bundle in the tree while
+                # the plan carries its deletion by name, so the delete list travels with the comparison - what is retired is not a second
+                # bundle in the slot, and two bundles there is the plan being right rather than another round's.
+                _missing = missing_round_files(root, _round_files, args.files, args.delete)
                 if _missing:
                     stop(5, 'the plan this landing adopted inside the lock does not carry this round\'s own files (%s), so it is '
                             'another round\'s plan and not a re-application of this one. Nothing was committed and nothing is '

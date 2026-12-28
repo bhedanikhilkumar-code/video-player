@@ -11,7 +11,7 @@ const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 
 assert.ok(!src.includes('_missing = [f for f in _round_files if f not in set(args.files or ())]'),
   'the plan must not be compared by bundle NAME: a re-apply renames the bundle and the plan is still this round\'s');
-assert.ok(src.includes('_missing = missing_round_files(root, _round_files, args.files)'),
+assert.ok(src.includes('_missing = missing_round_files(root, _round_files, args.files, args.delete)'),
   'the comparison asks the bundle-name rule');
 assert.ok(src.includes("_rule_fixture(root, 'bundle-names.py')"),
   'and the rule is a committed fixture the guard can drive');
@@ -34,6 +34,10 @@ assert m.missing_round_files(round_files, no_bundle) == ['app-1'], 'a slot the p
 two = ['index.html', 'scripts/bundles.manifest', 'app-1.bbbb2222.js', 'app-1.cccc3333.js', 'tests/round-x.cjs']
 out = m.missing_round_files(round_files, two)
 assert len(out) == 1 and out[0].startswith('app-1 carries 2 bundles'), 'two bundles in one slot is the stale one beside the new one: %r' % (out,)
+# but a bundle the plan retires by name is not a second bundle: a re-apply inside the lock leaves the base's one in the tree while the plan
+# carries its deletion, and that is the plan being right, not another round's.
+out = m.missing_round_files(round_files, two, ['app-1.bbbb2222.js'])
+assert out == [], 'a retired bundle is not a second bundle in the slot: %r' % (out,)
 print('ok')
 `;
 const out = execFileSync('python3', ['-c', probe], { cwd: root, encoding: 'utf8', timeout: 40000 });
