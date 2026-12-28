@@ -1007,3 +1007,22 @@ box. All four exited 0 and printed the line they print when they pass:
 None of them is an app defect and none goes on a repair list. This is the same lesson as the earlier alone-run table, and it
 keeps being worth writing down: a red from a sweep that ran several browsers at once is a claim about the box until the guard
 has been run alone on the tip. The four guards here did not even need a second pass - one clean run each was enough.
+
+## The sleep-timer guard was racing its own eight seconds
+
+`round10773-the-timers-end-is-said-on-screen.browser.cjs` came back red twice on the tip (8aca3d205), both times on "the timer
+ends and the video pauses". It was the guard, not the app: the end was written before the boot as `now + 8 s`, and the boot
+and the file pick can take longer than that on this box. Measured with a probe: the end is still set and the pill is showing
+after the boot, and by the time the video is playing the end is gone and the note says "Sleep timer finished." - the timer had
+already fired with nothing playing, so the video the guard then played had no timer waiting for it.
+
+Arming it from inside the page is not a door either: the app's storage listener adopts an end from another tab on purpose and
+never fires it (the tab that armed it does that), which the probe showed by arming one and watching the pill sit there.
+
+So the guard keeps the only door there is - the saved end read at boot - and widens the window past its own setup: 35 s for
+the half with a video playing, polled for rather than slept through, and 14 s for the half with nothing playing, also polled.
+Measured after: green, 57 s, both sentences as the app writes them - "Sleep timer finished - paused. Press Play to continue."
+with a video playing, and "Sleep timer finished." with nothing playing.
+
+The lesson is the one this lane keeps meeting: a guard that writes a deadline before it does its own setup is measuring how
+fast the box booted.

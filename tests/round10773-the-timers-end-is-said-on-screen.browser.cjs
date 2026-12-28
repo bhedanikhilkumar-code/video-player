@@ -10,7 +10,13 @@
 // a pause that never happened.
 const assert = require('node:assert/strict');
 require('./round445-harness.cjs')(async ({ p, c, boot, pick, files }) => {
-  const end = Date.now() + 8000;
+  // Round 15499 (w12): the end used to be eight seconds out, written before the boot, so this guard raced its own setup -
+  // measured on the tip (8aca3d205): the eight seconds ran out during the boot and the pick, the timer fired with nothing
+  // playing, and the guard then played a video no timer was waiting for. It cannot be armed from inside the page either: the
+  // app's storage listener adopts an end from another tab and deliberately never fires it (the tab that armed it does that),
+  // so the only door is the saved end at boot. The window is the boot, the pick and the play plus the wait, and it is polled
+  // for rather than slept through.
+  const end = Date.now() + 35000;
   await c.addInitScript((e) => { try { localStorage.setItem('vp-sleep-end.v1', String(e)); } catch (err) {} }, end);
   await boot();
   const read = () => p.evaluate(() => {
@@ -25,7 +31,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot, pick, files }) => {
   const before = await read();
   assert.equal(before.paused, false, 'the video is playing before the timer ends');
   let at = null;
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 70; i++) {
     await p.waitForTimeout(600);
     const r = await read();
     if (r.paused) { at = r; break; }
@@ -36,10 +42,13 @@ require('./round445-harness.cjs')(async ({ p, c, boot, pick, files }) => {
     'and the screen says the timer ended and how to carry on (' + at.toast + ')');
   console.log('the paused end: ' + at.toast);
   // and the other half round 9016 fixed: nothing playing at the end must not claim a pause
-  const end2 = Date.now() + 6000;
+  const end2 = Date.now() + 14000;
   await c.addInitScript((e) => { try { localStorage.setItem('vp-sleep-end.v1', String(e)); } catch (err) {} }, end2);
   await boot();
-  await p.waitForTimeout(6500);
+  for (let i = 0; i < 40; i++) {
+    await p.waitForTimeout(500);
+    if (/Sleep timer finished/.test((await read()).toast)) break;
+  }
   const quiet = await read();
   assert.match(quiet.toast, /Sleep timer finished\./, 'the end is still said when nothing was playing (' + quiet.toast + ')');
   assert.doesNotMatch(quiet.toast, /paused|Press Play/, 'and it does not claim a pause that never happened (' + quiet.toast + ')');
