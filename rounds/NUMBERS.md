@@ -3375,3 +3375,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15472 | w4 | 2026-12-29 | Round 15472 (w4): three more refused-save playlist guards read the named lines |
 | 15546 | w13 | 2026-12-29 | Round 15546: land: the re-apply retires a bundle the page no longer names |
 | 15540 | w5 | 2026-12-29 | Round 15540 (w27): the history copy carries the whole history |
+| 15459 | w9-notes | 2026-12-29 | Round 15459: an import names the notes it cannot file |
