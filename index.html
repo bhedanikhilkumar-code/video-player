@@ -15641,5 +15641,43 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.addEventListener("load", mark);
 })();
 </script>
+<script>
+/* Round 15488 (lane w29): the handoff chip only writes &from= when the position is 5 s or more, so a link copied near the
+   start opens at 0:00 - but its success sentence said "The link opens this video at this second" either
+   way. The copied text is read here and the sentence is made true: the time it names is the time the
+   link carries, and the queue is only mentioned when the link carries one. */
+(function () {
+  var PROMISE = "The link opens this video at this second and offers your upcoming queue on the other device.";
+  var copied = null;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      var w = navigator.clipboard.writeText.bind(navigator.clipboard);
+      navigator.clipboard.writeText = function (t) { copied = String(t); return w(t); };
+    }
+  } catch (e) {}
+  function tr(s) { return (typeof window.T === "function") ? window.T(s) : s; }
+  function fix() {
+    var m = document.getElementById("shareMsg");
+    if (!m || !copied) return;
+    var t = (m.textContent || "").replace(/\s+/g, " ").trim();
+    if (t.indexOf(tr(PROMISE).slice(0, 24)) !== 0 && t !== tr(PROMISE)) return;
+    var u; try { u = new URL(copied, location.href); } catch (e) { return; }
+    var hasFrom = u.searchParams.get("from") !== null;
+    var hasQueue = u.searchParams.has("q");
+    if (hasFrom) return;
+    var say = tr("Copied. The link opens this video at ") + "0:00.";
+    if (!hasQueue) say += " " + tr("Nothing upcoming in the queue") + ".";
+    if (say !== t) m.textContent = say;
+  }
+  function watch() {
+    var m = document.getElementById("shareMsg");
+    if (!m || !window.MutationObserver) return;
+    new MutationObserver(fix).observe(m, { childList: true, characterData: true, subtree: true });
+  }
+  var b = document.getElementById("handoffBtn");
+  if (b) b.addEventListener("click", function () { setTimeout(fix, 250); setTimeout(fix, 800); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+})();
+</script>
 </body>
           </html>
