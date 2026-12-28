@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 180 s - measured 138 s alone; the landing runs it beside other guards on one CPU (round 15431)
 // Round 14065 (w9-notes): the refused-store sentence is said once, however many stores refused.
 //
 // Two counters answer the same file: rawRefused11288 (round 11290, the raw-key stores) and impStoreRefused14028 (the notes
@@ -102,7 +103,33 @@ const countOf = (line, needle) => line.split(needle).length - 1;
 
     const phase = async (keys) => {
       const B = await boot(b, origin, keys, false);
+      /* The library card starts collapsed, and the file input's change handler does not run while it is - a person opens
+         the card before choosing the file, so the guard does too. */
+      await B.p.evaluate(() => { try { if (window.vpExpandSection) window.vpExpandSection('library'); } catch (e) {} });
+      await B.p.waitForTimeout(400);
+      const inputState = await B.p.evaluate(() => { const i = document.getElementById('libImportFile'); return i ? { disabled: i.disabled, hidden: i.offsetParent === null } : null; });
+      if (!inputState || inputState.disabled) problems.push('premise: the import file input is not usable ' + JSON.stringify(inputState));
       await B.p.setInputFiles('#libImportFile', file);
+      /* Round 15431 (w9-notes): the import shows its preview card first ("This backup file would add: ...") and only runs
+         when that card is confirmed - the guard never confirmed it, so all four phases read an empty line and asserted on
+         nothing while the import flow never ran. Each phase confirms the card the way a person does. */
+      let confirmed = false;
+      for (let i = 0; i < 40 && !confirmed; i++) {
+        confirmed = await B.p.evaluate(() => {
+          const bg = document.getElementById('vpAskBg');
+          /* The card is a popover, and a popover's offsetParent is null - the visibility test has to be the popover state,
+             not the layout one, or a visible card reads as absent and the confirm is never clicked. */
+          if (!bg) return false;
+          const shown = (bg.matches && bg.matches(':popover-open')) || getComputedStyle(bg).display !== 'none';
+          if (!shown) return false;
+          const btns = [...bg.querySelectorAll('button')];
+          const yes = btns.find((x) => /^Import$/i.test((x.textContent || '').trim()));
+          if (yes) { yes.click(); return true; }
+          return false;
+        });
+        if (!confirmed) await B.p.waitForTimeout(150);
+      }
+      if (!confirmed) problems.push('premise: the import preview card never offered a way to confirm');
       const line = await waitMessage(B.p);
       const st = await stores(B.p);
       await B.c.close();
