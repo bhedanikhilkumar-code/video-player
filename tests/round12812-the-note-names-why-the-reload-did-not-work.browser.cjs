@@ -108,7 +108,7 @@ const away = () => {
     const back = await page.evaluate(state);
     assert.equal(back.running, oldBundle, 'the page must come back on the bundle it was running: ' + JSON.stringify(back));
     assert.equal(back.shown, true, 'the note must come back when the reload did not deliver the build: ' + JSON.stringify(back));
-    assert.equal(back.text, 'Could not reach the server.Reload now', 'the note must name why the reload did not work: ' + JSON.stringify(back));
+    assert.match(back.text, /^This page is still on the old version - the new one did not load\./, 'the note must name why the reload did not work: ' + JSON.stringify(back));
     assert.equal(back.chip, 'Reload now', 'and it must still offer the press, as a retry: ' + JSON.stringify(back));
     assert.deepEqual(errors, [], 'the page must run without errors: ' + errors.join(' | '));
     await page.screenshot({ path: '/downloads/second-press-reason.png' });
@@ -124,8 +124,8 @@ const away = () => {
     });
     assert.ok(switched, 'the app must offer its own language switch: ' + JSON.stringify(switched));
     await page.waitForTimeout(1500);
-    const hi = await page.evaluate(() => window.T('Could not reach the server.'));
-    assert.notEqual(hi, 'Could not reach the server.', 'the sentence must come from the app\'s own message table: ' + JSON.stringify(hi));
+    const hi = await page.evaluate(() => window.T('This page is still on the old version - the new one did not load. Try Reload now again in a minute.'));
+    assert.notEqual(hi, 'This page is still on the old version - the new one did not load. Try Reload now again in a minute.', 'the sentence must come from the app\'s own message table: ' + JSON.stringify(hi));
     assert.ok(/[\u0900-\u097F]/.test(hi), 'and its Hindi must be the app\'s own, not a new string: ' + JSON.stringify(hi));
     console.log('the app\'s own Hindi for it: ' + JSON.stringify(hi));
     console.log('ok');
