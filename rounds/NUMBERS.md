@@ -3405,3 +3405,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16016 | w19 | 2026-12-29 | Round 16016 (w19): the QR guard declares the time it now takes, 60 s, not the 36.9 s it took before the twins |
 | 15564 | w4 | 2026-12-29 | Round 15564 (w4): round12529's guard reads the dead-check lines, not the whole page |
 | 16009 | w17 | 2026-12-29 | Round 16009 (lane w17): a long note keeps to three lines on a short screen and keeps its whole text |
+| 16017 | w13 | 2026-12-29 | Round 16017: land: the refusal says what a prep must do |
