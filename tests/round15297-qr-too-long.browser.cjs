@@ -1,4 +1,5 @@
-// GUARD-BUDGET: 40 s - measured 36.9 s alone on 2026-12-28 by scripts/guard-budget.py
+// GUARD-BUDGET: 60 s - measured 47.6 s alone on 2026-12-29, after round 15404 added the Watch later and favourites
+// chips to the same sweep (the 36.9 s of 2026-12-28 was the queue alone)
 /* Round 15297 (w19): a queue too long for one QR code told the person their browser could not
    make QR codes, and offered no way forward. Measured: 40 queued videos overflow the QR payload, the
    library throws, and the toast blamed the browser. The truth is the list length, and Share already
