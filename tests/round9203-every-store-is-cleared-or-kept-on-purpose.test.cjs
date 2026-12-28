@@ -37,6 +37,7 @@ const KEPT = new Map([
   ['vp-archive388.v1', 'the archive holds what the person put there'],
   ['vp-backup-last.v1', 'when the last backup was made - a record of an action, not a setting'],
   ['vp-chanmap.v1', 'the channel names the person typed'],
+  ['vp-bin.v1', 'the recently removed bin holds what the person took out, and Undo reads it back'],
   ['vp-chapters-embedded.v1', 'chapters read back from the media files themselves'],
   ['vp-chapters.v1', 'the chapter lists the person made'],
   // Round 9388: the raw copy of a store that could not be read, kept so a reset is never a silent loss.

@@ -1681,3 +1681,11 @@ The guard pinned a 90 s Pages wait that w13p2 removed for a measured reason (the
 two merges to a 405). On the tip all four cases return 0 s and read nothing. The repair moves each question to the door that
 still answers it: no wait unless --pages-watch, and with the flag the wait still polls and still names the check. Call site now
 reads the pages_watch argument too. Six of six.
+
+## Round 15416 (lane w27): a video the undo put back leaves the recently removed list
+
+The Undo beside "Removed from favourites" is finished at the next page load by the inline script that
+applies vp-undo-give.v1. That script put the library back and left the bin row behind: measured on the
+base, the video was drawn in Favourites again while the bin still read "Recently removed (1)" with
+"Fav mango - Favourites" in it, and that row's Restore chip changed nothing and said nothing. A row
+whose video is back in the list it was removed from now goes with the restore.
