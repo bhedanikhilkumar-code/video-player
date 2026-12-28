@@ -46,8 +46,15 @@ const STORED = 'Old Title';
 
     // the app's own path: type a link, press Load video, and the drop happens inside that load
     await p.evaluate(() => { const li = document.getElementById('linkInput'); li.value = 'https://youtu.be/dQw4w9WgXcQ'; li.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('loadBtn').click(); });
-    await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return t && /History is full/.test(t.textContent); }, null, { timeout: 20000 });
-    const note = await p.evaluate(() => document.getElementById('vpToast').textContent);
+    // Round 15528 (w5): the words were read one call after the wait that found them, and a repeat of the same sentence
+    // clears the line and writes it back a frame later (rounds 11100 and 11202), so the read landed in the cleared frame
+    // and the guard reported an empty note over a note that was on screen for its full time. The wait now hands back the
+    // words it matched, read in the same call, so there is no frame between finding the line and reading it.
+    const note = await p.waitForFunction(() => {
+      const t = document.getElementById('vpToast');
+      const s = t ? (t.textContent || '').trim() : '';
+      return /History is full/.test(s) ? s : false;
+    }, null, { timeout: 20000 }).then((h) => h.jsonValue());
 
     // and the row for that same video, so both names are on one page
     await p.evaluate(() => { if (window.vpExpandSection) window.vpExpandSection('library'); });
