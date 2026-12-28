@@ -1654,3 +1654,10 @@ the refusal. Stale with a named cause; the repair pins the new rule.
 13809 -> 14442, 13812 -> 14580, 13821 -> 14408, 13823 -> 14408, 13959 -> 14951. Five lander rule changes, five guards still
 asserting the rule from before, and no red anywhere because nobody ran them alone. The repair pins the current rule and keeps
 the sentence the old guard was really protecting.
+
+## Round 15414 (w12): round13812 pins the rule 14580 made
+
+The two failing checks asked for a refusal that 14580 replaced - the landing now writes its own version over a tree's. The
+repair pins what the guard was protecting (the landing decides the number and says so) and drops the mechanism that is gone.
+Red first, green after; the tag-collision case still refuses and still names the tag. The guard makes a network call, so it
+asserts the sentence, not the number.
