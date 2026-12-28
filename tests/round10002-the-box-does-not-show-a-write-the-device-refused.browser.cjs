@@ -60,7 +60,19 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.deepEqual(await store(), ['First', 'Second', 'Third'], 'and the store is unchanged');
 
   // 2. a refused remove
-  const x = await chip(0, '\u2715');
+  // Round 15588 (w2): the remove chip's glyph is an inline svg now, so the chip's text is empty and a lookup by "\u2715"
+  // found nothing - measured on the base, the row's chips read ["\u25b2","\u25bc",""]. It is found by the label it carries.
+  const chipByLabel = (idx, label) => p.evaluate(async (want) => {
+    const row = document.querySelectorAll('.plv-box .plv-row')[want[0]];
+    if (!row) return { found: false };
+    const b = Array.prototype.slice.call(row.querySelectorAll('.plv-acts .chip'))
+      .filter((x) => ((x.getAttribute('aria-label') || '').indexOf(want[1]) === 0))[0];
+    if (!b) return { found: false, chips: Array.prototype.slice.call(row.querySelectorAll('.plv-acts .chip')).map((x) => x.getAttribute('aria-label') || (x.textContent || '').trim()) };
+    b.click();
+    await new Promise((r) => setTimeout(r, 500));
+    return { found: true };
+  }, [idx, label]);
+  const x = await chipByLabel(0, 'Remove from playlist');
   assert.equal(x.found, true, 'the remove chip is on the first row: ' + JSON.stringify(x.chips));
   assert.deepEqual(await rows(), ['First', 'Second', 'Third'],
     'the row the device refused to drop is still on the page: ' + JSON.stringify(await rows()));
@@ -71,7 +83,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await chip(2, '\u25b2');
   assert.deepEqual(await rows(), ['First', 'Third', 'Second'], 'with the store working the move shows: ' + JSON.stringify(await rows()));
   assert.deepEqual(await store(), ['First', 'Third', 'Second'], 'and it is written: ' + JSON.stringify(await store()));
-  await chip(0, '\u2715');
+  await chipByLabel(0, 'Remove from playlist');
   assert.deepEqual(await rows(), ['Third', 'Second'], 'and the remove shows: ' + JSON.stringify(await rows()));
   assert.deepEqual(await store(), ['Third', 'Second'], 'and it is written: ' + JSON.stringify(await store()));
   console.log('PASS the box does not show a write the device refused');

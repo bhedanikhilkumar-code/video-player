@@ -3420,3 +3420,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16053 | w12 | 2026-12-29 | Round 16053 (w12): the dock-mini wait gets the room the box actually needs |
 | 15571 | w5 | 2026-12-29 | Round 15571 (w27): the restored row says its search is hiding it |
 | 16063 | w3-storage | 2026-12-29 | Round 16063 (w3-storage): the queue-clock guard reads the name the app fetched |
+| 16064 | w2 | 2026-12-29 | Round 16064: the remove chip is found by its label, not its glyph |
