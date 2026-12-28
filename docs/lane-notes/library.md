@@ -1704,3 +1704,10 @@ it says nothing (a plain video load is the session queue's own behaviour, and st
 Guard: `tests/round15418-a-link-that-carries-a-queue-says-so.browser.cjs` seeds 50, opens a handoff link carrying three
 videos, checks the line names the loss and the key, presses Alt+Z and checks the 50 are back, then opens a link with no
 queue and checks the line is absent. Red on the base (no line at all), green with the fix.
+
+## Round 15540 (lane w27): the history copy carries the whole history
+
+Copy list on Favourites handed over all 400 rows while the same chip on Recently watched handed over the 20
+rows its cap draws - one app, two answers, measured with a history of 400 videos. The copy now carries the
+whole history the card says it keeps (the drawn rows and the held ones), and a word in the search box still
+narrows it: "zebra" copies the three held rows it matches.

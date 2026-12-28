@@ -3958,6 +3958,18 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
   }
   function histHeldIds395() { var outH395 = {}; histHeldNow395().forEach(function (x) { outH395[x.id] = 1; }); return outH395; }
   window.__vpHeldRows395 = function () { return histHeldNow395().length; };
+  /* Round 15540 (lane w27): Copy list on Recently watched handed over only the rows the cap draws, while the same
+     chip on Favourites hands over the whole list - one app, two answers, measured with a history of 400 videos (20 drawn,
+     20 copied). This answers with the whole history the card keeps, narrowed by the search box the way the list is. */
+  window.__vpHistAll395 = function () {
+    var out = [];
+    var q = "";
+    try { q = (typeof libSearchOn5638 === "function" && libSearchOn5638()) ? String(($("libSearch") || {}).value || "").trim().toLowerCase() : ""; } catch (eQ) { q = ""; }
+    var keep = function (x) { return !q || (typeof libSearchHit202 === "function" && libSearchHit202(x, q)); };
+    lib.hist.forEach(function (x) { if (keep(x)) out.push(x); });
+    histHeldNow395().forEach(function (x) { if (keep(x)) out.push(x); });
+    return out;
+  };
   // Round 9409: this drops the oldest row when history is at its cap, and it answers which row it dropped so the caller
   // that caused it can say so. History is the one list whose size the person chooses (20, 50, 100, 200), so a drop is
   // certain there, and it was the only cap in the app that kept quiet - the per-video memory and the bin both name what
@@ -8596,7 +8608,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   // Only-unwatched filter or a view sort on, the clipboard held rows the card was hiding and
   // missed the on-screen order. Both now copy the same visible list the card shows.
   if (favCopyBtn) favCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(favView(), favList), "No favourites yet. Load a video and tap Add to favourites.", "Favourites list copied", favCopyBtn, copyLenExtra412, null, favList); });
-  if (histCopyBtn) histCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(histView(), histList), "Videos you play will show up here.", "History list copied", histCopyBtn, copyLenExtra412, null, histList); });
+  if (histCopyBtn) histCopyBtn.addEventListener("click", function () { copyLibList(window.__vpHistAll395 ? window.__vpHistAll395() : histView(), "Videos you play will show up here.", "History list copied", histCopyBtn, copyLenExtra412, null, histList); });
   function copyListBtnsPaint() { [laterCopyBtn, favCopyBtn, histCopyBtn, contCopyBtn].forEach(function (bb) { if (bb) bb.textContent = T("Copy list"); }); }
   (window.__relang = window.__relang || []).push(copyListBtnsPaint);
   copyListBtnsPaint();
