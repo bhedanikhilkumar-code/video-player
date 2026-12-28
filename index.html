@@ -15493,5 +15493,36 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.addEventListener("load", mark);
 })();
 </script>
+
+<script>
+/* Round 15434 (lane w17): Select videos keeps its panel with the rows it acts on.
+   Measured on main (2026-12-28) at 320 px: pressing the button opened the panel and then scrolled the page
+   8,729 px down to the chosen list, leaving the panel - Select all, Select none, Add to queue, Move to the
+   other list, Remove, Close - at y -8,025, off screen. On an empty list it still moved 8,345 px, so a press
+   with nothing to act on looked like nothing happened.
+   The panel now travels with the list it acts on and the page goes to the first row that can be ticked; with
+   no rows the page is put back exactly where the press found it. Nothing about the panel's own state changes
+   here - the app still decides what is open, what is ticked and what each button does. */
+(function () {
+  var btn = document.getElementById("selBtn");
+  if (!btn) return;
+  window.w17SelPanelFollow = true;
+  var wasY = 0;
+  btn.addEventListener("click", function () {
+    wasY = window.scrollY || window.pageYOffset || 0;
+    setTimeout(function () {
+      var panel = document.getElementById("selPanel");
+      var src = document.getElementById("selSrc");
+      if (!panel || panel.hidden) return;
+      var list = (src && src.value === "later") ? document.getElementById("laterList") : document.getElementById("favList");
+      if (!list) return;
+      var row = list.querySelector("li.lib-item[data-vid]");
+      if (!row) { try { window.scrollTo({ top: wasY, left: 0, behavior: "auto" }); } catch (e) {} return; }
+      try { if (list.parentNode && panel.nextSibling !== list) list.parentNode.insertBefore(panel, list); } catch (e) {}
+      try { row.scrollIntoView({ block: "center", behavior: "auto" }); } catch (e) {}
+    }, 0);
+  }, true);
+})();
+</script>
 </body>
           </html>
