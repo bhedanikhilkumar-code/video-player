@@ -3331,3 +3331,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15493 | w12 | 2026-12-29 | Round 15493 (w12): four sweep reds, run alone on the tip, are all green |
 | 15491 | w13 | 2026-12-29 | Round 15491: land: the re-apply prep hears the original base |
 | 15485 | w2 | 2026-12-29 | Round 15485: a split's Undo takes the new playlist back out of the store |
+| 15497 | w13 | 2026-12-29 | Round 15497: land: a missing delete rule degrades instead of raising |
+| 15496 | w19 | 2026-12-29 | Round 15496 (w19): a subject that ends at the round number still names its round |
