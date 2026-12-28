@@ -5,6 +5,23 @@
 // Measured here at 320x568 in English and in Gujarati: every control inside a queued row must be at least 44 by 44.
 const assert = require('node:assert/strict');
 require('./round445-harness.cjs')(async ({ p, c, boot }) => {
+  /* Round 15527 (downloader, guard hygiene): the queue press opens each link before it queues it (13968), so this guard needs a
+     server that answers at once. Measured on the tip 2026-12-29, twice: with the live network no row appeared in six seconds
+     (waitForFunction TimeoutError) because the press was still waiting on the free server for a link it had never opened, and
+     the guard read that as "the row does not build". With this stub a row is there in well under a second, in both languages.
+     The 44 by 44 claim is untouched - shrinking a row's controls to 30 by 30 turns it red with "Retry 30x30, Remove from queue
+     30x30". */
+  await c.route('**/*', async (route) => {
+    const full = route.request().url();
+    if (!full.includes('onrender.com')) return route.continue();
+    const u = new URL(full).pathname;
+    if (u === '/tasks/i1') return route.fulfill({ status: 200, contentType: 'application/json',
+      body: JSON.stringify({ status: 'done', result: { title: 'Fixture clip', duration: 30, site: 'example.com',
+        webpage_url: 'https://example.com/clip.mp4', formats: [{ id: 'f1', ext: 'mp4', height: 480, kind: 'video+audio' }] } }) });
+    if (u === '/tasks') { let b = ''; try { b = route.request().postData() || ''; } catch (e) {}
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: b.indexOf('"info"') >= 0 ? 'i1' : 't1' }) }); }
+    return route.fulfill({ status: 404, body: 'no' });
+  });
   const setLang = async (lang) => {
     await p.evaluate((lang) => { try { const pr = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); pr.lang = lang; localStorage.setItem('vp-prefs.v1', JSON.stringify(pr)); } catch (e) {} }, lang);
     await p.reload({ waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1200);
