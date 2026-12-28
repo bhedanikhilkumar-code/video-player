@@ -3381,3 +3381,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15552 | w5 | 2026-12-29 | Round 15552 (w5): a second app-1 bundle the page does not name is removed |
 | 15555 | w13 | 2026-12-29 | Round 15555: land: the bundle the page never named is retired |
 | 15554 | w14 | 2026-12-29 | Round 15554 (w14): the import preview names the practice loops it would bring back |
+| 15547 | w13 | 2026-12-29 | Round 15547: land: the --test check waits for the plan whenever --files-from-prep is on |

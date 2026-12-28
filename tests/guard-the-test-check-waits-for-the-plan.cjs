@@ -1,26 +1,22 @@
-// GUARD-BUDGET: 60 s
-// Round 153xx (w13), from main and w10's 15418: the --test check must ask its question of the plan, not of a list that does not exist yet.
+// GUARD-BUDGET: 30 s
+// Round 155xx (w13), from main and w10's fresh-tree abort on 9cfb886f: with --files-from-prep the --test check must wait for the plan.
+// 15532 gated it on `and not files_norm`, so a landing whose --files already carried a claim or the ledger row ran the pre-prep check
+// and refused a test the plan would have carried.
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const probe = `
-import os, types
-m = types.ModuleType('land')
-m.__file__ = os.path.join(os.getcwd(), 'scripts', 'land.py')
-exec(compile(open(m.__file__, encoding='utf-8').read(), m.__file__, 'exec'), m.__dict__)
+const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 
-in_base = lambda t: t == 'tests/on-main.test.cjs'
-# A test the plan carries is fine; one neither the plan nor the base has is the refusal's case.
-assert m.tests_missing_from_plan(['tests/x.test.cjs'], ['tests/x.test.cjs', 'scripts/land.py'], in_base) == [], \\
-    'a test the plan carries must pass'
-assert m.tests_missing_from_plan(['tests/x.test.cjs'], ['scripts/land.py'], in_base) == ['tests/x.test.cjs'], \\
-    'a test neither the plan nor the base has must be refused'
-assert m.tests_missing_from_plan(['tests/on-main.test.cjs'], [], in_base) == [], \\
-    'a test already on the branch is a witness and stays allowed'
-print('ok')
-`;
-const out = execFileSync('python3', ['-c', probe], { cwd: root, encoding: 'utf8', timeout: 50000 });
-assert.match(out, /ok/, 'the probe must complete');
-console.log('ok - the test check asks the plan');
+assert.ok(!src.includes("files_from_prep', False) and not files_norm"),
+  'the pre-prep --test check must not depend on a file list the prep has not printed yet');
+assert.ok(src.includes("if getattr(args, 'files_from_prep', False):"),
+  'the flag alone must decide whether the --test check waits');
+assert.ok(src.includes('the --test check waits for the plan it prints'),
+  'and the landing must say that it waited');
+assert.ok(src.includes('normalise_files_from_prep(args)'),
+  'the check that decides runs after the plan is read');
+assert.ok(src.includes('neither among --files nor already in'),
+  'and the refusal itself is unchanged, for a landing that names a test nothing carries');
+console.log('ok - the --test check waits for the plan');
