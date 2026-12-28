@@ -10478,7 +10478,7 @@ def _rule_fixture(root, name):
     return None
 
 
-def _round_patches_land_py(argv):
+def _round_patches_land_py(root, argv):
     """Whether this invocation names scripts/land.py among the files it lands.
 
     The rule lives in tests/fixtures/reexec-guard.py, a committed module, so the round's guard can prove it without depending on the
@@ -10487,7 +10487,7 @@ def _round_patches_land_py(argv):
     import importlib.util
     _path = _rule_fixture(root, 'reexec-guard.py')
     if _path is None:
-        return module
+        return False
     _spec = importlib.util.spec_from_file_location('reexec_guard', _path)
     _mod = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_mod)
@@ -10506,7 +10506,7 @@ def reexec_from_main(root, argv):
     # the round to this file, and the re-exec then replaces the running code with main's - so every change the round made is invisible
     # at the point it matters and the round aborts for reasons that belong to the copy that ran instead. Measured: a trace on the
     # aborting line never printed in the tree whose grep showed it present.
-    if _round_patches_land_py(argv):
+    if _round_patches_land_py(root, argv):
         print('land: this round changes scripts/land.py, so it runs the copy it prepared rather than re-execing into origin/main\'s '
               '- a round that edits this tool cannot be run by a different copy of it', flush=True)
         return
@@ -10598,7 +10598,7 @@ def main_tip(tok):
         return None
 
 
-def files_the_module_does_not_name(module_path, files):
+def files_the_module_does_not_name(root, module_path, files):
     """The paths in a plan that the round's patch module never mentions.
 
     Round 153xx (w13), from main and seven lanes' parked bundle rounds: the re-apply branch ran with a file list from another round and
@@ -10611,6 +10611,8 @@ def files_the_module_does_not_name(module_path, files):
     """
     import importlib.util
     _path = _rule_fixture(root, 'plan-identity.py')
+    if _path is None:
+        return []
     if _path is None:
         return []
     _spec = importlib.util.spec_from_file_location('plan_identity', _path)
@@ -11521,7 +11523,7 @@ def full_commit(root, sha):
     import importlib.util
     _path = _rule_fixture(root, 'sha-normalize.py')
     if _path is None:
-        return []
+        return sha
     _spec = importlib.util.spec_from_file_location('sha_normalize', _path)
     _mod = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_mod)
@@ -13960,12 +13962,12 @@ def main():
             # that names a path it never mentions is not this round's plan, and this says so instead of comparing.
             _stray_plan = []
             for _mod in (args.patch or []):
-                _stray_plan.extend(files_the_module_does_not_name(os.path.join(root, _mod) if not os.path.isabs(_mod) else _mod,
+                _stray_plan.extend(files_the_module_does_not_name(root, os.path.join(root, _mod) if not os.path.isabs(_mod) else _mod,
                                                                   args.files))
             _round_files = globals().get('_ROUND_FILES') or []
             _missed = []
             for _mod in (args.patch or []):
-                _missed.extend(files_the_module_does_not_name(os.path.join(root, _mod) if not os.path.isabs(_mod) else _mod,
+                _missed.extend(files_the_module_does_not_name(root, os.path.join(root, _mod) if not os.path.isabs(_mod) else _mod,
                                                               []) or [])
             if _round_files:
                 _missing = [f for f in _round_files if f not in set(args.files or ())]
