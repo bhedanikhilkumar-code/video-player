@@ -1642,3 +1642,9 @@ theirs: they are multi-check guards whose first line is a PASS.
 round13959 (version floor) was green at 14946 and red at 14951 - "the write bumps past the claims" is where the guard and the
 lander parted. round13812 is red at 14800 too, so its break is older. Each of the five gets its own measured commit instead of
 a shared story about tonight.
+
+## Round 15408 (w12): round13812 stopped passing at 14580
+
+Bisect over land.py commits: green at 14570, red at 14580 - "the version is the landing's to write". That round made the
+landing write its own version, so a tree carrying one it never allocated is overwritten, not refused; the guard still asserts
+the refusal. Stale with a named cause; the repair pins the new rule.
