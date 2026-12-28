@@ -3422,3 +3422,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16063 | w3-storage | 2026-12-29 | Round 16063 (w3-storage): the queue-clock guard reads the name the app fetched |
 | 16064 | w2 | 2026-12-29 | Round 16064: the remove chip is found by its label, not its glyph |
 | 15495 | w11 | 2026-12-29 | Round 15495: the Skip parts card says which videos take skip parts |
+| 16052 | w13 | 2026-12-29 | Round 16052: land: the module is normalised before it is refused |

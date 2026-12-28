@@ -9007,6 +9007,10 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
     # Round 153xx (w13), from main and w10/w11/w24: package.json is where this landing writes the version, so a module that
     # carries it as a whole file is a copy from before that write - it drops the version line on the re-apply pass and the gate
     # refuses with a dropped-line sentence that names no cure. Refused here, before the gate, with the cure in the sentence.
+    # Round 155xx (w13), from main and w5's 16008: the same normalisation the gate call makes - package.json declared, never copied - has
+    # to happen before the refusal for a copied package.json, or the refusal fires for a module the landing would have rewritten a moment
+    # later. w5's three attempts died here.
+    patches = [package_json_declared_not_copied(p) for p in (patches or []) if p] or patches
     _pkg_whole = package_json_wholefile_in_module(patches)
     if _pkg_whole:
         stop(4, package_json_wholefile_sentence(_pkg_whole[0], patches))
