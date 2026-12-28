@@ -1030,6 +1030,15 @@ function render() {
         if (wantH14621 && s.height && Number(s.height) !== Number(wantH14621)) {
           statusEl.textContent += " " + T("It came as {n}p, not the {m}p you picked.").replace("{n}", String(s.height)).replace("{m}", String(wantH14621));
         }
+        /* Round 16050 (downloader): the format list is a promise about the container too - a row that says "1080p webm" says the
+           file will be a webm. A video stream on its own has to be merged with sound and the server merges into mp4 unless
+           another container was asked for, so that row comes back as an mp4 file. 13954 said so only when a container had been
+           asked for, and picking the row the list offers is the usual way to download. The height above and this are the same
+           correction: the chip named something, the file is something else, and the card says which. */
+        var wantExt14621 = (function () { var fid = body && body.format; if (!fid) return null; var p = ((info && info.formats) || []).filter(function (f) { return String(f.id) === String(fid); })[0]; return p && p.ext ? String(p.ext).toLowerCase() : null; })();
+        if (wantExt14621 && s.container && String(s.container).toLowerCase() !== wantExt14621) {
+          statusEl.textContent += " " + T("The file came as {f}, not the {g} you picked.").replace("{f}", String(s.container).toUpperCase()).replace("{g}", wantExt14621);
+        }
         // Round 13235 (downloader): the file that came back is not always the format that was asked for - the server retries
         // with the next one the site offers rather than failing. Said out loud, with the extension it actually arrived as, so
         // nobody wonders why an MP3 request saved an m4a.

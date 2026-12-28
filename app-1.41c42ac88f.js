@@ -3849,7 +3849,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
   TR_MSG["That time is past the end of the clip. Pick a time inside it."] = ["वह समय क्लिप के अंत से आगे है. क्लिप के अंदर का समय चुनें.", "એ સમય ક્લિપના અંતથી આગળ છે. ક્લિપની અંદરનો સમય પસંદ કરો."];
   /* Round 14621 (downloader): the resolution the file really came in, when it is not the one picked. */
   TR_MSG["It came as {n}p, not the {m}p you picked."] = ["यह {n}p में आया है, आपने {m}p चुना था.", "આ {n}p માં આવ્યું છે, તમે {m}p પસંદ કર્યું હતું."];
-  /* Round 14706 (downloader): the numbers on the card while a range is set are the whole file's, not the clip's. */
+  TR_MSG["The file came as {f}, not the {g} you picked."] = ["फ़ाइल {f} के रूप में आई, आपके चुने {g} के बजाय।", "ફઇલ {f} તરીકે આવી, તમે પસંદ કરેલા {g}ને બદલે."];  /* Round 14706 (downloader): the numbers on the card while a range is set are the whole file's, not the clip's. */
   TR_MSG["The duration and sizes above are for the whole file. Your clip comes back shorter."] = ["ऊपर दिया समय और साइज़ पूरी फ़़ाइल के हैं. आपकी क्लिप छोटी आएगी.", "ઉપરનો સમય અને સાઇઝ આખી ફાઇલના છે. તમારી ક્લિપ નાની આવશે."];
   /* Round 14838 (downloader): the size on a row that needs an audio merge is the video stream's, not the file's. */
   TR_MSG["video {s}"] = ["वीडियो {s}", "વિડિયો {s}"];
