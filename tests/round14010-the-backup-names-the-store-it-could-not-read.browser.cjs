@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 300 s - measured 244 s alone on this box; it drives a refused store for each of the stores a backup
+// carries, one boot at a time. Without a declaration the landing measures it against the default and kills it (round 15489).
 // Round 14010 (w9-notes): the backup names the store it could not read.
 // w31 round NUM: the backup sentence now reads "Backup download started" instead of "Backup saved" because the app
 // cannot see whether the download landed. This guard pins the facts it used to read off that wording (the counts in the
