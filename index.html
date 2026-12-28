@@ -15437,5 +15437,40 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   setTimeout(quiet, 0);
 })();
 </script>
+<script>
+/* Round 15402 (w16): a locked badge said so in its own name - "locked: Earned at your first play" - while the element
+   claimed to be an ordinary button: no aria-disabled, not disabled, and a press that did nothing and said nothing. A
+   screen reader offered it as a button that works. Locked badges now say they are unavailable; unlocked ones are
+   untouched, and the press stays as quiet as it was. */
+(function () {
+  "use strict";
+  function mark() {
+    var chips = document.querySelectorAll(".badge-chip");
+    for (var i = 0; i < chips.length; i++) {
+      var e = chips[i];
+      var name = (e.getAttribute("aria-label") || e.innerText || "").trim();
+      var locked = /locked:/i.test(name);
+      if (locked) {
+        if (e.getAttribute("aria-disabled") !== "true") e.setAttribute("aria-disabled", "true");
+        e.setAttribute("data-r15402", "1");
+      } else if (e.getAttribute("data-r15402") === "1") {
+        e.removeAttribute("aria-disabled");
+        e.removeAttribute("data-r15402");
+      }
+    }
+  }
+  function watch() {
+    mark();
+    if (!window.MutationObserver) return;
+    var seen = 0;
+    var mo = new MutationObserver(function () { mark(); });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+    seen++;
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
+  window.addEventListener("load", mark);
+})();
+</script>
 </body>
           </html>
