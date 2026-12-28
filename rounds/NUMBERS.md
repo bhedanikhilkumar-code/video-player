@@ -3374,3 +3374,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15543 | w13 | 2026-12-29 | Round 15543: land: the claim cache fetches only the refs whose messages are missing |
 | 15472 | w4 | 2026-12-29 | Round 15472 (w4): three more refused-save playlist guards read the named lines |
 | 15546 | w13 | 2026-12-29 | Round 15546: land: the re-apply retires a bundle the page no longer names |
+| 15540 | w5 | 2026-12-29 | Round 15540 (w27): the history copy carries the whole history |
+| 15519 | w2 | 2026-12-29 | Round 15519: a failure note waits behind a live Undo |
