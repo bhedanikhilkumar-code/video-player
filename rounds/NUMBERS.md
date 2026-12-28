@@ -3370,3 +3370,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15539 | w13 | 2026-12-29 | Round 15539: land: the re-apply runs the prep once, on the base the round was written against |
 | 15511 | w12 | 2026-12-29 | Round 15511 (w12): the two-timers guard waits for the sleep end it set |
 | 15542 | w13 | 2026-12-29 | Round 15542: land: the round's own test runs on the tree the prep produced |
+| 15501 | w3-storage | 2026-12-29 | Round 15501 (w3-storage): a saved position that arrives as a bare number is restored, not dropped |

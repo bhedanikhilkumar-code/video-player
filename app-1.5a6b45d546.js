@@ -24714,6 +24714,11 @@ var repl124149 = vpAddedSincePEND(snap415);
     var src = (fromFile && typeof fromFile === "object" && !Array.isArray(fromFile)) ? fromFile : {};
     Object.keys(src).forEach(function (k) {
       var e = src[k];
+      /* Round 15501 (w3-storage): a backup written by an older build carries a place as a bare number, and this merge
+         dropped every one of them - the position the person had for that file was gone after a restore, and the count
+         of what the import brought back never included it. The bare number is the older shape of the same row, so it is
+         written in the current one, stamped at the moment of the import, which is what round 13086 wrote the reader for. */
+      if (typeof e === "number" && isFinite(e) && e >= 0) { if (!k || out[k]) return; out[k] = { t: Math.floor(e), a: now }; added++; return; }
       if (!k || !e || typeof e !== "object" || Array.isArray(e)) return;
       if (out[k]) return;
       out[k] = { t: (typeof e.t === "number" && isFinite(e.t) && e.t >= 0) ? Math.floor(e.t) : 0,
