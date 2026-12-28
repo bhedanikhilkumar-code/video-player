@@ -7591,6 +7591,20 @@ def clear_stray_bundles(root):
               % (len(cleared), ', '.join(cleared)))
     return cleared
 
+def base_after_gate_mismatch(head, base, from_gate, has_prep):
+    """The base a finish adopts when its tree has moved, or the refusal to print instead.
+
+    Round 153xx (w13), from main: a --from-gate finish takes the base the report recorded and requires the tree to be on it, so on a busy
+    main it refuses for a fact it can act on. A finish with a prep re-applies the round onto the tree that is here, which is what the
+    one-piece path already does when the base moves under a landing. A finish without one still refuses: there is nothing to re-apply with.
+
+    Returns (base, None) to carry on, or (None, sentence) to stop.
+    """
+    if from_gate and has_prep:
+        return head, None
+    return None, ('the tree is at %s, not at the base this landing was written against (%s)' % (head, base))
+
+
 def stale_base(root, base, git=None):
     """(upstream sha, commits ahead) when origin/main is not the base, or None.
 
@@ -13254,7 +13268,13 @@ def main():
         stop(2, '--base must be the full 40-character sha (got %r); nothing was committed' % args.base)
     head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True).stdout.strip()
     if head != args.base:
-        stop(2, 'the tree is at %s, not at the base this landing was written against (%s)' % (head, args.base))
+        _adopted, _refusal = base_after_gate_mismatch(head, args.base, getattr(args, 'from_gate', None), bool(args.prep))
+        if _refusal:
+            stop(2, _refusal)
+        print('land: the tree is at %s and this landing was written against %s, so the round is re-applied onto the tree that is here '
+              'rather than refused - a finish whose base moved is a round to re-apply, not a round to abandon'
+              % (head[:8], str(args.base)[:8]), flush=True)
+        args.base = _adopted
     # Round 11503 (w4), from main: a base that moved in files this round does not touch is not a conflict - a tests-only
     # pin, a docs round or another lane's ledger row can land while a lane preps, and refusing that made every such move
     # cost a re-prep. The order here is the contract: reset to the tip, re-apply the round, RE-RUN its test on the tree

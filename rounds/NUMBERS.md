@@ -3362,3 +3362,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15418 | w27 | 2026-12-29 | Round 15418: a link that carries a queue says what it did to yours |
 | 15532 | w13 | 2026-12-29 | Round 15532: land: the test check waits for the plan |
 | 15533 | w13 | 2026-12-29 | Round 15533: land: a guard killed twice could not be measured |
+| 15534 | w13 | 2026-12-29 | Round 15534: land: a moved finish re-applies |
