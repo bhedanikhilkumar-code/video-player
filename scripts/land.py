@@ -8069,6 +8069,27 @@ def _wholefile_absent(patch_paths):
     return out
 
 
+def carry_declared_deletions(root, base, patch_paths, delete=(), say=True):
+    """The delete list this landing must carry, recomputed against the base it commits on.
+
+    Round 153xx (w13), from main and w11/w17's bundle aborts: the plan-time --delete names the bundle the base had when the prep
+    ran, and the re-apply inside the lock retires the bundle the NEW base has. Carrying the plan-time name fails the commit with
+    "is declared absent, but the commit does not carry its deletion", and carrying nothing leaves the old bundle on main as an
+    orphan. The module declares what it retires (WHOLEFILE_n = "<path> <base> absent"), so the list is recomputed from those
+    declarations here, against the base being committed, and a name the base never had is dropped rather than carried.
+
+    The rule itself lives in tests/fixtures/delete-set.py, a committed module, so the round's own guard can prove it against a real
+    git repository without depending on this file: a helper that lived only here would make the guard a test of the tree it runs
+    in rather than of the rule.
+    """
+    import importlib.util
+    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'delete-set.py')
+    _spec = importlib.util.spec_from_file_location('delete_set', _path)
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    return _mod.carry_declared_deletions(root, base, patch_paths, delete, say=say, log=print)
+
+
 def _removal_carried(root, base, path, patch_paths):
     """Whether a module carries every removed line of a file, which is the gate's other way to authorise a removal.
 
@@ -13332,6 +13353,9 @@ def main():
     # Round 8570: the guard sample still follows every file the tree shows as changed, because a guard that names a dirty file is
     # worth running; the base-hash declaration follows only the files this landing writes, because those are the only ones a stale
     # copy could land through.
+    # Round 153xx (w13), from main and w11/w17: --delete was decided before the lock, and the re-apply can retire a different
+    # bundle than the one it names. The module's own absent declarations are the truth; the base answers which of them exist.
+    args.delete = carry_declared_deletions(root, args.base, patches_for_check(args), args.delete)
     touched = sorted(set(args.files + args.delete + [c for c in changed if not c.endswith('/')]))
     # Round 12588 (lane 13): the subject and the body are refused when they still carry a placeholder, before anything is
     # committed and in --check-only too, because a subject cannot be fixed after the merge.
@@ -13822,6 +13846,8 @@ def main():
             if plan_again['patch'] is not None:
                 args.patch = plan_again['patch']
             args.files = _keep_ledger_row(args.files)
+            # Round 153xx (w13): the re-apply is the moment the base moved, so it is the moment the delete list is recomputed.
+            args.delete = carry_declared_deletions(root, args.base, patches_for_check(args), args.delete)
             preflight(root, args.base, patches_for_check(args), sorted(set(args.files + args.delete)), args.markers, deletes=args.delete)
 
         def _move_locked(moved_to):
