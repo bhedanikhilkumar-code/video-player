@@ -3337,3 +3337,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15498 | w29 | 2026-12-29 | Round 15498 (w29): the storage probe store has its line in the classification The storage card writes a short-lived key  |
 | 15500 | w13 | 2026-12-29 | Round 15500: land: a bare round title takes the message subject |
 | 15503 | w13 | 2026-12-29 | Round 15503: land: the file list can come from the prep |
+| 15505 | w12 | 2026-12-29 | Round 15505 (w12): the sleep-timer guard waits for the end it set instead of racing its own setup |
