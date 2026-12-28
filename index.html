@@ -15280,5 +15280,31 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
 })();
 </script>
+<script>
+/* Round 15332 (w6): the note that says no playlist matches was painted for one screen and never taken back.
+   Searching inside a scope that hides the playlists left it laid out, and switching back to All drew the matching
+   playlist above it - the screen said a playlist matches and that none does. The note re-checks itself whenever the
+   playlist list changes, so it leaves as soon as a row is drawn and comes back only when the search really hides
+   every playlist. */
+(function () {
+  function armplNoteInline15332() {
+    var list = document.getElementById("plList");
+    if (!list || typeof MutationObserver !== "function" || typeof window.__vpPlHiddenNote5839 !== "function") return false;
+    if (list.__plNoteArmedplNoteInline15332) return true;
+    list.__plNoteArmedplNoteInline15332 = 1;
+    var pendingplNoteInline15332 = false;
+    new MutationObserver(function () {
+      if (pendingplNoteInline15332) return;
+      pendingplNoteInline15332 = true;
+      setTimeout(function () { pendingplNoteInline15332 = false; try { window.__vpPlHiddenNote5839(); } catch (e) {} }, 0);
+    }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+    return true;
+  }
+  if (!armplNoteInline15332()) {
+    var triesplNoteInline15332 = 0;
+    var tplNoteInline15332 = setInterval(function () { triesplNoteInline15332++; if (armplNoteInline15332() || triesplNoteInline15332 > 100) clearInterval(tplNoteInline15332); }, 200);
+  }
+})();
+</script>
 </body>
           </html>
