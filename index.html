@@ -16139,5 +16139,33 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   });
 })();
 </script>
+<script id="round-dirauto-w17">
+/* Round NNNNNN (lane w17): a file name shown anywhere runs in its own direction. dir="auto" on each element that
+   carries a user's name; a Latin name still runs left to right, and nothing about the text or the box changes. */
+(function () {
+  if (window.__vpDirAutoW17) return;
+  window.__vpDirAutoW17 = 1;
+  var SEL = '#offlineRows432 strong, #offlineRows432 .offline-name432, .vp-name-head, .file-name, #lpPickName,'
+    + ' li.lib-item .lib-t-split, li.lib-item .lib-t-head, #recoverySource346';
+  function pass() {
+    var els = document.querySelectorAll(SEL);
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!(el.textContent || '').trim()) continue;
+      if (el.getAttribute('dir') !== 'auto') el.setAttribute('dir', 'auto');
+    }
+  }
+  var queued = 0;
+  function schedule() {
+    if (queued) return;
+    queued = 1;
+    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+  }
+  schedule();
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+})();
+</script>
 </body>
           </html>
