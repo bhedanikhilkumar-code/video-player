@@ -3363,3 +3363,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15532 | w13 | 2026-12-29 | Round 15532: land: the test check waits for the plan |
 | 15533 | w13 | 2026-12-29 | Round 15533: land: a guard killed twice could not be measured |
 | 15534 | w13 | 2026-12-29 | Round 15534: land: a moved finish re-applies |
+| 15526 | w12 | 2026-12-29 | Round 15526 (w12): a second page in the same run gets the same room reload got |
