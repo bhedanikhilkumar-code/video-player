@@ -12540,6 +12540,19 @@ def refuse_in_tree_module(args, root=None):
                 'covers it and git clean leaves it alone. Nothing was committed.' % rel)
 
 
+def normalise_files_from_prep(args):
+    """Give a landing that takes its file list from the prep an empty list until the prep fills it in.
+
+    Round 153xx (w13), from main and w10's 15418: the list is read in a dozen places before the prep runs - len(), join, set unions,
+    guards_naming, comprehensions - and every one of them raises on None. An empty list is what they can all take, and the prep replaces it
+    with the plan it prints.
+    """
+    if getattr(args, 'files_from_prep', False) and getattr(args, 'files', None) is None:
+        args.files = []
+        print('land: the file list comes from the prep, so it is empty until the prep prints its plan', flush=True)
+    return args
+
+
 def required_flags(args):
     """The flags this invocation must name, given what it takes from elsewhere.
 
@@ -12907,6 +12920,7 @@ def main():
             stop(2, '--%s is required. --branch and --base are named on every landing, and only --from-gate '
                     'reads them from the report; --round exempts the message files and the file list, not these. '
                     'Nothing was committed.' % flag.replace('_', '-'))
+    normalise_files_from_prep(args)
     load_stack(args)
 
     # Round 11128, from main through w16's three refused finishes: the report already carries the exact file list the
