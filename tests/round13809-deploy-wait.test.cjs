@@ -33,13 +33,13 @@ out = {}
 # The base has no wait_for_merge_check, so the fallback drives the wait it does have: that way the red is the OLD behaviour
 # failing the new property - a tooling landing that reads the checks and waits - and not a missing attribute.
 direct = getattr(land, 'wait_for_merge_check', None)
-def drive(name, tooling, files, holding):
+def drive(name, tooling, files, holding, watching=False):
     state['holding'] = holding
     calls['n'] = 0
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         if direct is not None:
-            ret = direct('sha', 'tok', tooling, files)
+            ret = direct('sha', 'tok', tooling, files, watching)
         else:
             ret = land.settle_checks_before_merge('sha', 'tok')
     out[name] = {'ret': ret, 'calls': calls['n'], 'text': buf.getvalue()}
@@ -47,6 +47,9 @@ drive('tooling', True, ['scripts/land.py'], True)
 drive('docs', False, ['docs/landing-recipe.md'], True)
 drive('settled', False, ['index.html'], False)
 drive('holding', False, ['index.html'], True)
+# Round w13p2 made the wait opt-in: --pages-watch is the only door now, so the cases that still have to wait ask for it.
+drive('watching', False, ['index.html'], True, True)
+drive('watching_settled', False, ['index.html'], False, True)
 print(json.dumps(out))
 `;
 
@@ -65,7 +68,7 @@ const check = (name, fn) => {
 check('a tooling landing does not wait and does not even read the checks', () => {
   assert.equal(r.tooling.calls, 0, 'it read the check runs ' + r.tooling.calls + ' time(s) for a landing with no app code');
   assert.equal(r.tooling.ret, 0, 'it waited ' + r.tooling.ret + ' s for a landing with no app code');
-  assert.match(r.tooling.text, /carries no app code/, 'the log does not say why this landing did not wait: ' + r.tooling.text);
+  assert.match(r.tooling.text, /does not wait for the deploy preview/, 'the log does not say why this landing did not wait: ' + r.tooling.text);
 });
 
 check('a docs-only landing takes the same path, so the flag is not the only door', () => {
@@ -73,22 +76,30 @@ check('a docs-only landing takes the same path, so the flag is not the only door
   assert.equal(r.docs.ret, 0, 'it waited ' + r.docs.ret + ' s for a landing with no app code');
 });
 
-check('an app-code landing whose check has settled does not wait either', () => {
+// Round w13p2, from main and w24's two 405s: the Pages check takes about 90 s and the fleet moves main every ten to thirty,
+// so a landing that waited only went stale and was refused with a 405. No landing waits for it unless --pages-watch asks.
+check('an app-code landing does not wait for the preview either, and says so', () => {
   assert.equal(r.settled.ret, 0, 'it waited ' + r.settled.ret + ' s on a check that had already settled');
-  assert.equal(r.settled.calls, 1, 'it read the check runs ' + r.settled.calls + ' time(s) for one settled check');
+  assert.equal(r.settled.calls, 0, 'it read the check runs ' + r.settled.calls + ' time(s) although no landing waits now');
+  assert.match(r.settled.text, /does not wait for the deploy preview/, 'the log does not say why it did not wait: ' + r.settled.text);
 });
 
-check('an app-code landing still waits, and still names the check when it gives up', () => {
-  assert.ok(r.holding.ret > 0, 'the app-code path did not wait at all: ' + r.holding.ret);
-  assert.ok(r.holding.calls >= 2, 'it did not poll the check it was waiting on: ' + r.holding.calls + ' read(s)');
-  assert.match(r.holding.text, /Cloudflare Pages/, 'the give-up line does not name the check: ' + r.holding.text);
-  assert.match(r.holding.text, /merge is attempted anyway|settled after/, 'the give-up line does not say what happens next: ' + r.holding.text);
+check('--pages-watch still waits, and names the check when it gives up', () => {
+  assert.ok(r.watching.ret > 0, 'the opt-in path did not wait at all: ' + r.watching.ret);
+  assert.ok(r.watching.calls >= 2, 'it did not poll the check it was waiting on: ' + r.watching.calls + ' read(s)');
+  assert.match(r.watching.text, /Cloudflare Pages/, 'the give-up line does not name the check: ' + r.watching.text);
+  assert.match(r.watching.text, /merge is attempted anyway|settled after/, 'the give-up line does not say what happens next: ' + r.watching.text);
+});
+
+check('--pages-watch on a check that has settled does not sit out the wait', () => {
+  assert.equal(r.watching_settled.ret, 0, 'it waited ' + r.watching_settled.ret + ' s on a settled check');
+  assert.equal(r.watching_settled.calls, 1, 'it read the check runs ' + r.watching_settled.calls + ' time(s) for one settled check');
 });
 
 check('main() takes the wait from the landing it is running', () => {
   const src = fs.readFileSync(LAND, 'utf8');
-  assert.match(src, /wait_for_merge_check\(sha, tok, args\.tooling, args\.files\)/,
-    'main() does not call wait_for_merge_check with the landing\'s own tooling flag and file list');
+  assert.match(src, /wait_for_merge_check\(sha, tok, args\.tooling, args\.files, bool\(getattr\(args, 'pages_watch', False\)\)\)/,
+    'main() does not call wait_for_merge_check with the landing\'s own tooling flag, file list and pages-watch flag');
   assert.ok(!/^\s+settle_checks_before_merge\(sha, tok\)\s*$/m.test(src),
     'main() still calls settle_checks_before_merge directly, so the decision is bypassed');
 });
