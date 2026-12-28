@@ -3424,3 +3424,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15495 | w11 | 2026-12-29 | Round 15495: the Skip parts card says which videos take skip parts |
 | 16052 | w13 | 2026-12-29 | Round 16052: land: the module is normalised before it is refused |
 | 15440 | w2 | 2026-12-29 | Round 15440: an add that adds nothing says so |
+| 15536 | w16 | 2026-12-29 | Round 15536 (w16): removing a queue row says so, whichever key removed it |
