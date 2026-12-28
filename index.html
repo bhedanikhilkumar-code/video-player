@@ -15306,5 +15306,28 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script>
+/* Round 15361 (lane w29): pressing "Add them to the queue" on a handoff link whose videos are all already queued leaves
+   the offer line reading "Added 0 videos to the queue." - the chip skips duplicates and reports what
+   it added, and zero is not something a person should be told they did. The line is watched here and
+   replaced with the sentence the app already carries for it. */
+(function () {
+  var ZERO = "Added {n} videos to the queue.";
+  var SAY = "Nothing new to add: those videos are already in your queue.";
+  function tr(s) { return (typeof window.T === "function") ? window.T(s) : s; }
+  function fix() {
+    var e = document.getElementById("queueLinkSay15044");
+    if (!e) return;
+    var t = (e.textContent || "").replace(/\s+/g, " ").trim();
+    if (t !== tr(ZERO).split("{n}").join("0")) return;
+    e.textContent = tr(SAY);
+  }
+  function watch() {
+    if (!window.MutationObserver) return;
+    new MutationObserver(fix).observe(document.body, { childList: true, characterData: true, subtree: true });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+})();
+</script>
 </body>
           </html>
