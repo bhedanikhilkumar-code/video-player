@@ -55,8 +55,14 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
     last = now;
   }
 
-  const seeded = await p.evaluate((title) => document.body.textContent.includes(title), TITLE);
-  assert.equal(seeded, true, 'the seeded library row was built before the sweep');
+  // Round 15431 (w2, guard hygiene): this read document.body.textContent, which includes the page's own inline script, so a
+  // row that was never built still passed as long as the title appeared anywhere in the document - and the sweep below
+  // then measured a surface with no seeded row on it. Measured: with the row taken out and the title left in a script,
+  // body.textContent still said true while no list held the row. The row is read where a person reads it now: the list's
+  // own text (textContent, because a collapsed list is off-screen and innerText answers "" for it).
+  const seededIn = await p.evaluate((title) => ['histList', 'favList', 'queueList', 'laterList']
+    .filter((id) => { const el = document.getElementById(id); return el && (el.textContent || '').includes(title); }), TITLE);
+  assert.ok(seededIn.length > 0, 'the seeded library row was built before the sweep (found in ' + JSON.stringify(seededIn) + ')');
 
   const found = await p.evaluate((title) => {
     // data and hardware, not words to translate: a file name, a unit, a preset's own name, and the
