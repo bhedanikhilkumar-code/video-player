@@ -731,3 +731,51 @@ itself: the file was there, the check existed, and the shape walked past both.
 Round 15277's own guard is the one that pins the current sentence - "the first line was cut at the 4000-character limit, so the
 times were left out" - which is why the older round15185 fails today: it still expects "the box holds only the first line" for
 the same single-line cut. Two dead guards and one stale one, all on one sentence, and only the stale one was red.
+
+## The fifty-three, one at a time: twenty-one green, thirty-two red
+
+The table earlier in this register was taken three guards at a time on a one-core box, which this register now says is a
+measurement of the box. Run again on the same tree one at a time, the same fifty-three come back 21 green and 32 red - six
+more green than the parallel run, and every one of the six was a guard that had been reported red for being slow.
+
+The thirty-two that are red on their own are red for their own reasons, and they are the work left in this register:
+
+    round11311-a-prepped-round-keeps-its-own-ledger-row.test.cjs
+    round11321-every-round-that-landed-has-a-row.test.cjs
+    round12576-the-pr-number-is-printed-when-it-exists.test.cjs
+    round12830-the-helper-is-outside-main-so-main-finishes.test.cjs
+    round12887-the-claim-release-reads-one-ref.test.cjs
+    round12919-the-version-rides-on-the-round-claim.test.cjs
+    round12923-the-pages-watch-says-what-it-waits-for.test.cjs
+    round12933-the-six-lock-guards-ask-where-the-release-is.test.cjs
+    round13025-the-lock-names-the-process-that-holds-it.test.cjs
+    round13063-every-lane-notes-row-counts-its-file.test.cjs
+    round13068-the-version-the-tool-claims-is-in-the-commit.test.cjs
+    round13078-the-subtitle-slice-runs-outside-a-browser.test.cjs
+    round13119-the-playhead-is-the-fakes-clock.test.cjs
+    round13123-the-sample-sees-the-browser-guards-that-name-a-touched-file.test.cjs
+    round13131-the-claim-read-is-paid-once.test.cjs
+    round13136-the-sample-knows-what-it-is-about-to-run.test.cjs
+    round13704-a-leaked-claim-is-reported-not-deleted.test.cjs
+    round13729-version-under-the-lock.test.cjs
+    round13733-a-sample-is-refused-for-a-tree-it-did-not-run-on.test.cjs
+    round13761-wholefile.test.cjs
+    round13763-the-fast-merge-verdict-prints-before-the-post-merge-work.test.cjs
+    round13797-refusal-raw.test.cjs
+    round13809-deploy-wait.test.cjs
+    round13812-version-race.test.cjs
+    round13821-guard-jobs.test.cjs
+    round13823-guard-retried.test.cjs
+    round13825-the-cap-guards-run-the-page.test.cjs
+    round13863-base-failure-message.test.cjs
+    round13877-every-waitforfunction-passes-its-options-third.test.cjs
+    round13882-a-sampled-guard-does-not-inherit-the-gate-command.test.cjs
+    round13959-version-floor.test.cjs
+    round14108-a-damaged-last-restore-record-is-copied-before-the-next-restore-replaces-it.test.cjs
+
+Two of them print PASS and still exit 1 (round13812, round13821), which is a measurement to check rather than a verdict: a
+guard whose last line is PASS and whose status is 1 is either asserting something after that line or leaving a rejection
+behind it. They are on the list with the rest, unnamed as causes until measured.
+
+Nothing in this pass was fixed. What it buys is the list itself: a red that survives being run alone is a red worth a round,
+and one that does not is the box.

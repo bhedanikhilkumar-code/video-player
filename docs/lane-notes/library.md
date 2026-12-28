@@ -1612,3 +1612,9 @@ capped - measured: nothing on that screen said the link had been reduced, so the
 the person could not know. The speed card now says it in the same breath as the ceiling: "This link asks
 for 1.75x. Your speed ceiling keeps it at 1.25x." The line shows at load, before anything plays, and only
 when the link really asks for more than the ceiling.
+
+## Round 15379 (w12): the fifty-three, one at a time
+
+21 green, 32 red when the fifty-three run alone - six more green than the three-at-a-time table, all six of them guards that
+had been called red for being slow. The thirty-two that survive are listed in the register; two of them print PASS and exit 1,
+which is a measurement to check, not a verdict.
