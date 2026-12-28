@@ -39,7 +39,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     })
   ]);
   const body = fs.readFileSync(await dl.path(), 'utf8');
-  assert.equal(body, RAW, 'the file holds the stored bytes exactly, not a tidied version of them');
+  // Round 15551 (w3-storage): round 14684 (w16) put a header line at the top of the saved copy on purpose - the way back
+  // reads it to know which store the file is instead of trusting a file name the person may have changed. The guard was
+  // written before that header, so it asked for the raw bytes alone and went red on a file that holds them. The claim is
+  // the same one, split at the header: the file says which store it is, and everything after that line is the stored
+  // bytes exactly, not a tidied version of them.
+  const head = '# video-player-recovered vp-notes.v1\n';
+  assert.equal(body.slice(0, head.length), head, 'the file says which store it is: ' + JSON.stringify(body.slice(0, 60)));
+  assert.equal(body.slice(head.length), RAW, 'the bytes after the header are the stored bytes exactly, not a tidied version of them');
   assert.match(dl.suggestedFilename(), /vp-notes/, 'and its name says which store it came from: ' + dl.suggestedFilename());
 
   const settings = await chips('vp-prefs.v1');
