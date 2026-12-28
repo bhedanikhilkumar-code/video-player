@@ -52,9 +52,16 @@ function serve() {
 
   // 2. A device file playing: the chip must say why it cannot help, not that no video is loaded.
   await p.setInputFiles('#lpFile', [FILE]);
-  await p.waitForTimeout(1600);
-  const dur = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return v ? v.duration : 0; });
-  assert.ok(dur > 0, 'the device file must be loaded before the chips are tapped');
+  /* Round 16066 (w2): the load was waited out with a fixed 1600 ms, so on a busy box the file was still decoding and the
+     guard failed on its own setup - measured on the base: duration 0 at the fixed wait, and the same load reached 12 s of
+     duration a moment later. The wait is on the player now, and the control stays: the chips are tapped only once a real
+     duration is on the element, and each of them must then name YouTube instead of denying the video. */
+  let dur = 0;
+  for (let i = 0; i < 40 && !(dur > 0); i++) {
+    dur = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return v ? (v.duration || 0) : 0; });
+    if (!(dur > 0)) await p.waitForTimeout(250);
+  }
+  assert.ok(dur > 0, 'the device file must be loaded before the chips are tapped (waited 10 s for a duration, saw ' + dur + ')');
 
   for (const id of CHIPS) {
     const there = await p.evaluate((id) => !!document.getElementById(id), id);
