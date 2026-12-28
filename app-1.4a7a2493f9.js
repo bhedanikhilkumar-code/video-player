@@ -1090,6 +1090,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Settings restored: ": ["सेटिंग वापस आईं: ", "સેટિંગ પાછી આવી: "],
    "Theme": ["थीम", "થીમ"],
    "Captions": ["कैप्शन", "કૅપ્શન"],
+   "Not restored - the bin keeps 30 days: ": ["बहाल नहीं हुआ - बिन 30 दिन रखता है: ", "બહાલ નથયું - બિન 30 દિવસ રાખે છે: "],
+   "Could not be read and was skipped: ": ["पढ़ा नहीं जा सका और छोड़ दिया: ", "વંચી ન શકાયું અને છોડી દીધું: "],
    "Settings restored. Reloading to apply\u2026": ["सेटिंग वापस आ गईं. लागू करने के लिए रीलोड हो रहा है\u2026", "સેટિંગ પાછી આવી. લાગુ કરવા રીલોડ થાય છે\u2026"],
    "That file could not be read. Use an .m3u playlist or a playlist file made by this app.": ["वह फ़ाइल नहीं पढ़ी जा सकी. इस ऐप की बनाई प्लेलिस्ट फ़ाइल या .m3u फ़ाइल इस्तेमाल करें.", "એ ફાઇલ વાંચી શકાઈ નહીં. આ ઍપની બનાવેલી પ્લેલિસ્ટ ફાઇલ અથવા .m3u ફાઇલ વાપરો."],
    "That file could not be read. Use a backup file made by this app.": ["वह फ़ाइल नहीं पढ़ी जा सकी. इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "તે ફાઇલ વાંચી ન શકાઈ. આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
@@ -25003,6 +25005,28 @@ var repl124149 = vpAddedSincePEND(snap415);
         // back. Nothing is hidden: the full ledger of this restore is kept on the device and shown in the
         // storage card. Every count is still what landed, never what the file held.
         var ledger7650 = [], more7650 = 0;
+        /* Round 15999 (w6): a section the file carries with the wrong type (notes: "not-an-object") was dropped in
+           silence - the line named everything that landed and nothing that did not. Collect the ones this import
+           cannot read, so the line can say which. */
+        var skipped15999 = [];
+        (function () {
+          var pairs15999 = [["notes", "Notes"], ["lyrics", "Lyrics"], ["moments", "Moments"], ["playlists", "Playlists"],
+            ["queue", "Queue"], ["favourites", "Favourites"], ["later", "Watch later"], ["history", "History"], ["bin", "Recently removed"]];
+          pairs15999.forEach(function (p) {
+            var v = d ? d[p[0]] : undefined;
+            if (v === undefined || v === null) return;
+            if (typeof v !== "object") skipped15999.push(T(p[1]));
+          });
+        })();
+        /* Round 15999 (w6): the bin keeps 30 days, and a row older than that was dropped on import with no word -
+           the file carried it, the line named everything that landed and nothing that did not. Count them. */
+        var binOld15999 = 0;
+        try {
+          var keepDays15999 = (typeof BIN_KEEP_DAYS === "number") ? BIN_KEEP_DAYS : 30;
+          if (d && Array.isArray(d.bin)) d.bin.forEach(function (row) {
+            if (row && typeof row.at === "number" && Date.now() - row.at >= keepDays15999 * 86400000) binOld15999++;
+          });
+        } catch (eBin15999) { binOld15999 = 0; }
         /* Round 8260: how many videos the store holds after the merge, so a line beside a merged store can give both
            numbers instead of a bare count that reads as the total. */
         var vpTotal8260 = function (key) { try { var v = JSON.parse(localStorage.getItem(key) || "null"); return v && typeof v === "object" && !Array.isArray(v) ? Object.keys(v).length : 0; } catch (e) { return 0; } };
@@ -25214,6 +25238,9 @@ var repl124149 = vpAddedSincePEND(snap415);
         /* Round 15090 (w6): the sentence goes into the ledger and the visible line before it is read below, so the record a
            person can open later carries it too - the transient "reloading" note is wiped by the reload 1.2 s later. */
         if (setLine15090) { ledger7650.push(setLine15090); if (libBackupMsg) libBackupMsg.textContent += " " + setLine15090; }
+        /* Round 15999 (w6): say which sections could not be read at all, before the line is composed. */
+        if (skipped15999.length) add7650(T("Could not be read and was skipped: ") + skipped15999.join(", ") + ".", true);
+        if (binOld15999) add7650(T("Not restored - the bin keeps 30 days: ") + binOld15999 + ".", true);
         var line7548 = (libBackupMsg && typeof libBackupMsg.textContent === "string") ? libBackupMsg.textContent : "";
         if (!line7548 && baseLine10112) line7548 = baseLine10112;
         if (line7548 && f && f.name) line7548 = line7548 + " (" + f.name + ")";
@@ -44364,14 +44391,20 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       /* Measured: a backup holding a note and a lyric answered this dialog with "Recent files +1" alone, because the
          preview never counted the two stores the restore does fill. A dialog that lists what will be added names them. */
       var noteNew15076 = 0;
+      /* Round 15999 (w6): the same key rule the restore applies, so the dialog and the restore agree. */
+      function impKey15999(k) { return /^[a-zA-Z0-9_-]{11}$/.test(k) || (/^file:/.test(k) && k.length <= 300); }
       if (d.notes && typeof d.notes === 'object' && !Array.isArray(d.notes)) Object.keys(d.notes).forEach(function (k) {
         if (typeof d.notes[k] !== 'string' || !d.notes[k].trim()) return;
+        /* Round 15999 (w6): the restore takes a note only under an eleven-character id or the app's own file key;
+           the preview counted every key, so a broken id promised a note the import then refused. */
+        if (!impKey15999(k)) return;
         if (typeof notes === 'object' && notes && typeof notes[k] === 'string' && notes[k].trim()) return;
         noteNew15076++;
       });
       var lyrNew15076 = 0;
       if (d.lyrics && typeof d.lyrics === 'object' && !Array.isArray(d.lyrics)) Object.keys(d.lyrics).forEach(function (k) {
         if (typeof d.lyrics[k] !== 'string' || !d.lyrics[k].trim()) return;
+        if (!impKey15999(k)) return;
         if (typeof lyrics === 'object' && lyrics && typeof lyrics[k] === 'string' && lyrics[k].trim()) return;
         lyrNew15076++;
       });
@@ -44391,7 +44424,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       try {
         if (d.moments && typeof d.moments === "object" && !Array.isArray(d.moments)) {
           var momHave15171 = pvStore15171("vp-marks.v1");
-          Object.keys(d.moments).forEach(function (k) { momNew15171 += pvRows15171(d.moments[k], momHave15171[k]); });
+          Object.keys(d.moments).forEach(function (k) { if (!/^[a-zA-Z0-9_-]{11}$/.test(k)) return; /* Round 15999 (w6): the restore keeps a moment only when its time is a stated time; the preview counted every row, so a broken one promised a moment that never came back. */ var keepMom15999 = (Array.isArray(d.moments[k]) ? d.moments[k] : []).filter(function (r) { return r && typeof r === "object" && (typeof window.__vpStatedTime === "function" ? window.__vpStatedTime(r.t) !== null : true); }); momNew15171 += pvRows15171(keepMom15999, momHave15171[k]); });
         }
         var set15171 = d.settings && typeof d.settings === "object" ? d.settings : {};
         var tnFile15171 = set15171["vp-tnotes306.v1"];
