@@ -10821,9 +10821,10 @@ def refresh_patch_module(root, base, files, delete, module):
     # name it. The landing writes its version line inside the lock, so any whole-file copy of it is the file from before that
     # write, and mkpatch's copy then drops the version line for the gate to refuse. w3's module carried BASEFILE_6 and
     # WHOLEFILE_6 for the same file, and the refusal named the second one.
-    _decl = ['--declarations-only', 'package.json']
-    if 'package.json' not in named:
-        named = list(named) + ['package.json']
+    # Round 153xx (w13), from main and w12's three shapes: only when the round names package.json. 15315 asked for it always, so a
+    # tests-only tooling round got a base-hash pair for a file it never touched - and then the manifest reconcile refused it, with
+    # no shape left that passes.
+    _decl = ['--declarations-only', 'package.json'] if 'package.json' in named else []
     got = subprocess.run([sys.executable, mkpatch] + _decl + [module, base] + named, cwd=root,
                          capture_output=True, text=True, timeout=120)
     if got.returncode != 0:
