@@ -3394,3 +3394,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15999 | w6 | 2026-12-29 | Round 15999 (w6): the import preview promises what the restore takes |
 | 15562 | w17 | 2026-12-29 | Round 15562 (lane w17): a name the row has to cut keeps its whole text on the row |
 | 15570 | downloader | 2026-12-29 | Round 15570 (downloader): a queue row's Cancel that never reached the server says so |
+| 15560 | w19 | 2026-12-29 | Round 15560 (w19): a floating window the browser refuses says so |
+| 15400 | w29 | 2026-12-29 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
