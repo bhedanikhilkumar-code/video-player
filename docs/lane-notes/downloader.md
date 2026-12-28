@@ -1681,5 +1681,20 @@ Measured the same evening, and NOT defects - do not re-measure:
 Guards: `tests/round15365-a-poll-answered-with-an-error-is-not-a-dropped-connection.browser.cjs` and
 `tests/round15372-a-lookup-answered-with-an-error-is-not-a-sleeping-server.browser.cjs`.
 
+## Round 15449: three more states where the card could go quiet, measured and honest
+
+Measured on 2026-12-28 at 390x844, poll every 250 ms. None of these is a defect - do not re-measure:
+
+- **after Retry.** A download that failed with the answer named (Retry offered) restarts from the chip: the next attempt runs, the
+  error clears, and it finishes with "Done! Your download will start: <name>". Nothing is left on the card from the failed attempt.
+- **across a reload.** A download still running when the page reloads comes back by itself: the card says "Finishing the download you
+  started before the page reloaded... 30%" and the poll keeps going (measured: 3 polls before the reload, 5 after). No silent row.
+- **a second look-up while a download runs.** The card's own buttons are disabled (`#dlInfoBtn.disabled` true, label "Get formats"),
+  the status line keeps saying what the running download is doing, and nothing is painted as if a second look-up had started. A
+  disabled control is the honest answer here; the queue is the path for a second download.
+
+What the app cannot use is still the open family: a 200 answer whose body carries no state (an empty body, an array, a numeric
+status) is read as progress today - the fix is prepared and waits for a landing slot.
+
 Guard: `tests/round15313-an-answer-that-is-not-json-is-not-a-sleeping-server.browser.cjs` - a plain 500 on the start request (a sentence within three seconds, not the waking line, Retry offered) and a dropped
 connection (still the waking line, still retried).
