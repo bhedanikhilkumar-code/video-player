@@ -11952,6 +11952,27 @@ def sample_tree_refusal(root, sample_tree, now_tree, ran, allowed=False, files=N
             'Re-run the sample on this tree.' % (str(sample_tree)[:12], str(now_tree)[:12], count, moved, why))
 
 
+def bundle_slot_replacement(root, missing, files):
+    """The bundle in the tree that took over a relinked name's slot, or None.
+
+    Round 153xx (w13), from main, w24's and w3's aborts. app-N.<hash>.js is one slot: the relink rewrites the hash when the
+    content changes, and the file list was built before that. Only an exact, unambiguous match is returned - one bundle in the
+    slot that the list does not already name - because guessing between two of them would commit a file nobody asked for.
+    """
+    m = re.match(r'^(app-\d+)\.[0-9a-f]{10}\.js$', os.path.basename(str(missing)))
+    if not m:
+        return None
+    slot = m.group(1)
+    named = {os.path.normpath(str(f)) for f in (files or ())}
+    try:
+        present = sorted(os.listdir(root))
+    except OSError:
+        return None
+    found = [f for f in present
+             if re.match(r'^%s\.[0-9a-f]{10}\.js$' % re.escape(slot), f) and os.path.normpath(f) not in named]
+    return found[0] if len(found) == 1 else None
+
+
 def commit_additions(root, files, delete, ledger_text=None):
     """The blobs a commit carries: every named file as the tree has it, except the ledger, which comes from ledger_text.
 
@@ -11969,6 +11990,18 @@ def commit_additions(root, files, delete, ledger_text=None):
             additions.append({'path': path, 'contents': base64.b64encode(ledger_text.encode('utf-8')).decode()})
             continue
         full = os.path.join(root, path)
+        if not os.path.exists(full):
+            # Round 153xx (w13), from main, w24's and w3's aborts: the in-lock prep relinked this slot and wrote a new name, and
+            # the file list is the one the command line gave. app-N is one slot and the hash is only the content, so the bundle
+            # the tree holds in that slot is the file this commit carries - adopted here, before the refusal below can spend a
+            # whole landing on a name.
+            _took_over = bundle_slot_replacement(root, path, files)
+            if _took_over:
+                print('land: %s is not in the tree, and %s is the bundle that took over its slot after the re-apply - the commit '
+                      'carries that one, because app-N is one slot and the hash is only the content'
+                      % (os.path.basename(str(path)), _took_over), flush=True)
+                path = _took_over
+                full = os.path.join(root, path)
         if not os.path.exists(full):
             # Round w13c2, from main and w10's 14466: a re-prep that relinks a bundle writes a NEW app-1.<hash>.js, and the
             # old name stays in --files - so the commit tried to read a file the tree no longer has and died with
