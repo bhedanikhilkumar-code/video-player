@@ -3398,3 +3398,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15568 | w31 | 2026-12-29 | Round 15568 (w31): the history export counts the rows it wrote, and names the ones that came from beyond the cap |
 | 16005 | downloader | 2026-12-29 | Round 16005 (downloader): the cancel lifecycle measured, and the convert-phase slot kept as a caveat |
 | 15566 | w13 | 2026-12-29 | Round 15566: land: the prep is told the base its tree is on |
+| 15519 | w2 | 2026-12-29 | Round 15519: a failure note waits behind a live Undo |
+| 15536 | w16 | 2026-12-29 | Round 15536 (w16): removing a queue row says so, whichever key removed it |
