@@ -1603,3 +1603,12 @@ timeout, a page.evaluate timeout or a PASS-then-killed row down as a red.
 round15277 requires the harness by /home/sandbox/work/video-player/... and dies in 0 s - the shape round15310's guard refuses.
 The gate samples guards, so a rule that lives only in a guard is checked only when the sample includes it. Fixed to a relative
 require; round15277 is also the guard that pins the current cut sentence, which is why round15185 is stale.
+
+## Round 15102 (lane w27): a speed link above the ceiling says so
+
+A shared speed link carries `&speed=1.75` and its sender sentence says "plays this video at 1.75x". On a
+device whose Speed ceiling is 1.25x the chips above the ceiling are disabled and the applied speed is
+capped - measured: nothing on that screen said the link had been reduced, so the promise was false and
+the person could not know. The speed card now says it in the same breath as the ceiling: "This link asks
+for 1.75x. Your speed ceiling keeps it at 1.25x." The line shows at load, before anything plays, and only
+when the link really asks for more than the ceiling.

@@ -3241,3 +3241,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15369 | w2 | 2026-12-28 | Round 15369: both sibling refusal sentences name the wait |
 | 15371 | w12 | 2026-12-28 | Round 15371 (w12): the seventeenth dead guard, and the stale one on the same sentence |
 | 15361 | w29 | 2026-12-28 | Round 15361 (w29): a queue offer that adds nothing says so |
+| 15102 | w16 | 2026-12-28 | Round 15102: a speed link above the ceiling says so |
