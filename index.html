@@ -15243,12 +15243,28 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   function fixHint15309() {
     var h = document.getElementById("lyricsHint");
     if (!h) return;
-    if ((document.documentElement.getAttribute("lang") || "en") === "en") return;
-    var t = h.textContent || "";
-    if (t.indexOf(EN15309) !== 0) return;
-    var tail = t.slice(EN15309.length).trim();
-    h.textContent = tr15309(EN15309) + (tail ? " " + tr15309(tail) : "");
-    h.removeAttribute("data-base");
+    // Round 15492: the hint goes back to English. The bundle paints the Hindi sentence
+    // over this one and keeps that Hindi text as the hint's own base, so switching the
+    // app back to English had nothing to paint back and an English page kept a Hindi
+    // hint. This repair remembers the Hindi sentence and owns both directions.
+    var t = (h.textContent || "").trim();
+    if ((document.documentElement.getAttribute("lang") || "en") === "en") {
+      var painted = h.getAttribute("data-hi15309");
+      if (painted && t.indexOf(painted) === 0) {
+        var backTail = t.slice(painted.length).trim();
+        h.textContent = EN15309 + (backTail ? " " + backTail : "");
+        h.setAttribute("data-base", EN15309);
+      }
+      return;
+    }
+    if (t.indexOf(EN15309) === 0) {
+      var tail = t.slice(EN15309.length).trim();
+      var hindi = h.getAttribute("data-hi15309");
+      if (!hindi) return;
+      h.textContent = hindi + (tail ? " " + tail : "");
+      return;
+    }
+    if (t && t !== EN15309 && !h.getAttribute("data-hi15309")) h.setAttribute("data-hi15309", t);
   }
   function repaint15309() {
     if (typeof window.T !== "function") return;
