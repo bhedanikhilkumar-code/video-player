@@ -10772,6 +10772,16 @@ def files_the_module_does_not_name(root, module_path, files):
     return _mod.files_the_module_does_not_name(module_path, files)
 
 
+def absent_at_base(root, base, path):
+    """Whether the commit being landed does not have `path` - the only sense in which a deletion is already done.
+
+    Round 155xx (w13), from main and w21's 15421: the retry path asked the worktree instead, and a path the re-applied tree had lost was
+    dropped as "already done" while the commit, built on the base, kept it.
+    """
+    got = subprocess.run(['git', 'cat-file', '-e', '%s:%s' % (base, path)], cwd=root, capture_output=True)
+    return got.returncode != 0
+
+
 def adopted_delete_list(plan):
     """The deletions a re-apply commits, taken from the plan the prep just printed.
 
@@ -14938,7 +14948,11 @@ def main():
                 # Round 153xx (w13), from main and w14's measurement: the in-lock prep is idempotent, so the bundle names agree -
                 # but its delete list can still name a bundle the base retired, and the tree no longer has it. A delete target
                 # that is not in the tree deletes nothing, and stopping the landing on it is what killed 15202 and 15251.
-                _gone_already = [p for p in delete2 if not os.path.exists(os.path.join(root, p))]
+                # Round 155xx (w13), from main and w21's 15421: the drop asked the WORKTREE, and a re-applied tree that no longer holds a
+                # path is not a deletion already done - the commit is built on the base, so that path is exactly what the commit must
+                # carry. w21's delete list lost app-2.dce7af0ea7.js on that test and the commit kept the base's blob. The base is what
+                # answers this: a path the base does not have is already gone, and a path the base has is a deletion to carry.
+                _gone_already = [p for p in delete2 if absent_at_base(root, plan['base'], p)]
                 if _gone_already:
                     delete2 = [p for p in delete2 if p not in _gone_already]
                     print('land: the re-applied tree no longer has %s, so those deletions are already done and are dropped from '
