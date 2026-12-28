@@ -3380,3 +3380,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15550 | w4 | 2026-12-29 | Round 15550 (w4): 15472's ledger row and the w30 note say what the round did |
 | 15552 | w5 | 2026-12-29 | Round 15552 (w5): a second app-1 bundle the page does not name is removed |
 | 15555 | w13 | 2026-12-29 | Round 15555: land: the bundle the page never named is retired |
+| 15554 | w14 | 2026-12-29 | Round 15554 (w14): the import preview names the practice loops it would bring back |
