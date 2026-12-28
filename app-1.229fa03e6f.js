@@ -33821,6 +33821,11 @@ $("plPasteAdd").addEventListener("click", function () {
   function upnextPullRRRBack() {
     var pull = upnextPullRRR; upnextPullRRR = null;
     if (!pull) return false;
+    /* Round 15460 (w19): the pull wrote this row a moment ago, so libWroteFresh7472 still holds it - and the
+       save's three-way merge keeps a row this tab wrote fresh even when this tab has just taken it back. That is
+       why cancelling the countdown put the pulled video back in Watch later and left it in the queue: one video in
+       two lists, playing twice. A deliberate removal says so first, the way Restore's undo does (libWroteDrop7472). */
+    try { libWroteDrop7472([pull.id]); } catch (eDropRRR) {}
     feedPullRollback11004(pull.id, pull.laterIndex, pull.laterRow);
     /* Round RRR (w19): a rollback that repaints the library but never writes it looks correct in the DOM and leaves the
        store emptied - feedPullRollback11004 exists for a store that already refused the write, where there is nothing to
