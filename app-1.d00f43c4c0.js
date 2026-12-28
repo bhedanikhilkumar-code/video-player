@@ -6555,9 +6555,13 @@ var repl124141 = vpAddedSincePEND(snapA475);
       var row = document.createElement("button"); row.type = "button"; row.className = "pl-pop-row";
       var has = item.multi ? item.multi.every(function (m) { return findIn(p.items, m.id) >= 0; }) : findIn(p.items, item.id) >= 0;
       if (has) row.classList.add("on");
-      var nm = document.createElement("span"); nm.textContent = (has ? "\u2713 " : "") + p.name;
+            var nm = document.createElement("span");
+      /* Round 15424 (w2): the picker offered a locked playlist exactly like an open one, so the first word about
+         the lock was the refusal after the tap. It carries the card's own lock mark now. */
+      nm.textContent = (has ? "\u2713 " : "") + (p.lock === true ? "\uD83D\uDD12 " : "") + p.name;
       var nn = document.createElement("span"); nn.className = "pl-pop-n"; nn.textContent = p.items.length + "/" + PL_VID_CAP;
       row.appendChild(nm); row.appendChild(nn);
+      row.setAttribute("aria-label", (nm.textContent || "") + " - " + (nn.textContent || ""));
       row.addEventListener("click", function () { plRowAddTo(i, plPopEl && plPopEl.__keepMany333 === true); });
       list.appendChild(row);
     });
