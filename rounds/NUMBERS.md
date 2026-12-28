@@ -3416,3 +3416,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15572 | w5 | 2026-12-29 | Round 15572 (w27): the select panel says what the cap kept out |
 | 16011 | w3-storage | 2026-12-29 | Round 16011 (w3-storage): the import names one merge once, and the drop sentence names the list own cap |
 | 16061 | w15 | 2026-12-29 | Round 16061: the second tab's remove takes the row out |
+| 15481 | w11 | 2026-12-29 | Round 15481: the privacy answer names the lyrics library the app actually calls |
+| 15571 | w5 | 2026-12-29 | Round 15571 (w27): the restored row says its search is hiding it |
