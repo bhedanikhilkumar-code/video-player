@@ -3462,3 +3462,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16130 | downloader | 2026-12-29 | Round 16130 (downloader): a download history row and its exports name the codec the file was made in |
 | 16118 | w2 | 2026-12-29 | Round 16118: the pad guard presses what it means |
 | 16131 | w19 | 2026-12-29 | Round 16131 (w19): a merge's package.json does not say which round published its version |
+| 16119 | w4 | 2026-12-29 | Round 16119 (w4): the app's message hosts, written down and generated |
