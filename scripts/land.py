@@ -14210,6 +14210,17 @@ def main():
         if not subject_names_round(_headline, _round_no):
             stop(2, subject_mismatch_sentence(_headline, _round_no, args.patch))
     _declared = module_declared_paths(args.patch, root)
+    # Round 153xx (w13), from main, w21's 432 and my own 15341, 15358 and 15363: the module declares package.json because this
+    # landing wrote the version line into it, and the file list comes from the prep's plan, which never names it - so the check
+    # below refused a commit that carries less than the module declares, and the sentence sent the lane to its own file list.
+    # The file is the landing's own write: it joins the manifest here, before the check reads it.
+    if ('package.json' in [str(p) for p in (_declared or ())]
+            and 'package.json' not in [str(f) for f in (args.files or ())]
+            and 'package.json' not in [str(f) for f in (getattr(args, 'delete', None) or ())]
+            and os.path.exists(os.path.join(root, 'package.json'))):
+        args.files = list(args.files or ()) + ['package.json']
+        print('land: the patch module declares package.json, so the commit carries it - the version line this landing wrote is '
+              'in that file, and a declaration without the file is what the manifest check refuses', flush=True)
     _missing_from_manifest = declared_but_not_carried(_declared, args.files, getattr(args, 'delete', None))
     if _missing_from_manifest:
         stop(2, declared_missing_sentence(_missing_from_manifest, args.patch, 'the manifest this landing would commit'))

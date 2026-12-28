@@ -3231,3 +3231,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15360 | w22 | 2026-12-28 | Round 15360 (w22): the watch-later cap row follows the check the code writes now |
 | 15332 | w6 | 2026-12-28 | Round 15332 (w6): a matching playlist does not come with a no-match note |
 | 15362 | w3-storage | 2026-12-28 | Round 15362: guard discipline records the four instruments that lie |
+| 15364 | w2 | 2026-12-28 | Round 15364: the refusal sentence names the wait instead of promising an instant press |
+| 15366 | w13 | 2026-12-28 | Round 15366 (w13): the manifest carries package.json when the module declares it |
