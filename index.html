@@ -16003,5 +16003,46 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script id="round-selcb-w17">
+/* Round NNNNNN (lane w17): the box that selects a row names the whole row, not the first sixty characters.
+   The name comes from the row's own name node with the length chip taken out; a row with no name node is
+   left exactly as it was. */
+(function () {
+  if (window.__vpSelCbW17) return;
+  window.__vpSelCbW17 = 1;
+  function nameOf(li) {
+    var split = li.querySelector('.lib-t-split');
+    if (split && split.getAttribute('title')) return split.getAttribute('title').trim();
+    var open = li.querySelector('.lib-open span') || li.querySelector('.lib-t-split');
+    if (!open) return '';
+    var copy = open.cloneNode(true);
+    var when = copy.querySelectorAll ? copy.querySelectorAll('.lib-t-when') : [];
+    for (var i = 0; i < when.length; i++) when[i].parentNode.removeChild(when[i]);
+    var text = (copy.textContent || '').replace(/^…/, '').trim();
+    if (text) return text;
+    return split ? (split.textContent || '').replace(/^…/, '').trim() : '';
+  }
+  function pass() {
+    document.querySelectorAll('#favList .sel-cb, #laterList .sel-cb, .sel-cb').forEach(function (cb) {
+      var li = cb.closest('li');
+      if (!li) return;
+      var name = nameOf(li);
+      if (!name || name.length < 8) return;
+      if (cb.getAttribute('aria-label') !== name) cb.setAttribute('aria-label', name);
+      if (cb.getAttribute('title') !== name) cb.setAttribute('title', name);
+    });
+  }
+  var queued = 0;
+  function schedule() {
+    if (queued) return;
+    queued = 1;
+    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+  }
+  schedule();
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
+</script>
 </body>
           </html>
