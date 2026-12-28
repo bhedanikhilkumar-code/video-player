@@ -22689,6 +22689,11 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
              showed one playlist while the store still held two. A refused restore puts the split back and says why. */
           var atS10151 = playlists.indexOf(np), afterS10151 = pl.items.slice();
           if (atS10151 >= 0) playlists.splice(atS10151, 1); pl.items = snap;
+          /* Round 15485 (w2): the save's cross-tab merge reads a playlist the store holds and this tab does not as the
+             other tab's copy and puts it back, unless the mark says this tab wrote it just now - and the "part 2" this
+             Undo removes is exactly that, so the store kept it and the video sat in two playlists while the note said
+             "Playlist restored". The delete chip drops the mark the same way before its own save (round 14301). */
+          plForget7473(nm);
           var okQ37469 = savePlaylists(); renderPlaylists();
           if (okQ37469 === false) {
             pl.items = afterS10151;
