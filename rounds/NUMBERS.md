@@ -3266,3 +3266,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15403 | w15 | 2026-12-28 | Round 15403: the undo of Queue matches keeps the queue out |
 | 15402 | w16 | 2026-12-28 | Round 15402 (w16): a locked badge says it is unavailable |
 | 15405 | w3-storage | 2026-12-28 | Round 15405 (w3-storage): the gate sampling guard pins the cap, not a count |
+| 15406 | w22 | 2026-12-28 | Round 15406 (w22): the late-undo row reads the handler the bundle has now |

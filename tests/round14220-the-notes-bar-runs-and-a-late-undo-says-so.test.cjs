@@ -29,7 +29,10 @@ assert.equal(parts.length, 2, 'the row carries Hindi and Gujarati: ' + row[1].sl
 parts.forEach((x, i) => assert.ok(x.replace(/\s/g, '').length > 4, 'column ' + i + ' is not empty'));
 
 // the key handler: a live undo still clicks, and with none it says so once
-const key = app.slice(app.indexOf('if (!e.altKey || e.ctrlKey'), app.indexOf('if (!e.altKey || e.ctrlKey') + 1400);
+// Round 15406 (w22): the handler grew past the 1400 characters this window held, so the guard failed on a bundle whose
+// handler still remembers the offer, still says the sentence and still clicks a live undo - measured: lastUndo14220 at
+// +1625, the sentence at +1758, btn.click() at +1858 from the anchor. The window is wider than the handler now.
+const key = app.slice(app.indexOf('if (!e.altKey || e.ctrlKey'), app.indexOf('if (!e.altKey || e.ctrlKey') + 3200);
 assert.ok(/lastUndo14220/.test(key), 'the handler remembers the last offer it made');
 assert.ok(key.includes('Too late to undo'), 'and says the offer has gone when there is no live undo');
 assert.ok(key.indexOf('btn.click()') > key.indexOf('Too late to undo'), 'while a live undo still clicks its button');
