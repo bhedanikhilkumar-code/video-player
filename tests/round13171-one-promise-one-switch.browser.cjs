@@ -28,11 +28,23 @@ require('./round538-harness.cjs')(async ({ p, c, boot, origin }) => {
     prefs: JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'),
   }));
   const play = (page) => page.evaluate(() => { const li = document.querySelector('#laterList li'); (li.querySelector('button.lib-open') || li.querySelector('button')).click(); });
-  const state = (page) => page.evaluate(() => ({
-    play: (document.getElementById('playBtn') || {}).textContent,
-    bc: /Paused here - a video started in another tab\./.test(document.body.innerText),
-    old: /Paused - another tab started playing\./.test(document.body.innerText),
-  }));
+  // Round 15450 (w19): this guard asked for the exact string "⏸ Pause" / "▶ Play" and read the whole page.
+  // The button's glyph moved into an SVG child, so its textContent is " Pause" / " Play" depending on which
+  // paint path ran - the word still flips, the glyph is an element now. The claim is the state, so the state
+  // word is what is compared; the page-wide grep became the two surfaces the sentence is written to.
+  const state = (page) => page.evaluate(() => {
+    const btn = document.getElementById('playBtn');
+    const word = String((btn && btn.textContent) || '').replace(/[^A-Za-z]/g, '');
+    const surfaces = ['vpToast', 'queueModeMsg', 'libError', 'libSayNear'].map(function (id) {
+      var el = document.getElementById(id);
+      return el ? (el.innerText || el.textContent || '') : '';
+    }).join('\n');
+    return {
+      play: word,
+      bc: /Paused here - a video started in another tab\./.test(surfaces),
+      old: /Paused - another tab started playing\./.test(surfaces),
+    };
+  });
 
   await seed(p, {}, A);
   await boot(); await p.waitForTimeout(800);
@@ -58,7 +70,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot, origin }) => {
   // 4. a second tab starts a video: this one pauses, and says one sentence
   await play(p); await p.waitForTimeout(2500);
   const before = await state(p);
-  assert.equal(before.play, '⏸ Pause', 'this tab is playing before the other one starts: ' + JSON.stringify(before));
+  assert.equal(before.play, 'Pause', 'this tab is playing before the other one starts: ' + JSON.stringify(before));
   const p2 = await c.newPage(); p2.setDefaultTimeout(8000);
   await p2.goto(origin + '/?cb=538-tests', { waitUntil: 'domcontentloaded', timeout: 60000 });
   await seed(p2, { oneTab449: true }, B);
@@ -68,7 +80,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot, origin }) => {
   await play(p2); await p2.waitForTimeout(3500);
   const after = await state(p);
   await p2.close();
-  assert.equal(after.play, '▶ Play', 'a video starting in the other tab pauses this one: ' + JSON.stringify(after));
+  assert.equal(after.play, 'Play', 'a video starting in the other tab pauses this one: ' + JSON.stringify(after));
   assert.ok(after.bc, 'and it says so in the one sentence this promise owns: ' + JSON.stringify(after));
   assert.ok(!after.old, 'and not in the second sentence the duplicate switch used to add: ' + JSON.stringify(after));
 
