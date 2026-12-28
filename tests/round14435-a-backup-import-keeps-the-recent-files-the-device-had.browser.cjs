@@ -87,6 +87,15 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // (#libBackupMsg, role="status"). A whole-page read is a read of everything on screen - every other card's text, and
   // the script source the page carries - so the line it matched need not have been the import's. It reads the element
   // the app writes the line to, and the claim is the same one.
+  // Round 15486 (w3-storage): the result element goes empty for a moment after an import - "...Reloading to apply..."
+  // first, then nothing for up to 2.5 s, then the line with the file name on it. A fixed sample lands in that gap on a
+  // loaded box and the guard reads '' over an import that worked (measured in a landing at 09:05: actual '',
+  // expected "Local file history restored: 2."). It waits for the line itself now, and refuses the reloading note.
+  await p.waitForFunction(() => {
+    const el = document.getElementById('libBackupMsg');
+    const t = (el && (el.innerText || el.textContent)) || '';
+    return /Local file history restored: \d+\./.test(t) && !/Reloading to apply/.test(t);
+  }, null, { timeout: 20000 }).catch(() => null);
   const said = await p.evaluate(() => {
     const el = document.getElementById('libBackupMsg');
     const t = (el && (el.innerText || el.textContent)) || '';
