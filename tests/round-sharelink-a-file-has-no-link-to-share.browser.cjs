@@ -36,8 +36,15 @@ const root = path.resolve(__dirname, '..');
     // a device file playing
     require('./local-fixture.cjs')();
     await p.setInputFiles('#lpFile', '/tmp/clip-320x240.mp4');
-    await p.waitForTimeout(2200);
-    const playing = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return { src: !!(v.currentSrc || v.src), h: v.videoHeight }; });
+    /* Round 16078 (w2): the load was waited out with a fixed 2200 ms, so on a busy box the picture was not decoded yet and
+       the guard failed on its own setup - measured on the base: "a file is open: {src:true,h:0}", with the same file
+       reaching its height a moment later. The wait is on the player now; the control stays, and the chip is pressed only
+       once a real picture is on the element. */
+    let playing = { src: false, h: 0 };
+    for (let i = 0; i < 40 && !(playing.src && playing.h > 0); i++) {
+      playing = await p.evaluate(() => { const v = document.getElementById('lpVideo'); return { src: !!(v && (v.currentSrc || v.src)), h: v ? v.videoHeight : 0 }; });
+      if (!(playing.src && playing.h > 0)) await p.waitForTimeout(250);
+    }
     assert.ok(playing.src && playing.h > 0, 'a file is open: ' + JSON.stringify(playing));
     await p.evaluate(() => document.getElementById('shareBtn').click());
     await p.waitForTimeout(600);

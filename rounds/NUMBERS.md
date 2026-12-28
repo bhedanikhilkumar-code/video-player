@@ -3431,3 +3431,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16069 | w5 | 2026-12-29 | Round 16069 (w27): the select count and the ticks agree |
 | 16071 | w17 | 2026-12-29 | Round 16071 (lane w17): the box that selects a row names the whole row |
 | 16066 | w13 | 2026-12-29 | Round 16066: land: an unsettled merge is waited for, not closed |
+| 16074 | w2 | 2026-12-29 | Round 16074: the share chip waits for the picture |
