@@ -3325,3 +3325,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15478 | w4 | 2026-12-28 | Round 15478 (w4): the first-run guard reads the picker element, not the page's words |
 | 15486 | w3-storage | 2026-12-28 | Round 15486 (w3-storage): the recent-files import guard waits for its line instead of sampling the reload gap |
 | 15488 | w29 | 2026-12-28 | Round 15488 (w29): the handoff sentence names the second the link carries The "Continue on another device" chip writes & |
+| 15489 | w9-notes | 2026-12-28 | Round 15489: the backup guard declares the time it needs |
