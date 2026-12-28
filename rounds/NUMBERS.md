@@ -3322,3 +3322,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15473 | w13 | 2026-12-28 | Round 15473: land: every rule fixture is found from the repo |
 | 15476 | w13 | 2026-12-28 | Round 15476: land: the rule callers get what they need |
 | 15483 | w17 | 2026-12-28 | Round 15483 (lane w17): the three probe traps that read as defects |
+| 15478 | w4 | 2026-12-28 | Round 15478 (w4): the first-run guard reads the picker element, not the page's words |

@@ -19,9 +19,20 @@ require('./round538-harness.cjs')(async ({ p }) => {
   } catch (e) {} });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(1400);
-  const state = await p.evaluate(() => ({ tour: !!document.getElementById('tourOverlay'),
-    lang: /Choose your language/.test(document.body.innerText),
-    page: !!document.getElementById('loadBtn') }));
+  // Round 15478 (w4): the picker is an element (#lp360, role="dialog", aria-label "Choose your language"), and the
+  // claim is that it is not drawn - not that its words are nowhere on the page. A help card or a What's-new row naming
+  // the picker would fail the old whole-page read with the picker correctly absent, and a picker drawn empty would pass
+  // it. Measured on this tree: with the flags set #lp360 is absent; on a first run it is present and drawn.
+  const state = await p.evaluate(() => {
+    const lp = document.getElementById('lp360');
+    let shown = false;
+    if (lp) {
+      const cs = getComputedStyle(lp);
+      shown = !lp.hidden && cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.01;
+    }
+    return { tour: !!document.getElementById('tourOverlay'), lang: shown, langEl: !!lp,
+      page: !!document.getElementById('loadBtn') };
+  });
   assert.equal(state.page, true, 'the page is really up, so this is not a blank document passing: ' + JSON.stringify(state));
   assert.equal(state.tour, false, 'with the flags set before boot the tour is not drawn: ' + JSON.stringify(state));
   assert.equal(state.lang, false, 'and neither is the language picker: ' + JSON.stringify(state));
