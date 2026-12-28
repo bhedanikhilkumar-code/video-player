@@ -12506,6 +12506,21 @@ def refuse_in_tree_module(args, root=None):
                 'covers it and git clean leaves it alone. Nothing was committed.' % rel)
 
 
+def required_flags(args):
+    """The flags this invocation must name, given what it takes from elsewhere.
+
+    Round 153xx (w13), from main and w10's 15418: --files is not required when --files-from-prep is set, because the plan the prep prints
+    carries the list - the same list the re-apply already adopts when the base moves. It is still required without it, and --branch,
+    --base and the message files are unchanged.
+    """
+    needed = (() if getattr(args, 'from_gate', None) else ('branch', 'base'))
+    if not (getattr(args, 'round', None) or getattr(args, 'from_gate', None)):
+        needed += ('message_file', 'title_file', 'body_file')
+        if not getattr(args, 'files_from_prep', False):
+            needed += ('files',)
+    return needed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
@@ -12523,6 +12538,10 @@ def main():
     ap.add_argument('--title-file')
     ap.add_argument('--body-file')
     ap.add_argument('--files', nargs='+')
+    ap.add_argument('--files-from-prep', action='store_true',
+                    help='take the file list from the plan the --prep command prints, instead of naming it here. A bundle round '
+                         'cannot pin app-N.<hash>.js on the command line: the name moves whenever another lane relinks the bundle, '
+                         'and the prep is the thing that knows the name it wrote. --prep is required with it.')
     ap.add_argument('--resume', type=int, default=None,
                     help='finish a landing whose pull request already exists: wait out a pending check, '
                          'merge it and prove the merge. Nothing is committed or pushed in this mode.')
@@ -12845,8 +12864,10 @@ def main():
     # list the report exists to stop them retyping.
     # Round 11219, from w16: with --from-gate the branch and the base come out of the report a few lines below, so
     # demanding them here refused the one invocation the abort text told lanes to use.
-    needed = (() if args.from_gate else ('branch', 'base')) + (() if (args.round or args.from_gate)
-                                                              else ('message_file', 'title_file', 'body_file', 'files'))
+    if getattr(args, 'files_from_prep', False) and not args.prep:
+        stop(2, '--files-from-prep takes the file list from the prep, and no --prep was given, so there is no plan to take it from. '
+                'Name the prep that writes the round, or name --files. Nothing was committed.')
+    needed = required_flags(args)
     for flag in needed:
         if not getattr(args, flag):
             stop(2, '--%s is required. --branch and --base are named on every landing, and only --from-gate '

@@ -3336,3 +3336,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15494 | w4 | 2026-12-29 | Round 15494 (w4): the four early toast guards read the toast, not the page |
 | 15498 | w29 | 2026-12-29 | Round 15498 (w29): the storage probe store has its line in the classification The storage card writes a short-lived key  |
 | 15500 | w13 | 2026-12-29 | Round 15500: land: a bare round title takes the message subject |
+| 15503 | w13 | 2026-12-29 | Round 15503: land: the file list can come from the prep |
