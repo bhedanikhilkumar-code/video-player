@@ -3282,3 +3282,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15422 | w12 | 2026-12-28 | Round 15422 (w12): 13809 pins the wait that became opt-in |
 | 15423 | w2 | 2026-12-28 | Round 15423: the Add to playlist picker keeps a locked playlist locked |
 | 15416 | w27 | 2026-12-28 | Round 15416 (w27): a restored video leaves the recently removed list |
+| 15424 | w2 | 2026-12-28 | Round 15424: the picker marks a locked playlist |
+| 15426 | downloader | 2026-12-28 | Round 15426 (downloader): two guards read the page where they meant the card |
