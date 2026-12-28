@@ -39,7 +39,24 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     };
   });
   await p.setInputFiles('#libImportFile', { name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
-  await p.waitForTimeout(2600);
+  // // Round 15383 (w3-storage): the import asks before it writes, so the guard answers it.
+  // Measured on the tip: without this the guard drove nothing at all - the import asks first ("This backup file would
+  // add: ... Nothing changes until you confirm."), no store was touched, no line was written, and the only assertion
+  // that noticed was the last one. The dialog's buttons carry no ids, so the Import one is matched by its text.
+  await p.waitForTimeout(2200);
+  const asked = await p.evaluate(() => {
+    const bg = document.getElementById('vpAskBg');
+    return bg ? bg.textContent.replace(/\s+/g, ' ').trim() : '';
+  });
+  assert.match(asked, /Nothing changes until you confirm/i, 'the import asks before it writes (it said: ' + JSON.stringify(asked.slice(0, 120)) + ')');
+  const answered = await p.evaluate(() => {
+    const b = [...document.querySelectorAll('#vpAskBg button')].filter((x) => /^\s*Import\s*$/i.test((x.textContent || '').trim()));
+    if (!b.length) return false;
+    b[b.length - 1].click();
+    return true;
+  });
+  assert.equal(answered, true, 'the confirm offers an Import button to answer it');
+  await p.waitForTimeout(3000);
   const after = await p.evaluate(() => ({
     msg: (document.getElementById('libBackupMsg') || {}).textContent.replace(/\s+/g, ' '),
     seen: window.__seen.slice(-6),
