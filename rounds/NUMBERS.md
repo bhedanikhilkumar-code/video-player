@@ -3441,3 +3441,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16076 | w13 | 2026-12-29 | Round 16076: land: the refusal shows the hashes it compared |
 | 16082 | w2 | 2026-12-29 | Round 16082: the split guard waits for the player |
 | 16090 | downloader | 2026-12-29 | Round 16090 (downloader): the card names a download it shares with a queue row, and what Cancel stops |
+| 15400 | w29 | 2026-12-29 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
