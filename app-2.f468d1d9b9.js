@@ -27,6 +27,10 @@
     /* Round 16015 (downloader): a live stream is not a link that may be private or blocked - it is a stream the free server
        cannot record. Measured on the live server 2026-12-29: a live HLS link's lookup answered formats, its download failed
        with extract_failed, and this card told the person the link "may be private, or the site may block the free server". */
+    /* Round 16030 (downloader): a private video and an age-restricted one are two different answers, and the server says which.
+       Until now both arrived as extract_failed, whose sentence names both causes - so one of them was always false. */
+    private_video: "This video is private, so the free server cannot download it. Ask the owner for access, or try another link.",
+    age_restricted: "This video is age-restricted, and the free server cannot sign in, so it cannot download it. Try another link.",
     live_stream: "This link is a live stream, so the free server cannot record it. Wait until it ends, or try another link.",
     bad_range: "The From/To time is not valid. 'To' must be later than 'From'.",
     // Round 9790 (w2): the server sends this one code both for a link that is not public and for a site that blocks
