@@ -68200,8 +68200,13 @@ var addedPEND9 = vpAddedSincePEND(snapQ);
         if (!g) { g = { pl: p.pl, snap: p.pl.items.slice(), ids: [] }; byPl.push(g); }
         if (g.ids.indexOf(p.id) < 0) g.ids.push(p.id);
       });
-      if (locked.length) toast(T("Skipped locked playlists:") + " " + locked.join(", "), 2600);
-      if (!byPl.length) return;
+      /* Round 15410 (w2): the skip line and the removal note were two toasts, and the toast slot takes one at a
+         time - the skip line held it for 2.6s, so a row that had already gone was reported only as "Skipped locked
+         playlists: Mix" and the Undo the app promises was dead until the queue drained. Measured: a pick across a
+         locked playlist and a free one, Remove, Alt+Z at +300ms - the removed row stayed gone. One note carries
+         both the count and what the lock kept now. */
+      var skipMsgP = locked.length ? T("Skipped locked playlists:") + " " + locked.join(", ") : "";
+      if (!byPl.length) { if (skipMsgP) toast(skipMsgP, 2600); return; }
       var pickedBefore10107 = plPicked333.slice();
       var gone = 0;
       byPl.forEach(function (g) {
@@ -68218,7 +68223,7 @@ var addedPEND9 = vpAddedSincePEND(snapQ);
         renderPlaylists();
         return;
       }
-      toastUndo(T("Removed from the playlists.") + (gone ? " (" + gone + ")" : ""), function () {
+      toastUndo(T("Removed from the playlists.") + (gone ? " (" + gone + ")" : "") + (skipMsgP ? " " + skipMsgP : ""), function () {
         /* Round 10147: this Undo put every playlist's snapshot back and did not read the write, so a refused save left the
            rows on the page and not in the store - the same lie the picked remove had before round 10107, one press later.
            A refused restore puts the removal back where it was and says why. */
