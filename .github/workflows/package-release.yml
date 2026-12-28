@@ -64,6 +64,15 @@ jobs:
           git fetch --depth 1 origin "$VP_SCRIPTS_REF"
           mkdir -p .release-scripts
           git archive FETCH_HEAD scripts | tar -x -C .release-scripts
+          # Round 15502 (w19): the copy in .release-scripts is what the publish step EXECUTES, but publish-release.sh
+          # calls its helpers by a path relative to the checkout root - scripts/release-version.mjs,
+          # scripts/check-packed-parity.sh, scripts/check-release-assets.py, scripts/release-notes.py - so under a
+          # repair those calls still read the TAG's own scripts. That is how run 52361340881 (tag v173.9,
+          # scripts_ref main) executed main's publish-release.sh and still refused with the tag's release-notes.py:
+          # "v173.9 does not name a round". The scripts tree the helpers are read from is replaced, file for file,
+          # with the repair ref's; the package is still built from the tag's tree, which is what its version, its
+          # bundle and the signed source check mean.
+          cp -a .release-scripts/scripts/. scripts/
           echo "Release scripts taken from $VP_SCRIPTS_REF; the package is still built from ${{ inputs.tag }}." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
         with:
