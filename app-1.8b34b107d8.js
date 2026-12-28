@@ -2764,7 +2764,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
        The press token is spent by the first note that takes the line, so a note that arrives late is not lost to a timer;
        a token older than three seconds is stale and no longer promotes anything. */
     var press = window.__vpDockPressW16;
-    if (press && !press.used && !now && Date.now() - press.at < 3000) { now = true; press.used = true; }
+    /* Round 15519 (w2): a failure note raised by the same pick consumed the press token and took the line at once, so
+       the Undo note it belonged behind was cut - measured on the base: restore two rows into a full Watch later and the
+       line read "Some stayed archived - Watch later is full (50 videos)." over the live Undo, the chip gone, and the
+       undo note came back without it. A failure note waits behind a live Undo: the token is left for the next note, and
+       the reason is read once the undo window closes. */
+    if (press && !press.used && !now && Date.now() - press.at < 3000 && !(opts && opts.fail && toastEl && toastEl.querySelector(".vp-undo:not(.vp-offer)"))) { now = true; press.used = true; }
     // Round 9283 (w2): a live Undo no longer jumps the queue. It used to, and the note that jumped in carried the
     // chip with it, so an Undo that restores a list sat under "Audio, 1x". The Undo note keeps the screen for its
     // own ten seconds and the new note waits its turn; the chip is reachable the whole time.
