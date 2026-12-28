@@ -1480,6 +1480,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Files stay on this device. After a reload, pick again, tap Play and allow access once. Works in Chrome and Edge, not in Safari yet.": ["फ़ाइलें इसी डिवाइस पर रहती हैं. रीलोड के बाद फिर चुनें, चलाएं दबाएँ और एक बार ऐक्सेस दें. Chrome और Edge में चलता है, Safari में अभी नहीं.", "ફાઇલો આ ઉપકરણ પર જ રહે છે. રીલોડ પછી ફરી પસંદ કરો, ચલાવો દબાવો અને એક વાર ઍક્સેસ આપો. Chrome અને Edge માં ચાલે છે, Safari માં હજી નહીં."],
     "Remove {name} from the selection": ["{name} को चयन से हटाएँ", "{name} ને પસંદગીમાંથી દૂર કરો"],
     "Removed {name} from the selection while it was open. Playback stopped.": ["{name} खुली रहते चयन से हट गई. प्लेबैक रुक गया.", "{name} ખુલ્લી હતી ત્યારે પસંદગીમાંથી દૂર થઈ. પ્લેબેક થંભી ગયું."],
+    "Removed {name} from the selection.": ["{name} चयन से हट गई.", "{name} પસંદગીમાંથી દૂર થઈ."],
    "Set A": ["A तय करें", "A નક્કી કરો"],
    "Set B": ["B तय करें", "B નક્કી કરો"],
    "Clear loop": ["लूप हटाएं", "લૂપ દૂર કરો"],
