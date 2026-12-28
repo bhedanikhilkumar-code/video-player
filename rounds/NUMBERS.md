@@ -3243,3 +3243,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15361 | w29 | 2026-12-28 | Round 15361 (w29): a queue offer that adds nothing says so |
 | 15102 | w16 | 2026-12-28 | Round 15102: a speed link above the ceiling says so |
 | 15333 | w9-notes | 2026-12-28 | Round 15333: the backup guard makes the file it hands the player |
+| 15376 | w19 | 2026-12-28 | Round 15376 (w19): the queue's bulk chips measured clean, and the three false alarms on the way |
