@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile, copyFile, rm, access, rename, stat } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, copyFile, rm, access, rename, stat, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, rmSync } from 'node:fs';
@@ -60,12 +60,33 @@ async function inputKey() {
   return h.digest('hex');
 }
 
+// Round 16096 (w19): the reuse test read BUILD-INFO and believed it. A stray file in the artifact - a probe, a file from a
+// build of another tree, half a copy - left the key matching, so the build was reused, the stray stayed, and
+// scripts/ci-static.test.cjs then refused the artifact for carrying a file no allowlist names. Every round that touches a
+// shipped file stalled on a tree that was clean in git. A reused build is now only reused when the artifact is exactly the
+// file list BUILD-INFO declares, and a build that does not match is rebuilt, which replaces dist/ wholesale.
+async function artifactListing(dir) {
+  const out = [];
+  async function walk(here, prefix) {
+    for (const entry of await readdir(here, {withFileTypes: true})) {
+      const rel = prefix ? prefix + '/' + entry.name : entry.name;
+      if (entry.isDirectory()) await walk(path.join(here, entry.name), rel);
+      else out.push(rel);
+    }
+  }
+  await walk(dir, '');
+  return out.sort();
+}
+
 async function freshBuildExists(key) {
   const dir = path.join(finalDist, 'video-player');
   if (!existsSync(path.join(dir, 'index.html'))) return false;
   try {
     const info = JSON.parse(await readFile(path.join(dir, 'BUILD-INFO.json'), 'utf8'));
-    return info.inputKey === key;
+    if (info.inputKey !== key) return false;
+    const declared = [...(info.files || []), ...(info.maps || []), 'BUILD-INFO.json', 'README.md', 'package.json'].sort();
+    const found = await artifactListing(dir);
+    return declared.length === found.length && declared.every((f, i) => f === found[i]);
   } catch (e) { return false; }
 }
 
