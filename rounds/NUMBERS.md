@@ -3259,3 +3259,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15380 | w29 | 2026-12-28 | Round 15380 (w31): the CSV export writes the whole history its sentence promises The "History as CSV" chip promised the  |
 | 15397 | w2 | 2026-12-28 | Round 15397: the pick bar keeps locked rows and says how many it kept |
 | 15387 | w16 | 2026-12-28 | Round 15387 (w16): the track change is announced once, not three times |
+| 15398 | downloader | 2026-12-28 | Round 15398 (downloader): the lane note records the poll-5xx family, measured |
+| 15392 | w13 | 2026-12-28 | Round 15392: land: the page-load clock belongs to the box |

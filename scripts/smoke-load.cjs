@@ -16,6 +16,10 @@ const argv = process.argv.slice(2);
 const rootArg = argv.indexOf('--root');
 const root = path.resolve(rootArg >= 0 ? argv[rootArg + 1] : process.cwd());
 const wait = Number((argv[argv.indexOf('--wait') + 1] || 0) || 6000);
+// Round 153xx (w13), from main and w4's four smoke deaths: the page's own clock is a parameter. A fixed 45 s for one page
+// load never completes on a box with twenty lanes and a load average of 6.4, and the expiry was being reported as a tree
+// that does not load. The caller sets the budget and retries with a longer one; see run_smoke_load in scripts/land.py.
+const gotoTimeout = Number((argv[argv.indexOf('--timeout') + 1] || 0) || 45000);
 
 // The verdict, kept separate so it can be read without a browser.
 function verdict(errors) {
@@ -51,7 +55,7 @@ async function main() {
     page.on('pageerror', (e) => errors.push('pageerror: ' + String(e.message).split('\n')[0].slice(0, 200)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text().split('\n')[0].slice(0, 200)); });
     try {
-      await page.goto('http://localhost:' + port + '/?v=dQw4w9WgXcQ', { waitUntil: 'domcontentloaded', timeout: 45000 });
+      await page.goto('http://localhost:' + port + '/?v=dQw4w9WgXcQ', { waitUntil: 'domcontentloaded', timeout: gotoTimeout });
     } catch (e) {
       errors.push('goto: ' + String(e.message).split('\n')[0].slice(0, 200));
     }
