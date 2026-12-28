@@ -21,14 +21,18 @@
     console.log('round538-harness: no subreaper wrapper at '+script+' - running directly, so what this run orphans stays on the box');
     return;
   }
-  const r=require('node:child_process').spawnSync('python3',[script,process.execPath,entry].concat(process.argv.slice(2)),
+  // Round 15453 (w12): spawnSync blocked this process, so a sweep's SIGTERM killed it where it stood and left the wrapper,
+  // its node and its chrome running under PID 1 - measured on this box: `timeout -s TERM 18` on a booting guard added 8
+  // zombies and printed no last line. The child is spawned instead and the signal is forwarded to it, so the run that owns the
+  // browser is the one that closes it; this process still exits with the child's code, and re-raises the child's signal.
+  const r=require('node:child_process').spawn('python3',[script,process.execPath,entry].concat(process.argv.slice(2)),
     {stdio:'inherit',env:Object.assign({},process.env,{VP_SUBREAPER:'1'})});
-  if(r.error){
-    console.log('round538-harness: python3 did not run ('+(r.error.code||r.error.message)+') - running directly, so what this run orphans stays on the box');
-    return;
-  }
-  if(r.signal){process.kill(process.pid,r.signal);return;}
-  process.exit(r.status===null?1:r.status);
+  const forward=(sig)=>{try{r.kill(sig);}catch(e){}};
+  process.on('SIGTERM',()=>forward('SIGTERM'));process.on('SIGINT',()=>forward('SIGINT'));
+  r.on('error',()=>{console.log('round538-harness: python3 did not run - running directly, so what this run orphans stays on the box');process.exit(1);});
+  r.on('exit',(code,signal)=>{if(signal){process.kill(process.pid,signal);return;}process.exit(code===null?1:code);});
+  global.__vpSpawnedUnderSubreaper=true;   // the run itself happens in the child; this process only waits and passes its code on
+  return;
 })();
 const {chromium}=require('playwright'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 // Round 9605: VP_TEST_TZ names the timezone the page runs in, for tests that need a clock that changes.
@@ -77,6 +81,7 @@ function boxState(){
  return 'round538-harness: box - '+os.cpus().length+' CPU(s), '+pressure+', '+runnable+' runnable, '+zombies+' zombie process(es) (pid pressure, not load), '+live+' live and '+zombie+' zombie chrome. A time from this run is the box, not the guard.';
 }
 module.exports=async function(test){
+ if(global.__vpSpawnedUnderSubreaper)return new Promise(()=>{});   // Round 15453: the child owns the run; this process waits for its code
  const root=harnessRoot();
  console.log(boxState());zombiesAtStart=zombieCount();let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
  if(!process.env.VP_TEST_ORIGIN){s=http.createServer((q,r)=>{try{const f=path.join(root,new URL(q.url,'http://local').pathname.replace(/^\//,'')||'index.html');r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.js')?'application/javascript':'application/octet-stream');r.end(fs.readFileSync(f.endsWith('/index.html') && process.env.VP_TEST_HTML ? process.env.VP_TEST_HTML : f));}catch{r.writeHead(404);r.end();}});await new Promise(function(res,rej){function bad(e){if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else{rej(e);}}s.once('error',bad);s.listen(8538,function(){s.removeListener('error',bad);res();});});origin='http://localhost:'+s.address().port;}
@@ -86,6 +91,23 @@ module.exports=async function(test){
  // Measured on this box: four browsers at once took boot from about 2.9 s to 31-32 s, so a boot failure under load is
  // the common case and must not read like an assertion.
  let phase='boot';
+ // Round 15453 (w12): a sweep that times out a slow guard kills it with SIGTERM, and this harness had no signal handler at
+ // all - measured on this box, `timeout -s TERM 18` on a booting guard left 8 more zombies than it found, every one of them
+ // reparented to PID 1, which never reaps. A SIGKILL cannot be caught and is not this file's business; SIGTERM and SIGINT can,
+ // so the browser is closed on the way out and its children are collected here instead of piling up on the box.
+ let closingOnSignal=false,signalCode=0;
+ const closeOnSignal=(sig)=>{
+  if(closingOnSignal)return;closingOnSignal=true;
+  const code=sig==='SIGINT'?130:143;signalCode=code;
+  try{console.log('round538-harness: '+sig+' - stopping the run and closing its browser, so nothing is left to PID 1');}catch(e){}
+  const done=(why)=>{try{console.log('round538-harness: '+sig+' - browser closed before exit ('+why+'), '+zombieCount()+' zombie process(es) on the box');}catch(e){}
+   process.exit(code);};
+  const t=setTimeout(()=>done('close did not finish in 4 s'),4000);t.unref&&t.unref();
+  try{if(!b)done('no browser was open');else b.close().then(()=>{clearTimeout(t);done('closed');}).catch(()=>{clearTimeout(t);done('close refused');});}
+  catch(e){clearTimeout(t);done('close threw');}
+ };
+ process.once('SIGTERM',()=>closeOnSignal('SIGTERM'));
+ process.once('SIGINT',()=>closeOnSignal('SIGINT'));
  // Round 8593, from w9: a recording needs a microphone, and this harness launched Chrome without one, so the whole voice-note path
  // was unmeasurable - a guard that asked for a microphone got a prompt nobody answers and timed out as a slow test. Chrome's fake
  // device gives the run a microphone and a camera and answers the permission prompt itself, so getUserMedia resolves instead of
@@ -183,6 +205,9 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  // guard body, or a failure in the first pass, stays a FAIL.
  if(passesFinished>0&&/Target page, context or browser has been closed/.test(msg)){try{console.log('SKIP '+path.basename(process.argv[1]||'?')+' :: not judged (harness teardown): '+msg+' - the first pass finished its assertions, and a handle it kept is closed when the next pass starts');console.log('harness: 1 pass not judged (harness teardown), counted apart from pass and fail');}catch(_){}
    process.exitCode=0;return;}
+ // Round 15453 (w12): a run stopped by a signal is not a failure of the guard, and it is not judged as one either - the
+ // browser is being closed because the sweep asked the run to stop, so the error that follows is the close, not the app.
+ if(signalCode){try{console.log('round538-harness: not judged - the run was stopped by a signal');}catch(_){}process.exit(signalCode);}
  try{console.error('HARNESS-FAIL '+path.basename(process.argv[1]||'?')+' phase='+phase+' :: '+msg);}catch(_){}throw e;}finally{if(b)await b.close();if(s)await new Promise(r=>s.close(r));const reaped=reapOwnChildren();console.log('round538-harness: after the run - '+zombieCount()+' zombie process(es) on the box, '+zombiesAdded()+' added by this run, '+liveChromeCount()+' live chrome, '+reaped+' child(ren) reaped here');}
 };
 // Round 13508 (w4): a guard that dies without closing its browser leaves a chrome behind, and on this box nothing

@@ -89,6 +89,22 @@ def main(argv):
         return 128 - code if code < 0 else code
     before = zombie_count()
     child = subprocess.Popen(argv)          # inherits stdin, stdout and stderr: the bytes are untouched
+    # Round 15453 (w12): a sweep's timeout signals the process it started, and this wrapper sat between that signal and the
+    # run that owns the browser. Measured on this box: `timeout -s TERM 18` on a booting guard added 8 zombies and printed no
+    # last line, because the default action killed the wrapper and left its child under PID 1. The signal is forwarded now, so
+    # the harness closes its browser and exits 143/130, and this process still passes that code on.
+    forwarded = {'sig': None}
+    def _forward(signum, frame):
+        forwarded['sig'] = signum
+        try:
+            child.send_signal(signum)
+        except OSError:
+            pass
+    for _s in (signal.SIGTERM, signal.SIGINT):
+        try:
+            signal.signal(_s, _forward)
+        except (OSError, ValueError):
+            pass
     status = None
     reaped = 0
     while status is None:
