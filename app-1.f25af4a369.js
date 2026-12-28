@@ -44335,6 +44335,17 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       Object.keys(histRows14435).forEach(function (k) { var e = histRows14435[k]; if (!k || !e || typeof e !== "object" || Array.isArray(e) || histHave14435[k]) return; histNew14435++; });
       var histShown14435 = Math.min(histNew14435, Math.max(0, 40 - histHeld14435));
       if(archShown10158)parts.push(T('Archived')+' +'+archShown10158);if(shelfShown14209)parts.push(T('Media shelf')+' +'+shelfShown14209);if(posShown14269)parts.push(T('Media positions')+' +'+posShown14269);if(collShown14269)parts.push(T('Media collections')+' +'+collShown14269);if(histShown14435)parts.push(T('Recent files')+' +'+histShown14435);
+      /* Round 15554 (w14): the preview named the five lists, the archive, the shelf, the positions, the collections, the
+         recent files, the notes and the lyrics, and never the remembered practice loops - they ride the backup inside
+         settings, so a file whose only content was loops imported with no dialog at all, while the sentence that dialog
+         exists to say reads "Nothing changes until you confirm." Counted here the way the import merges them: loops this
+         device does not hold yet, against the store's own 25. */
+      var loopRowsN = (d.settings && d.settings['vp-lploops.v1'] && typeof d.settings['vp-lploops.v1'] === 'object' && !Array.isArray(d.settings['vp-lploops.v1'])) ? d.settings['vp-lploops.v1'] : {};
+      var loopHaveN = {}; try { var loopNowN = JSON.parse(localStorage.getItem('vp-lploops.v1') || '{}'); if (loopNowN && typeof loopNowN === 'object' && !Array.isArray(loopNowN)) loopHaveN = loopNowN; } catch (eLoopN) {}
+      var loopNewN = 0, seenLoopN = {};
+      Object.keys(loopRowsN).forEach(function (k) { if (seenLoopN[k] || Object.prototype.hasOwnProperty.call(loopHaveN, k)) return; seenLoopN[k] = 1; loopNewN++; });
+      var loopShownN = Math.min(loopNewN, Math.max(0, 25 - Object.keys(loopHaveN).length));
+      if (loopShownN) parts.push(T("Practice loops") + ' +' + loopShownN);
       /* Measured: a backup holding a note and a lyric answered this dialog with "Recent files +1" alone, because the
          preview never counted the two stores the restore does fill. A dialog that lists what will be added names them. */
       var noteNew15076 = 0;
