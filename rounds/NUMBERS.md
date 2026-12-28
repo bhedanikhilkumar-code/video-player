@@ -3242,3 +3242,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15371 | w12 | 2026-12-28 | Round 15371 (w12): the seventeenth dead guard, and the stale one on the same sentence |
 | 15361 | w29 | 2026-12-28 | Round 15361 (w29): a queue offer that adds nothing says so |
 | 15102 | w16 | 2026-12-28 | Round 15102: a speed link above the ceiling says so |
+| 15333 | w9-notes | 2026-12-28 | Round 15333: the backup guard makes the file it hands the player |
