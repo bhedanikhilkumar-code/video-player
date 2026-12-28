@@ -1852,6 +1852,12 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       else { st.className = "st err"; st.textContent = it.err ? T(it.err) : T("The download failed, and the free server did not say why. Try again, or try another link."); }
       it._st = st;
       var right = document.createElement("span"); right.className = "row"; right.style.gap = "8px"; right.appendChild(st);
+      /* Round 15570 (downloader): the row a cancel was pressed on says the cancel did not arrive, in the card's own words. */
+      if (it.status === "running" && it.cancelFailed15570) {
+        var cf15570 = document.createElement("span"); cf15570.className = "st err"; cf15570.setAttribute("data-qkind", "cancelfailed");
+        cf15570.textContent = T("The cancel did not reach the server, so the download may still finish.");
+        right.appendChild(cf15570);
+      }
       if (it.itemsUnknown13968) {
         // Round 13968 (queue lane): a pasted link the app could not open is still queued, and this says the app never got to
         // look inside it - otherwise a link that holds twelve items reads exactly like a link that holds one.
@@ -1896,7 +1902,15 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         cb14189.addEventListener("click", function () {
           var id = it.taskId14189;
           dlQCancel14189[id] = true;
-          api("/tasks/" + encodeURIComponent(id), { method: "DELETE" }).catch(function () {});
+          /* Round 15570 (downloader): the row swallowed this failure, so a Cancel that never arrived left the row saying
+             "Downloading... 20%" and the person with no word at all about a tap that did nothing. The single card has said
+             this since 14493; the queue says it on the row the tap was made on, and the Cancel chip stays to try again. */
+          api("/tasks/" + encodeURIComponent(id), { method: "DELETE" }).then(function (r) {
+            if (r && r.ok === false) throw new Error("http");
+          }).catch(function () {
+            it.cancelFailed15570 = true;
+            qRender();
+          });
         });
         right.appendChild(cb14189);
       }
@@ -1906,7 +1920,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         // failed from one that was taken away. Said plainly, in the app's words.
         if (wasRun12974) qSrWith(qSrRemoved(), it.title || hostOf(it.body.url)); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); else queueResult9061(); }); right.appendChild(xb); }
       li.appendChild(l); li.appendChild(right);
-      qPlaceN(it, li, [it.body.kind, it.title || "", it.status, it.status === "running" ? Math.min(99, Math.floor(it.progress || 0)) : "", it.err || "", it.saveState8878 || ""].join("|"));
+      qPlaceN(it, li, [it.body.kind, it.title || "", it.status, it.status === "running" ? Math.min(99, Math.floor(it.progress || 0)) : "", it.err || "", it.saveState8878 || "", it.cancelFailed15570 ? "cancel-failed" : ""].join("|"));
     });
     // The list is swapped in one go, and the caret is put back on the same row's same control. Moving a focused node out of
     // the document blurs it, which is why a row that was kept needs this as much as one that was rebuilt.
