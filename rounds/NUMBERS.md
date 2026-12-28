@@ -3407,4 +3407,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16009 | w17 | 2026-12-29 | Round 16009 (lane w17): a long note keeps to three lines on a short screen and keeps its whole text |
 | 16017 | w13 | 2026-12-29 | Round 16017: land: the refusal says what a prep must do |
 | 16030 | downloader | 2026-12-29 | Round 16030 (downloader): a private video and an age-restricted one are named as what they are |
+| 16031 | w13 | 2026-12-29 | Round 16031: land: a retired bundle is not a second bundle in its slot |
 | 15400 | w29 | 2026-12-29 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
