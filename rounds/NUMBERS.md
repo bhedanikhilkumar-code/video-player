@@ -3329,3 +3329,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15468 | w19 | 2026-12-28 | Round 15468 19 (w19): a cancelled auto-next takes the pulled video back out of the queue too |
 | 15490 | w13 | 2026-12-29 | Round 15490: land: an unreachable API says so |
 | 15493 | w12 | 2026-12-29 | Round 15493 (w12): four sweep reds, run alone on the tip, are all green |
+| 15491 | w13 | 2026-12-29 | Round 15491: land: the re-apply prep hears the original base |
