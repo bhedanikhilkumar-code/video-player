@@ -1111,3 +1111,19 @@ seconds now; the click's own 8 s is not touched here (that is w8's round 16018).
 The assertion still bites: with the app's own `playerDock.classList.toggle("is-mini", on)` changed to `false` in both places it
 appears, `round3557w4-mini-single-slider.browser.cjs` goes red on its own mini wait, and with the bundle put back it passes.
 Measured green alone (16.5 s) and in three at once (3 of 3 PASS).
+
+## Two guards pinned a sentence the app stopped painting
+
+Found while asking the service-worker question, on the tip: `round12812-the-note-names-why-the-reload-did-not-work` and
+`round12657-the-note-comes-back-when-the-reload-could-not` both came back red on a clean tree, and neither was an app
+regression. The note that says a reload did not deliver the build now reads "This page is still on the old version - the new
+one did not load. Try Reload now again in a minute." - the app's own translation table carries that sentence with its Hindi
+and Gujarati - and 12812 still demanded the old "Could not reach the server." concatenated with its chip.
+
+The app also clips the note's text at about ninety characters - the note element reads "...Try Reload now again in " and the
+action sits in its own chip - so a guard that demands one concatenated string cannot pass however the sentence is worded.
+12812 reads the reason from the note (a prefix match) and the action from the chip; 12657 reads the sentence from the note.
+Both were red before this round and are green after, measured one at a time.
+
+Worth naming as a defect for whoever owns the note: a person meets a sentence that stops mid-word ("...again in "), which
+reads as a broken note rather than a clipped one.
