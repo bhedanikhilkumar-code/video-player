@@ -1729,3 +1729,11 @@ is how they reached the bin) and the app said so a line above, so the first sent
 cannot make. Round 14687 already drops it when a drop is what emptied the bin; a hand-empty is that same
 state. The flag is set when Empty bin lands and read by the empty panel, which then keeps the 30-day
 sentence alone. Undo still puts both rows back, which the guard also checks.
+
+## Round 15572 (lane w27): the select panel says what the cap kept out
+
+With 48 videos in the queue and four rows ticked in the select panel, Add to queue put two in and left two
+out, and the note read "Added to the queue 2 2 left out - the queue holds 50 videos." Two counts with
+nothing between them say neither how many went in nor how many did not. The sentence now names both, in the
+shape the app's other queue sentences use, and a add that fits every ticked row keeps the plain wording
+with no "left out" in it.
