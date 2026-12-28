@@ -7327,6 +7327,66 @@ def _merge_unknown_rule(root, name, default):
         return default()
 
 
+def merge_refusal_decision(root, detail, has_prep, attempts_left):
+    """What a refused merge means, from the body GitHub sent with it - 'retry', 'wait', or '' when it settles nothing.
+
+    Round 155xx (w13), from main and w24's four PRs: the rule lives in tests/fixtures/merge-refusal.py, a committed module, so the round's
+    guard can drive every answer. A tree without it settles nothing, which is the older behaviour.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'merge-refusal.py')
+    if _path is None:
+        return ''
+    try:
+        _spec = importlib.util.spec_from_file_location('merge_refusal', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return _mod.refusal_decision(detail, has_prep, attempts_left)
+    except Exception as _exc:
+        print('land: the merge-refusal rule in %s could not be applied (%s), so the pull request state decides' % (_path, _exc))
+        return ''
+
+
+def merge_refusal_decision(root, detail, has_prep, attempts_left):
+    """What a refused merge means, from the body GitHub sent with it - 'retry', 'wait', or '' when it settles nothing.
+
+    Round 155xx (w13), from main and w24's four PRs: the rule lives in tests/fixtures/merge-refusal.py, a committed module, so the round's
+    guard can drive every answer. A tree without it settles nothing, which is the older behaviour.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'merge-refusal.py')
+    if _path is None:
+        return ''
+    try:
+        _spec = importlib.util.spec_from_file_location('merge_refusal', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return _mod.refusal_decision(detail, has_prep, attempts_left)
+    except Exception as _exc:
+        print('land: the merge-refusal rule in %s could not be applied (%s), so the pull request state decides' % (_path, _exc))
+        return ''
+
+
+def merge_refusal_decision(root, detail, has_prep, attempts_left):
+    """What a refused merge means, from the body GitHub sent with it - 'retry', 'wait', or '' when it settles nothing.
+
+    Round 155xx (w13), from main and w24's four PRs: the rule lives in tests/fixtures/merge-refusal.py, a committed module, so the round's
+    guard can drive every answer. A tree without it settles nothing, which is the older behaviour.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'merge-refusal.py')
+    if _path is None:
+        return ''
+    try:
+        _spec = importlib.util.spec_from_file_location('merge_refusal', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return _mod.refusal_decision(detail, has_prep, attempts_left)
+    except Exception as _exc:
+        print('land: the merge-refusal rule in %s could not be applied (%s), so the pull request state decides' % (_path, _exc))
+        return ''
+
+
 def merge_conflict_retry(pr_state, has_prep):
     """Decide what to do when the merge call was refused, from the pull request's own mergeable state.
 
@@ -14987,6 +15047,36 @@ def main():
                     % (e.code, http_detail(e), pr['number'], args.branch))
         state = api('GET', '/repos/%s/pulls/%s' % (REPO, pr['number']), tok=tok)
         verdict, why = merge_conflict_retry(state, bool(args.prep))
+        # Round 155xx (w13), from main and w24's four PRs: a 405 is not one condition, and the body says which. "Base branch was modified"
+        # is main moving under the landing, "not mergeable" is a conflict, a pending check is a wait - and the handler used to read all of
+        # them as a conflict and close the pull request, so the lane opened a new one and met the same 405 again.
+        _detail = http_detail(e)
+        _said = merge_refusal_decision(root, _detail, bool(args.prep), 2)
+        if _said:
+            if _said != verdict:
+                print('land: the merge was refused and GitHub said: %s - so this is %s, not %s'
+                      % ((_detail or '')[:160].replace('\n', ' ') or 'nothing it explains', _said, verdict), flush=True)
+            verdict, why = _said, 'the merge was refused: %s' % ((_detail or '')[:160].replace('\n', ' ') or why)
+        # Round 155xx (w13), from main and w24's four PRs: a 405 is not one condition, and the body says which. "Base branch was modified"
+        # is main moving under the landing, "not mergeable" is a conflict, a pending check is a wait - and the handler used to read all of
+        # them as a conflict and close the pull request, so the lane opened a new one and met the same 405 again.
+        _detail = http_detail(e)
+        _said = merge_refusal_decision(root, _detail, bool(args.prep), 2)
+        if _said:
+            if _said != verdict:
+                print('land: the merge was refused and GitHub said: %s - so this is %s, not %s'
+                      % ((_detail or '')[:160].replace('\n', ' ') or 'nothing it explains', _said, verdict), flush=True)
+            verdict, why = _said, 'the merge was refused: %s' % ((_detail or '')[:160].replace('\n', ' ') or why)
+        # Round 155xx (w13), from main and w24's four PRs: a 405 is not one condition, and the body says which. "Base branch was modified"
+        # is main moving under the landing, "not mergeable" is a conflict, a pending check is a wait - and the handler used to read all of
+        # them as a conflict and close the pull request, so the lane opened a new one and met the same 405 again.
+        _detail = http_detail(e)
+        _said = merge_refusal_decision(root, _detail, bool(args.prep), 2)
+        if _said:
+            if _said != verdict:
+                print('land: the merge was refused and GitHub said: %s - so this is %s, not %s'
+                      % ((_detail or '')[:160].replace('\n', ' ') or 'nothing it explains', _said, verdict), flush=True)
+            verdict, why = _said, 'the merge was refused: %s' % ((_detail or '')[:160].replace('\n', ' ') or why)
         if verdict == 'ask_again':
             # Round 155xx (w13), from main and w24's six pull requests: GitHub computes `mergeable` asynchronously after a push, so a landing
             # that pushes and merges at once gets a 405 with the state still null. Two reads four seconds apart then fell through to the
