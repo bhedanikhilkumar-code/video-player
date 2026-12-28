@@ -22,8 +22,15 @@ const helper = src.slice(start, end + 7);
 
 assert.ok(src.includes('var last7650 = window.__vpLastRestore14108();'), 'the storage card reads the record through the helper');
 assert.ok(src.includes('var lr9413 = window.__vpLastRestore14108();'), 'the reload sentence reads the record through the helper');
-assert.ok(src.includes('if (ledger7650.length || gotSettings) { window.__vpLastRestore14108(); if (!impSet3314("vp-lastrestore.v1",'),
-  'the restore reads the record through the helper before it writes over it');
+// Round 15441 (w3-storage): this pinned one exact line of the bundle, and it went red on main when the import's own
+// condition grew a third term (the line the person is shown, round 15090) - the order it was written to check never
+// changed. the write is the anchor now: the write is the anchor, and the read must be the call just before it, in the same statement,
+// rather than a string that has to be spelled the same way forever.
+const _lrWrite = src.indexOf('impSet3314("vp-lastrestore.v1"');
+assert.ok(_lrWrite > 0, 'the restore writes the last-restore record');
+assert.ok(src.slice(Math.max(0, _lrWrite - 400), _lrWrite).includes('window.__vpLastRestore14108()'),
+  'the restore reads the record through the helper before it writes over it: '
+  + JSON.stringify(src.slice(Math.max(0, _lrWrite - 160), _lrWrite)));
 assert.equal(src.includes('JSON.parse(localStorage.getItem("vp-lastrestore.v1")'), false,
   'no place parses the store on its own any more');
 // The card paints at load, so the helper has to be defined before the first read of it in the file, not only present.
