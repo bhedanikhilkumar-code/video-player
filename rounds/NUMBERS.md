@@ -3395,3 +3395,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15562 | w17 | 2026-12-29 | Round 15562 (lane w17): a name the row has to cut keeps its whole text on the row |
 | 15570 | downloader | 2026-12-29 | Round 15570 (downloader): a queue row's Cancel that never reached the server says so |
 | 15560 | w19 | 2026-12-29 | Round 15560 (w19): a floating window the browser refuses says so |
+| 15568 | w31 | 2026-12-29 | Round 15568 (w31): the history export counts the rows it wrote, and names the ones that came from beyond the cap |
