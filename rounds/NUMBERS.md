@@ -3273,3 +3273,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15399 | w31 | 2026-12-28 | Round 15399 (w31): the history day headings are built in one pass, and a search offers the older matches instead of draw |
 | 15410 | w2 | 2026-12-28 | Round 15410: the removal note carries what the lock kept, so its Undo works at once |
 | 15414 | w12 | 2026-12-28 | Round 15414 (w12): round13812 pins the rule 14580 made |
+| 15407 | w4 | 2026-12-28 | Round 15407 (w4): the crashpad note says what reaps, not what does nothing |
