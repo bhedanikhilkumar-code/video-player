@@ -844,3 +844,24 @@ is to pin the new rule (the landing writes it, and the log says which number it 
 
 Two of the five now have their commit. The other three - 13809, 13821, 13823 - still need the same walk, and the register will
 carry them the same way: a commit, not a story.
+
+## The other three: 13809 stopped at 14442, 13821 and 13823 at 14408
+
+The same walk, on the remaining three lander-seam reds. All three are green at 14400 (83b0252c4) and red at 14800, so each
+bisect started inside that window:
+
+    round13809-deploy-wait      green at 14400, 14408 (6b638b104), 14422 (60e33ae75)
+                                RED   at 14442 (6df7249f5), "the four guards that are red on clean main speak for themselves"
+    round13821-guard-jobs       green at 14400, RED at 14408 (6b638b104),
+                                "a comment or a docs file does not put a guard in the sample"
+    round13823-guard-retried    green at 14400, RED at 14408, the same commit
+
+That is five of five with a named commit:
+
+    13809 -> 14442      13812 -> 14580      13821 -> 14408      13823 -> 14408      13959 -> 14951
+
+Every one of them is a rule the lander changed on purpose, and every guard still asserts the rule from before the change. That is
+what a stale guard looks like when nobody runs it: the lander moved five times, the guards stayed where they were, and the only
+trace was a red nobody had run alone. The repair for all five is the same shape - pin the rule the lander has now, and keep the
+one sentence the old guard was really protecting (that the landing says which number it took, that a sample is about the files
+it names) rather than the mechanism that used to carry it.

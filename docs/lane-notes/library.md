@@ -1648,3 +1648,9 @@ a shared story about tonight.
 Bisect over land.py commits: green at 14570, red at 14580 - "the version is the landing's to write". That round made the
 landing write its own version, so a tree carrying one it never allocated is overwritten, not refused; the guard still asserts
 the refusal. Stale with a named cause; the repair pins the new rule.
+
+## Round 15411 (w12): all five lander-seam reds have their commit
+
+13809 -> 14442, 13812 -> 14580, 13821 -> 14408, 13823 -> 14408, 13959 -> 14951. Five lander rule changes, five guards still
+asserting the rule from before, and no red anywhere because nobody ran them alone. The repair pins the current rule and keeps
+the sentence the old guard was really protecting.
