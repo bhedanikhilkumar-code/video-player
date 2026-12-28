@@ -2206,3 +2206,24 @@ family's defect - a card counting something other than the list - and it cost tw
 Seed 11 characters, in every store: history rows, favourites, Watch later, the queue and playlist items. The same rule keeps
 `localStorage` seeds for `vp-library.v1`, `vp-playlists.v1` and `vp-bin.v1` honest. A guard that plants a short id proves
 nothing about the app; it proves the fixture was wrong.
+<!-- round 15362: four instruments that lie -->
+
+## 91. Four instruments that lie about what the app said
+
+Each of these gave a guard the wrong answer on 27-28 December, and each was caught by a person reading the guard, not by
+the guard failing.
+
+- **`document.body.textContent`.** It carries the inline `<script>` source as well as the rendered page, so a sentence the
+  bundle contains reads as a sentence the app showed. A guard that asserts a chip says something passes on a build where
+  the chip says nothing. Read the element that owns the sentence (`#rpMsg`, the row's own line) and poll it.
+- **`innerText` on a row that is scrolled out.** Lists here use `content-visibility: auto`, so a row below the fold reports
+  an empty `innerText` while it is perfectly drawn. Either `scrollIntoView` the row first, or read `textContent` and check
+  the row really has a box (`getBoundingClientRect().width > 0`). A guard that reads the first and skips the second writes
+  a defect that does not exist.
+- **A row found by `data-vid` alone.** One video can have two rows - a history row and a favourites row - with different
+  chips, so `querySelector('li.lib-item[data-vid="..."]')` returns whichever came first and the guard reads the wrong chip.
+  Scope to the container (`#histList`, `#favList`, `#queueList`, `#binList`) and match a chip by its `aria-label`.
+- **A state the guard set itself.** Round 14118's reset set `hidden = true` on an error line before every case, and the app
+  only writes a line's own state - it never re-shows a line somebody else hid. Every case then measured silence, 32 codes
+  took 650 s, and the guard died on its budget while the app was fine (the three codes answer in 0.6-1.1 s on a clean
+  reset). Reset only what a person does - a reload, a click - and let the app write its own state.

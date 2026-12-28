@@ -3230,3 +3230,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15359 | w12 | 2026-12-28 | Round 15359 (w12): a sweep three at a time on one CPU measures the box |
 | 15360 | w22 | 2026-12-28 | Round 15360 (w22): the watch-later cap row follows the check the code writes now |
 | 15332 | w6 | 2026-12-28 | Round 15332 (w6): a matching playlist does not come with a no-match note |
+| 15362 | w3-storage | 2026-12-28 | Round 15362: guard discipline records the four instruments that lie |
