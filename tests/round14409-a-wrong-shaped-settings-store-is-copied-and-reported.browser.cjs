@@ -1,3 +1,8 @@
+// GUARD-BUDGET: 420 s
+// Round 16051 (w4): the saved language is read from the heading the app translates - #linkHeading - not from
+// document.body.innerText. A whole-page read carries every inline script with it, so it could find Devanagari in
+// code the page never shows; the heading is the page's own text, and with the saved language set to en it is Latin,
+// so this assertion still fails when the language is not honoured.
 // The same gap the library had, one store over: a vp-prefs.v1 that parses as JSON but is not an object was read as "no
 // settings yet" - the app opened on defaults with no word - while a store that does not parse at all kept a copy and said
 // so. The boot scan that walks every vp- store now treats a prefs value that is not a plain object as damage too: bytes
@@ -42,7 +47,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const healthy = await bootWith(JSON.stringify({ lang: 'hi', theme: 'auto' }));
   assert.equal(healthy.copy, null, 'a readable settings store is not copied, got ' + JSON.stringify(healthy.copy));
   assert.ok(!/prefs|settings/i.test(healthy.toast), 'and raises no notice, got ' + JSON.stringify(healthy.toast));
-  const hindi = await p.evaluate(() => /[\u0900-\u097F]/.test(document.body.innerText || ''));
+  const hindi = await p.evaluate(() => /[\u0900-\u097F]/.test(((document.getElementById('linkHeading') || {}).textContent) || ''));
   assert.ok(hindi, 'the saved language is still honoured on a healthy store');
 
   // 4. The notice is a one-off, not a line on every load.
