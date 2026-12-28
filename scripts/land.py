@@ -10882,6 +10882,40 @@ def box_state_line():
     return 'land: the box: ' + ', '.join(parts)
 
 
+def drop_absent_declarations(module, paths, say=True):
+    """Remove the WHOLEFILE "absent" declarations for paths a landing has decided not to delete.
+
+    Round 153xx (w13), from main and w21's 15421: the re-apply drops a deletion whose path the tree no longer has, and the module went on
+    declaring it absent - so preflight refused the same path for being declared absent and not carried. The decision and its consequence
+    belong together: both stay or both go.
+
+    Returns the paths whose declarations were removed. A module that cannot be read is left alone.
+    """
+    wanted = {str(p) for p in (paths or ())}
+    if not wanted or not module:
+        return []
+    try:
+        text = open(module, encoding='utf-8').read()
+    except OSError:
+        return []
+    kept, gone = [], []
+    for line in text.splitlines(True):
+        m = re.match(r'\s*WHOLEFILE_\d+\s*=\s*"([^"]*)"', line)
+        if m:
+            parts = m.group(1).split()
+            if len(parts) == 3 and parts[2] == 'absent' and parts[0] in wanted:
+                gone.append(parts[0])
+                continue
+        kept.append(line)
+    if not gone:
+        return []
+    open(module, 'w', encoding='utf-8').write(''.join(kept))
+    if say:
+        print('land: %s is dropped from the plan, so its absent declaration is dropped with it - a declaration is a change only when '
+              'the commit carries it' % ', '.join(sorted(set(gone))[:4]), flush=True)
+    return sorted(set(gone))
+
+
 def absent_pairs_from_base(root, base, delete):
     """The WHOLEFILE lines that authorise this landing's deletions, with the base blob sha read from the base itself.
 
@@ -14713,6 +14747,13 @@ def main():
                     print('land: the re-applied tree no longer has %s, so those deletions are already done and are dropped from '
                           'the plan rather than stopping the landing' % ', '.join(_gone_already[:4]), flush=True)
                 patches2 = plan['patch'] if plan['patch'] is not None else args.patch
+                # Round 153xx (w13), from main and w21's 15421: a dropped deletion is a deletion the commit will not carry, so the
+                # module's absent declaration goes with it - otherwise preflight refuses the same path for being declared absent and
+                # not carried, and the drop and the refusal cancel each other out.
+                if _gone_already:
+                    for _mod in list(patches2 or ()):
+                        _modpath = _mod if os.path.isabs(_mod) else os.path.join(root, _mod)
+                        drop_absent_declarations(_modpath, _gone_already)
                 preflight(root, plan['base'], patches2, sorted(set(files2 + delete2)), args.markers, deletes=delete2)
                 # Round 8503: with the prep outside the lock, the round's own test can run on the re-applied tree at no
                 # cost to the hold - so the invariant is that a commit land.py merges has had its test run on the tree
