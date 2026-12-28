@@ -5638,6 +5638,16 @@ def guard_env(env=None):
 _LAST_GUARD_OUT = ''   # Round 13694 (w4): the output of the last guard run_guard started, for the verdict
 
 
+def tests_missing_from_plan(tests, plan_files, in_base):
+    """The tests a prep-sourced plan does not carry and the base does not have.
+
+    Round 153xx (w13), from main and w10's 15418: the --test check refuses a test that would run here and never be committed. A landing
+    whose file list comes from the prep cannot answer that before the prep runs, so the same question is asked of the plan's list.
+    """
+    named = {os.path.normpath(p) for p in (plan_files or ())}
+    return [t for t in (tests or ()) if os.path.normpath(t) not in named and not in_base(t)]
+
+
 def no_such_test(root, tests):
     # Round 13970 (w4): every path a landing is given is a claim about a file, and a --test naming nothing was the one
     # claim nothing checked early - the finish refused it at the point it ran the file, and the gate, the re-apply and the
@@ -13325,7 +13335,13 @@ def main():
         stop(2, 'no such test file: %s %s not in this tree, so the round cannot be proved by it. Nothing was committed - name the '
                 'test that is there, or drop it from the round.'
              % (', '.join(_absent[:4]), 'is' if len(_absent) == 1 else 'are'))
-    orphaned = [t for t in args.test if os.path.normpath(t) not in files_norm and not in_base(t)]
+    # Round 153xx (w13), from main and w10's 15418: a landing that takes its file list from the prep has no list here yet, so the same
+    # question is asked of the plan once it exists rather than of an empty list. The refusal itself is unchanged.
+    if getattr(args, 'files_from_prep', False) and not files_norm:
+        print('land: the file list comes from the prep, so the --test check waits for the plan it prints', flush=True)
+        orphaned = []
+    else:
+        orphaned = [t for t in args.test if os.path.normpath(t) not in files_norm and not in_base(t)]
     if orphaned:
         stop(2, 'the test %s is named by --test but is neither among --files nor already in %s, so it would run here '
                 'and never be committed (nothing was committed). Add %s to --files, or drop it from --test if it was '
@@ -13431,6 +13447,18 @@ def main():
                     'nothing was committed. It printed:', prep_first.stdout.strip().splitlines()[-8:])
         args.base = plan_first['base']
         args.files = plan_first['files']
+        # Round 153xx (w13), from main and w10's 15418: the list exists now, so the check the invocation could not answer is asked here,
+        # of the plan, with the same refusal and the same cure.
+        if getattr(args, 'files_from_prep', False):
+            _orphans = tests_missing_from_plan(
+                args.test, args.files,
+                lambda path: subprocess.run(['git', 'cat-file', '-e', '%s:%s' % (args.base, path)],
+                                            cwd=root, capture_output=True).returncode == 0)
+            if _orphans:
+                stop(2, 'the test %s is named by --test but the plan the prep printed does not carry it and %s does not have it, so it '
+                        'would run here and never be committed (nothing was committed). Add %s to the plan\'s files, or drop it from '
+                        '--test if it was meant to be a regression witness that is already on the branch.'
+                     % (', '.join(_orphans), str(args.base)[:8], 'it' if len(_orphans) == 1 else 'them'))
         # Round 153xx (w13), from this round's own runs: the plan adopted inside the lock can be another round's plan outright -
         # module and file list together - so the module-agreement check alone cannot see it. The files this round's own first prep
         # printed are the constant, and a re-applied plan that does not carry them is not this round's.
