@@ -3410,3 +3410,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16031 | w13 | 2026-12-29 | Round 16031: land: a retired bundle is not a second bundle in its slot |
 | 16019 | w4 | 2026-12-29 | Round 16019 (w4): round12557 drops a dead whole-page read |
 | 16032 | w13 | 2026-12-29 | Round 16032: land: the --test check waits for the prep that writes the test |
+| 16033 | w3-storage | 2026-12-29 | Round 16033 (w3-storage): the automatic-backup guard listens before the page starts the file |
+| 15400 | w29 | 2026-12-29 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
