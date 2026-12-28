@@ -84,6 +84,27 @@
     var same=(rec.store==='vp-library.v1')?(sig(cur)===rec.sig):(((cur===null||cur===undefined)?'':cur)===rec.sig);
     if(!same){try{sessionStorage.setItem('vp-undo-left.v1','1');}catch(eL){}return;}
     localStorage.setItem(rec.store,rec.pre);
+    /* Round 15416 (lane w27): this record put the video back in its list and the recently removed bin kept the row
+       for it - measured on the base: Undo beside "Removed from favourites", the video drawn in Favourites again, and
+       the bin still reading "Recently removed (1)" with that row, whose Restore chip changed nothing and said nothing.
+       A row whose video is back in the list it was removed from goes with the restore, before the app reads the bin. */
+    try {
+      if (rec.store === 'vp-library.v1') {
+        var libBackW27 = JSON.parse(rec.pre || '{}');
+        var binW27 = JSON.parse(localStorage.getItem('vp-bin.v1') || '[]');
+        if (Array.isArray(binW27) && binW27.length) {
+          var backW27 = { favs: {}, later: {} };
+          ['favs', 'later'].forEach(function (k) {
+            var rows = Array.isArray(libBackW27[k]) ? libBackW27[k] : [];
+            rows.forEach(function (x) { if (x && typeof x.id === 'string') backW27[k][x.id] = 1; });
+          });
+          var keptW27 = binW27.filter(function (b) {
+            return !(b && b.item && typeof b.item.id === 'string' && backW27[b.list] && backW27[b.list][b.item.id]);
+          });
+          if (keptW27.length !== binW27.length) localStorage.setItem('vp-bin.v1', JSON.stringify(keptW27));
+        }
+      }
+    } catch (eBinW27) {}
     if(rec.done){try{sessionStorage.setItem('vp-undo-said.v1',rec.done);}catch(eD){}}
     try{sessionStorage.removeItem('vp-undo-keep.v1');}catch(eK){}
   }catch(e){}
