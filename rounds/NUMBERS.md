@@ -3263,3 +3263,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15392 | w13 | 2026-12-28 | Round 15392: land: the page-load clock belongs to the box |
 | 15396 | w5 | 2026-12-28 | Round 15396 (w5): the queue Remove and Keep chips count what they took |
 | 15196 | w4 | 2026-12-28 | Round 15196 (w4): the guard harness starts no crashpad handler |
+| 15403 | w15 | 2026-12-28 | Round 15403: the undo of Queue matches keeps the queue out |
