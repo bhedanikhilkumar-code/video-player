@@ -20806,7 +20806,11 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       // add put in and leaves everything else where it is. The same repair, for the same reason, as 9975-9979.
       var added9980 = add.map(function (x) { return x.id; });
       lib.queue = lib.queue.filter(function (x) { return added9980.indexOf(x.id) < 0; });
-      qPos = sp; saveLib(); renderLib();
+            /* Round 15403 (w15): this undo takes out the rows this tab added a moment ago, and the save's merge repairs a
+         row this tab wrote less than 15 s ago straight back into the store (libWroteFresh7472) - so "Queue restored"
+         wrote nothing, and the next open drew the two videos the undo had just taken out. The drop says so first. */
+      libWroteDrop7472(added9980);
+qPos = sp; saveLib(); renderLib();
     }, T("Queue restored"));
   });
 
