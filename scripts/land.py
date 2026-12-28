@@ -13453,7 +13453,10 @@ def main():
              % (', '.join(_absent[:4]), 'is' if len(_absent) == 1 else 'are'))
     # Round 153xx (w13), from main and w10's 15418: a landing that takes its file list from the prep has no list here yet, so the same
     # question is asked of the plan once it exists rather than of an empty list. The refusal itself is unchanged.
-    if getattr(args, 'files_from_prep', False) and not files_norm:
+    # Round 155xx (w13), from main and w10's fresh-tree abort: the flag alone decides. `and not files_norm` made the check
+    # depend on whether anything was in --files yet, and a landing that carries a claim or the ledger row there has a non-empty
+    # list - so the pre-prep check ran and refused a test the plan would have carried. The check after the plan decides.
+    if getattr(args, 'files_from_prep', False):
         print('land: the file list comes from the prep, so the --test check waits for the plan it prints', flush=True)
         orphaned = []
     else:
