@@ -23,7 +23,12 @@ process.chdir(path.join(__dirname, '..'));
         queue: [{ id: 'dQw4w9WgXcQ', title: 'One' }, { id: 'aqz-KE-bpKQ', title: 'Two' }],
         favs: [], hist: [], later: [],
       }));
-      localStorage.setItem('vp-sleep-end.v1', String(Date.now() + 9000));
+      // Round 15507 (w12): nine seconds was written before the reload, so this guard raced its own setup - measured on the tip,
+      // the reload, the fake player, the load and the wait for the first command take longer than that here, and the guard met a
+      // timer that had already fired ("Sleep timer finished - paused.") before anything was playing. The window is wide enough for
+      // the setup now, and the end is waited for rather than slept through; the countdown still comes due first, which is the order
+      // this guard is about.
+      localStorage.setItem('vp-sleep-end.v1', String(Date.now() + 60000));
     });
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForTimeout(1200);
@@ -44,7 +49,7 @@ process.chdir(path.join(__dirname, '..'));
     });
 
     const armed = await state();
-    assert.match(armed.sleep, /Pauses in 0:0\d/, 'the sleep timer is counting before anything ends (' + JSON.stringify(armed) + ')');
+    assert.match(armed.sleep, /Pauses in 0:[0-5]\d/, 'the sleep timer is counting before anything ends (' + JSON.stringify(armed) + ')');
     assert.equal(armed.id, 'dQw4w9WgXcQ', 'on the first video (' + JSON.stringify(armed) + ')');
 
     await fake.playerFrame(p).evaluate(() => {
@@ -54,8 +59,11 @@ process.chdir(path.join(__dirname, '..'));
     const during = await state();
     assert.equal(during.bar, true, 'the countdown is up while the sleep timer still has time left (' + JSON.stringify(during) + ')');
 
-    await p.waitForTimeout(8000);
-    const after = await state();
+    let after = await state();
+    for (let i = 0; i < 80 && !/Sleep timer finished/.test(after.sleep); i++) {
+      await p.waitForTimeout(1000);
+      after = await state();
+    }
     assert.equal(after.id, 'aqz-KE-bpKQ', 'the countdown starts the second video, because it was due first (' + JSON.stringify(after) + ')');
     assert.equal(after.sleep, 'Sleep timer finished - paused. Press Play to continue.', 'and the sleep timer then pauses that video and says so (' + after.sleep + ')');
     const paused = (await fake.commands(p)).map((c) => c.func).includes('pauseVideo');
