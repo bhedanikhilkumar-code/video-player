@@ -14386,6 +14386,7 @@ def main():
                       deletes=list(args.delete or ()))
 
         def _move_locked(moved_to):
+            globals().setdefault('_REAPPLY_TRACE', {})['tree_base'] = moved_to
             """Put the tree on the tip the lock holds, so the re-apply is an apply onto that base.
 
             Round 13221 (w4), from 13155's abort: the re-apply re-ran the prep on the tree as it stood, which is the tree on
@@ -14476,6 +14477,22 @@ def main():
                   flush=True)
             _back = named_files_back_at_base(root, args.base, args.files, args.delete)
             if _back:
+                # Round 155xx (w13), from main and w10's 15510: a lane reading this refusal has nothing to check it with. These four facts
+                # are what tells it whether the tree carries the base's bytes, whether the base is the one the prep built on, and whether
+                # the tree was reset at all - without them the lane edits a prep that may already be right.
+                print('land: REFUSAL-TRACE plan_base=%s tree_base=%s base=%s' % (str(args.base)[:12],
+                      str(globals().get('_REAPPLY_TRACE', {}).get('tree_base') or 'not-moved')[:12], str(args.base)[:12]), flush=True)
+                for _rel in _back[:6]:
+                    try:
+                        _tree_sha = hashlib.sha256(open(os.path.join(root, _rel), 'rb').read()).hexdigest()
+                    except OSError:
+                        _tree_sha = 'unreadable'
+                    _base_bytes = subprocess.run(['git', 'show', '%s:%s' % (args.base, _rel)], cwd=root,
+                                                 capture_output=True).stdout
+                    print('land: REFUSAL-TRACE %s tree=%s base=%s %s' % (_rel, _tree_sha[:16],
+                          hashlib.sha256(_base_bytes).hexdigest()[:16] if _base_bytes else 'absent',
+                          'the tree carries the base bytes' if _base_bytes and _tree_sha == hashlib.sha256(_base_bytes).hexdigest()
+                          else 'the tree does NOT carry the base bytes the check reported'), flush=True)
                 stop(5, 'the re-applied tree carries the base\'s own bytes for %s, so this round would commit a change it '
                         'does not carry. The prep is what has to change: a git reset --hard restores TRACKED files to the base '
                         'and leaves untracked ones - a bundle the prep just wrote - in place, so a prep that reads "the bundle is '

@@ -3437,3 +3437,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16070 | downloader | 2026-12-29 | Round 16070 (downloader): a row handed the running task says it is the same download as another row |
 | 16078 | w2 | 2026-12-29 | Round 16078: the clip line waits for the picture |
 | 16067 | w27 | 2026-12-29 | Round 16067: every clear chip names the list it empties |
+| 16079 | w17 | 2026-12-29 | Round 16079 (lane w17): the player's title answers a hover with the whole file name |
+| 16076 | w13 | 2026-12-29 | Round 16076: land: the refusal shows the hashes it compared |
