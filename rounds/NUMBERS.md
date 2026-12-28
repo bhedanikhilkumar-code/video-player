@@ -3305,3 +3305,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15450 | w3-storage | 2026-12-28 | Round 15450 (w3-storage): the cap-comment guard measures the comment between its markers |
 | 15448 | w16 | 2026-12-28 | Round 15448 (w16): the dock seek slider says where it is |
 | 15451 | w4 | 2026-12-28 | Round 15451 (w4): the refused-save playlist guards read the line that says it, not the page |
+| 15453 | w3-storage | 2026-12-28 | Round 15453 (w3-storage): the lyrics-cap guard runs the page key check instead of dying on it |

@@ -64,6 +64,12 @@ function runImport(store) {
     lyricsSave: function () { return true; },
     renderLyrics: function () {}
   });
+  // Round 15453 (w3-storage): the import block asks impKey14028 whether a key is one the app accepts (round 14028), and
+  // this stub was written before that call existed - so the guard died on "impKey14028 is not defined" instead of
+  // measuring the cap at all. It runs the page's own definition rather than a copy of the rule, so the two cannot drift.
+  const keyDef = html.match(/function impKey14028\(id\) \{[\s\S]*?\n\s{8}\}/);
+  assert.ok(keyDef, 'the page still defines the key check the lyrics import calls');
+  vm.runInContext(keyDef[0], ctx);
   // lcapN3325 and nl are declared inside the block, so they are local to it: the wrapper hands them back.
   return vm.runInContext('(function () {' + block + ' return { left: lcapN3325, store: lyrics }; })()', ctx);
 }
