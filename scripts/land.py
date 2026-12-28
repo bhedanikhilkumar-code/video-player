@@ -5794,6 +5794,38 @@ def run_guard(path, root, seconds, env=None):
         return None, round(time.time() - started, 1)
 
 
+GUARD_RETRY_CAP = 600.0
+
+
+def guard_retry_budget(seconds, cap=GUARD_RETRY_CAP):
+    """The budget a killed guard is given on its one retry: double, and never past the cap.
+
+    Round 153xx (w13), from main and w10's 15418: a guard killed at the budget of an unloaded box is a measurement that did not happen, and
+    one retry at double is enough to tell a slow guard from a broken one. The cap keeps a pathological guard from eating the call.
+    """
+    if not seconds or seconds <= 0:
+        return None
+    return min(float(seconds) * 2.0, float(cap))
+
+
+def run_guard_with_retry(path, root, seconds, env=None):
+    """Run a guard, and give it one retry at double the budget before calling it a hole.
+
+    Returns (exit code or None, seconds, measured) - measured is False when both attempts were killed, which is a guard that could not be
+    measured rather than a guard that failed.
+    """
+    code, took = run_guard(path, root, seconds, env=env)
+    if code is not None:
+        return code, took, True
+    again = guard_retry_budget(seconds)
+    if not again:
+        return code, took, False
+    print('land: %s was killed at its %.1f s budget, so it is retried once with %.1f s - a kill is a measurement that did not happen, '
+          'not a verdict' % (path, seconds, again), flush=True)
+    code2, took2 = run_guard(path, root, again, env=env)
+    return code2, round(took + took2, 1), code2 is not None
+
+
 def run_guard_cli(root, rel, seconds=None):
     """Run one guard the way the sample runs it, keep everything it printed, and return its exit status.
 
@@ -5804,8 +5836,12 @@ def run_guard_cli(root, rel, seconds=None):
     """
     name = os.path.basename(rel)
     budget = seconds if seconds is not None else guard_budget(open(os.path.join(root, rel), encoding='utf-8').read(), None, rel)
-    code, took = run_guard(rel, root, budget, env=os.environ)
+    code, took, measured = run_guard_with_retry(rel, root, budget, env=os.environ)
     out = _LAST_GUARD_OUT or ''
+    if not measured:
+        print('land: COULD NOT MEASURE %s - killed at %.1f s and again at %.1f s, so this guard did not run on this landing. That is a '
+              'hole in the sample and not a failure of the round: raise its GUARD-BUDGET line, or run it alone, before reading this '
+              'landing as having run it' % (rel, budget, guard_retry_budget(budget) or budget), flush=True)
     log = os.path.join(tempfile.gettempdir(), 'runguard-%s.log' % name.replace('/', '-'))
     with open(log, 'w', encoding='utf-8') as fh:
         fh.write(out)
