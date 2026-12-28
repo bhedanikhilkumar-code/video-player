@@ -24,7 +24,7 @@ def make_tree(n):
     os.makedirs(os.path.join(tmp, 'tests'))
     open(os.path.join(tmp, 'thing.html'), 'w').write('<p>hi</p>')
     for i in range(n):
-        open(os.path.join(tmp, 'tests', 'round%d-a-guard.test.cjs' % (i + 1)), 'w').write('// names thing.html\n')
+        open(os.path.join(tmp, 'tests', 'round%d-a-guard.test.cjs' % (i + 1)), 'w').write("const page = 'thing.html';\n")
     return tmp
 
 class _R(object):
