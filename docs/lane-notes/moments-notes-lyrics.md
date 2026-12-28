@@ -3164,3 +3164,13 @@ The import now counts those notes and names them: "Not added because the name it
 counter is separate from the cap counter, because a full list and a name the app cannot keep are different reasons and a
 person can act on only one of them. A note the app can file is counted as restored exactly as before, and the preview card
 is unchanged.
+
+## Round 15390 (w9-notes): a saved line-by-line sync reaches the count
+
+The count beside the lyrics box names the timed lines since round 15050 ("28 / 4000 · timed lines: 3"). It is recomputed by
+`lyricsCounter()`, and the path that saves a line-by-line sync never called it. Measured: a mixed paste keeps four lines and
+writes no times (rounds 15094 and 15149), then "Sync lines" and four taps of Next line store four times and toast "Lyrics
+synced - lines now follow the song exactly." - while the count still read "9 / 4000", the plain count of a box with no
+timings. The card made two claims and only one of them knew about the save.
+
+`lyrSyncStop` now recounts, so the count names the lines the save just timed. The store, the toast and the bar are unchanged.

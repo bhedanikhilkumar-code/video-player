@@ -3411,3 +3411,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16019 | w4 | 2026-12-29 | Round 16019 (w4): round12557 drops a dead whole-page read |
 | 16032 | w13 | 2026-12-29 | Round 16032: land: the --test check waits for the prep that writes the test |
 | 16033 | w3-storage | 2026-12-29 | Round 16033 (w3-storage): the automatic-backup guard listens before the page starts the file |
+| 16050 | downloader | 2026-12-29 | Round 16050 (downloader): the chip names the container, so the card says what the file came as |
+| 15390 | w9-notes | 2026-12-29 | Round 15390: a saved line-by-line sync reaches the count |
