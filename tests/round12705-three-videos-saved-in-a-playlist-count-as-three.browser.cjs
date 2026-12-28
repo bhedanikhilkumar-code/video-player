@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
   const ids = ['aaaaaaaaaa1', 'aaaaaaaaaa2', 'aaaaaaaaaa3'];
   const seed = async (pl, later) => {
+    seen.length = 0;
     await p.evaluate(([pl, la]) => {
       localStorage.clear();
       localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
@@ -23,7 +24,21 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
   };
   const rows = (n) => ids.slice(0, n).map((id, i) => ({ id: id, title: 'Saved ' + (i + 1) }));
-  const watch = async (ms) => p.waitForEvent('download', { timeout: ms }).then((d) => d.suggestedFilename()).catch(() => null);
+  // Round 16033 (w3-storage): the file the app downloads by itself starts about four seconds after the page loads, and this
+  // guard attached its listener only once the page had said it was ready - on a loaded box that is later than the
+  // download, so the file was already gone and the case read as "nothing was downloaded". The listener is attached
+  // before the page can start it, and each seed clears what the previous case saw, so a file that arrives while the page
+  // is still coming up is the answer rather than a miss.
+  const seen = [];
+  p.on('download', (d) => { try { seen.push(d.suggestedFilename()); } catch (eSeen) {} });
+  const watch = async (ms) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < ms) {
+      if (seen.length) return seen[seen.length - 1];
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    return null;
+  };
 
   // Two saved videos: the app waits, as the sentence says.
   await seed([], rows(2));
