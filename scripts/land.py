@@ -13516,7 +13516,11 @@ def main():
                               cwd=root, capture_output=True).returncode == 0
 
     args.files, args.delete = fold_duplicate_paths(args.files, args.delete)
-    _absent = no_such_test(root, args.test)
+    # Round 155xx (w13), from main and w16's 15536: a fresh round's guard is written by its own prep, so before the prep runs the file
+    # legitimately does not exist yet - and this check refused it with "no such test file", which is what the lane then had to work
+    # around by copying the guard into the tree by hand. With a --prep the question is asked after the prep has run, where the orphan
+    # check asks it too; without one it is asked here, exactly as before.
+    _absent = [] if args.prep else no_such_test(root, args.test)
     if _absent:
         stop(2, 'no such test file: %s %s not in this tree, so the round cannot be proved by it. Nothing was committed - name the '
                 'test that is there, or drop it from the round.'
@@ -13636,6 +13640,13 @@ def main():
                     'nothing was committed. It printed:', prep_first.stdout.strip().splitlines()[-8:])
         args.base = plan_first['base']
         args.files = plan_first['files']
+        # Round 155xx (w13), from main and w16's 15536: the test check waited for this moment, so it is asked here - a prep that never
+        # writes the test it was asked to prove with is refused now rather than at the commit.
+        _absent_after = no_such_test(root, args.test)
+        if _absent_after:
+            stop(2, 'no such test file: %s %s still not in this tree after the prep ran, so the round cannot be proved by it. Nothing '
+                    'was committed - have the prep write it, name the test that is there, or drop it from the round.'
+                 % (', '.join(_absent_after[:4]), 'is' if len(_absent_after) == 1 else 'are'))
         # Round 153xx (w13), from main and w10's 15418: the list exists now, so the check the invocation could not answer is asked here,
         # of the plan, with the same refusal and the same cure.
         if getattr(args, 'files_from_prep', False):
