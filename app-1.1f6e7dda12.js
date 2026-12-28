@@ -1100,7 +1100,10 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Notes restored: ": ["नोट्स वापस आए: ", "નોંધો પાછી આવી: "],
    "Per-file memories restored: ": ["प्रति-वीडियो यादें वापस आईं: ", "પ્રતિ-વિડિયો યાદો પાછી આવી: "],
    "Per-file memories: {n} videos on this device, {m} of them from the backup.": ["प्रति-वीडियो यादें: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "પ્રતિ-વિડિયો યાદો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
-   "Chapters restored: ": ["अध्याय वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
+   "Not restored - could not be read: ": ["बहाल नहीं हुआ - पढ़ा नहीं जा सका: ", "બહાલ નથયું - વંચી ન શકાયું: "],
+    "chapter.": ["अध्याय.", "ચેપ્ટર."],
+    "chapters.": ["अध्याय.", "ચેપ્ટર."],
+    "Chapters restored: ": ["अध्याय वापस आए: ", "ચેપ્ટર પાછા આવ્યા: "],
    "Moments: {n} videos on this device, {m} of them from the backup.": ["पल: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "ક્ષણો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Notes: {n} videos on this device, {m} of them from the backup.": ["नोट्स: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "નોંધો: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
    "Lyrics: {n} videos on this device, {m} of them from the backup.": ["लिरिक्स: इस डिवाइस पर {n} वीडियो, इनमें से {m} बैकअप से.", "લિરિક્સ: આ ડિવાઇસ પર {n} વિડિયો, તેમાંથી {m} બૅકઅપમાંથી."],
@@ -24656,6 +24659,9 @@ var repl124149 = vpAddedSincePEND(snap415);
           // "Chapters restored" - three chapters over two videos read "Chapters restored: 2". The chapters are counted too, so
           // the sentence can name what it counts; the files/backup line keeps its own unit.
           var chCount7642 = 0;
+          /* Round 16014 (w6): the cleaner refuses a chapter row it cannot show, and the result line named only
+             what landed. This counts the rows it refused, so the line can say how many went missing. */
+          var chDropW6 = 0;
           if (s.vmem && typeof s.vmem === "object" && !Array.isArray(s.vmem)) {
             // Round 3312 fix 2: validated like every other imported section (see cleanVmem3312).
             var vmIds7642 = [];
@@ -24859,7 +24865,21 @@ var repl124149 = vpAddedSincePEND(snap415);
           } catch (eArch8247) {}
           try {
             var chAfter7642 = JSON.parse(localStorage.getItem("vp-chapters.v1") || "null");
-            var chFile7642 = window.__vpCleanChapters3301(s["vp-chapters.v1"]); /* Round 8220: count the file chapters this cleaner accepts, not the raw file, so a file whose rows cannot be shown is not counted as restored. */
+            var chFile7642 = window.__vpCleanChapters3301(s["vp-chapters.v1"]);
+            /* Round 16014 (w6): count the chapter rows the cleaner refused, per section, so a file with one
+               good chapter and one broken one stops saying only "Chapters restored: 1." */
+            try {
+              /* Round 16014 (w6): the section was cleaned at the source (8220), so s["vp-chapters.v1"] already
+                 holds the accepted rows - the raw value the file carried is kept in chRaw8133. */
+              var chRawW6 = (chRaw8133 && typeof chRaw8133 === "object" && !Array.isArray(chRaw8133)) ? chRaw8133 : s["vp-chapters.v1"];
+              if (chRawW6 && typeof chRawW6 === "object" && !Array.isArray(chRawW6)) {
+                Object.keys(chRawW6).forEach(function (k) {
+                  if (!Array.isArray(chRawW6[k])) { chDropW6++; return; }
+                  var keptW6 = (chFile7642 && Array.isArray(chFile7642[k])) ? chFile7642[k].length : 0;
+                  if (chRawW6[k].length > keptW6) chDropW6 += chRawW6[k].length - keptW6;
+                });
+              }
+            } catch (eDropW6) {} /* Round 8220: count the file chapters this cleaner accepts, not the raw file, so a file whose rows cannot be shown is not counted as restored. */
             if (chAfter7642 && typeof chAfter7642 === "object" && !Array.isArray(chAfter7642) && chFile7642 && typeof chFile7642 === "object" && !Array.isArray(chFile7642)) {
               Object.keys(chAfter7642).forEach(function (k) {
                 if (!chBefore7642[k] && Object.prototype.hasOwnProperty.call(chFile7642, k)) {
@@ -25161,6 +25181,7 @@ var repl124149 = vpAddedSincePEND(snap415);
           }
         } catch (eTnA7642) {}
         if (tnn7642) add7650(T("Timestamped notes") + " " + T("restored: ") + tnn7642 + ".", true);
+        if (chDropW6) add7650(T("Not restored - could not be read: ") + chDropW6 + " " + T(chDropW6 === 1 ? "chapter." : "chapters."), true);
         if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + (chCount7642 || chN7642) + ".", true);
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
         if (sn) add7650(T("Watch stats restored."), false);
