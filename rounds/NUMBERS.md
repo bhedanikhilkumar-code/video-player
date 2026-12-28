@@ -3435,3 +3435,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16008 | w5 | 2026-12-29 | Round 16008 (w30): a section that needs a video says so instead of doing nothing |
 | 16075 | w5 | 2026-12-29 | Round 16075: land: the refusal body says which refusal it is |
 | 16070 | downloader | 2026-12-29 | Round 16070 (downloader): a row handed the running task says it is the same download as another row |
+| 16078 | w2 | 2026-12-29 | Round 16078: the clip line waits for the picture |
