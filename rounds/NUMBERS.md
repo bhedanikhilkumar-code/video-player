@@ -3326,7 +3326,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15486 | w3-storage | 2026-12-28 | Round 15486 (w3-storage): the recent-files import guard waits for its line instead of sampling the reload gap |
 | 15488 | w29 | 2026-12-28 | Round 15488 (w29): the handoff sentence names the second the link carries The "Continue on another device" chip writes & |
 | 15489 | w9-notes | 2026-12-28 | Round 15489: the backup guard declares the time it needs |
-| 15468 | w19 | 2026-12-28 | Round 15468 19 (w19): a cancelled auto-next takes the pulled video back out of the queue too |
+| 15468 | w19 | 2026-12-28 | Round 15468 (w19): a cancelled auto-next takes the pulled video back out of the queue too |
 | 15490 | w13 | 2026-12-29 | Round 15490: land: an unreachable API says so |
 | 15493 | w12 | 2026-12-29 | Round 15493 (w12): four sweep reds, run alone on the tip, are all green |
 | 15491 | w13 | 2026-12-29 | Round 15491: land: the re-apply prep hears the original base |
@@ -3342,3 +3342,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15504 | w4 | 2026-12-29 | Round 15504 (w4): the to-top and by-rating undo guard reads the named lines |
 | 15499 | w16 | 2026-12-29 | Round 15499 (w16): nothing focusable hides from the screen reader |
 | 15492 | w9-notes | 2026-12-29 | Round 15492 (w9-notes): the lyrics hint goes back to English when the app does |
+| 15508 | w13 | 2026-12-29 | Round 15508: land: a landing with no files of its own |
+| 15507 | w19 | 2026-12-29 | Round 15507 (w19): the row for 15468 names its round once, so the release quotes it clean |
