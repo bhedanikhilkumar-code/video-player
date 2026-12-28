@@ -693,3 +693,25 @@ it never crossed.
 So the guard now finds the row by its text, scrolls it into view, and asserts the box it lands in and the text it carries. A
 body-wide `innerText` read is the wrong instrument for a list that draws lazily - and the same is true of `textContent`, which
 is why the rule is not "read textContent instead": it is "read the row, and prove it was drawn".
+
+## A sweep three at a time on one CPU is a sweep of the box
+
+The re-sweep of the sixteen revived guards ran three at a time and reported four reds. Run one at a time on the same tree,
+two of those four pass in seconds:
+
+    round14966-sleep-five-minute-chip        rc=1 in the parallel sweep  ->  rc=0 in 22 s alone
+    round14167-a-jump-chip-that-cannot-move  rc=1 in the parallel sweep  ->  rc=0 in 38 s alone
+
+The two that survive are round15133 and round15094, and they failed on a sentence, not on a boot: the assertion compared the
+toast text and printed what it read. That is the shape of a red worth keeping - a guard that dies while loading the page tells
+you about the box, and the harness says so itself ("box - 1 CPU(s), cpu pressure some"). w9 measured the same thing from the
+other side: three browser guards at once all failed at boot in 41 s, and the same three passed alone in 21, 31 and 36 s.
+
+The third false red is the one that cost the most time: round15124 and round15157 printed PASS and then came back rc=124 at the
+100 s ceiling, and I read that as "the guard prints PASS and never exits". Alone on the same tree they exit: 15124 rc=0 in
+62 s, 15157 rc=0 in 75 s, both with the harness's own "0 live chrome" line. A guard that prints PASS and is then killed at the
+ceiling is a guard that was still finishing, and the ceiling is the thing to raise, not the guard.
+
+So the sweep rule for this box is one guard at a time, or two at most, and a red that is a boot timeout, a `page.evaluate`
+timeout or a PASS followed by rc=124 is not written down as a red. The table in the changed-guards section above was taken
+three at a time and is superseded by this: the two reds that were real are fixed, and the rest were the box.

@@ -1590,3 +1590,10 @@ cap sentence is the whole answer. Both mirrors, and the sentence is kept where i
 Guard: `tests/round15353-a-full-store-is-not-already-there.browser.cjs` seeds a full queue and a full Watch later
 before the page boots, opens each link, clicks the Add chip and reads the note from a recorder that watches the toast
 and the queue-mode line. Red on the base with the contradiction above, green with the fix.
+
+## Round 15359 (w12): a sweep three at a time on one CPU measures the box
+
+Two of the four reds from the sixteen-guard re-sweep pass alone in 22 s and 38 s (14966, 14167) - they were the box, not the
+app. The two that survived (15133, 15094) failed on the toast sentence and are fixed. And the "PASS then rc=124" pair (15124,
+15157) exits alone in 62 s and 75 s, so that was the ceiling too. Sweep one at a time on this box, and never write a boot
+timeout, a page.evaluate timeout or a PASS-then-killed row down as a red.
