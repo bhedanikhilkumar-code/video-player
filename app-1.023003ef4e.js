@@ -23852,7 +23852,14 @@ var repl124149 = vpAddedSincePEND(snap415);
       lyrics: (function () { var o = {}; if (typeof lyrics === "object" && lyrics) Object.keys(lyrics).forEach(function (id) { if (typeof lyrics[id] === "string" && lyrics[id].trim()) o[id] = lyrics[id]; }); return o; })(),
       lyricSync: (function () { var o = {}; if (typeof lyrSync === "object" && lyrSync) Object.keys(lyrSync).forEach(function (id) { var a = lyrSync[id]; if (Array.isArray(a) && a.length) o[id] = a.map(function (x) { return Math.round(x * 10) / 10; }); }); return o; })(),
       practiceLoops: practiceLoops,
-      history: lib.hist.map(function (x) { var o = { id: x.id, title: x.title || "", ts: typeof x.ts === "number" ? x.ts : 0 }; if (typeof x.t === "number" && x.t > 0) o.t = Math.floor(x.t); if (typeof x.dur === "number" && x.dur > 0) o.dur = Math.floor(x.dur); if (typeof x.pos === "number" && isFinite(x.pos) && x.pos > 0) o.pos = Math.floor(x.pos); if (x.done === true) o.done = true; if (x.keep320 === true) o.keep320 = true; return o; }),
+      history: (function () {
+        /* Round 15400 (w31): this walked lib.hist alone, which carries only the rows the list draws - the rows the
+           size set aside live in histHeld395. Measured: a 1000-row history exported 200 rows and the file said
+           nothing about the rest. Both halves go in now, so a restore brings back the history the device had. */
+        var allB395 = lib.hist.slice();
+        if (typeof histHeldNow395 === "function") { histHeldNow395().forEach(function (xB395) { if (xB395 && xB395.id) allB395.push(xB395); }); }
+        return allB395;
+      })().map(function (x) { var o = { id: x.id, title: x.title || "", ts: typeof x.ts === "number" ? x.ts : 0 }; if (typeof x.t === "number" && x.t > 0) o.t = Math.floor(x.t); if (typeof x.dur === "number" && x.dur > 0) o.dur = Math.floor(x.dur); if (typeof x.pos === "number" && isFinite(x.pos) && x.pos > 0) o.pos = Math.floor(x.pos); if (x.done === true) o.done = true; if (x.keep320 === true) o.keep320 = true; return o; }),
       stats: (stats && (stats.total > 0 || stats.plays > 0)) ? stats : null,
       channels: vpChans.map(function (c) { return { n: c.n, u: c.u }; }),
       chanSpeeds: (function () { var o = {}; Object.keys(chSpeed).forEach(function (k) { o[k] = chSpeed[k]; }); return o; })(),
