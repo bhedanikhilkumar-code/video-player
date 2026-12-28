@@ -42574,6 +42574,25 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       });
     }
     var rl0 = renderLib; renderLib = function () { var r = rl0.apply(this, arguments); try { decorate(); } catch (e) {} return r; };
+    /* Round 16069 (lane w27): with the panel open and four videos ticked, typing in the search box and clearing it
+       again left every row without a tick box while the panel still said "4 selected" - the search repaints the rows
+       after renderLib has returned, so decorate() had run against rows that were then replaced. Measured with four
+       favourites and "alpha" in the search: Select all -> "4 selected", four boxes ticked; clear the search -> four
+       rows drawn, none carrying a box, the panel still "4 selected", and Remove took all four. The list is watched
+       while the panel is open, and boxes are put back on rows that arrive without them, so the count and the ticks
+       always describe the same set. */
+    try {
+      var selBusyW27 = false;
+      var moW27 = new MutationObserver(function () {
+        if (selBusyW27 || panel.hidden) return;
+        var host = ul();
+        if (!host || !host.querySelector("li[data-vid]")) return;
+        if (host.querySelector(".sel-cb")) return;
+        selBusyW27 = true;
+        try { decorate(); } catch (eW27d) {} finally { selBusyW27 = false; }
+      });
+      [$("favList"), $("laterList")].forEach(function (h) { if (h) moW27.observe(h, { childList: true }); });
+    } catch (eW27mo) {}
     (window.__relang = window.__relang || []).push(paint);
     function listObj(k) { return k === "later" ? lib.later : lib.favs; }
     function pickRows() { var out = []; var l = listObj(src.value); ids().forEach(function (id) { var i = findIn(l, id); if (i >= 0) out.push(l[i]); }); return out; }

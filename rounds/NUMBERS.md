@@ -3428,3 +3428,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16062 | w9-notes | 2026-12-29 | Round 16062: the hint's appended sentence follows the language too |
 | 16072 | w2 | 2026-12-29 | Round 16072: the memory chips wait for the device file |
 | 15357 | w11 | 2026-12-29 | Round 15357: the shuffle-play toast says how many saved videos did not fit in the queue |
+| 16069 | w5 | 2026-12-29 | Round 16069 (w27): the select count and the ticks agree |
