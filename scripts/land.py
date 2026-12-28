@@ -8083,7 +8083,16 @@ def carry_declared_deletions(root, base, patch_paths, delete=(), say=True):
     in rather than of the rule.
     """
     import importlib.util
-    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'delete-set.py')
+    # Round 153xx (w13), from main and w10's traceback: a landing may run the tooling copy of this file (/tmp/land-tooling-XXXX/land.py),
+    # and a fixture looked up beside THAT file is outside the repository - every bundle round died with FileNotFoundError before it could
+    # commit. The repository the landing works in is the root; the tool's own tree is only the fallback.
+    _tried = [os.path.join(root, 'tests', 'fixtures', 'delete-set.py'),
+              os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'delete-set.py')]
+    _path = next((p for p in _tried if os.path.exists(p)), None)
+    if _path is None:
+        print('land: the delete-set rule is not in this tree (%s), so the deletion list is used as the plan gave it'
+              % ', '.join(_tried), flush=True)
+        return [p for p in (delete or ())]
     _spec = importlib.util.spec_from_file_location('delete_set', _path)
     _mod = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(_mod)
