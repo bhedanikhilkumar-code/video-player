@@ -33,7 +33,18 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       const b = Array.from(bg.querySelectorAll('button')).find(x => (x.textContent || '').trim() === 'Import');
       if (b) b.click();
     });
-    await p.waitForTimeout(3200);
+    // Round 15537 (w3-storage): the result line is waited for where the app paints it. After an import the note reads
+    // "...Reloading to apply...", then goes empty for 1.2-2.5 s while the page comes back, and only then carries the
+    // line - a fixed 3.2 s wait read whichever of the three happened to be on screen, so the guard went red on a
+    // restore that had said the sentence. Waiting for the sentence's own shape is the claim, not a delay.
+    await p.waitForFunction(() => {
+      const m = document.getElementById('libBackupMsg');
+      const t = m ? m.textContent.replace(/\s+/g, ' ').trim() : '';
+      if (!t || /Reloading to apply/i.test(t)) { window.__vpSettle12587 = ''; return false; }
+      const same = window.__vpSettle12587 === t;
+      window.__vpSettle12587 = t;
+      return same;
+    }, null, { timeout: 25000 });
     const after = await p.evaluate(() => {
       let pls = []; try { pls = JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]'); } catch (e) { pls = []; }
       return {
