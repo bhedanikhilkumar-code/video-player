@@ -3389,3 +3389,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15531 | w29 | 2026-12-29 | Round 15531 (w29): the storage card names the app's own offline copies |
 | 15561 | w13 | 2026-12-29 | Round 15561: land: the plan is this round's whatever the bundle is called |
 | 15559 | w5 | 2026-12-29 | Round 15559 (w27): the empty bin does not deny the removal it just made |
+| 15563 | w13 | 2026-12-29 | Round 15563: land: a landing-owned file is not a stale base |
