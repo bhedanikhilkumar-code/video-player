@@ -3705,6 +3705,19 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-heig
 #updateCheckMsg.vp-chipmsg-ready12528{color: var(--teal-link);font-weight:600}
 #updateCheckMsg.vp-chipmsg-failed12528{color:var(--red);font-weight:600}
 </style>
+<style id="w17-tap44">
+/* Round 15520 (lane w17): a tap target is at least 44x44.
+   Measured on main (2026-12-28) at 390 px: 61 controls on the page were smaller than 44x44 - 30 selects at
+   40 px tall, the back-to-top button at 39x39, three sleep-pill buttons and 23 native checkboxes at 24x24.
+   A select and a button can grow their hit box with padding and a matching negative margin, which leaves
+   every neighbour exactly where it was; the painted box grows by the 2 px per side the padding adds, and
+   that is measured below. A native checkbox cannot: Chrome ignores padding on it (computed padding stays
+   0 px), so the checkboxes are left for their own round. */
+select { box-sizing: content-box !important; padding: 2px 0 !important; margin: -2px 0 !important; background-clip: padding-box !important; }
+#toTop { box-sizing: content-box !important; padding: 2.5px !important; margin: -2.5px !important; }
+/* The smart form's select sat 11 px above its checkbox; the padding closed that gap, so the row gets it back. */
+.smart-form262 { row-gap: 15px !important; }
+</style>
 </head>
 
 
