@@ -7759,8 +7759,13 @@ def merge_title_refusal(title, rounds=None):
             'subject from it. Nothing was committed and no pull request was opened.' % (title or '')[:120])
 
 
-def pr_title_for(title_text, rounds=None):
-    """The title of a landing's pull request: every round's subject for a stack, one subject otherwise, built to fit."""
+def pr_title_for(title_text, rounds=None, fallback_text=None):
+    """The title of a landing's pull request: every round's subject for a stack, one subject otherwise, built to fit.
+
+    Round 153xx (w13), from main: a title file whose subject is only "Round N" merges a commit that names the round and says nothing about
+    what it did, and the release then refuses for want of a title hours after the landing looked green. The message file carries the same
+    subject with the title on it, so that title is used rather than the missing one.
+    """
     if rounds:
         joined = ' / '.join(s for s in (fit_pr_title(open(r['title_file'], encoding='utf8').read()) for r in rounds) if s)
         if joined:
@@ -7770,6 +7775,13 @@ def pr_title_for(title_text, rounds=None):
                 stop(2, refused)
             return title
     title = fit_pr_title(title_text)
+    # Round 153xx (w13): a subject that is only the round number is not a title, and the message file's subject carries one.
+    if fallback_text and re.fullmatch(r'Round\s+\d+\s*:?', (title or '').strip()):
+        _fallback = fit_pr_title(fallback_text)
+        if not re.fullmatch(r'Round\s+\d+\s*:?', (_fallback or '').strip()):
+            print('land: the title file names the round and nothing else, so the merge takes its subject from the message file: %r'
+                  % _fallback[:120], flush=True)
+            title = _fallback
     # Round 13679 (w4), from main: the merge names the round it merges, or it does not merge.
     refused = merge_title_refusal(title, rounds)
     if refused:
@@ -14339,7 +14351,11 @@ def main():
                     % (len(missing), len(args.files), ', '.join(missing), args.branch, new_sha[:8]))
         # Round 13663 (w4), from main: and the rows the round declares it corrected must be in the commit it made.
         verify_committed_ledger(root, new_sha, args.patch)
-        pr_title = pr_title_for(open(args.title_file, encoding='utf8').read(), args.rounds)
+        try:
+            _message_text = open(args.message_file, encoding='utf8').read()
+        except (OSError, TypeError):
+            _message_text = ''
+        pr_title = pr_title_for(open(args.title_file, encoding='utf8').read(), args.rounds, fallback_text=_message_text)
         pr_body = open(args.body_file, encoding='utf8').read()
         # Round 14908 (w13): the marker the merge train reads. It names the commit this PR's tree was GATED against, so a train
         # can tell a PR that is green against the tip it now holds from one whose base has moved on - the second is that
