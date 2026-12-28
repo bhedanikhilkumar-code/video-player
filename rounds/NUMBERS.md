@@ -3366,3 +3366,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15526 | w12 | 2026-12-29 | Round 15526 (w12): a second page in the same run gets the same room reload got |
 | 15535 | w13 | 2026-12-29 | Round 15535: land: the re-apply compares the base it used |
 | 15538 | w12 | 2026-12-29 | Round 15538 (w12): a run killed with SIGKILL stops instead of leaving its browser driving on |
+| 15537 | w3-storage | 2026-12-29 | Round 15537 (w3-storage): the playlist-cap restore guard waits for the result line |
+| 15539 | w13 | 2026-12-29 | Round 15539: land: the re-apply runs the prep once, on the base the round was written against |
