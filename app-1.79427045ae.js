@@ -5075,7 +5075,7 @@ TR_MSG["Not even {n} videos fit in one QR code. Share copies a link instead."] =
          leaving the spot does nothing, while moving away and pressing again still removes the next row. */
       if (Date.now() - (window.__vpRemoveArm14416 || 0) < 900 && !window.__vpRemoveMoved14416&&!window.__vpRemoveKey14416) {
         /* Round 14760 (w2): the history row's arm refuses a press the same way and says nothing - the card says why. */
-        if (typeof libSay === "function") libSay(T("Just removed a row - press again to take the next one."));
+        if (typeof libSay === "function") libSay(T("Just removed a row - wait a moment, then press again for the next one."));
         return;
       }
 
@@ -5129,7 +5129,8 @@ TR_MSG["Not even {n} videos fit in one QR code. Share copies a link instead."] =
   }
   /* Round 14760 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
 Object.assign(TR_MSG, {
-  "Just removed a row - press again to take the next one.": ["अभी एक पंक्ति हटी है - अगली लेने के लिए फिर दबाएँ।", "હમણાં જ એક પંક્તિ ગઈ છે - આગલી લેવા માટે ફરી દબાવો."]
+  /* Round 15364 (w2): this refusal sentence said "press again to take the next one", and a press in the same window was refused again by the arm above (rounds 14416/14450) - measured: refused at 0.24 s and 0.36 s, and the same press worked at about 1.1 s. The arm is deliberate; the sentence was the part that lied, so it names the wait now, in every place it is said. */
+  "Just removed a row - wait a moment, then press again for the next one.": ["अभी एक पंक्ति हटी है - थोड़ी देर रुकें, फिर दबाएँ तो अगली हटेगी।", "હમણાં જ એક પંક્તિ ગઈ છે - થોડી વાર થોભો, પછી દબાવો તો આગળની દૂર થશે."]
 });
 /* Round 14785 (w2): the refusal sentence is spoken in the card, so it carries its Hindi and Gujarati rows. */
 Object.assign(TR_MSG, {
@@ -5320,7 +5321,7 @@ function paintQueue12471() {
         /* Round 14760 (w2): the arm refused this press and returned without a word - the chip did not change, nothing
            on the card changed, and the only line on screen was the previous removal's own note, so a person pressing
            twice quickly read the chip as broken. The card's status line says why the press did nothing. */
-        if (typeof libSay === "function") libSay(T("Just removed a row - press again to take the next one."));
+        if (typeof libSay === "function") libSay(T("Just removed a row - wait a moment, then press again for the next one."));
         return;
       }
       var el14760 = document.activeElement, hadFocus14760 = false;
@@ -5331,7 +5332,7 @@ function paintQueue12471() {
       if (!ul.querySelector('li.lib-item[data-vid="' + item.id + '"]')) {
         window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
         var line14760 = document.getElementById("libListMsg");
-        if (line14760 && line14760.textContent === T("Just removed a row - press again to take the next one.") && typeof libSay === "function") libSay("");
+        if (line14760 && line14760.textContent === T("Just removed a row - wait a moment, then press again for the next one.") && typeof libSay === "function") libSay("");
         /* Round 14760 (w2): a removal repaints the list, and the chip that had the focus is replaced. What came back was
            not the chip but the row's own open button (measured: pressing Enter on "Remove: A" left the focus on
            "BLength 10:00Next"), so the next Enter played the video instead of removing the next row. The person was on
@@ -69981,7 +69982,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
            row's Remove sits under the finger and a second press took a collection nobody aimed at (measured: three rows, two
            presses 70 ms apart, two removed). The arm the history row uses covers this chip too: a press without the pointer
            moving does nothing, and moving away and pressing again still removes the next one. */
-if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&!window.__vpRemoveKey14416){if(typeof libSay==="function")libSay(T("Just removed a row - press again to take the next one."));return;}if(write(read().filter(function(x){return x.id!==item.id;}))){window.__vpRemoveArm14416=Date.now();window.__vpRemoveMoved14416=false;state="Collection removed.";paint();$("mediaCollectionName349").focus();toastUndo(T(state),function(){var a=read();if(a.length<8&&!a.some(function(x){return x.id===item.id||x.name.toLowerCase()===item.name.toLowerCase();})){a.push(item);if(write(a)){state="";paint();}}else{/* Round 7684: the sibling of round 7683 - this undo promised the collection back and then did nothing when the eight slots had filled up again. */state=a.some(function(x){return x.name.toLowerCase()===item.name.toLowerCase();})?"Use a different collection name.":"Could not undo: 8 collections are saved. Remove one first.";paint();}});}}));li.append(title,info,preview,row);ul.append(li);});}
+if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&!window.__vpRemoveKey14416){if(typeof libSay==="function")libSay(T("Just removed a row - wait a moment, then press again for the next one."));return;}if(write(read().filter(function(x){return x.id!==item.id;}))){window.__vpRemoveArm14416=Date.now();window.__vpRemoveMoved14416=false;state="Collection removed.";paint();$("mediaCollectionName349").focus();toastUndo(T(state),function(){var a=read();if(a.length<8&&!a.some(function(x){return x.id===item.id||x.name.toLowerCase()===item.name.toLowerCase();})){a.push(item);if(write(a)){state="";paint();}}else{/* Round 7684: the sibling of round 7683 - this undo promised the collection back and then did nothing when the eight slots had filled up again. */state=a.some(function(x){return x.name.toLowerCase()===item.name.toLowerCase();})?"Use a different collection name.":"Could not undo: 8 collections are saved. Remove one first.";paint();}});}}));li.append(title,info,preview,row);ul.append(li);});}
     $("mediaCollectionForm349").onsubmit=function(e){e.preventDefault();var name=$("mediaCollectionName349").value.trim().replace(/[\u0000-\u001f\u007f]/g," ").slice(0,60),a=read(),items=[];if($("mediaCollectionSource349").value==="queue"){if(window.__vpMediaQueue349)items=window.__vpMediaQueue349.read();}else{try{items=window.__vpMediaShelfRead13999();}catch(e){}}items=cleanMediaQueue349(items);state=!name||a.some(function(x){return x.name.toLowerCase()===name.toLowerCase();})?"Use a different collection name.":a.length>=MCOLL_CAP?"8 collections are saved. Remove one before saving another.":!items.length?"Add some media links before saving a collection.":"";if(state){paint();return;}a.push({id:"media-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10),name:name,items:items});if(write(a)){$("mediaCollectionName349").value="";state="Collection saved.";paint();}};
     window.addEventListener("storage",function(e){if(e.key===key||e.key===null)paint();});document.addEventListener("vp-media-collections349-change",paint);(window.__relang=window.__relang||[]).push(paint);paint();window.addEventListener("load",function(){setTimeout(function(){window.__vpWnew283("Media link collections","#mediaCollections349");},1280);});
   })();
