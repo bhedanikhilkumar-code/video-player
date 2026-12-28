@@ -9394,7 +9394,12 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // already taken and skipped the reload. Its own try cannot fail the save.
         // Round 7398: the videos past the 50-video cap vanished from a shared queue link while the note said
         // "Added N videos" as if every one had landed. The ones that did not fit are named now.
-      try { sessionStorage.setItem("vp-qshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your queue.") : (n === 1 ? T("Added one video from the shared link.") : T("Added {n} videos from the shared link.").replace("{n}", n))) + (full7398 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7398) : "")); } catch (e2) {}
+      // Round 15353 (w27): with the queue already full, a link of NEW videos reported "Nothing new to add: those
+      // videos are already in your queue" - the opposite of what happened. The duplicates sentence is only true when
+      // nothing was turned away for room; when the cap is what stopped them, the cap sentence is the whole answer.
+      var headQ = n > 0 ? (n === 1 ? T("Added one video from the shared link.") : T("Added {n} videos from the shared link.").replace("{n}", n)) : (full7398 ? "" : T("Nothing new to add: those videos are already in your queue."));
+      var tailQ = full7398 ? " " + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").replace("{n}", full7398) : "";
+      try { sessionStorage.setItem("vp-qshare-added", (headQ + tailQ).trim()); } catch (e2) {}
       location.replace(location.pathname);
     }
     add.addEventListener("click", function () { take(false); });
@@ -9518,7 +9523,11 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
       // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
       // already taken and skipped the reload. Its own try cannot fail the save.
-      try { sessionStorage.setItem("vp-wlshare-added", (n === 0 ? T("Nothing new to add: those videos are already in your Watch later.") : (n === 1 ? T("Added one video from the shared link.") : T("Added {n} videos from the shared link.").replace("{n}", n))) + (full ? " " + T("{n} not added: Watch later is full at " + LATER_CAP + " videos.").replace("{n}", full) : "")); } catch (e2) {}
+      // Round 15353 (w27): the same false sentence on the Watch later mirror - a full list of NEW videos said they
+      // were already there.
+      var headW = n > 0 ? (n === 1 ? T("Added one video from the shared link.") : T("Added {n} videos from the shared link.").replace("{n}", n)) : (full ? "" : T("Nothing new to add: those videos are already in your Watch later."));
+      var tailW = full ? " " + T("{n} not added: Watch later is full at " + LATER_CAP + " videos.").replace("{n}", full) : "";
+      try { sessionStorage.setItem("vp-wlshare-added", (headW + tailW).trim()); } catch (e2) {}
       location.replace(location.pathname);
     }
     add.addEventListener("click", function () { take(false); });

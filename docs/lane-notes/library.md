@@ -1575,3 +1575,18 @@ The search guard's last failure looked like an app defect - the search counted a
 document.body.innerText. Measured at 390x844: the span carries a 104x14 box with an empty innerText, because the lists run
 content-visibility: auto; scrollIntoView then reads "Playlist Only Video" and the title appears in the body text. The guard now
 finds the row by its text, scrolls to it, and asserts its box and text.
+
+## Round 15353 (lane w27): a full store is not the same as already-there
+
+A `?q=` shared queue link opened on a device whose queue was already at its 50-video cap said "Nothing new to add:
+those videos are already in your queue." - about videos that were not in it at all. The cap was what stopped them, and
+the sentence named the wrong reason; the same sentence sits on the Watch later mirror (`?wl=`).
+
+Measured on the tip: a queue of 50 and a link of three new videos produced "Nothing new to add: those videos are
+already in your queue. 3 not added: the queue is full at 50 videos." - the second sentence contradicts the first.
+The already-there sentence is now only said when nothing was turned away for room; when the cap is the reason, the
+cap sentence is the whole answer. Both mirrors, and the sentence is kept where it is true.
+
+Guard: `tests/round15353-a-full-store-is-not-already-there.browser.cjs` seeds a full queue and a full Watch later
+before the page boots, opens each link, clicks the Add chip and reads the note from a recorder that watches the toast
+and the queue-mode line. Red on the base with the contradiction above, green with the fix.
