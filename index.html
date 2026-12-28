@@ -15329,5 +15329,35 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
 })();
 </script>
+<!-- lrName15373 --><script>
+/* Round 15373 (w6): the record of the last restore named what came back and never which file it came from. The import
+   line carries the file name in parentheses and the reload that follows clears that line, so the card could only say
+   "History restored: 1." - a person opening it later could not tell which backup that was. The name is written into
+   vp-lastrestore.v1 before the reload, and the card that reads the record shows it. */
+(function () {
+  var KEY = "vp-lastrestore.v1";
+  function nameOf(s) { var m = /\(([^()]{1,160})\)\s*$/.exec(String(s || "")); return m ? m[1] : ""; }
+  function tag() {
+    try {
+      var rec = null;
+      try { rec = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { rec = null; }
+      if (!rec || typeof rec !== "object" || rec.file) return;
+      var name = nameOf(rec.line);
+      if (!name) { var el = document.getElementById("libBackupMsg"); name = nameOf(el && el.innerText); }
+      if (!name) return;
+      rec.file = name;
+      rec.text = (typeof rec.text === "string" && rec.text ? rec.text + " " : "") + "Restored from " + name + ".";
+      try { localStorage.setItem(KEY, JSON.stringify(rec)); } catch (e) {}
+      var card = document.getElementById("lastRestore7650");
+      if (card) card.textContent = card.textContent + " Restored from " + name + ".";
+    } catch (e) {}
+  }
+  tag();
+  var msg = document.getElementById("libBackupMsg");
+  if (msg && typeof MutationObserver === "function") {
+    new MutationObserver(function () { setTimeout(tag, 0); }).observe(msg, { childList: true, characterData: true, subtree: true });
+  }
+})();
+</script>
 </body>
           </html>
