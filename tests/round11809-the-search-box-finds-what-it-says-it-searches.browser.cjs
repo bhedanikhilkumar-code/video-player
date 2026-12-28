@@ -25,9 +25,11 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
       document.querySelectorAll('details:not([open])').forEach((d) => { const sm = d.querySelector('summary'); if (sm) sm.click(); });
     });
     await p.waitForTimeout(600);
+    // Round 15508 (w4): the whole-page innerText this used to return was never read by any assertion - every claim here
+    // is the search line (#libSearchMsg) or a row found by its own text and scrolled into view. Dropped rather than left
+    // as a page-wide read a later edit could start trusting.
     return p.evaluate(() => ({
-      msg: (document.getElementById('libSearchMsg') || {}).textContent || '',
-      body: document.body.innerText || ''
+      msg: (document.getElementById('libSearchMsg') || {}).textContent || ''
     }));
   };
 
