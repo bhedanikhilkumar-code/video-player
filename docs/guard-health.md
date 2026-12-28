@@ -779,3 +779,26 @@ behind it. They are on the list with the rest, unnamed as causes until measured.
 
 Nothing in this pass was fixed. What it buys is the list itself: a red that survives being run alone is a red worth a round,
 and one that does not is the box.
+
+## Five lander-seam guards are red at every version I sampled
+
+After the fifty-three were run alone, five of the thirty-two reds sat in the lander's own seam, and the tempting reading was
+"today's land.py changes made them stale" - a dozen rounds touched `scripts/land.py` tonight. Measured, that reading is wrong.
+
+The method is cheap and exact: put an older `scripts/land.py` in the tree (`git show <commit>:scripts/land.py > scripts/land.py`),
+run the guard, put the tip's copy back. Every one of the five is red at 15203 (da8f8e6da), at 15299 (5ed38380e) and at the tip:
+
+    round13809-deploy-wait        red at all three
+    round13812-version-race       red at all three, and also at 15256, 15270, 15290, 15314, 15326, 15367
+    round13821-guard-jobs         red at all three
+    round13823-guard-retried      red at all three
+    round13959-version-floor      red at all three, and also at 15256, 15270, 15290, 15314, 15326, 15367
+
+So none of them is tonight's. They pin behaviour that `land.py` does not have in any version this register has sampled, which
+makes them a different kind of red from a stale guard: a stale guard used to pass and stopped, and these have not passed inside
+the window. What each one is owed is the same treatment in reverse - find the commit where it last passed, and read what
+changed there - and that is a pass of its own, not a guess made from the round subjects.
+
+One correction this pass also carries: two of the thirty-two (round13812, round13821) were written into the alone-run section as
+"print PASS and still exit 1". They do not. Both are multi-check guards that print a PASS line per check and a final "FAILED n
+check(s)"; my first-line extraction read the first PASS. A guard's exit status is its verdict, not its first line.
