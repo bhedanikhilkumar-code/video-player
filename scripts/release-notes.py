@@ -7,7 +7,8 @@ Round 13996 (w22): every release this repository published carried one identical
 description - so a person reading the Releases page could see that something shipped and never what. The tag already names
 the round in the commit it points at, and rounds/NUMBERS.md already carries that round's row, so the release can say both
 without anyone writing it twice. A tag whose commit names no round, or a round with no row, stops here: a release that
-cannot say what landed is not a release this repository should publish.
+cannot say what landed is not a release this repository should publish. A subject that ends at the number - "Round
+15468", with no title after it - names its round too; the title comes from the ledger row (round 15496).
 
 Old releases are not rewritten. This decides the body of the next one.
 """
@@ -24,6 +25,11 @@ DISTRIBUTION = (
 )
 
 SUBJECT_ROUND = re.compile(r'Round (\d+)(?: \(([^)]+)\))?:')
+# Round 15496 (w19): a subject can end at the number itself - "Round 15468" - which is what the tag v173.9 pointed at
+# when its release refused. The number still names the round and the ledger row still carries the title, so the
+# trailing form is read too. It is anchored to the end of the subject, so "Round 9001 shipped" stays refused: a
+# release must not name a round the subject only passed through.
+SUBJECT_ROUND_TRAILING = re.compile(r'Round (\d+)(?: \(([^)]+)\))?\s*$')
 
 
 def main(argv):
@@ -35,7 +41,7 @@ def main(argv):
     if subject.returncode != 0:
         print('release-notes: %s is not a tag this tree can read, so the release has nothing to name' % tag, file=sys.stderr)
         return 1
-    found = SUBJECT_ROUND.search(subject.stdout)
+    found = SUBJECT_ROUND.search(subject.stdout) or SUBJECT_ROUND_TRAILING.search(subject.stdout)
     if not found:
         print('release-notes: %s does not name a round ("%s"), so this release cannot say what landed'
               % (tag, subject.stdout.strip()), file=sys.stderr)
