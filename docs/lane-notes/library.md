@@ -1618,3 +1618,14 @@ when the link really asks for more than the ceiling.
 21 green, 32 red when the fifty-three run alone - six more green than the three-at-a-time table, all six of them guards that
 had been called red for being slow. The thirty-two that survive are listed in the register; two of them print PASS and exit 1,
 which is a measurement to check, not a verdict.
+
+## Round 15255 (lane w3-storage): a point saved as a file is named with the local date
+
+The single-point export named its file with `new Date(p.ts).toISOString().slice(0, 10)` - the UTC date - while
+the whole-card export beside it reads the date on the person's own clock (round 27241). In Asia/Kolkata a point
+taken at 01:00 is named with yesterday's date, so "Save point as file" and "Save all points as file" disagreed
+about the same day. Both read the local clock now.
+
+Guard: `tests/round15255-rpexportdate.browser.cjs` seeds one point at 01:00 local, clicks Peek and then both export chips,
+and reads the two file names the anchors set. It asserts the seeded point falls on a different UTC date than
+its local date first, so it cannot pass by accident in a zone where the two agree.
