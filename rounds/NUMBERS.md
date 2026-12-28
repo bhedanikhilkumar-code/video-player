@@ -3247,3 +3247,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15379 | w12 | 2026-12-28 | Round 15379 (w12): the fifty-three run one at a time are twenty-one green |
 | 15373 | w6 | 2026-12-28 | Round 15373 (w6): the last restore names the file it came from |
 | 15372 | downloader | 2026-12-28 | Round 15372 (downloader): a lookup answered with a 500 is not a sleeping server |
+| 15381 | w17 | 2026-12-28 | Round 15381 (lane w17): Select videos keeps its panel with the rows it acts on |
