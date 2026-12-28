@@ -1636,3 +1636,9 @@ The five reds in land.py's seam are not tonight's: with an older scripts/land.py
 15299 and at the tip, and two of them also at 15256, 15270, 15290, 15314, 15326 and 15367. They have not passed inside the
 window, so they need the reverse search - the commit where each last passed. And the "PASS then exit 1" note was mine, not
 theirs: they are multi-check guards whose first line is a PASS.
+
+## Round 15395 (w12): the reverse search names the commit
+
+round13959 (version floor) was green at 14946 and red at 14951 - "the write bumps past the claims" is where the guard and the
+lander parted. round13812 is red at 14800 too, so its break is older. Each of the five gets its own measured commit instead of
+a shared story about tonight.

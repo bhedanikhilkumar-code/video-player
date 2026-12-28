@@ -802,3 +802,23 @@ changed there - and that is a pass of its own, not a guess made from the round s
 One correction this pass also carries: two of the thirty-two (round13812, round13821) were written into the alone-run section as
 "print PASS and still exit 1". They do not. Both are multi-check guards that print a PASS line per check and a final "FAILED n
 check(s)"; my first-line extraction read the first PASS. A guard's exit status is its verdict, not its first line.
+
+## The reverse search names the commit: round13959 stopped passing at 14951
+
+The five lander-seam reds have not passed inside the window this register sampled, so the next question is not "what changed
+tonight" but "where did each of them last pass". The method is the same bisect over `scripts/land.py` commits, walked backwards:
+
+    004f5803d (14800)  round13959 green
+    4ac836860 (14846)  green
+    83ebcb954 (14872)  green
+    e091eb8b2 (14946)  green
+    adf0812fe (14951)  RED, 4 checks
+    9cc1921a9 (14954)  RED, 4 checks
+    tip                RED, 4 checks
+
+Round 14951 (w13), "the write bumps past the claims", is the commit where round13959 stopped passing. That is a measurement
+of where the guard and the lander parted company, and it is the first thing a repair needs: the guard pins the write rule as
+it was before the claims were bumped past, so the round that fixes it reads 14951 rather than guessing from the subject list.
+
+round13812 is red at 14800 as well, so its break is older than this sample and its own bisect has to go further back. The
+register will carry each of the five the same way, one measured commit at a time, rather than a shared story about tonight.
