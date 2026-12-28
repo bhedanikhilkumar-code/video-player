@@ -3271,3 +3271,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15408 | w12 | 2026-12-28 | Round 15408 (w12): round13812 stopped passing at 14580, the version rule |
 | 15411 | w12 | 2026-12-28 | Round 15411 (w12): the other three lander-seam reds have their commits |
 | 15399 | w31 | 2026-12-28 | Round 15399 (w31): the history day headings are built in one pass, and a search offers the older matches instead of draw |
+| 15410 | w2 | 2026-12-28 | Round 15410: the removal note carries what the lock kept, so its Undo works at once |
