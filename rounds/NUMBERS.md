@@ -3419,3 +3419,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15481 | w11 | 2026-12-29 | Round 15481: the privacy answer names the lyrics library the app actually calls |
 | 16053 | w12 | 2026-12-29 | Round 16053 (w12): the dock-mini wait gets the room the box actually needs |
 | 15571 | w5 | 2026-12-29 | Round 15571 (w27): the restored row says its search is hiding it |
+| 16063 | w3-storage | 2026-12-29 | Round 16063 (w3-storage): the queue-clock guard reads the name the app fetched |

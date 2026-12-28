@@ -47,6 +47,7 @@ const minutesOf = (text) => {
       queueTime: (document.getElementById('queueTime') || {}).textContent || '',
       starts: [...document.querySelectorAll('#queueList .lib-item .q-start')].map((x) => x.textContent || ''),
       now: (document.getElementById('infoTitle') || {}).textContent || '',
+      url: String((document.querySelector('#url, #linkInput, input[type="url"]') || {}).value || ''),
     }));
 
     await p.evaluate(() => { document.querySelector('#queueList .lib-item[data-vid="dQw4w9WgXcQ"] .lib-open').click(); });
@@ -55,12 +56,18 @@ const minutesOf = (text) => {
 
     const before = await read();
     assert.equal(before.starts.length, 2, 'two rows after the playing one carry a start time (' + JSON.stringify(before.starts) + ')');
+    // Round 16063 (w3-storage): the card names the video by the title the app fetched for that id - the harness answers the
+    // oEmbed lookup with its own title, so the seed's "Video A" on the row is a placeholder the app replaces. The guard
+    // reads the name the app fetched for that id, not the fake player's own document title and not the placeholder.
+    assert.ok(before.url.indexOf('dQw4w9WgXcQ') >= 0, 'the video is the one that was opened (' + before.url + ')');
+    assert.equal(before.now, fake.OEMBED_TITLE, 'and the card names it the way the app fetched it (' + before.now + ')');
 
     // The playing row goes; the video keeps playing, so the rows after it cannot start any sooner than they did.
     await p.evaluate(() => { document.querySelector('#queueList .lib-item[data-vid="dQw4w9WgXcQ"] .lib-act').click(); });
     await p.waitForTimeout(800);
     const after = await read();
-    assert.equal(after.now, 'Video A', 'the video keeps playing after its row is removed (' + after.now + ')');
+    assert.equal(after.now, before.now, 'the video keeps playing after its row is removed (' + after.now + ')');
+    assert.ok(after.url.indexOf('dQw4w9WgXcQ') >= 0, 'and the player still holds it (' + after.url + ')');
     assert.equal(after.starts.length, 2, 'and the two rows left still say when they start (' + JSON.stringify(after.starts) + ')');
 
     const ends = minutesOf(after.queueTime);
