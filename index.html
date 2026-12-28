@@ -15416,5 +15416,26 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script>
+/* Round 15387 (w16): one press, three announcements. Pressing the dock's Next chip changed three visible status
+   regions at once - the session line, the card's "Now playing" line and the dock's own "Playing" line - so a screen
+   reader said the same thing three times. The session line keeps the announcement because it says the most (which file
+   and where it sits in the queue); the other two keep their text on screen and stop announcing it. */
+(function () {
+  "use strict";
+  function quiet() {
+    ["lpNowName5512", "dockNow15201"].forEach(function (id) {
+      var e = document.getElementById(id);
+      if (!e) return;
+      e.setAttribute("aria-live", "off");
+      e.setAttribute("data-r15387", "1");
+    });
+  }
+  quiet();
+  document.addEventListener("DOMContentLoaded", quiet);
+  window.addEventListener("load", quiet);
+  setTimeout(quiet, 0);
+})();
+</script>
 </body>
           </html>
