@@ -1698,6 +1698,10 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  'Copied 1 picked video': ['1 चुना वीडियो कॉपी हुआ', '1 પસંદ કરેલો વીડિયો કોપી થયો'],
+  'Copied {n} picked videos': ['{n} चुने वीडियो कॉपी हुए', '{n} પસંદ કરેલા વીડિયો કોપી થયા'],
+});
+  Object.assign(TR_MSG, {
   'Moved 1 video to the end of the queue.': ['1 वीडियो कतार के अंत में भेजा गया.', '1 વીડિયો કતારના અંતે મોકલાયો.'],
   'Moved {n} videos to the end of the queue.': ['{n} वीडियो कतार के अंत में भेजे गए.', '{n} વીડિયો કતારના અંતે મોકલાયા.'],
   'Picked 1 video plays next.': ['चुना 1 वीडियो अगले में चलेगा.', 'પસંદ કરેલો 1 વીડિયો આગળ ચાલશે.'],
@@ -18689,7 +18693,11 @@ function decorateQueue() {
     qPickPrune();
     if (!qPickNeed()) return;
     var pickedInOrder = lib.queue.filter(function (it) { return qPickHas(it) >= 0; });
-    copyLibList(pickedInOrder, "Pick some videos first.", "Picked videos copied", $("qPickCopyBtn"));
+    copyLibList(pickedInOrder, "Pick some videos first.", (function () { /* Round 15477 (w5): the pick bar's other chips
+        count what they did; this one said "Picked videos copied" for one row and for fifty. */
+        var cpCount5839 = pickedInOrder.length;
+        return cpCount5839 === 1 ? T("Copied 1 picked video") : T("Copied {n} picked videos").replace("{n}", String(cpCount5839));
+      })(), $("qPickCopyBtn"));
   });
   // Round 168: invert only the temporary picks, never the queue or current video.
   if ($("qPickInvertBtn")) $("qPickInvertBtn").addEventListener("click", function () {
