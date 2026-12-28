@@ -16044,5 +16044,21 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script>
+/* w30-sections-need-a-video: a section that needs a video says so */
+(function () {
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".sec-all-go") : null;
+    if (!b) return;
+    var sel = b.getAttribute("data-go");
+    var t = sel ? document.querySelector(sel) : null;
+    if (!t || !t.closest("[hidden]")) return;
+    var words = window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first.")
+                                        : "Load a video first.";
+    var say = window.toastFail9064 || window.toast;
+    if (typeof say === "function") setTimeout(function () { try { say(words); } catch (err) {} }, 0);
+  }, true);
+})();
+</script>
 </body>
           </html>
