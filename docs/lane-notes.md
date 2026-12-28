@@ -58,6 +58,23 @@ number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, a
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
 does not claim it: the number above is only ever the sum of the rows as they are written.
 
+## A merge's version is not its round's version
+
+A merge's `package.json` does not say that its round published a version. Only the merge that CHANGES `package.json`
+against its own first parent owns one:
+
+    git diff <first-parent> <merge> -- package.json
+
+A round that declares no version - a docs round, a guards round, a tooling round - carries its base's version into the
+merge, so two or three merges in a row can all say `196.7.0` and only one of them is the round that published it. Reading
+a version off a merge and calling it a collision is how a clean history looks broken: on 2026-12-29 the merges for 16018,
+16114 and 16112 all said 196.7.0, and only 16112 had bumped it and owned the tag (v196.7, object e7800d155, dereferencing
+to de7c777b9). Check the diff against the first parent, not the file.
+
+The same rule decides which merge a tag belongs to when the allocator is asked, and it is the reason `rounds/needs-tag.md`
+records a version at all: a row there is a version that a real publisher declared and nothing tagged. See the method note in
+that file before adding a row - a row is only a row if the tag is really absent.
+
 ## Measuring a row that is hidden
 
 The library's search hides rows instead of removing them: a filtered-out row keeps its node, its place in the DOM and its
