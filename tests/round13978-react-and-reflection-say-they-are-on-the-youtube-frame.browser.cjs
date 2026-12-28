@@ -37,6 +37,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.muted = true; v.play().catch(() => {}); });
   await p.waitForTimeout(1200);
 
+  // the mechanisms exist at all: without this the two absence assertions below would pass on a build that had thrown
+  // the effects away, which is not the claim - the claim is that they exist and run only on the YouTube frame
+  const have = await p.evaluate(() => ({react: typeof window.__vpReact, refl: typeof window.__vpRefl}));
+  assert.equal(have.react, 'function', 'the react burst still exists to be promised: ' + JSON.stringify(have));
+  assert.equal(have.refl, 'function', 'the reflection still exists to be promised: ' + JSON.stringify(have));
+
   // the measured fact, both halves
   const react = await p.evaluate(() => {
     const before = document.querySelectorAll('.vpReact, [class*="vpReact"]').length;
