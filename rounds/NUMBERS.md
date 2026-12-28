@@ -3290,3 +3290,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15431 | w2 | 2026-12-28 | Round 15431: the seeded row is read where it renders, not in the whole document |
 | 15435 | w12 | 2026-12-28 | Round 15435 (w12): two scanner flags tried by mutation, both live |
 | 15436 | w2 | 2026-12-28 | Round 15436: the loop-cap refusal is read in the toast, not in the whole page |
+| 15439 | w22 | 2026-12-28 | Round 15439 (w22): the guard sweep record for 2026-12-28, 66 of 67 green |
