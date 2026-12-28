@@ -83,8 +83,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   for (const k of ['file:backup-x.mp4|100|1', 'file:backup-y.mp4|100|1']) {
     assert.ok(after.indexOf(k) >= 0, 'the file\'s recent file ' + k + ' was added: ' + JSON.stringify(after));
   }
+  // Round 15437 (w3-storage): this read the whole page for one line the import writes into its own status element
+  // (#libBackupMsg, role="status"). A whole-page read is a read of everything on screen - every other card's text, and
+  // the script source the page carries - so the line it matched need not have been the import's. It reads the element
+  // the app writes the line to, and the claim is the same one.
   const said = await p.evaluate(() => {
-    const t = document.body.innerText || '';
+    const el = document.getElementById('libBackupMsg');
+    const t = (el && (el.innerText || el.textContent)) || '';
     const m = t.match(/Local file history restored: \d+\./);
     return m ? m[0] : '';
   });
