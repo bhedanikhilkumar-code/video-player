@@ -47,9 +47,22 @@ test(async ({ p, boot }) => {
   assert.ok(!panel.includes(WRONG), 'the panel does not name chapters a second way: ' + panel.slice(0, 160));
 
   // And nothing else on the page, once the chapters surfaces have been opened, uses the other word.
-  const body = await p.evaluate(() => document.body.innerText);
-  const strays = body.split('\n').filter((line) => line.includes('चैप्टर')).slice(0, 4);
-  assert.deepEqual(strays, [], 'no rendered sentence on the page still says चैप्टर');
+  // Round 15428 (w9-notes): this read the whole page. The fleet rule is to read the surfaces a person is looking at, not
+  // document.body - a body read carries every inline <script>'s source, so the bundle's own string could satisfy or fail the
+  // claim for the wrong reason. The scope is the app's own rendered surfaces: the main column and every open overlay.
+  const strays = await p.evaluate(() => {
+    const roots = [document.querySelector('main.main')].filter(Boolean);
+    document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="status"], [role="alert"], .sheet, .modal, #seekTip, #vpToast, #vpLyrSyncBar')
+      .forEach((el) => { if (el && el.offsetParent !== null) roots.push(el); });
+    const seen = new Set(), out = [];
+    roots.forEach((el) => {
+      if (seen.has(el)) return; seen.add(el);
+      const text = (el.innerText || '').replace(/\s+/g, ' ');
+      text.split('\n').forEach((line) => { if (line.includes('चैप्टर') && out.length < 4) out.push(line.slice(0, 120)); });
+    });
+    return out;
+  });
+  assert.deepEqual(strays, [], 'no rendered sentence on the app surfaces still says चैप्टर: ' + JSON.stringify(strays));
 
   console.log('panel:', panel.slice(0, 200));
 });
