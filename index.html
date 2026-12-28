@@ -15817,5 +15817,83 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.__vpVolumeMatchesControl = apply;
 })();
 </script>
+<script>
+/* Round 15531 (w29): the storage card's line never named the app's own offline copies. The line's
+   "saved files and frames" part reads window.__vpShelfBytes432, and the shelf publishes that number only
+   when its own card is opened - so a device holding 4 MB of saved copies, reloaded and read on the
+   Settings card, said "App data on this device: 4.1 KB - other browser storage for this site: 4.2 MB":
+   the app's own bytes named as the browser's, and the app's own total out by a thousand times, on the
+   one line a person reads before clearing something. Measured on the base: 4 x 1 MB copies in
+   vp-offline-media432.v1, fresh load, that exact line. The shelf card, opened, read
+   "Offline files: 4 - 4.0 MB of 250 MB" on the same screen.
+   This publishes the shelf's total at boot, from the shelf's own store, and repaints the line - the same
+   definition the shelf card uses, so the two surfaces can never disagree: a meta row counts only when
+   its blob is there and its size matches. A database this app has never written is never created here:
+   the boot pass only reads a store that already exists. */
+(function () {
+  var DB = "vp-offline-media432.v1";
+  var busy = false;
+  function paintLine() {
+    try { if (typeof window.__vpDataSizePaint === "function") window.__vpDataSizePaint(); } catch (e) {}
+  }
+  function exists(name) {
+    if (!window.indexedDB || typeof indexedDB.databases !== "function") return Promise.resolve(false);
+    try {
+      return indexedDB.databases().then(function (list) {
+        return (list || []).some(function (d) { return d && d.name === name; });
+      }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
+  function publish() {
+    if (busy) return;
+    busy = true;
+    exists(DB).then(function (there) {
+      if (!there) { busy = false; return; }
+      var req;
+      try { req = indexedDB.open(DB); } catch (e) { busy = false; return; }
+      req.onupgradeneeded = function () { try { req.transaction.abort(); } catch (e) {} };
+      req.onerror = function () { busy = false; };
+      req.onsuccess = function () {
+        var db = req.result;
+        try {
+          if (!db.objectStoreNames.contains("meta") || !db.objectStoreNames.contains("files")) { db.close(); busy = false; return; }
+          var tx = db.transaction(["meta", "files"], "readonly");
+          var metaReq = tx.objectStore("meta").getAll();
+          var fileReq = tx.objectStore("files").getAll();
+          var keyReq = tx.objectStore("files").getAllKeys();
+          tx.oncomplete = function () {
+            var blobs = {}, total = 0, usable = 0;
+            var keys = keyReq.result || [], files = fileReq.result || [];
+            keys.forEach(function (k, i) { blobs[String(k)] = files[i]; });
+            (metaReq.result || []).forEach(function (m) {
+              if (!m || typeof m.id !== "string" || !Object.prototype.hasOwnProperty.call(blobs, m.id)) return;
+              var b = blobs[m.id];
+              if (!(typeof Blob !== "undefined" && b instanceof Blob)) return;
+              if (typeof m.size !== "number" || !(m.size > 0) || b.size !== m.size) return;
+              usable += 1; total += m.size;
+            });
+            try { window.__vpShelfBytes432 = total; window.__vpShelfCopies432 = usable; } catch (e) {}
+            paintLine();
+            db.close(); busy = false;
+          };
+          tx.onerror = tx.onabort = function () { try { db.close(); } catch (e) {} busy = false; };
+        } catch (e) { try { db.close(); } catch (e2) {} busy = false; }
+      };
+    });
+  }
+  function start() {
+    publish();
+    var card = document.getElementById("offlineShelf432");
+    if (card && !card.__vpShelfBoot432) {
+      card.__vpShelfBoot432 = true;
+      card.addEventListener("toggle", function () { if (card.open) setTimeout(publish, 50); });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+  window.addEventListener("load", publish);
+  (window.__relang = window.__relang || []).push(paintLine);
+})();
+</script>
 </body>
           </html>
