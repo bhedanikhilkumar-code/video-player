@@ -1711,3 +1711,11 @@ Copy list on Favourites handed over all 400 rows while the same chip on Recently
 rows its cap draws - one app, two answers, measured with a history of 400 videos. The copy now carries the
 whole history the card says it keeps (the drawn rows and the held ones), and a word in the search box still
 narrows it: "zebra" copies the three held rows it matches.
+
+## Round 15549 (lane w27): the search does not deny the older entries it holds back
+
+A history of 400 videos draws the last 20 and says the other 380 stay on the device. Searching a word that
+matches three of those held rows printed "Nothing matches. Try another word." above the list, while the
+note under it counted "3 older entries match this word" with its Show them chip - one screen, two
+opposite answers. The summary is corrected where that count is known, so the sentence names the older
+entries instead of denying them; Show them still draws them and the headline then reads "Showing 3 of 23".

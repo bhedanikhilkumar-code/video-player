@@ -3384,3 +3384,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15547 | w13 | 2026-12-29 | Round 15547: land: the --test check waits for the plan whenever --files-from-prep is on |
 | 15556 | w4 | 2026-12-29 | Round 15556 (w4): round9006's guard reads the toast, not the whole page |
 | 15421 | downloader | 2026-12-29 | Round 15421 (downloader): an answer with no state is not a download in progress |
+| 15549 | w5 | 2026-12-29 | Round 15549 (w27): the search summary does not deny the older entries it holds back |

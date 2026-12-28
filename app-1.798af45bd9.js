@@ -5560,6 +5560,16 @@ function paintQueue12471() {
       try { paintHist11358(function () {}); if (typeof paintHistDays === "function") paintHistDays(); applyLibSearch(); } catch (eO395) {}
     });
     liO395.appendChild(pO395); liO395.appendChild(bO395); histList.appendChild(liO395);
+    /* Round 15549 (lane w27): the summary above the list said "Nothing matches. Try another word." while this note
+       counted the older entries the same word does match - measured with a history of 400 videos, the last 20 drawn and
+       3 of the 380 held rows matching the word. The sentence is corrected here, where that count is known, so the
+       summary names the older entries instead of denying them. */
+    try {
+      var msgW27 = document.getElementById("libSearchMsg");
+      if (msgW27 && /^Nothing matches\./.test((msgW27.textContent || "").trim())) {
+        msgW27.textContent = T("{k} older entries match this word").replace("{k}", heldO395.length);
+      }
+    } catch (eW27b) {}
   }
   window.__vpHeldOffer395 = histHeldOffer395;
   /* Round 15124 (w31): the crossing above, in one place - paint the library again only when the box crosses between
