@@ -1698,6 +1698,14 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  'Moved 1 video to the end of the queue.': ['1 वीडियो कतार के अंत में भेजा गया.', '1 વીડિયો કતારના અંતે મોકલાયો.'],
+  'Moved {n} videos to the end of the queue.': ['{n} वीडियो कतार के अंत में भेजे गए.', '{n} વીડિયો કતારના અંતે મોકલાયા.'],
+  'Picked 1 video plays next.': ['चुना 1 वीडियो अगले में चलेगा.', 'પસંદ કરેલો 1 વીડિયો આગળ ચાલશે.'],
+  'Picked {n} videos play next.': ['चुने {n} वीडियो अगले में चलेंगे.', 'પસંદ કરેલા {n} વીડિયો આગળ ચાલશે.'],
+  'Nothing playing from the queue - moved 1 video to the top.': ['कतार से कुछ नहीं चल रहा - 1 वीडियो सबसे ऊपर लाया गया.', 'કતારમાંથી કંઈ ચાલતું નથી - 1 વીડિયો સૌથી ઉપર લાવ્યો.'],
+  'Nothing playing from the queue - moved {n} videos to the top.': ['कतार से कुछ नहीं चल रहा - {n} वीडियो सबसे ऊपर लाए गए.', 'કતારમાંથી કંઈ ચાલતું નથી - {n} વીડિયો સૌથી ઉપર લાવ્યા.'],
+});
+  Object.assign(TR_MSG, {
   'Removed 1 video from the queue': ['कतार से 1 वीडियो हटाया', 'કતારમાંથી 1 વીડિયો દૂર કર્યો'],
   'Removed {n} videos from the queue': ['कतार से {n} वीडियो हटाए', 'કતારમાંથી {n} વીડિયો દૂર કર્યા'],
   'Kept the picked videos and removed 1': ['चुने वीडियो रखे और 1 हटाया', 'પસંદ કરેલા વીડિયો રાખ્યા અને 1 દૂર કર્યો'],
@@ -18729,7 +18737,11 @@ function decorateQueue() {
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
     qPicked = []; resetShuffle(); var okLib7437_8 = saveLib(); renderLib();
-    if (okLib7437_8 !== false) toastUndo(T("Moved to the end of the queue."), function () {
+    if (okLib7437_8 !== false) toastUndo((function () { /* Round 15518 (w5): the pick bar's other chips count what they did; these two said
+        "Moved to the end of the queue." and "Picked videos play next." whatever the number was. */
+        var mvCount5839 = sel.length;
+        return mvCount5839 === 1 ? T("Moved 1 video to the end of the queue.") : T("Moved {n} videos to the end of the queue.").replace("{n}", String(mvCount5839));
+      })(), function () {
       // Round 11293 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the move
       // and the undo was dropped. 9911's answer at this site: the snapshot's order put onto the queue as it is now, so a
       // row queued since stays.
@@ -18772,7 +18784,13 @@ function decorateQueue() {
     // the next open. The toast waits for the result now, and a refusal says so instead of promising the order.
     var okPickNext9134 = saveLib(); renderLib();
     if (okPickNext9134 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-    toastUndo(cur ? T("Picked videos play next.") : T("Nothing playing from the queue - picked videos moved to the top."), function () {
+    toastUndo(cur ? (function () {
+        var mvN5839 = sel.length;
+        return mvN5839 === 1 ? T("Picked 1 video plays next.") : T("Picked {n} videos play next.").replace("{n}", String(mvN5839));
+      })() : (function () {
+        var mvT5839 = sel.length;
+        return mvT5839 === 1 ? T("Nothing playing from the queue - moved 1 video to the top.") : T("Nothing playing from the queue - moved {n} videos to the top.").replace("{n}", String(mvT5839));
+      })(), function () {
       // Round 11335 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the move
       // and the undo was dropped. The move is a reorder - no row leaves - so round 11228's helper is the right one here.
       vpOrderedUndoQueue11228(snapQ, snapP, sa); qPicked = snapSel; resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));

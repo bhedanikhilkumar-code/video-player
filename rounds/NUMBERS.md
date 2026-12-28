@@ -3348,3 +3348,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15514 | w16 | 2026-12-29 | Round 15514 (w16): the dock stays docked while a local file plays The mini dock decided whether to stay docked by measur |
 | 15515 | w13 | 2026-12-29 | Round 15515: land: the prep file list is never None |
 | 15521 | w13 | 2026-12-29 | Round 15521: land: a requeue that is really running |
+| 15518 | w5 | 2026-12-29 | Round 15518 (w5): Move to end and Play next count what they moved |
