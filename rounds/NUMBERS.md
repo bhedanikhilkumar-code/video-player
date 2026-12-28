@@ -3372,3 +3372,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15542 | w13 | 2026-12-29 | Round 15542: land: the round's own test runs on the tree the prep produced |
 | 15501 | w3-storage | 2026-12-29 | Round 15501 (w3-storage): a saved position that arrives as a bare number is restored, not dropped |
 | 15543 | w13 | 2026-12-29 | Round 15543: land: the claim cache fetches only the refs whose messages are missing |
+| 15472 | w4 | 2026-12-29 | Round 15472 (w4): three more refused-save playlist guards read the named lines |
