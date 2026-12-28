@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-28",
+  "guards": [
+    {
+      "file": "tests/round1108-words-balance-fkeys.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round1254-title-normal-speed-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round13259-the-broken-copies-guard-declares-its-own-budget.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/round13777-order.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 5.89
+    },
+    {
+      "file": "tests/round14220-the-notes-bar-runs-and-a-late-undo-says-so.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.07
+    },
+    {
+      "file": "tests/round1495-finder-play-middle-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.12
+    },
+    {
+      "file": "tests/round1752-words-jump-15-percent-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/round2072-words-speed-35-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2392-words-speed-395-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2703-finder-back-180-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round3015-finder-back-3600-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round348-play-label.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/round672-poset.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 19.25
+    },
+    {
+      "file": "tests/round749-window-vertex-block-totals.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.34
+    },
+    {
+      "file": "tests/round792-i18n.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.13
+    },
+    {
+      "file": "tests/round862-copy-draft-duration.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.11
+    }
+  ],
+  "totals": {
+    "pass": 16,
+    "fail": 0,
+    "skip": 0
+  }
+}
