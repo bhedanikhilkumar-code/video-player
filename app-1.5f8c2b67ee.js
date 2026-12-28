@@ -1081,6 +1081,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "less than a day left": ["एक दिन से भी कम बाकी", "એક દિવસથી પણ ઓછું બાકી"],
    "Your lists live only in this browser. Export a backup so a cleanup never wipes them.": ["आपकी लिस्ट सिर्फ इस ब्राउज़र में रहती हैं. बैकअप निकालें ताकि कोई सफाई उन्हें मिटा न दे.", "તમારી યાદીઓ ફક્ત આ બ્રાઉઝરમાં રહે છે. બેકઅપ કાઢો જેથી કોઈ સફાઈ તેને ભૂંસી ન નાખે."],
    "Save a playlist first - type a name above and tap Save.": ["पहले एक प्लेलिस्ट बनाएं - ऊपर नाम लिखें और सेव दबाएं.", "પહેલા પ્લેલિસ્ટ બનાવો - ઉપર નામ લખો અને સેવ દબાવો."],
+   "Nothing new for": ["कुछ नया नहीं", "કંઈ નવું નહીં"],
    "Added to ": ["इसमें जोड़ा गया: ", "આમાં ઉમેરાયું: "],
    "No saved playlists yet": ["अभी कोई सेव की प्लेलिस्ट नहीं", "હજી કોઈ સેવ કરેલી પ્લેલિસ્ટ નહીં"],
    "favourite": ["पसंदीदा", "મનપસંદ"],
@@ -6795,6 +6796,16 @@ var repl124141 = vpAddedSincePEND(snapA475);
     // Round 258 fix: one video read "1 videos added".
     // Round 13896: the cap is not a duplicate. The rows the playlist could not take are named in the app's own full and
     // left-out sentences, so a person reading the toast can tell "it is already there" from "the playlist is full".
+    /* Round 15440 (w2): a pick whose rows were all already there read "Added to \"Mix\": 0 videos added, 2 were
+       already here" - it claimed an add of zero and never said nothing changed. Measured: two rows picked in the
+       source, both already in the target, add -> "0 videos added". A pick the cap kept out had the same shape. */
+    var msg;
+    if (!ok) {
+      msg = T("Nothing new for") + " \"" + name + "\"";
+      if (sk) msg += ": " + (sk === 1 ? T("1 was already here") : T("{n} were already here").replace("{n}", sk));
+      if (full) msg += (sk ? " \u00b7 " : ": ") + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + full + " " + T(full === 1 ? "was left out." : "were left out.");
+      return msg;
+    }
     var msg = T("Added to ") + "\"" + name + "\": " + ok + " " + T(ok === 1 ? "video added" : "videos added");
     if (sk) msg += ", " + (sk === 1 ? T("1 was already here") : T("{n} were already here").replace("{n}", sk));
     if (full) msg += " \u00b7 " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + full + " " + T(full === 1 ? "was left out." : "were left out.");
