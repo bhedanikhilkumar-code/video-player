@@ -1015,6 +1015,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "video": ["वीडियो", "વીડિયો"],
    " to the queue.": [" कतार में.", " કતારમાં."],
    " YouTube's free listing shows only the 15 newest.": [" YouTube की फ्री लिस्ट सिर्फ 15 नए दिखाती है.", " YouTubeની ફ્રી યાદી ફક્ત 15 નવા બતાવે છે."],
+   " {n} were already in the queue.": ["उनमें से {n} पहले से कतार में थे।", "એમાંથી {n} પહેલેજ કતારમાં હતા."],
+   " 1 was already in the queue.": ["उनमें से 1 पहले से कतार में था।", "એમાંથી 1 પહેલેજ કતારમાં હતો."],
    " The queue is now full (50).": [" कतार अब भर गई (50).", " કતાર હવે ભરાઈ ગઈ (50)."],
    "Shuffle": ["शफ़ल", "શફલ"],
    "Repeat all": ["सभी दोहराएं", "બધું દોહરાવો"],
@@ -18132,6 +18134,7 @@ var repl124144 = vpAddedSincePEND(snap415);
               : (nm11224
                   ? T('Added {n} videos from "{name}" to the queue.').replace("{n}", String(added)).replace("{name}", nm11224)
                   : T("Added {n} videos to the queue.").replace("{n}", String(added))))
+            + (dup ? (dup === 1 ? T(" 1 was already in the queue.") : T(" {n} were already in the queue.").replace("{n}", String(dup))) : "")
             + (d.partial ? T(" YouTube's free listing shows only the 15 newest.") : "")
             + (vids.length > added && room - added <= 0 ? T(" The queue is now full (50).") : "")
           : room <= 0 ? T("The queue is full (" + QUEUE_CAP + " videos).") : dup ? T("Those videos are already in the queue.") : T("No videos found in that playlist.");

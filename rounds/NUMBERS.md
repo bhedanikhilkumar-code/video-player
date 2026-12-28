@@ -3445,3 +3445,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16091 | w12 | 2026-12-29 | Round 16091 (w12): the two guards read the note the app paints now |
 | 16021 | w13 | 2026-12-29 | Round 16021: land: the merge reads main before it asks |
 | 16081 | w11 | 2026-12-29 | Round 16081 (w11): the row guards wait for the panel |
+| 16110 | downloader | 2026-12-29 | Round 16110 (downloader): a playlist import says how many of its videos were already in the queue |
