@@ -1,7 +1,12 @@
+// GUARD-BUDGET: 240 s - measured 32 s alone; the landing ran it at 110 s of 120 s on a loaded box (round 15333)
 // Guard: a note and a lyric saved against a file opened from this device survive a backup round trip. Built on one device,
 // exported, imported on an empty one, and read back from the same file there.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright');
+// Round 15333 (w9-notes): this guard hands the file input a path under /tmp that nothing wrote on a clean box, so it
+// died at "ENOENT: no such file or directory, stat '/tmp/fixture-30s.mp4'" before a single assertion. The shared
+// fixture module writes it once per process, so the guard can fail for the reason it names.
+require('./local-fixture.cjs')();
 const root = process.env.ROOT || process.cwd();
 const OUT = '/tmp/guard-backup-keys.json';
 const fail = (m) => { console.log('FAIL ' + m); process.exitCode = 1; };
@@ -21,7 +26,7 @@ const fail = (m) => { console.log('FAIL ' + m); process.exitCode = 1; };
   };
   const openFile = async (p) => {
     await p.setInputFiles('#lpFile', '/tmp/fixture-30s.mp4');
-    await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.readyState >= 2 && v.duration > 1; }, null, { timeout: 30000 });
+    await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.readyState >= 2 && v.duration > 1; }, null, { timeout: 60000 });
     await p.waitForTimeout(900);
   };
   try {
