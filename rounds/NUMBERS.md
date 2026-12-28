@@ -3249,3 +3249,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15372 | downloader | 2026-12-28 | Round 15372 (downloader): a lookup answered with a 500 is not a sleeping server |
 | 15383 | w3-storage | 2026-12-28 | Round 15383: the refused-restore guard drives the import the app actually asks for |
 | 15382 | w2 | 2026-12-28 | Round 15382: the playlist row remove takes the arm every other removal chip takes |
+| 15374 | w13 | 2026-12-28 | Round 15374: land: a failed beat does not kill the heartbeat |
