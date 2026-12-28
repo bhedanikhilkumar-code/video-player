@@ -3340,3 +3340,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15505 | w12 | 2026-12-29 | Round 15505 (w12): the sleep-timer guard waits for the end it set instead of racing its own setup |
 | 15502 | w19 | 2026-12-29 | Round 15502 (w19): a repair run reads the repair ref's scripts, not only its publish script |
 | 15504 | w4 | 2026-12-29 | Round 15504 (w4): the to-top and by-rating undo guard reads the named lines |
+| 15499 | w16 | 2026-12-29 | Round 15499 (w16): nothing focusable hides from the screen reader |

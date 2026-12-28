@@ -15679,5 +15679,38 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
 })();
 </script>
+<script>
+/* Round <N> (w16): the sleep pill carried aria-hidden="true" and held three drawn, focusable buttons, so a keyboard user
+   could Tab into "Sleep timer ...", "+10 min" and the clear chip while a screen reader had no idea they were there. Any
+   element that hides itself from assistive tech but holds drawn focusable controls now stops hiding. */
+(function () {
+  "use strict";
+  function drawn(e) {
+    var r = e.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function fix() {
+    var hosts = document.querySelectorAll('[aria-hidden="true"]');
+    for (var i = 0; i < hosts.length; i++) {
+      var h = hosts[i];
+      var live = h.querySelectorAll("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      for (var j = 0; j < live.length; j++) {
+        if (!drawn(live[j])) continue;
+        h.removeAttribute("aria-hidden");
+        h.setAttribute("data-r-hidden-w16", "1");
+        break;
+      }
+    }
+  }
+  function watch() {
+    fix();
+    if (window.MutationObserver) new MutationObserver(fix).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden', 'class', 'style'] });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
+  window.addEventListener("load", fix);
+  setInterval(fix, 1000);
+})();
+</script>
 </body>
           </html>
