@@ -1042,3 +1042,23 @@ Measured red-first: on the tree without the fix the same guard dies with the sam
 What this does not cover: round8920's own red is not only this. Run alone with the fix in place, its pack link still never
 raises a toast - the app's import block returns before saying anything, for a pack that would not decode and for one that
 decodes to nothing alike. That is a real red on the app, not a false one, and it is not this round's subject.
+
+## A run killed with SIGKILL kept its browser running
+
+The pile of zombies the fleet keeps counting is not made by runs that forget to close a browser. It is made by runs that are
+killed and carry on. Measured on this box: `kill -9` on a guard's node process killed the process watching the run and nothing
+else - 20 chrome processes, 4 crashpad handlers and the subreaper wrapper were still alive 72 seconds later, still driving a
+browser nobody was reading. When that tree finally exits its children land on PID 1, which never reaps them, and the next
+sweep pays for it.
+
+The wrapper sits between the sweep and the run, so it is the one place that can notice: it asks the kernel to tell it when its
+parent dies (`PR_SET_PDEATHSIG`), and the SIGTERM handler it already has (round15457) forwards that to the run, which closes its
+browser and exits 143. Measured after: the same `kill -9` leaves no chrome at all eight seconds later, and the box's zombie
+count does not grow.
+
+The guard `round15530-a-killed-run-leaves-no-browser.test.cjs` starts a real guard, waits for its browser to be up and stay up
+three seconds, kills the node process outright and watches `/proc` until no chrome is left. Red-first: on the tree without the
+fix the same guard fails - the browser stays up for the whole 25 seconds it watches.
+
+What is still not coverable: a zombie whose parent is PID 1 cannot be reaped by anything in this repo. Prevention is the only
+lever, which is what this round is.
