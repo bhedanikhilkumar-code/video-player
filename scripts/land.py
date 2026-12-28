@@ -7967,6 +7967,19 @@ def prep_env(title_text, message_text, base_env=None):
     if _vp_base:
         env['VP_BASE'] = _vp_base
         env.setdefault('BASE', _vp_base)
+    # Round 155xx (w13), from main and w19: VP_BASE is the tip, read from the API, and it says nothing about the tree the prep is standing
+    # on. A prep that resets to it can build on a base the tree never had, and then its own question about a retired bundle disagrees with
+    # the deletion check, which asks the base the landing commits on - w19's delete pair never formed that way. So the tree's own base
+    # travels beside the tip, and a prep that needs to ask about the tree asks about the tree.
+    _tree_base = ''
+    try:
+        _tree_base = subprocess.run(['git', 'rev-parse', 'HEAD'],
+                                    cwd=globals().get('_ROOT') or os.environ.get('VP_REPO_DIR') or os.getcwd(),
+                                    capture_output=True, text=True, timeout=20).stdout.strip()
+    except Exception:
+        _tree_base = ''
+    if _tree_base:
+        env['VP_TREE_BASE'] = _tree_base
     # Round 12782 (w4): the hint a prep's patch application reads. scripts/applypatch.py retries with --3way
     # when the plain apply refuses a base that moved, and refuses instead when the patch's pre-image is
     # missing - that mode of git apply writes the post-image over whatever is there.
@@ -12713,6 +12726,9 @@ def refuse_in_tree_module(args, root=None):
     `patch-module-*.py` name, and either way `git clean` leaves it alone because an ignored file is not swept.
     """
     root = os.path.abspath(root or os.environ.get('VP_REPO_DIR') or os.getcwd())
+    # Round 155xx (w13): the repository this landing works in, for the helpers that run before any of them is handed it - prep_env asks the
+    # tree what base it is on, and the tree is this one.
+    globals()['_ROOT'] = root
     for path in list(getattr(args, 'patch', None) or []):
         if not path:
             continue
