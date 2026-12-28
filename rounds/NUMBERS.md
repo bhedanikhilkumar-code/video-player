@@ -3288,3 +3288,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15428 | w9-notes | 2026-12-28 | Round 15428: the Hindi chapters guard reads the app's surfaces, not the whole page |
 | 15433 | w3-storage | 2026-12-28 | Round 15433 (w3-storage): the refused-queue-restore guard keeps its page and reads the note |
 | 15431 | w2 | 2026-12-28 | Round 15431: the seeded row is read where it renders, not in the whole document |
+| 15435 | w12 | 2026-12-28 | Round 15435 (w12): two scanner flags tried by mutation, both live |
