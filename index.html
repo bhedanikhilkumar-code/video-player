@@ -10344,8 +10344,13 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
     // the whole document just to re-read the band's box, 76ms and 214-245ms a call in the round 443
     // heavy state. Read the value first and leave early when nothing changed, so a redundant mutation
     // costs no layout at all.
-    var v = Math.round(Number(volEl && volEl.value) || 0);
-    var muted = (muteBtn.textContent || "").indexOf("\uD83D\uDD07") >= 0;
+    /* Round 15443 (w2): the pill always read the YouTube volume slider, so with a local file it reported a number the
+       file was not playing at - measured: the file at 85% after three ArrowDown presses while the pill said 80%.
+       #lpGain is the volume boost (100-300%), not the volume, so the video element is the honest source here. */
+    var lp15443 = document.getElementById("lpVideo");
+    var local15443 = !!(lp15443 && !lp15443.hidden && lp15443.src);
+    var v = local15443 ? Math.round((lp15443.volume || 0) * 100) : Math.round(Number(volEl && volEl.value) || 0);
+    var muted = local15443 ? !!lp15443.muted : (muteBtn.textContent || "").indexOf("\uD83D\uDD07") >= 0;
     var key = (muted ? "m" : "v") + v;
     if (key === lastKey) return; lastKey = key;
     placeHud();
