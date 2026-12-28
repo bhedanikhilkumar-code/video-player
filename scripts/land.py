@@ -11486,6 +11486,20 @@ def package_json_declared_not_copied(module):
     return module
 
 
+def full_commit(root, sha):
+    """The full 40-character commit sha for a ref or a short sha, or the value unchanged when git cannot resolve it.
+
+    The rule lives in tests/fixtures/sha-normalize.py, a committed module, so the round's guard can prove it against a real repository
+    without depending on the tree the landing tests it in.
+    """
+    import importlib.util
+    _path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tests', 'fixtures', 'sha-normalize.py')
+    _spec = importlib.util.spec_from_file_location('sha_normalize', _path)
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    return _mod.full_commit(root, sha)
+
+
 def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None, declare_version_fix=False,
               deletes=(), module_files=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
@@ -11615,6 +11629,13 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
     # landing wrote that line itself, and prepush-check refuses the removal: "the copy it carries drops a line no patch
     # script accounts for". Normalised here, at the one place every route passes, rather than only in the rebuild.
     patches = [package_json_declared_not_copied(p) for p in (patches or []) if p] or patches
+    # Round 153xx (w13), from main and w4's abort: prepush-check compares `git rev-parse --verify "$REF^{commit}"` with the base it was
+    # handed, as strings, so a short sha on either side prints the same and never compares equal - "the --ref given (70dbfb6a3) is not
+    # the base the patch was applied on (70dbfb6a3)". Both are resolved to the full commit sha here, at the one place every route
+    # passes, rather than in w10's script.
+    base = full_commit(root, base)
+    if ref:
+        ref = full_commit(root, ref)
     command = ((['sh', stub_gate] if stub_gate else ['sh', 'scripts/prepush-check.sh'])
                + ['--repo', root, '--base', base] + (['--ref', ref] if ref else [])
                + (['--commit', gate_commit] if gate_commit else []) + flags)
