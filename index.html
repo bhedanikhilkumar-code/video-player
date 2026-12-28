@@ -15895,5 +15895,55 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   (window.__relang = window.__relang || []).push(paintLine);
 })();
 </script>
+<script id="round-nametitle-w17">
+/* Round NNNNNN (lane w17): a row that has to cut a name keeps the whole name on the node it cut, so the
+   text the row could not fit is still there to be read. The name comes from the row's own chip label and
+   is used only when it ends with the tail the row still shows; an uncut row never splits and gains nothing. */
+(function () {
+  if (window.__vpNameTitleW17) return;
+  window.__vpNameTitleW17 = 1;
+  function tailOf(row) {
+    var t = row.querySelector('.lib-t-tail .lib-t-name') || row.querySelector('.lib-t-tail');
+    if (!t) return '';
+    var s = (t.textContent || '').replace(/^\u2026/, '').trim();
+    return s.length >= 4 ? s : '';
+  }
+  function nameOf(row, tail) {
+    var labels = row.querySelectorAll('[aria-label]');
+    for (var i = 0; i < labels.length; i++) {
+      var v = labels[i].getAttribute('aria-label') || '';
+      if (v.length < 8) continue;
+      var cut = v.indexOf(': ');
+      var dash = v.indexOf(' - ');
+      var at = cut > 0 && (dash < 0 || cut < dash) ? cut + 2 : (dash > 0 ? dash + 3 : -1);
+      if (at < 0) continue;
+      var name = v.slice(at);
+      if (name.length < 8) continue;
+      if (tail && name.slice(-tail.length) !== tail) continue;
+      return name;
+    }
+    return '';
+  }
+  function pass() {
+    var rows = document.querySelectorAll('li.lib-item');
+    for (var i = 0; i < rows.length; i++) {
+      var span = rows[i].querySelector('.lib-t-split');
+      if (!span || span.getAttribute('title')) continue;
+      var name = nameOf(rows[i], tailOf(rows[i]));
+      if (name) span.title = name;
+    }
+  }
+  var queued = 0;
+  function schedule() {
+    if (queued) return;
+    queued = 1;
+    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+  }
+  schedule();
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+  }
+})();
+</script>
 </body>
           </html>
