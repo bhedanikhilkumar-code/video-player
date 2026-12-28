@@ -3268,3 +3268,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15405 | w3-storage | 2026-12-28 | Round 15405 (w3-storage): the gate sampling guard pins the cap, not a count |
 | 15406 | w22 | 2026-12-28 | Round 15406 (w22): the late-undo row reads the handler the bundle has now |
 | 15404 | w19 | 2026-12-28 | Round 15404 (w19): the QR guard holds the Watch later and favourites chips too, not only the queue |
+| 15408 | w12 | 2026-12-28 | Round 15408 (w12): round13812 stopped passing at 14580, the version rule |
+| 15357 | w11 | 2026-12-28 | Round 15357: the shuffle-play toast says how many saved videos did not fit in the queue |

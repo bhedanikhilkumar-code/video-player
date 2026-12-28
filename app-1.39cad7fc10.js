@@ -5747,6 +5747,9 @@ function paintQueue12471() {
     "Nothing unwatched saved to shuffle.": ["शफ़ल करने के लिए कोई न देखा सेव वीडियो नहीं है.", "શફલ કરવા કોઈ ન જોયેલો સાચવેલો વીડિયો નથી."],
     "Playing everything saved in shuffled order: ": ["सब सेव किए वीडियो शफ़ल क्रम में चल रहे हैं: ", "બધા સાચવેલા વીડિયો શફલ ક્રમમાં ચાલે છે: "]
   });
+  Object.assign(TR_MSG, {
+    "Playing {a} of the {b} saved videos in shuffled order.": ["{b} में से {a} सेव वीडियो शफ़ल क्रम में चल रहे हैं.", "{b} માંથી {a} સાચવેલા વિડિયો શફલ ક્રમમાં ચાલે છે."]
+  });
   (function () {
     var btn = $("qAllShufBtn475");
     if (!btn) return;
@@ -5769,10 +5772,11 @@ function paintQueue12471() {
       });
       if (!pool.length) { showLibErr(T("Nothing unwatched saved to shuffle.")); return; }
       var snapA475 = lib.queue.slice(), spA475 = qPos, saA475 = qAfter;
-      queueShuffleFill10144(pool);
+      var dropped15357 = queueShuffleFill10144(pool);
+      var say15357 = dropped15357 > 0 ? T("Playing {a} of the {b} saved videos in shuffled order.").replace("{a}", String(lib.queue.length)).replace("{b}", String(pool.length)) : say15357;
       qPos = -1; resetShuffle(); var okLib7434_8 = saveLib(); renderLib(); showLibErr("");
 var repl124141 = vpAddedSincePEND(snapA475);
-              if (okLib7434_8 !== false) toastUndo(T("Playing everything saved in shuffled order: ") + lib.queue.length + " " + (lib.queue.length === 1 ? T("video") : T("videos")) + ".", function () { vpReplaceUndo12414(snapA475, spA475, saA475, repl124141); saveLib(); renderLib(); }, T("Queue restored"));
+              if (okLib7434_8 !== false) toastUndo(say15357, function () { vpReplaceUndo12414(snapA475, spA475, saA475, repl124141); saveLib(); renderLib(); }, T("Queue restored"));
       playQueueAt(0);
       if (frameBox && frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
     });
