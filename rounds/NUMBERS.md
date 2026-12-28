@@ -3399,3 +3399,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16005 | downloader | 2026-12-29 | Round 16005 (downloader): the cancel lifecycle measured, and the convert-phase slot kept as a caveat |
 | 15566 | w13 | 2026-12-29 | Round 15566: land: the prep is told the base its tree is on |
 | 15519 | w2 | 2026-12-29 | Round 15519: a failure note waits behind a live Undo |
+| 16006 | w3-storage | 2026-12-29 | Round 16006 (w3-storage): a stale undo offer is withdrawn, and a refused undo says so on the line |

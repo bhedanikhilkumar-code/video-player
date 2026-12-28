@@ -78,12 +78,14 @@ const A = 'dQw4w9WgXcQ', B = 'aqz-KE-bpKQ', C = 'jNQXAC9IVRw', D = '9bZkp7q19f0'
     const after = await order();
     assert.deepEqual(after, [before[1], before[0], before[2]], 'the down chip still moves a row after a removal (got ' + after.join(',') + ')');
 
-    // The undo puts the row back, and the controls with it.
-    const undo = p.locator('.vp-undo').last();
-    if (await undo.count()) { await undo.click(); await p.waitForTimeout(700); }
+    // Round 16006 (w3-storage): the move above wrote the queue, so the removal's offer can no longer put the row back - the
+    // boot script refuses it because the list changed since, and the app now withdraws it instead of promising it. The
+    // guard holds the promise, not the refusal: no Undo chip is left once the list the offer named has moved.
+    const left = await p.evaluate(() => document.querySelectorAll('.vp-undo').length);
+    assert.equal(left, 0, 'the stale undo offer is withdrawn once the queue changed (chips left: ' + left + ')');
     rows = await controls();
-    assert.equal(rows.length, 4, 'the undo puts the row back');
-    expectControls(rows, 'after the removal was undone');
+    assert.equal(rows.length, 3, 'and the queue still holds the three rows the move left');
+    expectControls(rows, 'after a row was moved');
 
     // The playing row removed under the video: the rows that are left keep their controls too.
     await p.evaluate((v) => {
@@ -94,7 +96,7 @@ const A = 'dQw4w9WgXcQ', B = 'aqz-KE-bpKQ', C = 'jNQXAC9IVRw', D = '9bZkp7q19f0'
     await p.waitForTimeout(400);
     await removeRow(A);
     rows = await controls();
-    assert.equal(rows.length, 3, 'the playing row is gone from the queue');
+    assert.equal(rows.length, 2, 'the playing row is gone from the queue (the move left three rows, and this removes one of them)');
     expectControls(rows, 'after the playing row was removed');
 
     // A repaint that goes through the library (the pin chip) must not stack a second set of controls on a row.
