@@ -8107,8 +8107,8 @@ def carry_declared_deletions(root, base, patch_paths, delete=(), say=True):
     # commit. The repository the landing works in is the root; the tool's own tree is only the fallback.
     _path = _rule_fixture(root, 'delete-set.py')
     if _path is None:
-        print('land: the delete-set rule is not in this tree (%s), so the deletion list is used as the plan gave it'
-              % ', '.join(_tried), flush=True)
+        print('land: the delete-set rule is not in this tree (tests/fixtures/delete-set.py), so the deletion list is used as the '
+              'plan gave it', flush=True)
         return [p for p in (delete or ())]
     _spec = importlib.util.spec_from_file_location('delete_set', _path)
     _mod = importlib.util.module_from_spec(_spec)
