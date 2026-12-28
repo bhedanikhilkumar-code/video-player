@@ -3326,7 +3326,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15486 | w3-storage | 2026-12-28 | Round 15486 (w3-storage): the recent-files import guard waits for its line instead of sampling the reload gap |
 | 15488 | w29 | 2026-12-28 | Round 15488 (w29): the handoff sentence names the second the link carries The "Continue on another device" chip writes & |
 | 15489 | w9-notes | 2026-12-28 | Round 15489: the backup guard declares the time it needs |
-| 15468 | w19 | 2026-12-28 | Round 15468 19 (w19): a cancelled auto-next takes the pulled video back out of the queue too |
+| 15468 | w19 | 2026-12-28 | Round 15468 (w19): a cancelled auto-next takes the pulled video back out of the queue too |
 | 15490 | w13 | 2026-12-29 | Round 15490: land: an unreachable API says so |
 | 15493 | w12 | 2026-12-29 | Round 15493 (w12): four sweep reds, run alone on the tip, are all green |
 | 15491 | w13 | 2026-12-29 | Round 15491: land: the re-apply prep hears the original base |
@@ -3352,3 +3352,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15520 | w17 | 2026-12-29 | Round 15520 (lane w17): a tap target is at least 44x44 |
 | 15477 | w5 | 2026-12-29 | Round 15477 (w5): Copy picked counts the rows it copied |
 | 15522 | w13 | 2026-12-29 | Round 15522: land: the re-apply takes its deletions from the plan |
+| 15507 | w19 | 2026-12-29 | Round 15507 (w19): the row for 15468 names its round once, so the release quotes it clean |
+| 15524 | w13 | 2026-12-29 | Round 15524: land: no reader assumes a file list |
