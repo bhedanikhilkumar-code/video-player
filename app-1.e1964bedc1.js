@@ -42138,6 +42138,11 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
   (function () {
     var btn = $("binBtn"), panel = $("binPanel"); if (!btn || !panel) return;
     var listEl = $("binList"), emptyB = $("binEmpty"), closeB = $("binClose");
+    /* Round 15559 (lane w27): emptying the bin by hand left the panel saying "Nothing removed lately" while the
+       note on the same screen said "Bin emptied". The panel's first sentence is a claim about what was removed, and it
+       is false the moment the person empties the bin themselves - round 14687 already dropped it when a drop emptied
+       the bin. This flag is that same case for the hand-empty: set when Empty bin lands, read by the empty panel. */
+    var binEmptiedW27 = false;
     function paint() {
       btn.textContent = T("Recently removed") + (binItems.length ? " (" + binItems.length + ")" : "");
       emptyB.textContent = T("Empty bin"); closeB.textContent = T("Close"); emptyB.hidden = !binItems.length;
@@ -42173,7 +42178,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
            what happened. When a drop is what emptied the bin, the dropped line stands and the hint still says how rows
            get here, without the false claim. */
         var droppedSome14687 = false;
-        try { droppedSome14687 = Number(window.__vpBinExpired9431 || 0) > 0 || Number(window.__vpBinUnread9439 || 0) > 0 || binDropped8240 > 0; } catch (eDrop14687) {}
+        try { droppedSome14687 = Number(window.__vpBinExpired9431 || 0) > 0 || Number(window.__vpBinUnread9439 || 0) > 0 || binDropped8240 > 0 || binEmptiedW27; } catch (eDrop14687) {}
         var p = document.createElement("p"); p.className = "hint";
         p.textContent = droppedSome14687
           ? T("Videos you take out of Favourites or Watch later wait here for {n} days.").replace("{n}", BIN_KEEP_DAYS)
@@ -42335,7 +42340,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     emptyB.addEventListener("click", function () {
       if (!binItems.length) { toast(T("Bin is already empty")); return; }
       var snapB7359 = binItems.slice();
-      binItems = []; binSave(); paint();
+      binItems = []; binEmptiedW27 = true; binSave(); paint();
       // Round 9315: emptying the bin and its Undo both spoke before they knew - the shape round 8245 fixed on the
       // downloads list. Emptying writes the bin away and Undo writes it back, and neither checked the write, so a
       // refused write left the note saying the bin was emptied (or back) while storage still held the rows and the

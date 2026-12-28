@@ -1719,3 +1719,13 @@ matches three of those held rows printed "Nothing matches. Try another word." ab
 note under it counted "3 older entries match this word" with its Show them chip - one screen, two
 opposite answers. The summary is corrected where that count is known, so the sentence names the older
 entries instead of denying them; Show them still draws them and the headline then reads "Showing 3 of 23".
+
+## Round 15559 (lane w27): the empty bin does not deny the removal it just made
+
+With two rows in the bin - one out of Favourites, one out of Watch later - Empty bin put "Bin emptied -
+press Alt+Z to undo." on screen and, under it, the panel said "Nothing removed lately. Videos you take out
+of Favourites or Watch later wait here for 30 days." Two videos had just been taken out of their lists (that
+is how they reached the bin) and the app said so a line above, so the first sentence is a claim the panel
+cannot make. Round 14687 already drops it when a drop is what emptied the bin; a hand-empty is that same
+state. The flag is set when Empty bin lands and read by the empty panel, which then keeps the 30-day
+sentence alone. Undo still puts both rows back, which the guard also checks.
