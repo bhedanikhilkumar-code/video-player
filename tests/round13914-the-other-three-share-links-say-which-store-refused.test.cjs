@@ -28,8 +28,15 @@ assert.equal(html.includes('T("' + SHORT + '")'), false,
 for (const key of ['vp-plshare-added', ...KEYS]) {
   const at = html.indexOf('try { sessionStorage.setItem("' + key + '"');
   assert.ok(at > 0, 'the marker ' + key + ' is written in its own try');
-  assert.ok(html.slice(Math.max(0, at - 900), at).includes('T("' + CANON + '")'),
-    'the store write beside ' + key + ' says the app sentence for a refusal');
+  // Round 15458 (w3-storage): this looked back a fixed 900 characters, and the sentence drifted past that window as
+  // sentences were added between it and the marker (round 15353 put two comments and the cap sentence in between; the
+  // distance for the queue marker is 1347 now). What the claim needs is that the sentence beside the marker is the one
+  // in its own handler, so the guard takes the nearest app sentence before the marker and refuses one that belongs to
+  // another function.
+  const canonAt = html.lastIndexOf('T("' + CANON + '")', at);
+  assert.ok(canonAt > 0, 'the app sentence for a refusal is said before ' + key + ' is written');
+  assert.equal(/function\s+[A-Za-z_$][\w$]*\s*\(/.test(html.slice(canonAt, at)), false,
+    'the store write beside ' + key + ' says the app sentence from its own handler, not one from another function');
 }
 
 // 2. Behaviour: run the favourites handler, which is the last of the three, with each store refusing in turn.
