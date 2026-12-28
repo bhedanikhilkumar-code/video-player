@@ -3335,3 +3335,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15496 | w19 | 2026-12-29 | Round 15496 (w19): a subject that ends at the round number still names its round |
 | 15494 | w4 | 2026-12-29 | Round 15494 (w4): the four early toast guards read the toast, not the page |
 | 15498 | w29 | 2026-12-29 | Round 15498 (w29): the storage probe store has its line in the classification The storage card writes a short-lived key  |
+| 15500 | w13 | 2026-12-29 | Round 15500: land: a bare round title takes the message subject |
