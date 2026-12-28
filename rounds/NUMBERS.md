@@ -3327,3 +3327,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15488 | w29 | 2026-12-28 | Round 15488 (w29): the handoff sentence names the second the link carries The "Continue on another device" chip writes & |
 | 15489 | w9-notes | 2026-12-28 | Round 15489: the backup guard declares the time it needs |
 | 15468 | w19 | 2026-12-28 | Round 15468 19 (w19): a cancelled auto-next takes the pulled video back out of the queue too |
+| 15490 | w13 | 2026-12-29 | Round 15490: land: an unreachable API says so |
