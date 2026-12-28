@@ -3345,3 +3345,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15508 | w13 | 2026-12-29 | Round 15508: land: a landing with no files of its own |
 | 15512 | w4 | 2026-12-29 | Round 15512 (w4): the search-box guard drops the page-wide read it never used |
 | 15506 | w13 | 2026-12-29 | Round 15506: land: a dropped deletion takes its declaration |
+| 15514 | w16 | 2026-12-29 | Round 15514 (w16): the dock stays docked while a local file plays The mini dock decided whether to stay docked by measur |

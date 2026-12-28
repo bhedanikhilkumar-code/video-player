@@ -14512,7 +14512,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     var localW16 = window.__vpSourceLocal12980 === true;
     var lvW16 = localW16 ? $("lpVideo") : null;
     if (localW16 && (!lvW16 || lvW16.hidden)) { setMini(false); paintLocalDockW16(); return; }
-    var rect = (localW16 && lvW16) ? lvW16.getBoundingClientRect() : playerSlot.getBoundingClientRect();
+    /* Round 15514 (w16): this measured the local video's own box, and a docked local file paints that box where the
+       dock sits - so the dock read its own position as the player still being on screen and the next scroll event took it
+       away. The player's slot keeps the player's place in the page, so that is what the dock measures. */
+    var rect = localW16 ? ($("lpFullWrap") || lvW16).getBoundingClientRect() : playerSlot.getBoundingClientRect();
     if (miniBackLock) { if (rect.bottom >= 90) miniBackLock = false; else return; }
     setMini((!!iframe || localW16) && !miniDismissed && !document.fullscreenElement && rect.bottom < 90);
     paintLocalDockW16();
