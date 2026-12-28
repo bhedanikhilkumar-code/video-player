@@ -3400,3 +3400,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15566 | w13 | 2026-12-29 | Round 15566: land: the prep is told the base its tree is on |
 | 15519 | w2 | 2026-12-29 | Round 15519: a failure note waits behind a live Undo |
 | 16006 | w3-storage | 2026-12-29 | Round 16006 (w3-storage): a stale undo offer is withdrawn, and a refused undo says so on the line |
+| 16014 | w6 | 2026-12-29 | Round 16014 (w6): the chapters line names the rows it could not read |
+| 16015 | downloader | 2026-12-29 | Round 16015 (downloader): a live stream is called a live stream, not a link that may be private |
+| 15400 | w29 | 2026-12-29 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
