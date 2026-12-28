@@ -3452,3 +3452,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16094 | w14 | 2026-12-29 | Round 16094 (w14): a clamped note ends in an ellipsis, and keeps its whole sentence |
 | 16060 | w6 | 2026-12-29 | Round 16060 (w6): a memory with nothing readable is not restored |
 | 16073 | w16 | 2026-12-29 | Round 16073 (w16): a file pick says one thing, not sixteen |
+| 16115 | w3-storage | 2026-12-29 | Round 16115 (w3-storage): a lane note on the guards that need 120-150 s, so no lane reads a slow guard as red |
