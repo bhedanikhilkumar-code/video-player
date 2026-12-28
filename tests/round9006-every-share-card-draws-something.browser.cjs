@@ -1,3 +1,8 @@
+// GUARD-BUDGET: 420 s
+// Round 15556 (w4): the reason a card drew nothing is read from the toast, not from the whole page.
+// A whole-page read carried every word on the page and every inline script with it, so this guard could pass on a
+// sentence that only lives in code. It reads #vpToast - the element the app shows the reason in - and the declared
+// reason still has to appear there within five seconds, so a card that stops saying why still fails.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -51,11 +56,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       // required - this only stops the queue from being read as a missing message.
       if (surface.saysInstead) {
         const until = Date.now() + 5000;
-        while (Date.now() < until && document.body.innerText.indexOf(surface.saysInstead) === -1) {
+        while (Date.now() < until && (((document.getElementById('vpToast') || {}).innerText) || '').indexOf(surface.saysInstead) === -1) {
           await new Promise((r) => setTimeout(r, 150));
         }
       }
-      return { drew: window.__drawn.slice(0, 40), said: document.body.innerText };
+      return { drew: window.__drawn.slice(0, 40), said: (((document.getElementById('vpToast') || {}).innerText) || '') };
     }, s);
     results.push({ surface: s, out });
   }
