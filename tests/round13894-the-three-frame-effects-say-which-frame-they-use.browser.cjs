@@ -21,6 +21,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.reload();
   await p.waitForFunction(() => window.__vpMainOk325, null, {timeout: 60000});
 
+  // 1a. the mechanisms exist at all: without this the absence assertions below would pass on a build that had
+  // thrown the effects away, which is not the claim - the claim is that they exist and run only on the YouTube frame
+  const have = await p.evaluate(() => ({reveal: typeof window.__vpReveal, fin: typeof window.__vpFin}));
+  assert.equal(have.reveal, 'function', 'the reveal effect still exists to be promised: ' + JSON.stringify(have));
+  assert.equal(have.fin, 'function', 'the finish burst still exists to be promised: ' + JSON.stringify(have));
+
   // 1. the measured fact: a file from this device and a saved link get none of the three effects
   await p.evaluate((u) => { window.__lpShowUrl303(u); }, URL_);
   await p.waitForFunction(() => {
@@ -38,6 +44,14 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.equal(onLoad.fin, false, 'the finish burst does not run for a local file: ' + MEASURED);
   assert.equal(onLoad.settle, 0, 'no settle node for a local file: ' + MEASURED);
   assert.ok(!/settle/i.test(onLoad.frame), 'the frame does not settle for a local file: ' + MEASURED);
+
+  const called = await p.evaluate(() => {
+    const before = document.querySelectorAll('.vpReveal, .vpFin, [class*="ettle"]').length;
+    try { window.__vpReveal && window.__vpReveal(); } catch (e) {}
+    try { window.__vpFin && window.__vpFin(); } catch (e) {}
+    return {before, after: document.querySelectorAll('.vpReveal, .vpFin, [class*="ettle"]').length};
+  });
+  assert.equal(called.after, called.before, 'calling the effects on a local file draws nothing: ' + MEASURED);
 
   await p.evaluate(() => { const v = document.getElementById('lpVideo'); v.muted = true; v.play().catch(() => {}); });
   await p.waitForTimeout(1400);

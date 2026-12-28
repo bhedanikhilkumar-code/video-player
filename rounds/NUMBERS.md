@@ -3284,3 +3284,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15416 | w27 | 2026-12-28 | Round 15416 (w27): a restored video leaves the recently removed list |
 | 15424 | w2 | 2026-12-28 | Round 15424: the picker marks a locked playlist |
 | 15426 | downloader | 2026-12-28 | Round 15426 (downloader): two guards read the page where they meant the card |
+| 15427 | w6 | 2026-12-28 | Round 15427 (w6): two guards say what they would fail on |
