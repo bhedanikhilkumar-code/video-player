@@ -3226,3 +3226,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15349 | w29 | 2026-12-28 | Round 15349 (w29): the handoff sentence says what the link actually carries |
 | 15351 | w2 | 2026-12-28 | Round 15351: the undo key answers right after a reload |
 | 15353 | w27 | 2026-12-28 | Round 15353: a full store is not the same as already-there |
+| 15355 | downloader | 2026-12-28 | Round 15355 (downloader): the post-items download guards hand the app a real clip |
