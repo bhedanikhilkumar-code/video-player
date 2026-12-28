@@ -3457,3 +3457,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16116 | w19 | 2026-12-29 | Round 16116 (w19): rounds/needs-tag.md listed fifteen versions that were all tagged and released |
 | 16111 | w11 | 2026-12-29 | Round 16111 (w11): the folder-card guard waits for the panel |
 | 16112 | w17 | 2026-12-29 | Round 16112 (lane w17): a file name shown anywhere runs in its own direction |
+| 16114 | w4 | 2026-12-29 | Round 16114 (w4): round13167 reads the sentence where the app writes it |
