@@ -43737,7 +43737,12 @@ function paint(){b.textContent=T('History as CSV');}
 function q(v){v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';}
 b.addEventListener('click',function(){if(!lib.hist.length){toast(T('Nothing watched yet.'));return;}
 var rows=['title,link,watched_at,minutes_watched,length_minutes,finished'];
-lib.hist.forEach(function(x){rows.push([q(x.title||x.id),q('https://youtu.be/'+x.id),q(x.ts?new Date(x.ts).toISOString():''),Math.round((x.t||0)/6)/10,Math.round((x.dur||0)/6)/10,x.done===true?'yes':'no'].join(','));});
+/* Round 15380 (w31): this walked lib.hist alone, which carries only the rows the list draws - the rows the size set
+   aside live in histHeld395. Measured: a 1000-row history exported 200 rows while the sentence said "the whole
+   history, filters ignored". Both halves are written now, so the file is the history the sentence names. */
+var allC395 = lib.hist.slice();
+if (typeof histHeldNow395 === "function") { histHeldNow395().forEach(function (xC395) { if (xC395 && xC395.id) allC395.push(xC395); }); }
+allC395.forEach(function(x){rows.push([q(x.title||x.id),q('https://youtu.be/'+x.id),q(x.ts?new Date(x.ts).toISOString():''),Math.round((x.t||0)/6)/10,Math.round((x.dur||0)/6)/10,x.done===true?'yes':'no'].join(','));});
 var blob=new Blob(['\ufeff'+rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');
 a.href=u;a.download='video-player-history.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);
 // Round 7373 fix: this export writes the whole stored history while the text export beside it writes the filtered
