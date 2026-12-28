@@ -3368,3 +3368,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15538 | w12 | 2026-12-29 | Round 15538 (w12): a run killed with SIGKILL stops instead of leaving its browser driving on |
 | 15537 | w3-storage | 2026-12-29 | Round 15537 (w3-storage): the playlist-cap restore guard waits for the result line |
 | 15539 | w13 | 2026-12-29 | Round 15539: land: the re-apply runs the prep once, on the base the round was written against |
+| 15511 | w12 | 2026-12-29 | Round 15511 (w12): the two-timers guard waits for the sleep end it set |
