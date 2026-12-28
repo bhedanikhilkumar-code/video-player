@@ -1495,8 +1495,23 @@ def claim_git_fill(shas):
     ns = 'refs/vp/claims'
     filled = 0
     try:
-        p = subprocess.run(['git', 'fetch', '-q', '--no-tags', 'origin',
-                            '+refs/' + CLAIM_PREFIX + '*:' + ns + '/*'],
+        # Round 153xx (w13), from main and w25's measurement: fetch only the claim refs whose messages this call is missing.
+        # The wildcard fetch pulled every claim ref - 200+ of them, 45 s and more inside the claim's wall - to read two messages.
+        # `git ls-remote` is one round trip and no objects, so it names exactly the refs to ask for.
+        _wanted = []
+        try:
+            _ls = subprocess.run(['git', 'ls-remote', 'origin', 'refs/' + CLAIM_PREFIX + '*'],
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+            for _line in (_ls.stdout or b'').decode('utf-8', 'replace').splitlines():
+                _sha, _, _name = _line.partition('\t')
+                if _sha.strip() in missing and _name.strip():
+                    _wanted.append((_name.strip(), _sha.strip()))
+        except Exception:
+            _wanted = []
+        if not _wanted:
+            return 0
+        p = subprocess.run(['git', 'fetch', '-q', '--no-tags', 'origin'] +
+                           ['+%s:%s/%s' % (_name, ns, _name.rsplit('/', 1)[-1]) for _name, _sha in _wanted],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
         if p.returncode != 0:
             return 0
