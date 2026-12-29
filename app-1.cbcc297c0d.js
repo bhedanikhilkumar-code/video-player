@@ -598,6 +598,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
     }
   }
   var TR_MSG = {
+    "{n} not added: Watch later is full at ": ["{n} नहीं जोड़े: Watch later भर गया है ", "{n} ઉમેર્યા નહીં: Watch later ભરાઈ ગયું છે "],
     "The moments list is full at ": ["मोमेंट सूची भर गई है ", "મોમેન્ટ યાદી ભરાઈ ગઈ છે "],
     "The queue holds up to ": ["क़तार में अधिकतम ", "કતારમાં વધુમાં વધુ "],
     "The queue is full (": ["क़तार भर गई है (", "કતાર ભરાઈ ગઈ છે ("],
