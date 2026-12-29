@@ -24308,7 +24308,14 @@ var repl124149 = vpAddedSincePEND(snap415);
     Object.keys(v).forEach(function (f) { if (f === "__proto__" || f === "constructor" || f === "prototype") return; o[f] = v[f]; n++; });
     if (!n) return null;
     if (!(typeof o.speed === "number" && isFinite(o.speed) && o.speed >= 0.25 && o.speed <= 2)) delete o.speed;
-    if (!(typeof o.vol === "number" && isFinite(o.vol) && o.vol >= 0 && o.vol <= 100)) delete o.vol; else o.vol = Math.round(o.vol);
+    /* Round 16164 (w3-storage): the remembered volume was read as a percentage and rounded, but the app writes a fraction -
+       a video remembered at 0.6 came back at 1 (full volume) and one remembered at 0.35 came back at 0 (silent). A value
+       above 1 is an old percentage and is converted; after that anything outside 0..1 is a value the app cannot
+       represent and is dropped, which is what this check was for. */
+    if (typeof o.vol === "number" && isFinite(o.vol)) {
+      if (o.vol > 1 && o.vol <= 100) o.vol = o.vol / 100;
+      if (!(o.vol >= 0 && o.vol <= 1)) delete o.vol; else o.vol = Math.round(o.vol * 100) / 100;
+    } else delete o.vol;
     if (typeof o.cc !== "boolean") delete o.cc;
     if (typeof o.ccLang !== "string") delete o.ccLang; else o.ccLang = o.ccLang.slice(0, 10);
     ["intro", "outro"].forEach(function (k) { if (typeof o[k] !== "number" || !isFinite(o[k]) || o[k] < 1) delete o[k]; else o[k] = Math.floor(o[k]); });
