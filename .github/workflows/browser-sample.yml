@@ -1,0 +1,82 @@
+name: Browser sample
+
+# Round 13477 (w9): the browser half of the gate, forty guards a night, rotating.
+#
+# The full browser suite is manual only, and it says why in its own file: 4,700 scripts in 20 shards is a run this account
+# cannot schedule. The result was a workflow that had never executed at all - total_count 0 for its whole life - while 6318
+# browser guards sat in the tree with nothing running them. Forty a night is small and it is real, and the rotation means the
+# whole tree is visited in about five months rather than never.
+#
+# What the schedule is worth here: a cron on this repository is delivered hours late and unpredictably. The */20 tip check
+# asked for seventy-two fires in a day and produced four - 2026-12-22T16:03Z, 21:50Z, 2026-12-23T00:40Z and 02:19Z. So this
+# workflow is a second chance and not the signal: the same slice runs on workflow_dispatch, the sweep is the thing that
+# measures, and nothing else may depend on this firing on time.
+#
+# The slice, its counter and the budget rule are all the sweep's own - this file calls them rather than inventing a sampler:
+# sweep-guards.py prints "browser slice N of 527 - guards a..b of 6321, next run starts at offset X" and keeps the counter in
+# the file named by VP_BROWSER_OFFSET_FILE. The cache below is what makes tonight's forty different from last night's forty.
+
+on:
+  schedule:
+    - cron: '40 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browser-sample-bhedanikhilkumar-code-video-player
+  cancel-in-progress: false
+
+jobs:
+  sample:
+    name: Forty browser guards, the next forty each night
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      NODE_PATH: /tmp/vp-test-tools/node_modules
+      VP_BROWSER_OFFSET_FILE: /tmp/vp-browser-sweep-offset.json
+      VP_VISUAL_MEDIA: /tmp/vp-ci-video.mp4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore the slice counter, so tonight is not last night's forty again
+        uses: actions/cache@v4
+        with:
+          path: /tmp/vp-browser-sweep-offset.json
+          key: browser-sweep-offset-${{ github.run_id }}
+          restore-keys: |
+            browser-sweep-offset-
+      - name: Install Playwright, the browser the guards launch, and the media they play
+        run: |
+          npm install --prefix /tmp/vp-test-tools playwright@1.56.1
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          google-chrome --version
+          sudo mkdir -p /downloads
+          sudo chmod 777 /downloads
+          ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=320x180:rate=15' -f lavfi -i 'sine=frequency=440' -t 20 -c:v libx264 -preset ultrafast -c:a aac -y "$VP_VISUAL_MEDIA"
+      - name: Run the next forty browser guards
+        run: |
+          set +e
+          python3 scripts/sweep-guards.py --limit 1 --browser-sample 40 --json --log /tmp/sweep.jsonl > /tmp/sweep.json
+          code=$?
+          echo "the sweep exited $code (0 every guard fit its budget, 1 a red, 2 something did not finish)"
+          python3 scripts/record-guard-costs.py /tmp/sweep.json --out /tmp/guard-costs.json
+          echo "SWEEP_EXIT=$code" >> "$GITHUB_ENV"
+      - name: A guard over its budget has to declare it
+        run: VP_GUARD_COSTS=/tmp/guard-costs.json node tests/round13475-a-guard-over-its-budget-declares-it.test.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-sample
+          path: |
+            /tmp/sweep.json
+            /tmp/sweep.jsonl
+          retention-days: 30
+      - name: The sweep's own verdict, kept last so the artifact and the ratchet still ran
+        run: |
+          echo "sweep exit was ${SWEEP_EXIT:-unknown}"
+          test "${SWEEP_EXIT:-1}" = "0"
