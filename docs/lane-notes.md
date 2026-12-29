@@ -15,7 +15,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [coverage.md](lane-notes/coverage.md) | 25 | Hindi and Gujarati coverage: what is translated, how it was measured, the mechanism that kept five labels English, and the way to measure it again. |
 | [downloader.md](lane-notes/downloader.md) | 87 | The downloader lane: what the free server answers for a link that holds several items, and which item a download fetches. |
 | [core.md](lane-notes/core.md) | 2 | The core playback lane: the player, the speed and quality controls, loop and A-B, seeking, and the per-video memories those controls write. |
-| [library.md](lane-notes/library.md) | 153 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
+| [library.md](lane-notes/library.md) | 154 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
 | [w5.md](lane-notes/w5.md) | 1 | The single-switch scan and the dock's rest: how the scan steps, what it steps over, and where the mini dock stops after a drag. |
 | [w19.md](lane-notes/w19.md) | 74 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
@@ -55,7 +55,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [message-hosts.md](lane-notes/message-hosts.md) | 3 | Every element the app writes a sentence into: the announcing elements in index.html and the hosts the bundle writes, so a guard can ask the right one. |
 | [wait-for-the-signal.md](lane-notes/wait-for-the-signal.md) | 3 | The rule this lane paid for five times in one day: no fixed sleep before a read - wait for the reload, the settling line, the debounced store or the panel's own flag - the five measurements that decided those rounds (16083, 16132, 16135, w11's 12955/12963/12964, 16068), and how to settle the next red guard with a 400 ms poll and a written timeline. |
 | [translation-gaps.md](lane-notes/translation-gaps.md) | 3 | sentences passed to T() with no Hindi/Gujarati row, recomputed by round16143 |
-The rows above sum to 3020 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 3021 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
