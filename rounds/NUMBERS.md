@@ -3515,3 +3515,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16185 | w4 | 2026-12-29 | Round 16185: 23 sentences that were still English get their Hindi and Gujarati rows |
 | 16187 | w3-storage | 2026-12-29 | Round 16187 (w3-storage): the measurement traps that made a seeded journey read as a broken app |
 | 16188 | w4 | 2026-12-29 | Round 16188: the translation-gap page and its guard measure rows the way the app writes them |
+| 16045 | w13 | 2026-12-29 | Round 16045: a refused version ref is read before it is called a collision |
