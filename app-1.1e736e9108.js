@@ -47047,7 +47047,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   __vpAddStyle('#todayCard .td-r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}#todayCard .td-t{flex:1 1 100%;font-size:0.875rem;overflow-wrap:anywhere}#todayCard .td-ok{font-size:0.75rem;padding:3px 10px;border-radius:999px;background:rgba(58,180,152,.2);font-weight:650}');
   function known(){var m={},o=[];[lib.later,lib.favs,lib.queue,lib.hist].forEach(function(l){(l||[]).forEach(function(x){if(x&&validItem(x)&&!m[x.id]){m[x.id]=1;o.push({id:x.id,title:x.title||titleFor(x.id)||x.id});}});});return o;}
   /* Round 12569 (w15): today's list asked findIn over Recently watched for every row it drew. The map 11368 keeps answers it. */
-  function isDone(id){var hx12569=histRowById11368()[id];if(!hx12569)return false;var x=hx12569,s=new Date();s.setHours(0,0,0,0);return x.done===true&&typeof x.ts==='number'&&x.ts>=s.getTime();}
+  function isDone(id){var hx12569=histRowById11368()[id];
+    /* Round 16247 (w31): histRowById11368 builds its map from lib.hist alone, which carries only the rows the list
+       draws - the rows the size set aside live in histHeld395. Measured: three videos finished today, every one of
+       them beyond the size, and the card read "0 of 3 done". */
+    if(!hx12569&&typeof histHeldNow395==="function"){var heldT395=histHeldNow395();for(var iT395=0;iT395<heldT395.length;iT395++){if(heldT395[iT395]&&heldT395[iT395].id===id){hx12569=heldT395[iT395];break;}}}
+    if(!hx12569)return false;var x=hx12569,s=new Date();s.setHours(0,0,0,0);return x.done===true&&typeof x.ts==='number'&&x.ts>=s.getTime();}
   function paint(){fresh();card.querySelector('summary').textContent=T("Today's list");card.querySelector('.r239-desc').textContent=T('Pick up to 5 videos for today. They tick off when you finish them. The list starts fresh every day.');
     if(card.open||document.activeElement===$('tdPick'))fillTdPick10008();
     $('tdAdd').textContent=T('Add to today');var L=$('tdList');L.textContent='';var nd=0;

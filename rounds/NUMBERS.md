@@ -3571,3 +3571,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16253 | w4 | 2026-12-29 | Round 16253: Watch later is named in its own language everywhere |
 | 16257 | w14 | 2026-12-29 | Round 16257: round 12986's guard holds the sentence round 14963 added, and pins it |
 | 16256 | w13 | 2026-12-29 | Round 16256: a request a person waits on has a deadline |
+| 16211 | w16 | 2026-12-29 | Round 16211 (w16): the language change is said once, not twice in two spellings |
+| 16258 | w4 | 2026-12-29 | Round 16258: a singular list takes a singular verb |
+| 16247 | w5 | 2026-12-29 | Round 16247 (w31): today's list ticks off a video finished in a row the device holds |
