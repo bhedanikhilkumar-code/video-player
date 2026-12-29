@@ -24316,6 +24316,10 @@ var repl124149 = vpAddedSincePEND(snap415);
     return o;
   }
   Object.assign(TR_MSG, {
+    "One parked row could not be read, so it was left out.": ["एक सेव पंक्ति पढ़ी नहीं जा सकी, इसलिए वह छोड़ दी गई.", "એક સેવ પંક્તિ વાંચી ન શકાઈ, તેથી તે છોડી દેવાઈ."],
+    "{n} parked rows could not be read, so they were left out.": ["{n} सेव पंक्तियाँ पढ़ी नहीं जा सकीं, इसलिए वे छोड़ दी गईं.", "{n} સેવ પંક્તિઓ વાંચી ન શકાઈ, તેથી તે છોડી દેવાઈ."],
+  });
+  Object.assign(TR_MSG, {
     "They are still on this device, not in the lists.": ["वे अभी भी इस डिवाइस पर हैं, सूचियों में नहीं।", "તે હજી પણ આ ડિવાઇસ પર છે, યાદીઓમાં નહીં."],
     "Left out saved rows it could not read: ": ["\u091c\u093f\u0928 \u0938\u0947\u0935 \u092a\u0902\u0915\u094d\u0924\u093f\u092f\u094b\u0902 \u0915\u094b \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e, \u091b\u094b\u0921\u093c\u0940 \u0917\u0908\u0902: ", "\u0a9c\u0ac7 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0a93 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0aa8 \u0ab6\u0a95\u0abe\u0a88, \u0aa4\u0ac7 \u0a9b\u0acb\u0aa1\u0ac0 \u0aa6\u0ac0\u0aa7\u0ac0: "]
   });
@@ -24939,6 +24943,13 @@ var repl124149 = vpAddedSincePEND(snap415);
           } catch (eEmb8248) {}
           // Round 10147: how many parked rows the shelf could not keep, so the result line can say so.
           var archDrop10147 = 0;
+          /* Round 16142 (w11): the shelf's cleaner drops two kinds of row - one it cannot read, and one
+             past the shelf's 200 - and both were counted into one number that the result line then blamed on the
+             cap. Measured on the base: a backup carrying four readable parked rows and one row with a short id,
+             imported onto an empty shelf, said "The archive holds 200 videos at most, so one parked row was left
+             out." The cap took nothing; the row could not be read. The two counts are kept apart here and each
+             gets its own sentence below. */
+          var archUnread16142 = 0;
           try {
             // Round 8247: the shelf rode the raw-key path, so a backup row the shelf cannot show landed in the store
             // and sat there until the next archive action rewrote it - the shelf showed fewer entries than the store
@@ -24949,7 +24960,10 @@ var repl124149 = vpAddedSincePEND(snap415);
               var archClean8247 = window.__vpArchClean388(archParsed8247);
               /* Round 10147: the cleaner keeps the newest 200 and used to drop the rest without a word. Counted here,
                  said in the result line below, the way the queue, Watch later, history and playlists already report a cap. */
-              if (Array.isArray(archParsed8247)) archDrop10147 = Math.max(0, archParsed8247.length - archClean8247.length);
+              if (Array.isArray(archParsed8247)) {
+                var archReadable16142 = archParsed8247.filter(function (x) { return x && typeof x.id === "string" && /^[a-zA-Z0-9_-]{11}$/.test(x.id); }).length;
+                archUnread16142 = Math.max(0, archParsed8247.length - archReadable16142);
+              }
               /* Round 10153: the shelf rides the raw-key path, which replaced it. Every other list in a backup merges
                  into what the device already holds, so importing a backup onto a device that had parked videos of its
                  own took them with it and said nothing. The rows this device held before the import are read from the
@@ -25334,6 +25348,8 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
            said a kind of saved data came back and never named what did not. */
         /* Round 10153: the count now covers rows the file carried and rows this device already had, so the sentence
            no longer says "in that file", and one row reads as one row. */
+        if (archUnread16142 === 1) add7650(T("One parked row could not be read, so it was left out."), true);
+        else if (archUnread16142 > 1) add7650(T("{n} parked rows could not be read, so they were left out.").replace("{n}", archUnread16142), true);
         if (archDrop10147 === 1) add7650(T("The archive holds 200 videos at most, so one parked row was left out."), true);
         else if (archDrop10147 > 1) add7650(T("The archive holds 200 videos at most, so {n} parked rows were left out.").replace("{n}", archDrop10147), true);
         if (pnLoops3317) add7650(T("Practice loops restored: ") + pnLoops3317 + ".", true);
