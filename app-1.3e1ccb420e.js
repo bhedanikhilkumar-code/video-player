@@ -43134,7 +43134,12 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // state and says what actually happened - the videos were already in the other list and are no longer in
       // this one - instead of printing "Moved 0" over a list that had just been emptied.
       var movedTxt9319 = moved ? T(to === "later" ? "Moved {n} to Watch later" : "Moved {n} to favourites").replace("{n}", moved === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(moved))) : (already9319 ? T("Nothing was moved - those videos were already in the other list, and they are no longer in this one.") : T("Nothing was moved."));
-      if (okLib7440_11 !== false) toastUndo(movedTxt9319 + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at " + LATER_CAP + ".") : ""), function () { restore(s); }, T("Restored the selection"));
+      /* Round 16379 (w2): the stayed clause was joined to a sentence that ends in a full stop - measured with
+         Watch later at 50 and four rows ticked, the note read "Nothing was moved. - 4 stayed - Watch later is full at
+         50." A full stop, then a dash, then the same dash again: the counts were right and the line read as a typo. The
+         joined note carries one separator, so the sentence ends where the note does. */
+      var stayedTxtW27 = stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at " + LATER_CAP + ".") : "";
+      if (okLib7440_11 !== false) toastUndo(stayedTxtW27 ? movedTxt9319.replace(/\.\s*$/, "") + stayedTxtW27 : movedTxt9319, function () { restore(s); }, T("Restored the selection"));
     });
   })();
   (function () { __vpAddStyle(".sel-cb{position:absolute;top:10px;left:10px;z-index:3;width:24px;height:24px;margin:0;border-radius:6px;box-shadow:0 0 0 2px rgba(255,255,255,.9);accent-color:var(--teal,#3f8f7d)}"); })();
