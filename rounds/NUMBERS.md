@@ -3675,3 +3675,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16379 | w2 | 2026-12-30 | Round 16379 (w2): the move note is one sentence |
 | 16376 | w5 | 2026-12-30 | Round 16376 (w30): a language change says one thing |
 | 16345 | w16 | 2026-12-30 | Round 16345 (w16): Escape leaves pick mode, and says so |
+| 16385 | downloader | 2026-12-30 | Round 16385 (downloader): a dead connection is named at once, a slow server still says it is waking |

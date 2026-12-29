@@ -353,7 +353,10 @@
              forty-one seconds the retry schedule runs (measured 2026-12-28). */
           if (e && e.status) throw e;
           if (++tries > 3) throw e;
-          if (onWake) onWake(tries);
+          /* Round 16385 (downloader): the caller is told WHICH failure this is. A failure with no status came from the
+             connection itself (the request never reached the server); a slow server never fails at all, it just has not
+             answered yet, so its waking line is untouched. */
+          if (onWake) onWake(tries, e);
           // Round 12801 (w2): 6 + 12 + 18 is thirty-six seconds, and the line above promises a minute. Measured
           // with the host refusing connections, this schedule is the whole of the wait. It now adds up to the minute
           // the app asked the person to wait, which is what a free server waking from sleep takes to answer.
@@ -503,10 +506,15 @@
     // first retry the card still told the person to wait for a minute that had already passed. Measured with a
     // request that never answers: at 7 s and again at 65 s the line read the same promise, and only the 90-second
     // abort changed it. The promise now expires at the minute it names, and what replaces it is true at that moment.
+    var netFirst16385 = false;
     var clearWake = armWakeLine(statusEl);
-    var wake7623 = function (w) {
+    var wake7623 = function (w, err16385) {
       var cur = urlIn.value.trim(), same = (cur === u || "https://" + cur === u), host = "";
       if (!same) { try { host = new URL(u).hostname.replace(/^www\./i, ""); } catch (e) { host = ""; } }
+      /* Round 16385 (downloader): a retry after a failure with no status is a dropped connection, not a sleeping server -
+         the request never reached anything. The card says that at once, in its own words for it, and keeps saying it while
+         the retries carry on. A slow server never fails, so its waking line is untouched. */
+      if (err16385 && !err16385.status) { netFirst16385 = true; clearWake(); statusEl.textContent = T("Could not reach the server. Check your connection or try again in a minute (the free server may be asleep)."); return; }
       if (answeredLine(statusEl, w)) return;
       dlWakeMsg(statusEl, false, host);
     };
