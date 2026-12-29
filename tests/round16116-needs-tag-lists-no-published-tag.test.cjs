@@ -51,7 +51,7 @@ test('the file is heading-only until a row is really owed', () => {
 test('the rule has teeth: a row for a tag that exists is flagged', () => {
   const real = execFileSync('git', ['tag', '-l'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)[0];
   assert.ok(real, 'premise: this checkout has tags to test the rule with');
-  const fixture = '# x\n\n| tag | version | merge | why | day |\n| --- | --- | --- | --- | --- |\n'
+  const fixture = '# x\n\n| tag | version | merge | why | day | lane | round |\n| --- | --- | --- | --- | --- | --- | --- |\n'
     + '| ' + real + ' | 1.0.0 | deadbeef | the tag could not be published (http 422) | 2026-12-29 |\n';
   const flagged = falseRows(fixture, tagExists);
   assert.equal(flagged.length, 1, 'a row for a tag that exists is a false record and the rule catches it: ' + JSON.stringify(flagged));

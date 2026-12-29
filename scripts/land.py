@@ -9948,7 +9948,9 @@ NEEDS_TAG = 'rounds/needs-tag.md'
 NEEDS_TAG_HEAD = ('# Versions a landing merged without a tag\n\n'
                   'A row here is a merge whose version nothing named: the landing could not publish its tag. The tag is\n'
                   'cut later from this file rather than reconstructed from reports.\n\n'
-                  '| tag | version | merge | why | day |\n| --- | --- | --- | --- | --- |\n')
+                  'A row names the lane and the round that owe the tag, so the desk says whose work is missing as well as what\n'
+                  'is missing. A row written before those columns existed has them empty and is still a row.\n\n'
+                  '| tag | version | merge | why | day | lane | round |\n| --- | --- | --- | --- | --- | --- | --- |\n')
 
 
 def signing_key_for(root):
@@ -10044,7 +10046,27 @@ def tag_verification_line(tok, tag, root='.'):
     return verified
 
 
-def record_needs_tag(tok, version, merge_sha, why):
+def needs_tag_row(root, tag, version, merge, why, day, lane=None, number=None):
+    """One row of rounds/needs-tag.md, with the lane and the round that owe the tag.
+
+    Round 16035 (w13), from main's identity audit: the file is the desk, and a row that does not name its lane or its round leaves the reader to
+    work out whose work is missing. The rule lives in tests/fixtures/needs-tag-row.py, a committed module, so the guard can drive both the new
+    shape and an older row that has neither column. A tree without it writes the five columns it always wrote.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'needs-tag-row.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('needs_tag_row', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return _mod.format_row(tag, version, merge, why, day, lane, number)
+        except Exception as _exc:
+            print('land: the needs-tag-row rule in %s could not be applied (%s), so the older five columns are written' % (_path, _exc))
+    return '| %s | %s | %s | %s | %s |' % (tag, version, merge, (why or '').strip().replace('|', '/'), day)
+
+
+def record_needs_tag(tok, version, merge_sha, why, lane=None, number=None):
     """Write the version this landing could not tag into the repository, not into a report.
 
     Round 13293 (w9): the gap this closes is not the missing tag itself but the silence - two landings merged with no tag and
@@ -10052,8 +10074,13 @@ def record_needs_tag(tok, version, merge_sha, why):
     nothing names, and the backfill reads this file instead of walking the first-parent line from memory.
     """
     import base64
-    row = '| %s | %s | %s | %s | %s |\n' % (tag_name_for(version) or ('v' + str(version)), version, merge_sha[:8],
-                                             (why or '').strip().replace('|', '/'), time.strftime('%Y-%m-%d', time.gmtime()))
+    # Round 16035 (w13), from main's identity audit: the row named the tag and the merge and not the lane or the round that owe it, so the desk
+    # said a tag was owed without saying whose work was missing. The columns are appended, so a reader that takes the first five still reads what
+    # it always read and an older row still parses with these two empty.
+    row = needs_tag_row(os.environ.get('VP_REPO_DIR') or os.getcwd(), tag_name_for(version) or ('v' + str(version)), version,
+                        merge_sha[:8], why, time.strftime('%Y-%m-%d', time.gmtime()),
+                        lane if lane is not None else globals().get('_LANDING_LANE'),
+                        number if number is not None else globals().get('_LANDING_NUMBER')) + '\n'
     path = '/repos/%s/contents/%s' % (REPO, NEEDS_TAG)
     body = None
     try:
@@ -13508,6 +13535,10 @@ def main():
     recorded_numbers = []
     if _number:
         _lane = landing_lane(args, _title)
+        # Round 16035 (w13): the lane and the round are what every record this landing writes should name, and the needs-tag row is written from
+        # a function far from here. They are kept where that function can read them.
+        globals()['_LANDING_LANE'] = _lane
+        globals()['_LANDING_NUMBER'] = _number
         claim_check(root, token(), _number, _lane, allow_missing=bool(getattr(args, 'allow_taken_round', False)) or bool(getattr(args, 'check_only', False)))
         recorded_numbers.append(_number)
         _recorded = record_in_ledger(root, _number, _lane, _title, write=False)
