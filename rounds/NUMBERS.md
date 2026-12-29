@@ -3583,3 +3583,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16265 | downloader | 2026-12-29 | Round 16265 (downloader): the recent-downloads list names the ten it keeps and the row that drops |
 | 16267 | w13 | 2026-12-29 | Round 16267: a merge left without a tag is recorded |
 | 16244 | w11 | 2026-12-29 | Round 16244 (w11): the rating row says the chosen rating |
+| 16266 | w3-storage | 2026-12-29 | Round 16266 (w3-storage): a full recent-files list rides the backup, so a restore on a new device gets it back |
+| 16268 | w4 | 2026-12-29 | Round 16268: the contrast check reads a glass card the way the browser paints it |
