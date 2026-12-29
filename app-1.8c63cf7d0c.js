@@ -15169,8 +15169,8 @@ var repl124144 = vpAddedSincePEND(snap415);
       else if (k === "a" || k === "A") { var lpSa384 = $("lpSetA"); if (lpSa384) lpSa384.click(); }
       else if (k === "b" || k === "B") { var lpSb384 = $("lpSetB"); if (lpSb384) lpSb384.click(); }
       else if (k === "x" || k === "X") { var lpSx384 = $("lpLoopClear"); if (lpSx384) lpSx384.click(); }
-      else if (k === ",") { var lpFb384 = $("lpFrameBack"); if (lpFb384) lpFb384.click(); }
-      else if (k === ".") { var lpFn384 = $("lpFrameNext"); if (lpFn384) lpFn384.click(); }
+      else if (k === ",") { if (window.__vpSourceLocal === false) { toast(T("Saved moments need a YouTube video.")); e.preventDefault(); return; } var lpFb384 = $("lpFrameBack"); if (lpFb384) lpFb384.click(); }
+      else if (k === ".") { if (window.__vpSourceLocal === false) { toast(T("Saved moments need a YouTube video.")); e.preventDefault(); return; } var lpFn384 = $("lpFrameNext"); if (lpFn384) lpFn384.click(); }
       else lpH = false;
       // Round 403 fix 1: your own keys answer while a file plays too. Round 384 fix 1's
       // swallow below eats every leftover single-character key so a stray letter cannot
@@ -31582,7 +31582,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc7616", "<b>Next end</b>: jumps between the loop's two ends, pausing on each. It is a button in the loop box and has no key of its own.", "<b>अगला सिरा</b>: लूप के दोनों सिरों के बीच जाएं, हर बार वीडियो रुकता है. यह लूप बॉक्स में एक बटन है और इसकी अपनी कोई कुंजी नहीं है."],
     ["#sc10", "<b>T</b> with a YouTube link open: cinema mode on / off", "<b>T</b> YouTube लिंक खुला होने पर: सिनेमा मोड चालू / बंद"],
     ["#sc11", "<b>S</b> with a YouTube link open: save this moment", "<b>S</b> YouTube लिंक खुला होने पर: यह पल सेव करें"],
-    ["#sc12", "<b>,</b> / <b>.</b> with a link open: previous / next saved moment", "<b>,</b> / <b>.</b> लिंक खुला होने पर: पिछला / अगला सेव पल"],
+    ["#sc12", "<b>,</b> / <b>.</b> with a YouTube link open: previous / next saved moment", "<b>,</b> / <b>.</b> YouTube लिंक खुला होने पर: पिछला / अगला सेव पल"],
     ["#sc13", "<b>Ctrl+V</b>: paste a YouTube link anywhere on the page", "<b>Ctrl+V</b>: पेज पर कहीं भी YouTube लिंक पेस्ट करें"],
     ["#sc9434", "<b>Ctrl + K</b>: open the search box that jumps to any feature (on a Mac, Cmd + K)", "<b>Ctrl + K</b>: कोई भी सुविधा ढूंढने वाला बॉक्स खोलें (मैक पर Cmd + K)"],
     ["#sc9437", "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: undo / redo in the frame editor and the audio excerpt editor (Ctrl + Y also redoes there)", "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: फ़्रेम एडिटर और ऑडियो एक्सेर्प्ट एडिटर में पहले जैसा करें / फिर से करें (वहां Ctrl + Y से भी फिर से होता है)"],
@@ -31640,7 +31640,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#faq7a", "See the <a href=\"#backgroundHelp\">Listening help card</a> below the player for simple steps and the screen-off limits.", "सरल कदम और स्क्रीन बंद होने की सीमाओं के लिए प्लेयर के नीचे <a href=\"#backgroundHelp\">सुनने की मदद</a> कार्ड देखें."]
   ];
   var I18N_GU_HTML = {
- "#sc12": "<b>,</b> / <b>.</b> લિંક ખુલ્લી હોય ત્યારે: પાછલી / આગળની સેવ ક્ષણ",
+ "#sc12": "<b>,</b> / <b>.</b> YouTube લિંક ખુલ્લી હોય ત્યારે: પાછલી / આગળની સેવ ક્ષણ",
  "#sc13": "<b>Ctrl+V</b>: પેજ પર ગમે ત્યાં YouTube લિંક પેસ્ટ કરો",
  "#sc9434": "<b>Ctrl + K</b>: કોઈ પણ સુવિધા શોધતું બોક્સ ખોલો (મૅક પર Cmd + K)",
  "#sc9437": "<b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: ફ્રેમ એડિટર અને ઑડિયો એક્સર્પ્ટ એડિટરમાં પહેલાં જેવું કરો / ફરી કરો (ત્યાં Ctrl + Y થી પણ ફરી થાય છે)",
@@ -73585,6 +73585,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "This needs a YouTube video, not a link to a file.": ["इसके लिए YouTube वीडियो चाहिए, फ़ाइल का लिंक नहीं।", "આ માટે YouTube વિડિયો જોઈએ, ફાઇલની લિંક નહીં."],
       "Skipping in the queue needs a YouTube video.": ["कतार में छोड़ने के लिए YouTube वीडियो चाहिए।", "કતારમાં છોડવા માટે YouTube વિડિયો જોઈએ."],
       "Copying the title and link needs a YouTube video.": ["शीर्षक और लिंक कॉपी करने के लिए YouTube वीडियो चाहिए।", "શીર્ષક અને લિંક કોપી કરવા માટે YouTube વિડિયો જોઈએ."],
+      "Saved moments need a YouTube video.": ["सेव किए पलों के लिए YouTube वीडियो चाहिए।", "સેવ કરેલા ક્ષણો માટે YouTube વિડિયો જોઈએ."],
 "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
