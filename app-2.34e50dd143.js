@@ -1977,7 +1977,16 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.setAttribute("data-qkind", "retry"); rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
       if (it.status === "done" && it.saveState8878 === "gone") {
         var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.setAttribute("data-qkind", "again"); again.textContent = T("Download again");
-        again.addEventListener("click", function () { it.status = "waiting"; it.file = ""; it.saveState8878 = ""; if (!qNext()) qRender(); /* Round 10190 (w2): a finished row put back joins the list again, so the count is rewritten here too. */ if (qRun) queueLine9061(); }); right.appendChild(again);
+        again.addEventListener("click", function () {
+        /* Round 16312 (w19): the row being restarted is still a finished row in the store a reload reads (vp-dl-done.v1,
+           round 13688), so a reload after "Download again" painted the finished row back - with its dead Save link and
+           no sign of the retry the person asked for. Measured with one stored row whose file answers 404: after the
+           click the store still named the old file and a reload showed "Save link is no longer available" again. The
+           old entry goes before the row is restarted, and a store that refuses stops the restart instead of leaving a
+           finished row the next load brings back. */
+        var oldFile16312 = it.file;
+        if (oldFile16312 && !dlDoneForget8878([oldFile16312])) { statusEl.textContent = T("Could not save: browser storage is full or blocked."); return; }
+        it.status = "waiting"; it.file = ""; it.saveState8878 = ""; if (!qNext()) qRender(); /* Round 10190 (w2): a finished row put back joins the list again, so the count is rewritten here too. */ if (qRun) queueLine9061(); }); right.appendChild(again);
       }
       // Round 14189 (downloader): a row that is running is the one row a person can be stuck with. The single card got its Cancel
       // in 14017; the queue - the path that runs several downloads and is where a person actually waits - had no control at all on
