@@ -10690,6 +10690,25 @@ def version_ahead_of_tip(tok, root):
     return True, tree_version, tip_version
 
 
+def named_version_is_written_rule():
+    """Whether a version a ref named is written into the tree like an allocated one. Round 16275 (w13): the rule lives in
+    tests/fixtures/the-merge-carries-the-version-it-was-given.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'the-merge-carries-the-version-it-was-given.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'the-merge-carries-the-version-it-was-given.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('named_version_written', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.a_named_version_is_written_like_an_allocated_one())
+    except Exception as _exc:
+        print('land: the named-version rule in %s could not be applied (%s), so the named claim is left alone' % (_path, _exc))
+        return False
+
+
 def check_version_free(tok, root, files=(), base=None):
     """Round 13291 (w19): the version a landing carries must still be free, checked before anything is pushed.
 
@@ -10714,7 +10733,12 @@ def check_version_free(tok, root, files=(), base=None):
     # would refuse a number the write is about to move past, which is what cost w13 a gate-green round after five minutes in the
     # lock wait. The write happens first, and the check asks about the version that will be committed. A round a version ref NAMED
     # is untouched: that number is the lane's own claim, and moving it silently would spend what the lane asked for.
-    if _ALLOCATED_VERSION and _ALLOCATED_VERSION == _CLAIMED_VERSION:
+    # Round 16275 (w13), from the ledger rows: 16281's merge 44f6260b and 968c426e both carry 228.2.0 with parent 227.2.0, and the desk had
+    # given one of them v228.3. The write used to cover only the allocated case, so a NAMED claim merged whatever number the tree happened to
+    # carry - two landings on one version, one tag, one round's work unreleased. A version the landing was given is written, allocated or named.
+    _given = _CLAIMED_VERSION
+    if _given and (_ALLOCATED_VERSION == _given
+                   or (named_version_is_written_rule() and not allocated_version_reached_the_tree(_given, version_in_tree(root)))):
         put_version_in_tree(root, base)
     path = os.path.join(root, 'package.json')
     try:
@@ -10725,11 +10749,11 @@ def check_version_free(tok, root, files=(), base=None):
     # Round 16236 (w13), from w19's 16177: v206.4 was allocated and the merge carried 206.3.0, because the write above only happens when the
     # allocation IS the claim. The tag for 206.4 was then refused and that round published nothing. The tag is the question, so it is asked here:
     # a tree that does not carry the version this landing allocated would merge a round nobody can release.
-    if not allocated_version_reached_the_tree(_ALLOCATED_VERSION, version):
-        stop(7, 'this landing allocated %s and package.json in the tree it is about to commit carries %s, so the merge would carry a version '
+    if not allocated_version_reached_the_tree(_CLAIMED_VERSION, version):
+        stop(7, 'this landing was given %s and package.json in the tree it is about to commit carries %s, so the merge would carry a version '
                 'this landing did not take and %s would never be tagged. Nothing has been committed: set package.json to %s and land again, or '
-                'release the allocation with --break-claim and take the version the tree carries.'
-             % (_ALLOCATED_VERSION, version or 'nothing', _ALLOCATED_VERSION, _ALLOCATED_VERSION))
+                'release the claim and take the version the tree carries.'
+             % (_CLAIMED_VERSION, version or 'nothing', _CLAIMED_VERSION, _CLAIMED_VERSION))
     tag = tag_name_for(version)
     if not tag:
         patch_level = re.match(r'^\d+\.\d+\.(\d+)$', str(version or '').strip())
