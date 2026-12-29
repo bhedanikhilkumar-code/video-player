@@ -18996,6 +18996,16 @@ function decorateQueue() {
        all. Its three neighbours on the same row each say their state, so this one does too. */
     try { if (window.toast) window.toast(T("Pick many") + ": " + T(prefs.qPick ? "on" : "off")); } catch (eW16pick) {}
   });
+  /* Round W16: Escape is the other way out of pick mode, and it said nothing - the chip writes its own line, so a
+     keyboard user who pressed Escape to leave the bar stayed in pick mode and heard nothing about it. Escape now leaves
+     pick mode and says the same line the chip says. */
+  window.addEventListener("keydown", function (eW16esc) {
+    if (eW16esc.key !== "Escape" && eW16esc.key !== "Esc") return;
+    if (!qPickOn()) return;
+    prefs.qPick = false; qPicked = [];
+    savePrefs(); renderLib(); vpPop(qPickBtn);
+    try { if (window.toast) window.toast(T("Pick many") + ": " + T(prefs.qPick ? "on" : "off")); } catch (eW16pick) {}
+  }, true);
   if ($("qPickAllBtn")) $("qPickAllBtn").addEventListener("click", function () { qPicked = lib.queue.slice(); renderLib(); });
   if ($("qPickNoneBtn")) $("qPickNoneBtn").addEventListener("click", function () { qPicked = []; renderLib(); });
   // Smart queue picks (round 178): replace only the temporary selection, using
