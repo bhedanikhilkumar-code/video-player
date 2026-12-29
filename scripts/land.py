@@ -12001,8 +12001,14 @@ def wait_for_mergeable(tok, number, pull=None, sleep=None, pauses=(1, 2, 3, 5), 
         return now
     waited = 0
     for pause in pauses:
-        if now.get('mergeable') is not None:
+        if now.get('mergeable') is True:
             return now
+        if now.get('mergeable') is False:
+            # Round w13, from w6's #8196/#8199/#8202/#8205: mergeable=False is a verdict, and the merge was asked on it four times,
+            # four 405s and four pull requests. False is the base this commit was built on having moved - GitHub answers it by
+            # refusing the merge, not by merging. It is waited on like None, and a False that stays False is not merged.
+            print('land: the pull request reads mergeable=False mergeable_state=%s after %ss - that is the base having moved, not a '
+                  'verdict to merge on, so this landing keeps waiting for it' % (now.get('mergeable_state'), waited), flush=True)
         if waited >= limit:
             break
         sleep(pause)
@@ -12012,12 +12018,13 @@ def wait_for_mergeable(tok, number, pull=None, sleep=None, pauses=(1, 2, 3, 5), 
         except Exception as _exc:
             print('land: the pull request could not be read while waiting for its verdict (%s)' % _exc, flush=True)
             break
-        if now.get('mergeable') is not None:
+        if now.get('mergeable') is True:
             print('land: the pull request reads mergeable=%s after %ss, so the merge is asked now'
                   % (now.get('mergeable'), waited), flush=True)
             return now
-    print('land: the pull request still reads mergeable=None after %ss, so the merge is asked anyway - a 405 there is the recompute, '
-          'not a conflict' % waited, flush=True)
+    if now.get('mergeable') is None:
+        print('land: the pull request still reads mergeable=None after %ss, so the merge is asked anyway - a 405 there is the recompute, '
+              'not a conflict' % waited, flush=True)
     return now
 
 
@@ -16656,6 +16663,15 @@ def main():
                                                message=open(args.message_file, encoding='utf8').read().strip())
         # Round 16321 (w13), from main and w19's 16312: the verdict is asynchronous, so the merge waits for it and sends the head it read.
         _ready = wait_for_mergeable(tok, pull.get('number'), pull)
+        if (_ready or {}).get('mergeable') is False:
+            # Round w13, from w6's four dead pull requests: the merge is not asked on a False verdict. It is raised as the 405 it
+            # would have been, so the round takes the stale-base path it takes for any other 405 - a re-apply on a fresh base -
+            # instead of spending a pull request, a version and a window to be told the same thing by GitHub.
+            print('land: PR #%s reads mergeable=False mergeable_state=%s, so this landing does NOT ask for the merge: a PUT now '
+                  'answers 405. The base moved under this commit; the round re-applies on a fresh one.'
+                  % (pull.get('number'), (_ready or {}).get('mergeable_state')), flush=True)
+            raise urllib.error.HTTPError('/repos/%s/pulls/%s/merge' % (REPO, pull.get('number')), 405,
+                                         'mergeable=False - the base moved under this commit', None, None)
         _head = ((_ready or {}).get('head') or {}).get('sha') or ((pull or {}).get('head') or {}).get('sha')
         _body = {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}
         if _head:
