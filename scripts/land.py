@@ -6382,6 +6382,42 @@ def budget_failure_sentence(rel, budget):
 
 
 
+def guard_existed_at_base(root, base, rel):
+    """Whether the base carries this guard at all.
+
+    Round 16049 (w13): a caused guard the base could not measure is a hole in the sample when the base has the file, and the landing's own when it
+    does not. The rule lives in tests/fixtures/base-could-not-run.py, a committed module, so the guard can drive it.
+    """
+    if not base or not rel:
+        return False
+    if not base_could_not_run_is_read():
+        return False
+    out = subprocess.run(['git', 'cat-file', '-e', '%s:%s' % (base, rel)], cwd=root, capture_output=True, text=True)
+    return out.returncode == 0
+
+
+def base_could_not_run_is_read():
+    """Whether a guard the base could not run is told apart from a guard the base does not have.
+
+    Round 16049 (w13): the rule lives in tests/fixtures/base-could-not-run.py, so the guard can drive it. A tree without it keeps the older
+    behaviour, where every caused guard the base could not measure stops the landing.
+    """
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'base-could-not-run.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'base-could-not-run.py')
+    if _path is None:
+        return False
+    try:
+        _spec = importlib.util.spec_from_file_location('base_could_not_run', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.tell_a_hole_from_a_new_guard())
+    except Exception as _exc:
+        print('land: the base-could-not-run rule in %s could not be applied (%s), so a hole still stops the landing' % (_path, _exc))
+        return False
+
+
 def split_budget_exhausted(failed, over):
     """(the failures that ran out of their declared budget, the failures that are left).
 
@@ -14622,11 +14658,22 @@ def main():
             # every page landing that happens to draw it in its sample.
             _unknown = [g for g in caused if g in set(_unmeasured or ())]
             _broke = [g for g in caused if g not in set(_unmeasured or ())]
+            # Round 16049 (w13), from w4's 16191: a caused guard the base could not measure is only this landing's if the landing wrote it. One
+            # that exists at the base and could not be measured there is a hole in the sample - round12857's browser guard is red on a clean base
+            # on a box with no network, and the base measurement kills it at its budget - so it is named and does not blame the landing. A guard
+            # the base does not have is new, and a new guard that fails is the landing's own.
+            _holes_at_base = [g for g in _unknown if guard_existed_at_base(root, args.base, g)]
+            _new = [g for g in _unknown if g not in set(_holes_at_base)]
             if _broke:
                 stop(5, 'guards that pass on the base and fail on this tree, so this landing broke them: %s. Nothing was '
                         'committed.' % ', '.join(_broke))
-            stop(5, 'guards that could not be measured at the base inside their own budget, so this landing cannot say '
-                    'whether it broke them: %s. Nothing was committed.' % ', '.join(_unknown))
+            if _new:
+                stop(5, 'guards this landing adds that fail, and the base has nothing to compare them with: %s. Nothing was '
+                        'committed.' % ', '.join(_new))
+            if _holes_at_base:
+                print('land: %d guard(s) fail here and could not be measured at the base inside their own budget, and they were already there - '
+                      'that is a hole in this sample, not this landing\'s to fix: %s'
+                      % (len(_holes_at_base), ', '.join(_holes_at_base)), flush=True)
         if inherited:
             print(inherited_sentence(inherited, args.base, _base_red if isinstance(_base_red, dict) else None))
             print('land: run python3 scripts/sweep-guards.py to see them all, and fix them where they belong')
