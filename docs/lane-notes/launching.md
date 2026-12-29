@@ -776,3 +776,22 @@ this round would commit a change it does not carry". That refusal is about the p
 
 A prep must re-apply its change to the tree it is given on every run, writing every tracked file it changes from the state it computes
 rather than from the state it finds. A bundle prep writes the bundle, then rewrites `index.html` and the manifest, every time.
+
+## A --no-prep round only lands on a base that holds still
+
+The section above is about a prep that does not re-apply its change. This one is about a round with no prep at all, and it
+cost two attempts on one guard-only round (w27, round 16147): the first `--tooling --no-prep` attempt passed the gate at
+`a6827dff` and was refused before it started because origin/main had moved four commits; the second reached the merge and
+came back `ABORT: the merge call failed (http 405): origin/main moved to 9ed5935b before the merge. This round was given
+no --prep, so a base that moved after the gate cannot be re-applied`, with PR #7895 closed and `merged_at` null. Nothing
+was committed either time.
+
+land.py re-applies a round onto the live tip by running its `--prep` again; a round that names its files instead has
+nothing to run, so a base that moves after the gate leaves it with no way forward. The fleet lands every few minutes, so
+"the base will hold" is not a plan.
+
+The rule: **a guard-only or docs-only round gets a prep too** - a small `scripts/prep-module-<N>.py` that writes the
+file from the base bytes on every run (replace the old line, or append the section if it is absent), then calls
+`scripts/mkpatch.py` and prints `base`, `files` and `patch`. Land it with `--tooling --prep "python3
+scripts/prep-module-<N>.py" --files-from-prep`. `--no-prep` is for a probe that is allowed to lose its base, not for a
+round that has to land.
