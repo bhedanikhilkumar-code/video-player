@@ -4705,12 +4705,12 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc9437"><b>Ctrl + Z</b> / <b>Ctrl + Shift + Z</b>: undo / redo in the frame editor and the audio excerpt editor (Ctrl + Y also redoes there)</li>
             <li id="sc14"><b>&lt;</b> / <b>&gt;</b>: slower / faster playback speed</li>
             <li id="sc15"><b>P</b> with a link open: previous in queue</li>
-            <li id="sc16"><b>W</b> with a link open: save the playing video to Watch later (press again to remove)</li>
+            <li id="sc16"><b>W</b> with a YouTube link open: save the playing video to Watch later (press again to remove)</li>
             <!-- Round 6012 fix (w2): with a subtitle file loaded and showing, Y turns the subtitles off
                  instead of copying the link, and the help said only the link meaning, so the key looked broken. -->
             <li id="sc17"><b>Y</b> with a link open: copy a link that opens this video at the current time</li>
             <li id="sc18"><b>G</b> with a link or file open: jump to the Jump to time box, type a time and press Enter</li>
-            <li id="sc19"><b>H</b> with a link open: add the playing video to Favourites (press again to remove)</li>
+            <li id="sc19"><b>H</b> with a YouTube link open: add the playing video to Favourites (press again to remove)</li>
             <li id="sc20"><b>U</b>: jump back to where you were before the last seek</li>
             <li id="sc21"><b>D</b>: switch between dark and light theme</li>
             <li id="sc22"><b>Q</b> with a link open: find the video playing now in the queue</li>
@@ -4718,7 +4718,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
             <li id="sc24"><b>Z</b> with a link open: skip the playing video and remove it from the queue</li>
             <li id="sc25"><b>E</b> with a link open: add the playing video to the end of the queue</li>
             <li id="sc26"><b>Home</b> / <b>End</b>: jump to the start, or a second before the end</li>
-            <li id="sc27"><b>O</b> with a link open: open the playing video on YouTube at the same second</li>
+            <li id="sc27"><b>O</b> with a YouTube link open: open the playing video on YouTube at the same second</li>
             <li id="sc28"><b>Shift + Left / Right</b>: back / forward 1 second</li>
             <li id="sc29"><b>/</b>: focus the library search</li>
             <li id="sc30"><b>A</b> / <b>B</b> / <b>X</b> and <b>,</b> / <b>.</b> with a file open: practice loop points and frame steps</li>
@@ -5410,7 +5410,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16168 (lane w27): a finished video is watched wherever it sits in the queue -->
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
-<script src="app-1.f37ce20765.js"></script>
+<script src="app-1.bfd7115bfd.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
