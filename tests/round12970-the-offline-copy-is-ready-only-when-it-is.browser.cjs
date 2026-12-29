@@ -110,7 +110,7 @@ const counts = (t) => {
     await answered();
     await page.waitForTimeout(200);
     const broken = await page.evaluate(read);
-    assert.ok(/^Offline copy incomplete: \d+ of \d+ app files saved - use Repair offline app\.$/.test(broken.text), 'a missing bundle must read as an incomplete copy, naming the count and the control in one breath: ' + broken.text);
+    assert.ok(/^Offline copy incomplete: \d+ of \d+ app files saved - use Repair offline app\.(?: Missing from the copy: .+)?$/.test(broken.text), 'a missing bundle must read as an incomplete copy, naming the count and the control in one breath: ' + broken.text);
     const bc = counts(broken.text);
     assert.equal(bc.total, hc.total, 'the total must not shrink with the missing file: ' + JSON.stringify(bc) + ' vs ' + JSON.stringify(hc));
     assert.equal(bc.n, hc.total - 1, 'and exactly the missing file must be counted as not saved: ' + JSON.stringify(bc));

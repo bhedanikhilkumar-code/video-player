@@ -1298,3 +1298,31 @@ One row of housekeeping, not a defect: round12410 needs a real webm clip at `/tm
 words ("this guard needs a real webm clip at /tmp/clip.webm, and nothing in this repository creates one. Make it with: sh
 scripts/make-clip.sh") instead of dying on ENOENT. A sweep on a fresh box still has to run that script first; the message
 is the honest half, and round 16222 is what the other half looks like when a guard makes its own fixture.
+
+## Two guards red on a clean main, and only one of them was the guard
+
+Both came in as inherited reds - a landing's gate saw them fail on the base, so neither was that landing's fault. Measured
+alone on a clean tip they fail for different reasons, and the difference decides who owns each one.
+
+**round12970-the-offline-copy-is-ready-only-when-it-is was the guard's.** Its broken-copy assertion demanded the sentence
+end right after "use Repair offline app." (`...app\.$/`), and round 14963 appended the file that is missing:
+
+```
+Offline copy incomplete: 10 of 11 app files saved - use Repair offline app. Missing from the copy: app-1.00a6e25316.js.
+```
+
+The guard reads the app's sentence, so it reads the whole of it now: the clause 14963 added is allowed for and still
+required to be the only thing after the sentence. Green after the repair, and still red when the sentence it reads is
+broken - the same mutation the cache pass used on it ("Offline copy ready" rewritten in `app-1`, four occurrences).
+
+**round9229-a-line-dropped-at-load-is-named is the app's.** Its last check switches the page to Hindi and asks that the
+subtitle line be rebuilt in Hindi; it fails with the English line still on screen:
+
+```
+a language switch rebuilds the line in Hindi ("Subtitles loaded: bad.vtt (1 line) 1 line ends before it starts. 1 line has no text.")
+```
+
+Not a timing artefact: a copy of the guard that waits for `document.documentElement.lang === 'hi'` and then 1.2 s fails
+the same way, and the Hindi pack does carry the row ("1 line has no text." -> "1 लाइन में कोई टेक्स्ट नहीं है."). So the
+translation exists and the message is not being rebuilt through it. That is the app's to fix, and this round does not
+touch it - the row stays open with the measurement above, for whoever owns the subtitle line.
