@@ -1,0 +1,31 @@
+# Versions a landing merged without a tag
+
+A row here is a merge whose version nothing named: the landing could not publish its tag. The tag is
+cut later from this file rather than reconstructed from reports.
+
+A row is only a row if the tag is really absent. Check `git tag -l <tag>` (or `git ls-remote --tags origin`) before
+writing one: land.py records a row from the HTTPError of its tag POST, and a 422 there means the reference already exists,
+not that the tag is missing. Round 16116 (w19) cleared the fifteen rows this file carried, because every one of those tags is
+on origin and every one has a GitHub Release - the check was a per-tag `GET /releases/tags/<tag>`, not one releases
+listing: this repository has 786 releases, so a single `per_page=100` listing answers "missing" for anything old.
+
+| tag | version | merge | why | day |
+| --- | --- | --- | --- | --- |
+| v206.9 | 206.9.0 | 735324fe | the tag could not be published (http 422) | 2026-12-29 | w4 | 16236 |
+| v221.7 | 221.7.0 | 58823b3e | the tag v221.7 already points at f623539d, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v222.4 | 222.4.0 | 8682ba83 | the landing was given v222.5 and the merge carries 222.4.0, so the version it was given never reached the commit | 2026-12-29 | w3-storage | 16266 |
+| v222.4 | 222.4.0 | 954fc182 | the tag v222.4 already points at 8682ba83, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v223.3 | 223.3.0 | 456f49eb | the landing was given v223.4 and the merge carries 223.3.0, so the version it was given never reached the commit | 2026-12-29 | w13 | 16269 |
+| v223.3 | 223.3.0 | 36b41b19 | the tag v223.3 already points at 456f49eb, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v224.2 | 224.2.0 | f7fcb938 | the landing was given v224.3 and the merge carries 224.2.0, so the version it was given never reached the commit | 2026-12-29 | w5 | 16271 |
+| v224.2 | 224.2.0 | 26392aa7 | the tag v224.2 already points at f7fcb938, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v225.1 | 225.1.0 | 453d9f08 | the landing was given v225.2 and the merge carries 225.1.0, so the version it was given never reached the commit | 2026-12-29 | w6 | 16275 |
+| v225.1 | 225.1.0 | 2c955142 | the tag v225.1 already points at 453d9f08, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v226.1 | 226.1.0 | 4d20dd14 | the landing was given v226.2 and the merge carries 226.1.0, so the version it was given never reached the commit | 2026-12-29 | w9-notes | 16277 |
+| v227.2 | 227.2.0 | 10dedd76 | the landing was given v227.3 and the merge carries 227.2.0, so the version it was given never reached the commit | 2026-12-29 | w3-storage | 16280 |
+| v227.2 | 227.2.0 | c7437a84 | the tag v227.2 already points at 10dedd76, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v226.1 | 226.1.0 | 97c59f13 | the tag v226.1 already points at 4d20dd14, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v228.2 | 228.2.0 | 44f6260b | the landing was given v228.3 and the merge carries 228.2.0, so the version it was given never reached the commit | 2026-12-29 | w19 | 16281 |
+| v228.2 | 228.2.0 | 968c426e | the tag v228.2 already points at 44f6260b, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v228.9 | 228.9.0 | e47ad3dc | the landing was given v229.0 and the merge carries 228.9.0, so the version it was given never reached the commit | 2026-12-29 | w4 | 16283 |
+| v228.9 | 228.9.0 | 54fde444 | the tag v228.9 already points at e47ad3dc, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
