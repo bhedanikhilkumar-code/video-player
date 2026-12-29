@@ -5572,6 +5572,13 @@ function paintQueue12471() {
          finger still gets the arm exactly as before. */
       document.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") window.__vpRemoveKey14416 = true; }, true);
       document.addEventListener("pointerdown", function () { window.__vpRemoveKey14416 = false; }, true); }
+    /* Round 16175 (w3-storage): the store may hold more history rows than the cap - the load path keeps the overflow in
+       histHeld395, and an import writes every carried row - but the list drew whatever the store held once a play
+       refilled it (measured on the tip: 25 stored at cap 20 drew 20 before a play and 25 after one, while the cap note
+       still said it held 20). The list draws its cap, and the rows over it stay in the store for a search and a backup. */
+    if (ul === histList && items.length > histCapMax395() && (typeof libSearchOn5638 !== "function" || !libSearchOn5638())) {
+      try { items = items.slice(0, histCapMax395()); } catch (eCap16175) {}
+    }
     var vpRowFrag13774 = document.createDocumentFragment();
     items.forEach(function (item, idx) { vpRowFrag13774.appendChild(buildItem(item, actionLabel, function () {
       // Round 9008: removing a row threw focus to the top of the page, so a person working down a list
@@ -24751,7 +24758,9 @@ var repl124149 = vpAddedSincePEND(snap415);
             // 20, even though kept rows are exactly the ones allowed past the cap - the
             // pin survived in the file but never came back. Kept rows now always import.
             if (impClearedAfter7472("hist") && validItem(x) && findIn(lib.hist, x.id) < 0) { impClearDrop7472++; return; } if (!validItem(x) || findIn(lib.hist, x.id) >= 0) return;
-            if (lib.hist.length >= histCapMax395() && x.keep320 !== true) { hcapN3319++; return; }
+            /* Round 16175 (w3-storage): the cap belongs to the list, not to the file. A carried row over the cap was refused
+           here and lost for good, though the device that exported it still held it. Every carried row is written; the
+           list draws the cap and the rest wait in the store the way the load path keeps them. */
             // Round 7341 fix: a row with no saved date was imported with a timestamp of 1, which is
             // 1 January 1970 - Group by day grew a "Thu, 1 Jan 1970" heading for a video watched
             // last week. A row with no date keeps 0, which the day headings already show as
