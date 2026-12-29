@@ -1186,9 +1186,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Scratch pad included.": ["स्क्रैच पैड शामिल है.", "સ્ક્રૅચ પૅડ સામેલ છે."],
    "Palette picks": ["पैलेट चुनाव", "પૅલેટ પસંદગી"],
    "Links saved while offline": ["ऑफलाइन सेव हुई लिंकें", "ઓફલાઇન સેવ થાયેલી લિંક"],
-   "The playlist list keeps 30 at most - {name} was left out of the list.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} सूची में बाहर रह गई.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} યાદીમાં બહાર રહી ગઈ."],
+   "The playlist list keeps 30 at most - {name} was left out of the list.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती है - {name} सूची से बाहर रह गया.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} યાદીમાં બહાર રહી ગયો."],
 
-    "The playlist list keeps 30 at most - {name} and {n} more were left out of the list.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती हैं - {name} और {n} और सूची में बाहर रह गईं.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} અને {n} વધુ યાદીમાં બહાર રહી ગઈ."],
+    "The playlist list keeps 30 at most - {name} and {n} more were left out of the list.": ["प्लेलिस्ट सूची में 30 तक ही रह सकती है - {name} और {n} और सूची से बाहर रह गए.", "પ્લેલિસ્ટ યાદીમાં 30 સુધી જ રહી શકે - {name} અને {n} વધુ યાદીમાં બહાર રહી ગયા."],
       "Lyrics": ["बोल", "બોલ"],
    "Lyrics on video": ["वीडियो पर बोल", "વિડિઓ પર બોલ"],
    "Auto-scroll": ["ऑटो-स्क्रॉल", "ઓટો-સ્ક્રોલ"],
@@ -42463,8 +42463,8 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
   // happened yet. No recheck is done after a write: a repair on the storage event is how ping-pong starts.
   function binSave() { try { localStorage.setItem(BIN_KEY, JSON.stringify(binItems)); binBaseline407 = JSON.stringify(binItems); } catch (e) { if (typeof storageWarn === "function") storageWarn(); } }
   Object.assign(TR_MSG, {
-    "The list holds 20 - the oldest entry was dropped.": ["सूची में 20 ही रह सकती हैं - सबसे पुरानी प्रविष्टि हट गई।", "યાદીમાં 20 જ રહી શકે છે - સૌથી જૂની નોંધ દૂર થઈ ગઈ."],
-    "The list holds 20 - {n} older entries were dropped.": ["सूची में 20 ही रह सकती हैं - {n} पुरानी प्रविष्टियाँ हट गईं।", "યાદીમાં 20 જ રહી શકે છે - {n} જૂની નોંધ દૂર થઈ ગઈ."],
+    "The list holds 20 - the oldest entry was dropped.": ["सूची में 20 ही रह सकती है - सबसे पुरानी प्रविष्टि हट गई।", "યાદીમાં 20 જ રહી શકે છે - સૌથી જૂની નોંધ દૂર થઈ ગઈ."],
+    "The list holds 20 - {n} older entries were dropped.": ["सूची में 20 ही रह सकती है - {n} पुरानी प्रविष्टियाँ हट गईं।", "યાદીમાં 20 જ રહી શકે છે - {n} જૂની નોંધ દૂર થઈ ગઈ."],
     /* Round 9431: the bin lets an entry go 30 days after it was removed, and the load that did it rewrote the store
        without a word - the one loss in this area a person cannot undo, because the row is gone from the device. */
     "The recently removed list keeps 30 days - the oldest item was dropped.": ["हाल में हटाए गए की सूची 30 दिन रखती है - सबसे पुरानी प्रविष्टि हट गई।", "તાજેતરમાં કાઢેલા યાદી 30 દિવસ રાખે છે - સૌથી જૂની નોંધ દૂર થઈ ગઈ."],
@@ -70656,8 +70656,8 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
        the person can see their saved collections, and not at load, where nothing is dropped. */
     "1 saved collection on this device cannot be read - the next save drops it.": ["इस डिवाइस पर सेव किया 1 संग्रह पढ़ा नहीं जा सका - अगली बार सेव करने पर वह हट जाएगा।", "આ ડિવાઇસ પર સેવ કરેલો 1 સંગ્રહ વાંચી શકાયો નહીં - આગલી વાર સેવ કરતાં તે કઢાઈ જશે."],
     "{n} saved collections on this device cannot be read - the next save drops them.": ["इस डिवाइस पर सेव किए {n} संग्रह पढ़े नहीं जा सके - अगली बार सेव करने पर वे हट जाएँगे।", "આ ડિવાઇસ પર સેવ કરેલા {n} સંગ્રહ વાંચી શકાયા નહીં - આગલી વાર સેવ કરતાં તે કઢાઈ જશે."],
-    "The list holds 8 - 1 saved collection beyond that is not shown, and the next save drops it.": ["सूची में 8 ही रह सकती हैं - उससे आगे का 1 सेव किया संग्रह नहीं दिख रहा, और अगली बार सेव करने पर वह हट जाएगा।", "યાદીમાં 8 જ રહી શકે છે - તેનાથી આગળનો 1 સેવ કરેલો સંગ્રહ દેખાતો નથી, અને આગલી વાર સેવ કરતાં તે કઢાઈ જશે."],
-    "The list holds 8 - {n} saved collections beyond that are not shown, and the next save drops them.": ["सूची में 8 ही रह सकती हैं - उससे आगे के {n} सेव किए संग्रह नहीं दिख रहे, और अगली बार सेव करने पर वे हट जाएँगे।", "યાદીમાં 8 જ રહી શકે છે - તેનાથી આગળના {n} સેવ કરેલા સંગ્રહ દેખાતા નથી, અને આગલી વાર સેવ કરતાં તે કઢાઈ જશે."]
+    "The list holds 8 - 1 saved collection beyond that is not shown, and the next save drops it.": ["सूची में 8 ही रह सकती है - उससे आगे का 1 सेव किया संग्रह नहीं दिख रहा, और अगली बार सेव करने पर वह हट जाएगा।", "યાદીમાં 8 જ રહી શકે છે - તેનાથી આગળનો 1 સેવ કરેલો સંગ્રહ દેખાતો નથી, અને આગલી વાર સેવ કરતાં તે કઢાઈ જશે."],
+    "The list holds 8 - {n} saved collections beyond that are not shown, and the next save drops them.": ["सूची में 8 ही रह सकती है - उससे आगे के {n} सेव किए संग्रह नहीं दिख रहे, और अगली बार सेव करने पर वे हट जाएँगे।", "યાદીમાં 8 જ રહી શકે છે - તેનાથી આગળના {n} સેવ કરેલા સંગ્રહ દેખાતા નથી, અને આગલી વાર સેવ કરતાં તે કઢાઈ જશે."]
   });
   (function(){
     var anchor=$("mediaExport349");if(!anchor)return;

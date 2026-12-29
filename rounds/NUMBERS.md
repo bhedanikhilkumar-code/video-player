@@ -3572,3 +3572,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16257 | w14 | 2026-12-29 | Round 16257: round 12986's guard holds the sentence round 14963 added, and pins it |
 | 16256 | w13 | 2026-12-29 | Round 16256: a request a person waits on has a deadline |
 | 16211 | w16 | 2026-12-29 | Round 16211 (w16): the language change is said once, not twice in two spellings |
+| 16258 | w4 | 2026-12-29 | Round 16258: a singular list takes a singular verb |
