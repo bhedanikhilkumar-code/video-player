@@ -1782,6 +1782,8 @@ Object.assign(TR_MSG, {
 Object.assign(TR_MSG, {
   "Clear finished and failed": ["पूरे हुए और असफल हटाएं", "પૂરા થયેલા અને નિષ્ફળ દૂર કરો"],
   "Cleared {n} finished and failed downloads.": ["{n} पूरे हुए और असफल डाउनलोड हटाए गए।", "{n} પૂરા થયેલા અને નિષ્ફળ ડાઉનલોડ દૂર કર્યા."],
+   "Cleared {n} failed downloads.": ["{n} \u092b\u093c\u0947\u0932 \u0939\u0941\u0908 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u091f\u093e\u090f.", "{n} \u0aab\u0ac7\u0ab2 \u0aa5\u0aaf\u0ac7\u0ab2 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0ab9\u0a9f\u0abe\u0ab5\u0acd\u0aaf\u0abe."],
+   "Cleared {n} finished and {m} failed downloads.": ["{n} \u092a\u0942\u0930\u0947 \u0939\u0941\u0908 \u0914\u0930 {m} \u092b\u093c\u0947\u0932 \u0939\u0941\u0908 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u091f\u093e\u090f.", "{n} \u0aaa\u0ac2\u0ab0\u0abe \u0aa5\u0aaf\u0ac7\u0ab2 \u0a85\u0aa8\u0ac7 {m} \u0aab\u0ac7\u0ab2 \u0aa5\u0aaf\u0ac7\u0ab2 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0ab9\u0a9f\u0abe\u0ab5\u0acd\u0aaf\u0abe."],
   "This app cannot look at the file on the server from here. Open the link to see whether it is still there.": ["यह ऐप यहां से सर्वर पर फ़ाइल नहीं देख सकता. लिंक खोलकर देखें कि फ़ाइल अभी है या नहीं.", "આ ઍપ અહીંથી સર્વર પરની ફાઇલ જોઈ શકતી નથી. લિંક ખોલીને જુઓ કે ફાઇલ હજી છે કે નહીં."],
   "Save link may have expired. Open it to see.": ["सेव लिंक की अवधि खत्म हो सकती है. देखने के लिए इसे खोलें.", "સેવ લિંકની અવધિ પૂરી થઈ હોઈ શકે. જોવા માટે તેને ખોલો."]
 });
