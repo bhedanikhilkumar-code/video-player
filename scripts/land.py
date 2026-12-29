@@ -7986,6 +7986,19 @@ def _merge_unknown_rule(root, name, default):
         return default()
 
 
+def the_body_says_the_base_moved(detail):
+    """Whether GitHub's own sentence says the base moved, rather than that the pull request cannot merge.
+
+    Round w13, from w21's #8222 and w6's #8196/#8199/#8202/#8205: a 405 carries one of several bodies, and the two that matter here
+    read nothing alike. "Base branch was modified. Review and try the merge again." is main moving under the landing - the round
+    re-applies on the new base. "Pull request is not mergeable" is a conflict, and the files behind it are what a lane acts on. A
+    handler that reads both the same way either closes a healthy pull request or waits out a real conflict.
+    """
+    text = (detail or '').lower()
+    return ('base branch was modified' in text or 'base branch was updated' in text
+            or 'head branch was modified' in text or 'try the merge again' in text)
+
+
 def merge_refusal_decision(root, detail, has_prep, attempts_left):
     """What a refused merge means, from the body GitHub sent with it - 'retry', 'wait', or '' when it settles nothing.
 
@@ -16677,6 +16690,19 @@ def main():
         if _head:
             _body['sha'] = _head
             globals()['_MERGE_HEAD'] = _head
+        # Round w13, from w21's #8222: main moves under a landing faster than the checks above take - the version check, the commit
+        # rebuild and the mergeable wait all run after the base was last read - so the merge was asked against a base that had
+        # already gone and GitHub answered 405 twice. The base is read once more, here, with nothing between that read and the PUT.
+        _base_again = ''
+        try:
+            _base_again = (api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok) or {}).get('object', {}).get('sha', '')
+        except Exception:
+            _base_again = ''
+        if _base_again and _built and _base_again != _built:
+            print('land: main is at %s and this commit was built on %s - the base moved after the checks and immediately before the '
+                  'merge, so the merge is asked against the base it was built on and a refusal here is the base, not the round'
+                  % (_base_again[:8], str(_built)[:8]), flush=True)
+            globals()['_MERGE_BASE_MOVED'] = _base_again
         try:
             return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']), _body, tok=tok)
         except urllib.error.HTTPError as _e:
@@ -16908,6 +16934,20 @@ def main():
         # them as a conflict and close the pull request, so the lane opened a new one and met the same 405 again. The body is read once,
         # and the attempts left come from the merge's own counter rather than from a literal.
         _detail = http_detail(e)
+        # Round w13, from w21's #8222 and w6's four dead pull requests: GitHub says which 405 it is. "Base branch was modified" is
+        # main moving, and it is answered by re-applying on the new base while attempts are left - not by reading the pull request
+        # as a conflict and closing it with nothing on main.
+        if the_body_says_the_base_moved(_detail):
+            _now_base = ''
+            try:
+                _now_base = (api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok) or {}).get('object', {}).get('sha', '')
+            except Exception:
+                _now_base = ''
+            if _now_base:
+                globals()['_MERGE_BASE_MOVED'] = _now_base
+            print('land: the merge was refused with http 405 and GitHub said the base branch was modified, so this is main moving '
+                  'rather than a conflict in the round: the base is %s now, and the round re-applies onto it while it has attempts left'
+                  % ((_now_base or 'unread')[:8]), flush=True)
         _said = merge_refusal_decision(root, _detail, bool(args.prep), _MERGE_ATTEMPTS['left'])
         if _said:
             if _said != verdict:
