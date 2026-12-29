@@ -2455,7 +2455,15 @@ qRun = false; qRender();
   $("dlQClear").addEventListener("click", function () {
     var snap = Q.slice();
     Q = Q.filter(function (q) { return q.status === "running"; }); qRender();
-    if (snap.length - Q.length > 0) window.vpToastUndo(T("Download queue cleared"), function () { Q = snap; qRender(); }, T("Download queue restored"));
+    /* Round 16195 (downloader): Clear keeps the running rows, and the note said "Download queue cleared" over a queue that
+       still held one - the row kept downloading under a sentence that said the queue was gone. Measured on this tree with a
+       running row and a waiting row. The note counts what it took and says how many are still downloading. */
+    var took16195 = snap.length - Q.length;
+    if (took16195 > 0) window.vpToastUndo(
+      (Q.length
+        ? T("Cleared {n} downloads. {m} still downloading.").replace("{n}", took16195).replace("{m}", Q.length)
+        : T("Download queue cleared")),
+      function () { Q = snap; qRender(); }, T("Download queue restored"));
   });
   $("dlQAllBtn").addEventListener("click", function () {
     showErr(""); var ls = linkCandidates9309(urlIn.value), kind = bulkKind13262, added = 0, skipped = 0, dup14613 = 0, noPic686 = 0;
