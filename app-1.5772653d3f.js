@@ -40729,12 +40729,25 @@ var repl1241412 = vpAddedSincePEND(snap415);
   (window.__relang = window.__relang || []).push(histTrimPaint);
   histTrimPaint();
   if (histTrimBtn) histTrimBtn.addEventListener("click", function () {
-    var cutoff = Date.now() - 30 * 86400000, snap = lib.hist.slice();
+    var cutoff = Date.now() - 30 * 86400000;
+    /* Round 16292 (w31): the trim walked the rows the list draws, and the oldest rows are the ones the size sets
+       aside - so five rows watched 40 days ago sat in the store while the line said "Nothing in history is older
+       than 30 days." (measured at 390x844, size 20: store 25, 5 of them old, nothing removed). The old rows the
+       size set aside go into the list first and that list is written down, so the trim below removes them with the
+       rest and the store drops them; the snapshot it keeps is the whole history it was given. */
+    var oldHeldIdsTODAY = [];
+    if (typeof histHeldNow395 === "function") { var oldHeldTODAY = histHeldNow395().filter(function (h) { return h && typeof h.ts === "number" && h.ts > 0 && h.ts < cutoff; }); if (oldHeldTODAY.length) { oldHeldIdsTODAY = oldHeldTODAY.map(function (x) { return x.id; }); lib.hist = lib.hist.concat(oldHeldTODAY); saveLib(); } }
+    var snap = lib.hist.slice();
     var keep = lib.hist.filter(function (h) { return (h && h.keep320 === true) || !(h && typeof h.ts === "number" && h.ts > 0 && h.ts < cutoff); });
     var n = snap.length - keep.length;
     if (!n) { showLibErr(T("Nothing in history is older than 30 days.")); return; }
     showLibErr("");
-    lib.hist = keep; var okLib7439_10 = saveLib(); renderLib();
+    lib.hist = keep;
+    /* Round 16292 (w31): the set-aside rows this trim wrote down a moment ago are removed on purpose now - without
+       this the save keeps a row this tab wrote in the same breath (the 9975/16061 rule) and the five old rows
+       stayed in the store after the toast said they were gone. */
+    if (oldHeldIdsTODAY.length && typeof libWroteDrop7472 === "function") libWroteDrop7472(oldHeldIdsTODAY);
+    var okLib7439_10 = saveLib(); renderLib();
     if (typeof renderContinue === "function") renderContinue();
     if (okLib7439_10 !== false) toastUndo(n === 1 ? T("1 old video removed from history") : n + " " + T("old videos removed from history"), function () {
       lib.hist = snap; saveLib(); renderLib();
