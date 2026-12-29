@@ -13,10 +13,17 @@ test(async ({ p }) => {
   const API = 'https://vp-downloader.onrender.com';
   let posts = 0;
   await p.route(API + '/health', (r) => r.fulfill({ status: 200, body: 'ok' }));
+  /* Round 13968 made the bulk press open each link before it queues the row, so the card asks the server once per link for a
+     lookup and only then starts a download. The pause is about the download start, so the lookup is answered here and only the
+     start is counted and refused - otherwise the guard measures the lookups and never reaches the pause it is about. */
+  let lookups = 0;
   await p.route(API + '/tasks', (r) => {
+    let body = null; try { body = r.request().postDataJSON(); } catch (e) {}
+    if (body && body.type === 'info') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'i' + (++lookups) }) });
     posts++;
     return r.fulfill({ status: 429, contentType: 'application/json', body: JSON.stringify({ error: { code: 'rate_limited', message: 'Please wait a minute before trying again.' } }) });
   });
+  await p.route(API + '/tasks/*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', progress: 100, result: { title: 'Track', formats: [{ kind: 'video', url: '/files/x', label: 'video' }], items: [] }, file: '/files/x', name: 'x.mp3' }) }));
 
   await p.locator('#dlUrl').fill('https://soundcloud.com/one\nhttps://soundcloud.com/two\nhttps://soundcloud.com/three');
   await p.locator('#dlQAllBtn').click();
