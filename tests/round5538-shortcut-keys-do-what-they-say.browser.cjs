@@ -1,0 +1,40 @@
+// The new rows must describe keys that really work, and pressing them must light their caps.
+const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
+ // A 100-second mono WAV, so a 30-second and a 1-minute jump both land inside the file.
+ const rate=8000,secs=100,n=rate*secs,b=Buffer.alloc(44+n*2);
+ b.write('RIFF');b.writeUInt32LE(b.length-8,4);b.write('WAVEfmt ',8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);
+ b.writeUInt16LE(1,22);b.writeUInt32LE(rate,24);b.writeUInt32LE(rate*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);
+ b.write('data',36);b.writeUInt32LE(n*2,40);
+ for(let i=0;i<n;i++)b.writeInt16LE((i%64-32)*300,44+i*2);
+ await p.locator('#lpFile').setInputFiles({name:'long.wav',mimeType:'audio/wav',buffer:b});
+ await p.waitForFunction(()=>lpVideo.readyState>=2&&lpVideo.duration>90);
+ const set=t=>p.evaluate(v=>{lpVideo.currentTime=v},t);
+ const now=()=>p.evaluate(()=>lpVideo.currentTime);
+ const echo=async(id,idx)=>{const on=await p.evaluate(([i,k])=>{const b=document.querySelectorAll('#scBox #'+i+' b')[k];return !!b&&b.classList.contains('key-echo')},[id,idx]);assert.equal(on,true,id+' key cap lit');await p.waitForTimeout(800);};
+ await set(20);await p.keyboard.press(']');await p.waitForTimeout(300);
+ assert.ok(Math.abs(await now()-50)<1.5,'] skips 30 seconds forward, got '+await now());
+ await echo('sc53',1);
+ await p.keyboard.press('[');await p.waitForTimeout(300);
+ assert.ok(Math.abs(await now()-20)<1.5,'[ goes 30 seconds back, got '+await now());
+ await echo('sc53',0);
+ await p.keyboard.press('PageDown');await p.waitForTimeout(300);
+ assert.ok(Math.abs(await now()-80)<1.5,'Page Down jumps a minute forward, got '+await now());
+ await echo('sc54',1);
+ await p.keyboard.press('PageUp');await p.waitForTimeout(300);
+ assert.ok(Math.abs(await now()-20)<1.5,'Page Up jumps a minute back, got '+await now());
+ await echo('sc54',0);
+ const v0=await p.evaluate(()=>lpVideo.volume);
+ await p.keyboard.press('-');await p.waitForTimeout(250);
+ const vLow=await p.evaluate(()=>lpVideo.volume);
+ assert.ok(vLow<v0,'- turns the volume down, got '+vLow);
+ await echo('sc55',1);
+ await p.keyboard.press('+');await p.waitForTimeout(250);
+ assert.ok(await p.evaluate(()=>lpVideo.volume)>vLow,'+ turns the volume back up');
+ await echo('sc55',0);
+ await p.evaluate(()=>{lpVideo.playbackRate=1.5});
+ await p.keyboard.press('\\');await p.waitForTimeout(300);
+ assert.equal(await p.evaluate(()=>lpVideo.playbackRate),1,'backslash puts the speed back to 1x');
+ await echo('sc56',0);
+ assert.deepEqual(errors,[]);
+ console.log('PASS the four new shortcut rows describe keys that work and echo their caps');
+});
