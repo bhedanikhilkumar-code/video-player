@@ -46683,6 +46683,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     // browser could not read at all - "could not be read" for a file that had just been read. The empty case now says
     // so and names the file to pick; the read failure reuses 8971's sentence, which already says to pick it again.
     "That file was read but has no channels in it - pick subscriptions.csv from a Google Takeout export.": ["\u0935\u0939 \u092b\u093c\u093e\u0907\u0932 \u092a\u0922\u093c\u0940 \u0917\u0908 \u092a\u0930 \u0909\u0938\u092e\u0947\u0902 \u0915\u094b\u0908 \u091a\u0948\u0928\u0932 \u0928\u0939\u0940\u0902 \u0939\u0948 - Google Takeout \u0938\u0947 \u0928\u093f\u0915\u093e\u0932\u0940 subscriptions.csv \u091a\u0941\u0928\u0947\u0902.", "\u0aa4\u0ac7 \u0aab\u0abe\u0a87\u0ab2 \u0ab5\u0abe\u0a82\u0a9a\u0abe\u0a88 \u0aaa\u0aa3 \u0aa4\u0ac7\u0aae\u0abe\u0a82 \u0a95\u0acb\u0a88 \u0a9a\u0ac7\u0aa8\u0ab2 \u0aa8\u0aa5\u0ac0 - Google Takeout \u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a95\u0abe\u0aa2\u0ac7\u0ab2\u0ac0 subscriptions.csv \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."],
+    "1 row was not a channel - skipped.": ["1 पंक्ति चैनल नहीं थी - छोड़ दी.", "1 હાર ચેનલ નહતી - છોડી દી."],
+    "{n} rows were not channels - skipped.": ["{n} पंक्तियाँ चैनल नहीं थीं - छोड़ दीं.", "{n} હાર ચેનલ નહતી - છોડી દી."],
+    "1 was a repeat - skipped.": ["1 पहले से था - छोड़ दिया.", "1 પહેલાથી હતો - છોડી દીધો."],
+    "{n} were repeats - skipped.": ["{n} पहले से थे - छोड़ दिए.", "{n} પહેલાથી હતા - છોડી દીધા."],
     "Channels imported: {n}": ["चैनल जुड़े: {n}", "ચેનલ ઉમેરાઈ: {n}"],
     "Some did not fit - saved channels stop at 30.": ["कुछ नहीं जुड़े - सेव चैनल 30 तक सीमित हैं.", "કંઈક ઉમેરાયા નહીં - સેવ ચેનલ 30 સુધી મર્યાદિત છે."],
     "Channel import undone.": ["चैनल इम्पोर्ट वापस लिया.", "ચેનલ ઇમ્પોર્ટ પાછું લીધું."]
@@ -46698,20 +46702,22 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       rd.onerror = function () { toast(T("Could not read that file - pick it again.")); };
       rd.onload = function () {
         var text = String(rd.result || "");
-        var lines = text.split(/\r\n|\r|\n/), added = 0, skipped = 0, rows = 0;
+        var lines = text.split(/\r\n|\r|\n/), added = 0, skipped = 0, rows = 0, chanBadW6 = 0, chanDupW6 = 0;
+        /* Round 16396 (w6): the rows this import throws away were counted nowhere, so a Takeout CSV with a
+           malformed row and a repeat read "Channels imported: 2" and said nothing about the other two. */
         var before = vpChans.slice();
         lines.forEach(function (ln) {
           ln = ln.trim(); if (!ln) return;
           if (/^channel\s*id/i.test(ln)) return; // header
           var i1 = ln.indexOf(","), i2 = i1 < 0 ? -1 : ln.indexOf(",", i1 + 1);
-          if (i2 < 0) return;
+          if (i2 < 0) { chanBadW6++; return; }
           var url = ln.slice(i1 + 1, i2).trim().replace(/^"|"$/g, "");
           var name = ln.slice(i2 + 1).trim().replace(/^"|"$/g, "").replace(/""/g, '"').slice(0, 60);
-          if (!name) return;
+          if (!name) { chanBadW6++; return; }
           rows++;
           url = /^https?:\/\/(www\.)?youtube\.com\//i.test(url) ? url.replace(/^http:/i, "https:") : "";
-          if (chanFind(name) >= 0) return;
-          if (url && vpChans.some(function (c) { return c.u === url; })) return;
+          if (chanFind(name) >= 0) { chanDupW6++; return; }
+          if (url && vpChans.some(function (c) { return c.u === url; })) { chanDupW6++; return; }
           if (vpChans.length >= CHAN_CAP) { skipped++; return; }
           vpChans.push({ n: name, u: url }); added++;
         });
@@ -46733,7 +46739,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
           return;
         }
         chanRowRender(); chanStarRender();
-        toastUndo(T("Channels imported: {n}").replace("{n}", added) + (skipped ? " " + T("Some did not fit - saved channels stop at " + CHAN_CAP + ".") : ""),
+        toastUndo(T("Channels imported: {n}").replace("{n}", added) + (skipped ? " " + T("Some did not fit - saved channels stop at " + CHAN_CAP + ".") : "") +
+          (chanBadW6 ? " " + (chanBadW6 === 1 ? T("1 row was not a channel - skipped.") : T("{n} rows were not channels - skipped.").replace("{n}", chanBadW6)) : "") +
+          (chanDupW6 ? " " + (chanDupW6 === 1 ? T("1 was a repeat - skipped.") : T("{n} were repeats - skipped.").replace("{n}", chanDupW6)) : ""),
           // Round 11014 (worker 11): this Undo put the whole previous list back and ignored what the save returned, so a
           // refused write left the card showing the old list over a store that kept the imported one, and "Channel import
           // undone." was said over both. Round 10008 read the answer on the import itself; this is its own Undo, the last
