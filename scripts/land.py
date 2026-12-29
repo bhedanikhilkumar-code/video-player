@@ -359,6 +359,21 @@ def api(method, path, body=None, tok=None, quiet=False):
                 budget_note(getattr(r, 'headers', {}) or {})
                 return json.loads(r.read().decode() or '{}')
         except urllib.error.URLError as e:
+            # Round 16040 (w13), measured on the real lock: urllib's HTTPError is a URLError, so a 404 on a lock read - the ref is simply absent
+            # - was caught here, and every refused read printed "the GitHub API could not be reached from this box (HTTP Error 404)", slept 3 s
+            # and sent the same request again before raising. The server had answered; the sentence was never true and the six seconds were never
+            # needed. A 4xx is a refusal and is raised at once; a 5xx is the server side and keeps its one retry. Only a failure that is not an
+            # HTTP answer at all says the API could not be reached.
+            if isinstance(e, urllib.error.HTTPError):
+                if 400 <= int(getattr(e, 'code', 0) or 0) < 500:
+                    raise
+                if transient < 2 and retry_is_safe(method, path, body):
+                    transient += 1
+                    print('land: %s %s answered http %s, which is the server side rather than this landing, so the same request is '
+                          'sent once more in 3 s (attempt %d of 2)' % (method, path, e.code, transient + 1))
+                    time.sleep(3)
+                    continue
+                raise
             # Round w13t, from main and w4's HTTP 499: a server-side answer that is not a refusal - a reset connection, a
             # gateway timeout - is worth one more try when repeating the request cannot double an effect.
             if transient < 2 and retry_is_safe(method, path, body):
