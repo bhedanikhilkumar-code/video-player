@@ -1995,7 +1995,17 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         });
         right.appendChild(cb14189);
       }
-      if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("data-qkind", "remove"); xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { var wasRun12974 = qRun; Q = Q.filter(function (q) { return q !== it; }); qRender();
+      if (it.status !== "running") { var xb = document.createElement("button"); xb.className = "chip"; xb.type = "button"; xb.textContent = "x"; xb.setAttribute("data-qkind", "remove"); xb.setAttribute("aria-label", T("Remove from queue")); xb.addEventListener("click", function () { var wasRun12974 = qRun;
+        /* Round 16281 (w19): a finished row taken out with its own x stayed in the store a reload reads (vp-dl-done.v1,
+           round 13688), so the row came back on the next load - measured with two stored rows: after the click one row
+           was painted and the store still read 2, and a reload painted both. The row is forgotten in the store first,
+           and a store that refuses the write stops the removal instead of promising one the next load undoes. */
+        var removedFile16281 = it.file;
+        if ((it.status === "done" || it.status === "error") && removedFile16281 && !dlDoneForget8878([removedFile16281])) {
+          statusEl.textContent = T("Could not save: browser storage is full or blocked.");
+          return;
+        }
+        Q = Q.filter(function (q) { return q !== it; }); qRender();
         // Round 12974 (w16): taking a row out of a running batch changed only the denominator in the batch line, so a
         // person who cannot see the list heard a number change and could not tell a row that finished from one that
         // failed from one that was taken away. Said plainly, in the app's words.
