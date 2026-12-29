@@ -30,11 +30,21 @@ const root = path.resolve(__dirname, '..');
     // a real local video, so the picture the chip promises is on screen
     require('./local-fixture.cjs')();
     await p.setInputFiles('#lpFile', '/tmp/clip-320x240.mp4');
-    await p.waitForTimeout(2200);
-    const played = await p.evaluate(() => {
-      const v = document.getElementById('lpVideo');
-      return { src: !!(v.currentSrc || v.src), w: v.videoWidth };
-    });
+    // Round 16144 (w3-storage): this waited a fixed 2.2 s for the picture to decode. Measured on the tip, the element still
+    // reported videoWidth 0 at 2.2 s and reached 320 at about 3.0 s, so the guard failed its own premise and never got to
+    // the chip it exists to measure. The decode is waited for, not slept on.
+    const played = await (async () => {
+      let st = { src: false, w: 0 };
+      for (let i = 0; i < 40; i++) {
+        st = await p.evaluate(() => {
+          const v = document.getElementById('lpVideo');
+          return { src: !!(v && (v.currentSrc || v.src)), w: v ? v.videoWidth : 0 };
+        });
+        if (st.src && st.w > 0) return st;
+        await p.waitForTimeout(250);
+      }
+      return st;
+    })();
     assert.ok(played.src && played.w > 0, 'a local video is loaded: ' + JSON.stringify(played));
     const said = [];
     await p.evaluate(() => { const t = document.getElementById('vpToast'); if (t) new MutationObserver(() => window.__said14650 = t.textContent.trim()).observe(t, { childList: true, subtree: true, characterData: true }); });

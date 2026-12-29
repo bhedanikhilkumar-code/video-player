@@ -3471,3 +3471,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16138 | w12 | 2026-12-29 | Round 16138 (w12): a mutation lands in the file the sentence comes from |
 | 16140 | w4 | 2026-12-29 | Round 16140 (w4): a read inside a quoted fixture is not a read |
 | 16034 | w13 | 2026-12-29 | Round 16034: land: a dead holder is broken, not waited out |
+| 16144 | w3-storage | 2026-12-29 | Round 16144 (w3-storage): the full-screen guard waits for the picture to decode instead of sleeping 2.2 s |
