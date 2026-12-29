@@ -80,18 +80,19 @@ check('a page that names a bundle the tree does not have fails', () => {
   assert.ok(r.out.includes('app-9.0123456789.js') && /no such file/.test(r.out), 'the message should name the missing bundle: ' + r.out);
 });
 
-check('a bundle whose name carries no hash is tied by the manifest, and fails when the manifest does not record it', () => {
-  // Round N: a stable name is a legitimate naming now, and scripts/bundles.manifest is what ties it to its bytes. The old rule
-  // refused the name outright, which was right while every name carried its own hash and wrong the moment one did not.
+check('a bundle whose name carries no hash is accepted, and the manifest is not what ties it', () => {
+  // Round w13 changed this on purpose. A stable name used to be tied to its bytes by scripts/bundles.manifest, and that rule can only
+  // hold by rewriting the manifest on every bundle round. The tie is scripts/check-bundle-cache-bust.py now - the bytes against the
+  // base and against sw.js's vp-shell-v<N> - so a stable bundle is accepted whatever the manifest says, and the manifest is not named
+  // as a remedy it no longer is.
   const body = 'console.log("one");\n';
   const dir = tree({ 'app-1.js': body });
   const ok = run(dir);
-  assert.equal(ok.code, 0, 'a stable name recorded in the manifest passes: ' + ok.out);
+  assert.equal(ok.code, 0, 'a stable name passes: ' + ok.out);
   fs.writeFileSync(path.join(dir, 'scripts', 'bundles.manifest'), 'app-1.js ' + sha1_10('some other bytes') + '\n');
   const r = run(dir);
-  assert.equal(r.code, 1, 'a stable name whose recorded bytes do not match fails: ' + r.out);
-  assert.match(r.out, /bundles\.manifest/, 'the message names the manifest: ' + r.out);
-  assert.match(r.out, /--write/, 'and says how to record the new bytes: ' + r.out);
+  assert.equal(r.code, 0, 'and a manifest that records different bytes does not refuse it: ' + r.out);
+  assert.ok(!/is not recorded in/.test(r.out) && !/--write/.test(r.out), 'the manifest is not named as the thing that records it: ' + r.out);
 });
 
 check('inside a git work tree the refusal names the commit that introduced it', () => {
