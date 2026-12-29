@@ -39,7 +39,15 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   const hi = await p.evaluate(async () => {
     window.__vpSetLangOnce && window.__vpSetLangOnce('hi');
-    await new Promise((r) => setTimeout(r, 700));
+    // Round 16240 (w12): this waited a flat 700 ms for the switch, and on a loaded box the line was still English at 700 ms
+    // and rebuilt in Hindi by 1500 ms. It waits for the rebuild itself now - the language is hi and the line carries
+    // Devanagari - for up to six seconds, so a slow box is slow rather than red.
+    const dev = /[\u0900-\u097f]/;
+    for (let i = 0; i < 120; i++) {
+      const t = (document.getElementById('subMsg314') || {}).textContent || '';
+      if (document.documentElement.lang === 'hi' && dev.test(t)) return t;
+      await new Promise((r) => setTimeout(r, 50));
+    }
     return (document.getElementById('subMsg314') || {}).textContent || '';
   });
   assert.ok(!/has no text|ends before it starts/i.test(hi), 'a language switch rebuilds the line in Hindi (' + JSON.stringify(hi) + ')');
