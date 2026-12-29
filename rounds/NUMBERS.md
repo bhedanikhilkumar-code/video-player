@@ -3693,3 +3693,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16409 | w13 | 2026-12-30 | Round 16409: the lock wait is 180 s, and a held lock reads as busy |
 | 16410 | w11 | 2026-12-30 | Round 16410 (w11): the rating card says plainly that nothing is pressed |
 | 16413 | w13 | 2026-12-30 | Round 16413: the batch plan is written down |
+| 16412 | w4 | 2026-12-30 | Round 16412 (w4): the first-open language card takes the mouse, like it already takes the keys |
