@@ -3406,6 +3406,37 @@ def version_records_note(root, base, claimed, have=None):
             'the round declares %s, and the ref stays the record of what was asked for' % (want, have, want, have))
 
 
+def allocated_version_reached_the_tree(allocated, tree_version):
+    """Whether the tree carries the version this landing allocated - or the landing allocated nothing.
+
+    Round 16236 (w13), from w19's 16177: v206.4 was allocated, the write into the tree is skipped when the allocation is not the claim, and the
+    merge carried 206.3.0, so the tag was refused and the round published nothing. The rule lives in tests/fixtures/allocated-version.py.
+    """
+    if not allocated:
+        return True
+    if allocated_version_rule() is False:
+        return True
+    return str(allocated).strip() == str(tree_version or '').strip()
+
+
+def allocated_version_rule():
+    """Whether an allocated version must be the one the tree carries. Round 16236 (w13): the rule lives in tests/fixtures/allocated-version.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'allocated-version.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'allocated-version.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('allocated_version', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.the_tree_carries_it())
+    except Exception as _exc:
+        print('land: the allocated-version rule in %s could not be applied (%s), so the tag check stands alone' % (_path, _exc))
+        return False
+
+
 def put_version_in_tree(root, base):
     """Put the version this round was given into package.json, after the prep has had its turn.
 
@@ -10360,6 +10391,14 @@ def check_version_free(tok, root, files=(), base=None):
     except Exception as e:
         stop(7, 'package.json could not be read at %s (%s), so this landing cannot say which version it would publish'
              % (path, e))
+    # Round 16236 (w13), from w19's 16177: v206.4 was allocated and the merge carried 206.3.0, because the write above only happens when the
+    # allocation IS the claim. The tag for 206.4 was then refused and that round published nothing. The tag is the question, so it is asked here:
+    # a tree that does not carry the version this landing allocated would merge a round nobody can release.
+    if not allocated_version_reached_the_tree(_ALLOCATED_VERSION, version):
+        stop(7, 'this landing allocated %s and package.json in the tree it is about to commit carries %s, so the merge would carry a version '
+                'this landing did not take and %s would never be tagged. Nothing has been committed: set package.json to %s and land again, or '
+                'release the allocation with --break-claim and take the version the tree carries.'
+             % (_ALLOCATED_VERSION, version or 'nothing', _ALLOCATED_VERSION, _ALLOCATED_VERSION))
     tag = tag_name_for(version)
     if not tag:
         patch_level = re.match(r'^\d+\.\d+\.(\d+)$', str(version or '').strip())
