@@ -18959,6 +18959,13 @@ function decorateQueue() {
     }
     renderQPickTime();
     [["qPickAllBtn", "All"], ["qPickNoneBtn", "None"], ["qPickWatchedBtn", "Pick watched"], ["qPickUnwatchedBtn", "Pick unwatched"], ["qPickInvertBtn", "Invert picks"], ["qPickCopyBtn", "Copy picked"], ["qPickTopBtn", "Move to top"], ["qPickEndBtn", "Move to end"], ["qPickNextBtn", "Play next"], ["qPickLaterBtn", "Watch later"], ["qPickFavBtn", "Favourite picked"], ["qPickPlBtn", "Add picked to playlist"], ["qPickRemoveBtn", "Remove"], ["qPickKeepBtn292", "Keep only picked"], ["qPickDoneBtn", "Done"]].forEach(function (pr) { var b = $(pr[0]); if (b) b.textContent = T(pr[1]); });
+    /* Round W16: every button in this bar is named for what it acts on - "Pick watched", "Invert picks", "Keep only
+       picked" - except the two that clear and fill the picks. They were named "All" and "None", so a screen reader read
+       "All, button" and "None, button" with no object at all. They say the object now, in the app's own words. */
+    try {
+      var _bAll16 = $("qPickAllBtn"); if (_bAll16) _bAll16.setAttribute("aria-label", T("All") + " " + T("videos"));
+      var _bNone16 = $("qPickNoneBtn"); if (_bNone16) _bNone16.setAttribute("aria-label", T("None") + " " + T("picked"));
+    } catch (eW16names) {}
   }
   // Round 180: count only the selected rows, not the entire queue. Reuse the
   // learned lengths shown on rows, including history after a fresh load. This is
