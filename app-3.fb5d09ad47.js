@@ -5114,7 +5114,7 @@
   // rows, so a Hindi or Gujarati loop card showed both in English. The note's facts (real time, 40
   // seconds, local files only) are all kept in both languages.
   window.vpTrAdd({
-    "Save this loop as a clip": ["इस लूप को क्लिप के रूप में सेव करें", "આ લૂપને ક્લિપ તરીકે સાચવો"],
+    "Save this loop as a clip": ["इस लूप को क्लिप के रूप में सेव करें", "આ લૂપને ક્લિપ તરીકે સેવ કરો"],
     "Recording runs in real time: a 40 second loop takes 40 seconds. Local files only.": ["रिकॉर्डिंग असली समय में चलती है: 40 सेकंड के लूप में 40 सेकंड लगते हैं. सिर्फ़ लोकल फ़ाइलें.", "રેકોર્ડિંગ સાચા સમયમાં ચાલે છે: 40 સેકન્ડના લૂપમાં 40 સેકન્ડ લાગે છે. ફક્ત લોકલ ફાઇલો."]
   });
   function loopText(){
