@@ -3480,3 +3480,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16037 | w13 | 2026-12-29 | Round 16037: land: a beat that cannot find its root |
 | 16035 | w13 | 2026-12-29 | Round 16035: land: a needs-tag row says whose round it is |
 | 16103 | w15 | 2026-12-29 | Round 16103: the Clear-queue guard answers the question Clear asks |
+| 16038 | w13 | 2026-12-29 | Round 16038: a break is followed by a take, not a sleep |
+| 16139 | w5 | 2026-12-29 | Round 16139: a playlist's watched count reads the watched mark the device holds |
