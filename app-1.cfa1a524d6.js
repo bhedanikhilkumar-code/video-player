@@ -11394,7 +11394,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     rwExact = 0;
     armLoadWatch(id);
   }
-  document.addEventListener("vp-local-playing", function(){ send("pauseVideo"); miniDismissed = true; setMini(false);
+  document.addEventListener("vp-local-playing", function(){ send("pauseVideo"); setMini(false); miniDismissed = false; /* round-local-dock-w17: the link's dock closes, and the local file is free to dock on its own box */
     // Round 9852 (lane 13): a link in full screen kept the screen while a local file took over, and the file plays
     // tens of thousands of pixels below the full-screen element - a person who opens a file from full screen gets a
     // blank dark screen. The link's own full screen ends with the link; a file in full screen of its own keeps it.
