@@ -1,0 +1,21 @@
+﻿WEBVTT - Lecture 3 (captions)
+
+STYLE
+::cue { color: #eee }
+
+NOTE This file was produced by a captioning service
+
+intro-1
+00:00:01.000 --> 00:00:04.000 line:85% align:start position:10% size:80%
+<v Lecturer>Welcome to <c.yellow>lecture three</c>.</v>
+
+00:00:04.500 --> 00:00:08.000
+That was at <00:00:05.200>the five second mark.
+
+NOTE mid-file note
+
+00:00:09.000 --> 00:00:12.000
+<i>Emphasis</i> and a long line that keeps going for a while so it wraps on a phone
+
+00:00:28.000 --> 00:00:33.000
+Past the end of the video
