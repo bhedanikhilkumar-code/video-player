@@ -1,0 +1,4 @@
+const assert=require('node:assert/strict');require('./round538-harness.cjs')(async({p,errors})=>{
+await p.locator('#lpFile').setInputFiles(require('./round799-sqrt-fixture.cjs')());await p.waitForFunction(()=>lpVideo.readyState>=2);await p.waitForTimeout(500);
+await p.evaluate(()=>{window.__cp=[];lpVideo.pause();lpVideo.currentTime=1.5;Object.defineProperty(navigator,'clipboard',{value:{writeText:t=>{window.__cp.push(t);return Promise.resolve()}},configurable:true})});await p.locator('#lpCopyFrameBtn').click();await p.waitForTimeout(200);const r=await p.evaluate(()=>window.__cp);const e=await p.evaluate(()=>String(Math.round(lpVideo.currentTime*Number(lpFps.value))));assert.ok(Number(e)>0);assert.deepEqual(r,[e]);
+assert.deepEqual(errors,[]);console.log('PASS the Copy frame number button works');});
