@@ -2561,6 +2561,12 @@ qRun = false; qRender();
        always going to refuse said the queue was full. The cap is known when the press happens, so the press says it at once, in the same
        sentence the add uses, and never asks the free server about a link it has no room for. */
     if (Q.length >= DL_CAP) return showErr(qFullMsg());
+    /* Round 16363 (w15): the press looks each link up before it queues a row, and a lookup that cannot leave the phone takes
+       until the batch's own thirty-second deadline to give up - measured: sixteen to thirty-six seconds in which the card did
+       not change at all, so the button read as dead. The card says it is looking, in the sentence the single-link flow already
+       uses, and puts the line back when the batch ends. */
+    var looking16349 = T("Looking up formats..."), statusBefore16349 = statusEl.textContent;
+    statusEl.textContent = looking16349;
     // Round 13968 (queue lane): the bulk loop queued a link without opening it, so a link that holds twelve items put its
     // first item in the queue and dropped the other eleven without a word - no title, no index, no sentence. Each link is
     // opened first now, one at a time so the free server is not handed twenty lookups at once, and every item it holds takes
@@ -2575,6 +2581,9 @@ qRun = false; qRender();
       return b;
     }
     function bulkDone13968() {
+      /* Round 16363 (w15): the batch is over - if nothing else has written the line since the press, the card goes back to
+         what it said before it, so "Looking up formats..." never stays over a finished batch. */
+      if (statusEl.textContent === looking16349) statusEl.textContent = statusBefore16349;
       /* Round 14977 (downloader): the skip the batch already knew about. A link whose answer holds no picture cannot
          make a video, so it is counted here rather than queued as a row that must fail. */
       if (noPic686) toast(T("Skipped {n} link(s) with no picture to save.").replace("{n}", noPic686));
