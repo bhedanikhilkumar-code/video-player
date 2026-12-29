@@ -3502,3 +3502,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16168 | w27 | 2026-12-29 | Round 16168: a finished video is watched wherever it sits in the queue |
 | 16171 | w2 | 2026-12-29 | Round 16171 (w2): the pad double tap goes out in one page call, and a swipe is measured against the app clock |
 | 16099 | w16 | 2026-12-29 | Round 16099 (w16): the select panel's notes say what they moved, and where |
+| 16174 | w5 | 2026-12-29 | Round 16174 (w3-storage): a watched file is still in Recently watched after the next open |
