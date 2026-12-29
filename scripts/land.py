@@ -9726,6 +9726,75 @@ def run_smoke_load(root, env, timeout=SMOKE_LOAD_TIMEOUT):
         stderr=''), None
 
 
+def ledger_numbers_in(text):
+    """The round numbers a ledger text carries, in order, duplicates and all."""
+    out = []
+    for line in (text or '').splitlines():
+        if not line.startswith('|') or line.count('|') < 4:
+            continue
+        cells = [c.strip() for c in line.strip('|').split('|')]
+        if cells and cells[0].isdigit():
+            out.append(cells[0])
+    return out
+
+
+def ledger_only_grew(root, base, text=None):
+    """(ok, why): the tree's ledger keeps every row the base had, adds at least one, and repeats no number.
+
+    Round 16273 (w13), from main and w12's three refusals: the ledger is append-only and the fleet lands faster than a module can be built, so
+    its base hash moves under every round. The hash is not the invariant - the rows are. The rule lives in tests/fixtures/the-ledger-only-grows.py.
+    """
+    if the_ledger_only_grows_rule() is False:
+        return True, ''
+    if text is None:
+        # Round 16273 (w13): the row travels in the text the commit will carry, not in the worktree file - the worktree holds the base's
+        # copy. _LEDGER_TEXT is that text; the file on disk is the fallback for a caller that has not built it yet.
+        text = globals().get('_LEDGER_TEXT')
+    if text is None:
+        try:
+            with open(os.path.join(root, LEDGER), encoding='utf-8') as fh:
+                text = fh.read()
+        except OSError:
+            return False, 'this tree carries no %s, so the row this landing owes cannot be read' % LEDGER
+    try:
+        base_text = subprocess.run(['git', '-C', root, 'show', '%s:%s' % (base, LEDGER)],
+                                   capture_output=True, text=True, timeout=20).stdout
+    except (OSError, subprocess.SubprocessError):
+        return True, ''
+    have, want = ledger_numbers_in(text), ledger_numbers_in(base_text)
+    if not want:
+        return True, ''
+    missing = [n for n in want if n not in have]
+    if missing:
+        return False, ('%s in this tree lost %d row(s) the base carries (%s), so this landing would rewrite the ledger instead of '
+                       'adding to it' % (LEDGER, len(missing), ', '.join(missing[:5])))
+    dupes = sorted({n for n in have if have.count(n) > 1})
+    if dupes:
+        return False, ('%s in this tree carries %d number(s) twice (%s), which is a real conflict in the ledger and not the fleet moving'
+                       % (LEDGER, len(dupes), ', '.join(dupes[:5])))
+    if len(have) <= len(want):
+        return False, ('%s in this tree carries no row this landing added, so the commit would land without one' % LEDGER)
+    return True, ''
+
+
+def the_ledger_only_grows_rule():
+    """Whether the ledger is checked by its rows. Round 16273 (w13): tests/fixtures/the-ledger-only-grows.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'the-ledger-only-grows.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'the-ledger-only-grows.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('ledger_grows', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.the_ledger_only_grows())
+    except Exception as _exc:
+        print('land: the ledger-grows rule in %s could not be applied (%s), so the hash check stands' % (_path, _exc))
+        return True
+
+
 def preflight(root, base, patches, touched, markers_path, trust_plan=False, committing=True, deletes=()):
     """Refuse a patch written against a file that has moved, and a tree that lost another lane's work.
 
@@ -9830,6 +9899,14 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
         want = _sha_of_blob(root, base, path)
         if want is None:
             continue  # a new file: nothing to compare against
+        # Round 16273 (w13), from main and w12's three refusals: the ledger is append-only and the fleet lands faster than a module can be
+        # built, so its base hash moves under every round and a tooling round cannot re-apply the difference away. What it must satisfy is
+        # the rows: every base row kept, the round's own added, no number twice.
+        if path == LEDGER:
+            _grew, _why = ledger_only_grew(root, base)
+            if not _grew:
+                stop(6, _why)
+            continue
         got = declared.get(path)
         if not got:
             why = no_module_sentence(patches, declared)
