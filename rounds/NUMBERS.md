@@ -3623,3 +3623,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16311 | downloader | 2026-12-30 | Round 16311 (downloader): Retry failed retries every row the batch failed |
 | 16314 | w4 | 2026-12-30 | Round 16314: a guard over the link surface that exists without YouTube |
 | 16319 | w13 | 2026-12-30 | Round 16319: a rebuilt commit is signed |
+| 16288 | w11 | 2026-12-30 | Round 16288 (w11): the Recommended card only lists files |
