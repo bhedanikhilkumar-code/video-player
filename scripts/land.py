@@ -10563,12 +10563,20 @@ def tag_name_for(version):
 
 
 def recent_merge_shas(tok, limit=20):
-    """The last `limit` commits on main, newest first - the merges a landing can have left untagged."""
+    """The last `limit` MERGES on main, newest first - the commits a landing can have left untagged.
+
+    A round commit carries the same version as the merge that carries it, so sweeping one asks for a tag that already exists on the
+    merge and records a debt that does not exist.
+    """
     try:
         got = api('GET', '/repos/%s/commits?sha=main&per_page=%d' % (REPO, limit), tok=tok) or []
     except urllib.error.HTTPError:
         return []
-    return [c.get('sha') for c in got if c.get('sha')]
+    # Round w13, from main and three landings that read as untagged: this list is every commit on main, not only the merges, so the
+    # sweep asked for a tag on a ROUND commit. The tag was already on the merge that carried that version, publish_release read it
+    # pointing elsewhere, and wrote "the tag vX already points at <merge>" as a debt - which the next landing read as real. A round
+    # commit is never a merge: only a commit with two parents is swept, and nothing else can be recorded as owing a tag.
+    return [c.get('sha') for c in got if c.get('sha') and len(c.get('parents') or []) >= 2]
 
 
 def sweep_untagged_merges(tok, limit=20, publish=True):
