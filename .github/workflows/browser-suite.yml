@@ -1,0 +1,58 @@
+name: Browser suite
+
+on:
+  # Manual only. It is over 4,700 scripts in 20 shards of about 26 to 28 minutes each, so it runs when
+  # someone asks for it, never on a schedule: on this account a scheduled 20-shard run is one that
+  # cannot finish, and a check that cannot finish reads as coverage while proving nothing. The
+  # scheduled gate in ci.yml is the node half, the static checks, python and the secret scan.
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  # A literal group name, so a gate run in ci.yml can never replace it and it can never replace a gate.
+  group: browser-suite-bhedanikhilkumar-code-video-player
+  cancel-in-progress: false
+jobs:
+  browser:
+    # The full browser suite, on manual dispatch only. It is over 4,700 scripts in 20 shards of about
+    # 26 to 28 minutes each; on this account that is a run nobody can afford more than occasionally,
+    # and a check that cannot finish reads as coverage while proving nothing. The gate that runs on a
+    # schedule is the node half, the static checks, python and the secret scan.
+    name: Chrome browser regressions (${{ matrix.shard }}/20)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    env:
+      NODE_PATH: /tmp/vp-test-tools/node_modules
+      VP_VISUAL_MEDIA: /tmp/vp-ci-video.mp4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated Playwright and system media tools
+        run: |
+          npm install --prefix /tmp/vp-test-tools playwright@1.56.1
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          google-chrome --version
+          sudo mkdir -p /downloads
+          sudo chmod 777 /downloads
+          mkdir -p /tmp/r453
+          ffmpeg -hide_banner -loglevel error -f lavfi -i 'testsrc2=size=320x180:rate=15' -f lavfi -i 'sine=frequency=440' -t 20 -c:v libx264 -preset ultrafast -c:a aac -y "$VP_VISUAL_MEDIA"
+      - name: Run each browser script sequentially within its isolated shard
+        env:
+          SAMPLE: ${{ github.event_name == 'pull_request' && '--stride 10' || '' }}
+        run: python3 scripts/ci-regressions.py browser --shard ${{ matrix.shard }} --shards ${{ strategy.job-total }} $SAMPLE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ matrix.shard }}
+          path: |
+            test-results/
+            /downloads/*.png
+          retention-days: 7
