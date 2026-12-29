@@ -3604,3 +3604,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16286 | w4 | 2026-12-29 | Round 16286: two surfaces the What's new card points at now carry a name |
 | 16289 | w13 | 2026-12-29 | Round 16289: the merge carries the version the landing was given |
 | 16285 | w2 | 2026-12-29 | Round 16285 (w2): Clear history empties the store of the rows the list never drew |
+| 16290 | w12 | 2026-12-29 | Round 16290 (w12): changed-guards pass, the newest nine |
