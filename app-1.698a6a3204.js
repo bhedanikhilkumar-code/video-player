@@ -57341,6 +57341,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var wrap = document.createElement("span"); wrap.className = "rate-after-stars";
       for (var i = 1; i <= 5; i++) (function (n) {
         var b = document.createElement("button"); b.type = "button"; b.className = "rate-star"; b.textContent = "★";
+        /* Round 16402 (w11): this card built five buttons that said what each one rates and never said which one is
+           set - the info row beside the player has reported its chosen star since 16233/16244, and this card, the one a
+           person meets the moment a video ends, reported nothing. Each star now carries its pressed state, set when the
+           card is built from the rating this video already has and re-set after a tap. */
+        var afterRate16402 = 0; try { afterRate16402 = Number((window.__vpRateMap9905() || {})[id]) || 0; } catch (eARP16402) {}
+        b.setAttribute("aria-pressed", String(afterRate16402 === n));
         b.setAttribute("aria-label", n + " " + T(n > 1 ? "stars" : "star"));
         b.addEventListener("click", function () {
           var m = window.__vpRateMap9905();
@@ -57351,6 +57357,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           // records nothing.
           try { localStorage.setItem("vp-rate.v1", JSON.stringify(m)); } catch (e) { if (typeof storageWarn === "function") storageWarn(); return; }
           try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {}
+          /* Round 16402 (w11): the tap is what changes the rating, so the pressed state is re-set here from the map
+             the write just landed in, the way the info row re-reads it in its own paint. */
+          try { var nowRate16402 = Number((window.__vpRateMap9905() || {})[id]) || 0;
+            [].forEach.call(wrap.querySelectorAll(".rate-star"), function (x, k) { x.setAttribute("aria-pressed", String(nowRate16402 === (k + 1))); }); } catch (eARP216402) {}
           if (typeof renderLib === "function") renderLib();
           // Round 13404 (w11): the card names the video it rates, and then it closes - so the confirmation that replaces it has
           // to name that video too. Since 13364 the card can outlive its video by up to 20 s (autoplay advances, or the
