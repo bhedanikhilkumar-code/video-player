@@ -85,3 +85,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v297.8 | 297.8.0 | 4b9a84c3 | the tag v297.8 already points at ce5f2571, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v307.2 | 307.2.0 | f0da39e9 | the tag v307.2 already points at f26c4cde, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v307.9 | 307.9.0 | a5e6bd39 | the tag v307.9 already points at 0f17f98a, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v308.9 | 308.9.0 | b991750f | the tag v308.9 already points at 352a541b, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
