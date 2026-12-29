@@ -11895,6 +11895,42 @@ def dirty_verdict_rule():
         return True
 
 
+def wait_for_mergeable(tok, number, pull=None, sleep=None, pauses=(1, 2, 3, 5), limit=15):
+    """Wait for the pull request to have a mergeable verdict, and return what was read last.
+
+    Round 16321 (w13), from main and w19's 16312: GitHub computes mergeability asynchronously, so a pull request reads mergeable=None
+    mergeable_state=unknown for a few seconds after it is opened or after its head moves. A merge asked inside that window answers 405, and so
+    does every immediate retry - the round then rebuilt and opened new pull requests, five for one round, three of them wasted. This waits for
+    the verdict with a short backoff and never waits longer than the limit: a verdict that does not arrive is asked anyway, because a 405 there
+    is the recompute and not a conflict.
+    """
+    if sleep is None:
+        sleep = time.sleep
+    now = dict(pull or {})
+    if not number:
+        return now
+    waited = 0
+    for pause in pauses:
+        if now.get('mergeable') is not None:
+            return now
+        if waited >= limit:
+            break
+        sleep(pause)
+        waited += pause
+        try:
+            now = api('GET', '/repos/%s/pulls/%s' % (REPO, number), tok=tok) or {}
+        except Exception as _exc:
+            print('land: the pull request could not be read while waiting for its verdict (%s)' % _exc, flush=True)
+            break
+        if now.get('mergeable') is not None:
+            print('land: the pull request reads mergeable=%s after %ss, so the merge is asked now'
+                  % (now.get('mergeable'), waited), flush=True)
+            return now
+    print('land: the pull request still reads mergeable=None after %ss, so the merge is asked anyway - a 405 there is the recompute, '
+          'not a conflict' % waited, flush=True)
+    return now
+
+
 def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5, 10), reread=None):
     """Ask for the merge, and ask again on a 405 before handing the round back to the caller.
 
@@ -16432,8 +16468,26 @@ def main():
         # and four merges carried 236.3.0. The commit is read here, and rebuilt with the version this landing derives if it has to be.
         the_merge_carries_the_version_it_holds(tok, root, sha, globals().get('_CLAIMED_VERSION'), branch=args.branch,
                                                message=open(args.message_file, encoding='utf8').read().strip())
-        return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
-                   {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
+        # Round 16321 (w13), from main and w19's 16312: the verdict is asynchronous, so the merge waits for it and sends the head it read.
+        _ready = wait_for_mergeable(tok, pull.get('number'), pull)
+        _head = ((_ready or {}).get('head') or {}).get('sha') or ((pull or {}).get('head') or {}).get('sha')
+        _body = {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}
+        if _head:
+            _body['sha'] = _head
+        try:
+            return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']), _body, tok=tok)
+        except urllib.error.HTTPError as _e:
+            # A head that moved between the read and the merge is one more read, not a whole re-apply.
+            if _e.code != 409 or not _head:
+                raise
+            _again = api('GET', '/repos/%s/pulls/%s' % (REPO, pull['number']), tok=tok) or {}
+            _new_head = (_again.get('head') or {}).get('sha')
+            if not _new_head or _new_head == _head:
+                raise
+            print('land: the merge was refused for a stale head (%s, and the pull request now has %s), so it is asked once more with the '
+                  'head it has now' % (_head[:8], _new_head[:8]), flush=True)
+            _body['sha'] = _new_head
+            return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']), _body, tok=tok)
 
     _LEDGER_REFRESHED = {'done': False}
     # Round 16021 (w13): how many re-applies the merge may still spend, and whether the base moved just before the merge was asked.
