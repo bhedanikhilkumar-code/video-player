@@ -1796,7 +1796,18 @@ function dlDoneSave8878(it) {
     a.push({ file: it.file, name: it.name || "", title: it.title || "", kind: b.kind || "", url: b.url || "", codec: b.codec || "", quality: b.quality || "",
       started8878: it.started8878 || Date.now(), saveOk8878: it.saveOk8878 || 0, at: Date.now() });
     localStorage.setItem(DL_DONE_KEY8878, JSON.stringify(a.slice(-DL_DONE_MAX8878)));
-  } catch (e) {}
+    it.notKept16252 = false;
+    return true;
+  } catch (e) {
+    /* Round 16252 (w19): this write is the only record a finished row has, and its refusal was swallowed - the row said
+       Done, the person reloaded, and the row that led to the file was gone while the server still held it. Measured on
+       this tree with the store refusing the write (a full localStorage): the row said Done and nothing else, and after a
+       reload the queue was empty. The row is told it was not kept, and says so beside its Save link, which still works
+       for as long as the server keeps the file. The sentence is the app's own storage refusal, already translated, so no
+       new vocabulary enters the dictionary. */
+    it.notKept16252 = true;
+    return false;
+  }
 }
 function dlDoneRestore8878() {
   try {
@@ -1880,6 +1891,11 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
           // already leaving. The check and the hidden iframe below are the whole save; the default action is the hole
           // the iframe exists to close.
           a.addEventListener("click", function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); saveQueued8878(it); }); st.appendChild(a);
+          if (it.notKept16252) {
+            var nk16252 = document.createElement("span"); nk16252.setAttribute("data-qkind", "notkept");
+            nk16252.textContent = " " + T("Could not save: browser storage is full or blocked.");
+            st.appendChild(nk16252);
+          }
           var age = document.createElement("span"); it._saveAge8878 = age; /* Round 16215 (downloader): the sentence promised every finished file a 15-minute Save link. The free server keeps the last 8 downloads and drops the oldest file as soon as a ninth arrives (server/app.py MAX_RETAINED), so in a batch of nine the first link is gone in minutes. The sentence names the limit it really has. */ age.textContent = " " + T("The server keeps the last {n} files for 15 minutes, so save each one before then.").replace("{n}", String(DL_KEEP_N16215)); st.appendChild(age);
           if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")));
         }
@@ -2254,7 +2270,7 @@ function qNext() {
          the same failure the server already reports, so it takes that path and its existing sentence. */
       var file8878 = dlFile8878(s.file);
       if (!file8878) throw { code: "extract_failed" };
-      clearWakeQ(); it.status = "done"; it.file = file8878; it.name = s.name; batchResults8873.set(it.id, "done"); dlDoneSave8878(it);
+      clearWakeQ(); it.status = "done"; it.file = file8878; it.name = s.name; batchResults8873.set(it.id, "done"); if (!dlDoneSave8878(it)) qRender();
       /* Round 13826 (lane 13): a task that says done is not a file on the disk. The browser was handed the address and the
          card said "The download finished." without ever asking whether that address answers - measured with the file route
          answering 404: the card said finished and the row offered Save for a file the server did not have. The check the
