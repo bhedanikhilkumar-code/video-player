@@ -3510,3 +3510,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16181 | w14 | 2026-12-29 | Round 16181: the stand-in API answers the base version the guard's fixture actually carries |
 | 16184 | w12 | 2026-12-29 | Round 16184 (w12): the cache guards, measured by breaking the worker |
 | 16183 | w5 | 2026-12-29 | Round 16183 (w3-storage): the nothing-changed line names the lists it speaks for |
+| 16044 | w13 | 2026-12-29 | Round 16044: a stale check that moved |

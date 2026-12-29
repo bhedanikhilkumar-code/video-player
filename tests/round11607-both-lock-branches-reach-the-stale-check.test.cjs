@@ -105,6 +105,8 @@ assert.ok(/if _contends and not args.check_only and not args.gate_only and not a
 const init = src.indexOf('_held_early = False');
 // Round NUMBER: 11608 took the free-round condition out of the stale check itself - it is now the re-apply rule, gated on the
 // move touching nothing this round carries - so the flag is still initialised above the check, and the check is this line.
-const stale = src.indexOf('if _stale and args.prep and not move_touches_ours(root, args.base, _stale[0], _ours):');
+// Round 16044 (w13): the stale check is a re-apply loop now, so this pins the loop's own condition. What the assertion protects is unchanged:
+// the flag is initialised before the code that can read it.
+const stale = src.indexOf('while _stale and args.prep and _reapply_tries < 3:');
 assert.ok(init > 0 && stale > 0 && init < stale, 'the flag is initialised before the stale check can read it: ' + init + ' < ' + stale);
 console.log('PASS a free-running round with a stale base reaches the stale check without an unbound name (exit ' + free.status + ')');
