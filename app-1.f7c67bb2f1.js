@@ -25294,7 +25294,9 @@ var repl124149 = vpAddedSincePEND(snap415);
                    else ssDropW6++;
                  });
               if (keptSsW6.length !== now.length) {
-                ssDropW6 += now.length - keptSsW6.length;
+                /* Round 16365 (w6): the per-row count above already counted the rows that are not a search.
+                   This line counted every missing row a second time, so one bad row read "2 saved searches". */
+                var ssCountedW6 = 1;
                 if (impSet3314(k, JSON.stringify(keptSsW6))) now = keptSsW6;
               }
             }
