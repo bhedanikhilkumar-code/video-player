@@ -3848,6 +3848,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if(r446&&r446.video===$("lcVideo445")&&card446&&card446.open&&!r446.video.hidden&&!r446.video.ended&&r446.video.paused&&r446.generation===referenceResumeGeneration446&&(r446.video.currentSrc||r446.video.src)===r446.src){var rp446=r446.video.play();if(rp446&&rp446.catch)rp446.catch(function(){});}
   };
   TR_MSG["Focus resumes only its paused source"] = ["फ़ोकस सिर्फ़ अपना रोका वीडियो चलाता है", "ફોકસ ફક્ત પોતે અટકાવેલો વીડિયો ચલાવે છે"];
+TR_MSG["Only pinned watched videos - pinned rows stay."] = ["सिर्फ़ पिन किए देखे हुए वीडियो - पिन पंक्तियाँ रहती हैं.", "ફક્ત પિન કરેલા જોયેલા વિડિયો - પિન પંક્તિઓ રહે છે."];
 TR_MSG["Every video in this playlist is the same one - there is no other order to shuffle into."] = ["इस प्लेलिस्ट में हर वीडियो एक ही है - मिलाने के लिए कोई दूसरा क्रम नहीं है.", "આ પ્લેલિસ્ટમાં દરેક વિડિયો એક જ છે - ભેળવવા માટે બીજો ક્રમ નથી."];
 TR_MSG["This code carries the first {n} videos; {m} are left out. Share copies a link with all of them."] = ["यह कोड पहले {n} वीडियो ले जाता है; {m} छूट जाते हैं। शेयर से सारे वीडियो की लिंक कॉपी हो जाती है।", "આ કોડ પહેલા {n} વીડિયો લઈ જાય છે; {m} રહી જાય છે. શેર થી બધા વીડિયોની લિંક કૉપી થાય છે."];
 TR_MSG["Not even {n} videos fit in one QR code. Share copies a link instead."] = ["एक QR कोड में {n} वीडियो भी नहीं आते। शेयर से लिंक कॉपी हो जाता है।", "એક QR કોડમાં {n} વીડિયો પણ ન આવે. શેર થી લિંક કૉપી થાય છે."];
@@ -8943,12 +8944,12 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // undo puts exactly those back, on top of the queue as the store has it when Undo is pressed.
     var sp = qPos, playing11210 = qPos >= 0 ? lib.queue[qPos] : null;
     // Round 297 new 3: pinned queue rows survive clean-up chips.
-    var keptPin = [], gone11210 = [];
+    var keptPin = [], gone11210 = [], pinsWatched16219 = 0;
     for (var w16168 = 0; w16168 < lib.queue.length; w16168++) {
       if (w16168 === sp) continue;
       var row16168 = lib.queue[w16168];
       if (!((sp > 0 && w16168 < sp) || watchedAlso16168[row16168.id])) continue;
-      if (row16168.pin) { if (sp > 0 && w16168 < sp) keptPin.push(row16168); continue; }
+      if (row16168.pin) { if (sp > 0 && w16168 < sp) keptPin.push(row16168); else pinsWatched16219++; continue; }
       gone11210.push({ at: w16168, row: row16168 });
     }
     var n = gone11210.length;
@@ -8956,7 +8957,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // count came out 0 and the chip answered "No watched videos before the current one." over the rows it had just kept -
     // the same sentence, word for word, that the queue gives when there is nothing there at all. The card's other clean-up
     // chips name the lock when pins are all that is left (Clear upcoming, Keep next 10); this was the last one that did not.
-    if (n <= 0) { if (keptPin.length) { showLibErr(T("Only pinned videos before this one - pinned rows stay.")); return; } showLibErr(T("No watched videos before the current one.")); return; }
+    if (n <= 0) { if (keptPin.length) { showLibErr(T("Only pinned videos before this one - pinned rows stay.")); return; } if (pinsWatched16219 > 0) { showLibErr(T("Only pinned watched videos - pinned rows stay.")); return; } showLibErr(T("No watched videos before the current one.")); return; }
     var kept16168 = [];
     for (var k16168 = 0; k16168 < lib.queue.length; k16168++) { if (!gone11210.some(function (g16168) { return g16168.at === k16168; })) kept16168.push(lib.queue[k16168]); }
     lib.queue = kept16168; qPos = playing11210 ? kept16168.indexOf(playing11210) : -1;
