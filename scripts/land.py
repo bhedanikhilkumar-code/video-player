@@ -10921,7 +10921,7 @@ def print_fast_merge_line():
                           time.time() - _RUN_T0))
 
 
-def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(3, 8)):
+def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5, 10), reread=None):
     """Ask for the merge, and ask again on a 405 before handing the round back to the caller.
 
     Round 13827 (w4), from w6's 13711 and main: a 405 on this PUT is usually main moving under the landing, and the caller
@@ -10938,6 +10938,25 @@ def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(3, 8)
         except urllib.error.HTTPError as e:
             if e.code != 405 or attempt == attempts:
                 raise
+            # Round 16046 (w13), from w2's 16180: a 405 is the base moving, and GitHub answers mergeable=null while it recomputes whether this
+            # pull request can merge. Asking again inside that window is another 405, which is what w2 met three times, once per rebuilt
+            # commit. The pull request is read before each retry and what it says is printed, and a conflict is raised at once - waiting
+            # cannot make a conflict go away, and a lane that waits is a lane that is not rebuilding its commit.
+            state = ''
+            dirty = False
+            if reread is not None:
+                try:
+                    now = reread() or {}
+                    state = ' mergeable=%s mergeable_state=%s' % (now.get('mergeable'), now.get('mergeable_state'))
+                    dirty = str(now.get('mergeable_state') or '') == 'dirty'
+                except urllib.error.HTTPError:
+                    state = ' (the pull request could not be read)'
+            if dirty:
+                print('land: PR #%s is dirty%s - a conflict with what landed, not main moving - so this merge is not waited out'
+                      % (pull.get('number'), state), flush=True)
+                raise
+            if state:
+                print('land: PR #%s before the next ask:%s' % (pull.get('number'), state), flush=True)
             pause = pauses[attempt - 1]
             print('land: the merge of PR #%s was refused with http 405 (ask %d of %d) - waiting %d s and asking again, '
                   'because a 405 here is usually main moving rather than a refusal' % (pull.get('number'), attempt, attempts, pause))
@@ -11047,7 +11066,12 @@ def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, p
         except Exception as e:
             print('land: the ledger could not be refreshed at merge time (%s), so this merge carries the text derived before '
                   'the commit' % e)
-    return merge_with_405_backoff(merge_once, pull, pr_title, sleep=sleep, pauses=pauses)
+    _number = (pull or {}).get('number')
+    _reread = None
+    if _number:
+        def _reread():
+            return api('GET', '/repos/%s/pulls/%s' % (REPO, _number), tok=token())
+    return merge_with_405_backoff(merge_once, pull, pr_title, sleep=sleep, pauses=pauses, reread=_reread)
 
 
 def refresh_version_blob(args, root, versioned):
