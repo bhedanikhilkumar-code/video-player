@@ -10704,6 +10704,25 @@ def a_repeat_merge_is_recorded():
         return True
 
 
+def a_merge_left_without_a_tag_is_recorded():
+    """Whether a merge this landing leaves untagged is written into rounds/needs-tag.md. Round 16266 (w13): the rule lives in
+    tests/fixtures/a-merge-left-without-a-tag-is-recorded.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'a-merge-left-without-a-tag-is-recorded.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'a-merge-left-without-a-tag-is-recorded.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('left_untagged', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.a_merge_left_without_a_tag_is_recorded())
+    except Exception as _exc:
+        print('land: the untagged-merge rule in %s could not be applied (%s), so the merge is left unrecorded as before' % (_path, _exc))
+        return True
+
+
 def maybe_publish_release(tok, merge_sha, files):
     """Publish the release for a landing that declares a version, and nothing for one that does not.
 
@@ -10719,9 +10738,15 @@ def maybe_publish_release(tok, merge_sha, files):
     if _claimed and declares_version(files):
         _carried = version_in_commit(tok, merge_sha)
         if _carried and _carried != _claimed[1:] + '.0' and not _carried.startswith(_claimed[1:] + '.'):
+            # Round 16266 (w13), from w21's 16265: this line said the version was owed and wrote nothing down, so a merge carrying 220.8.0
+            # with no v220.8 on origin left no row for the backfill to work from. The two branches that end a merge untagged both record now.
+            if a_merge_left_without_a_tag_is_recorded():
+                record_needs_tag(tok, _carried, merge_sha,
+                                 'the landing was given %s and the merge carries %s, so the version it was given never reached the commit'
+                                 % (_claimed, _carried))
             print('land: this landing was given %s and the merge %s carries %s, so the version did not reach the commit - and a '
                   'tag cut here would publish a number the tree does not carry. Nothing is tagged for this merge; the merge is '
-                  'on main and its version is owed.' % (_claimed, merge_sha[:8], _carried))
+                  'on main, its version is owed, and it is recorded in %s.' % (_claimed, merge_sha[:8], _carried, NEEDS_TAG))
             return None
     if declares_version(files) and merge_introduces_version(tok, merge_sha):
         return publish_release(tok, merge_sha)
@@ -11067,9 +11092,13 @@ def publish_release(tok, merge_sha):
                       'the release the rule asks for.' % (tag, merge_sha[:8], RELEASE_WORKFLOW))
                 dispatch_release_workflow(tok, tag)
             return tag
+        if a_merge_left_without_a_tag_is_recorded():
+            record_needs_tag(tok, version, merge_sha,
+                             'the tag %s already points at %s, so this merge carries a version whose tag belongs to another merge'
+                             % (tag, (commit or 'a commit this landing could not read')[:8]))
         print('land: MERGED-NOT-TAGGED - the merge is on origin and %s is not this landing\'s to cut: it already points at %s, '
-              'whose landing published it. The merge stands and this landing has happened; the version stays untagged and the '
-              'backfill owns it.' % (tag, (commit or 'a commit this landing could not read')[:8]))
+              'whose landing published it. The merge stands and this landing has happened; the version stays untagged, it is '
+              'recorded in %s, and the backfill owns it.' % (tag, (commit or 'a commit this landing could not read')[:8], NEEDS_TAG))
         return None
     except urllib.error.HTTPError as e:
         if e.code != 404:
