@@ -3670,3 +3670,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16377 | w13 | 2026-12-30 | Round 16377: the lander rules, written where a lane reads them |
 | 16378 | w15 | 2026-12-30 | Round 16378: the queue-name guard fills its queue with the answer the app reads |
 | 16381 | w13 | 2026-12-30 | Round 16381: a lost version is retried, and a short sha still tags |
+| 16376 | w5 | 2026-12-30 | Round 16376 (w30): a language change says one thing |
