@@ -45,11 +45,27 @@ const root = path.resolve(__dirname, '..');
         const orig = Storage.prototype.setItem;
         Storage.prototype.setItem = function (k, v) { if (k === 'vp-library.v1' || k === key) throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
         const out = [];
+        // Round 16155 (w3-storage): the toast was read at exactly 1100 ms after each press, and the app repaints that element
+        // between two refusals - measured on the sibling guard round-sort3: the first press leaves "Could not save: browser
+        // storage is full or blocked...", and by the second read the element is classed "show vp-drain" with an EMPTY text
+        // (its opacity is 0 at that instant, so nothing blank is painted). What the page said is collected over a short
+        // window instead of at one instant, and the empty instant is not a verdict.
+        const saidIn = async (ms) => {
+          let said = '';
+          for (let k = 0; k < Math.ceil(ms / 150); k++) {
+            await new Promise((r) => setTimeout(r, 150));
+            const tt = document.getElementById('vpToast');
+            const tx = tt ? tt.textContent.trim() : '';
+            if (tx) { said = tx; break; }
+          }
+          return said;
+        };
         for (let i = 0; i < 2; i++) {
           document.getElementById(id).click();
-          await new Promise((r) => setTimeout(r, 1100));
+          const said = await saidIn(2000);
+          await new Promise((r) => setTimeout(r, 200));
           const b = document.getElementById(id), t = document.getElementById('vpToast');
-          out.push({ label: b.textContent.trim(), aria: b.getAttribute('aria-label') || '', key: localStorage.getItem(key), toast: t ? t.textContent.trim() : '' });
+          out.push({ label: b.textContent.trim(), aria: b.getAttribute('aria-label') || '', key: localStorage.getItem(key), toast: said || (t ? t.textContent.trim() : '') });
         }
         Storage.prototype.setItem = orig;
         return out;
