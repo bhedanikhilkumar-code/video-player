@@ -34,23 +34,24 @@ const API = 'https://vp-downloader.onrender.com';
       if (!u.startsWith(API)) return route.abort();
       const p = u.slice(API.length).split('?')[0];
       if (p === '/health') return route.fulfill({ status: 200, body: 'ok' });
+      /* Round 13968 made the bulk press open each link before it queues the row, and the lookup that press makes is bounded at
+         thirty seconds - the wake line's "busy" flag is cleared when the batch ends, so the sixty-second line can never be said
+         on that path. The download path has no such bound: it stays busy until the task answers. So the lookup is answered here
+         and only the download start is left unanswered, which is where the two lines are actually reachable. */
       if (p === '/tasks' && route.request().method() === 'POST') {
-        await new Promise((res) => setTimeout(res, 62000));
+        let body = null; try { body = route.request().postDataJSON(); } catch (e) {}
         seq++;
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 't' + seq }) });
+        if (body && body.type === 'info') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'i' + seq }) });
+        return new Promise(() => {}); // the download start never answers: the card stays busy and says so
       }
       // the first row's file is gone; the second row's request is refused outright
       if (p.startsWith('/files/')) {
         if (p.indexOf('t1') >= 0) return route.fulfill({ status: 404, body: '' });
         return route.abort();
       }
-      const m = /^\/tasks\/(t\d+)$/.exec(p);
-      if (m) {
-        const id = m[1]; polls[id] = (polls[id] || 0) + 1; const n = polls[id];
-        let body;
-        body = { status: 'running', progress: 0 };
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
-      }
+      const mi = /^\/tasks\/(i\d+)$/.exec(p);
+      if (mi) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', progress: 100, result: { title: 'Track', formats: [{ kind: 'video', url: '/files/x', label: 'video' }], items: [] }, file: '/files/x', name: 'x.mp3' }) });
+      if (/^\/tasks\/d\d+$/.test(p)) return new Promise(() => {});
       return route.fulfill({ status: 404, body: '{}' });
     });
     await ctx.addInitScript(() => { if (location.hostname !== '127.0.0.1') return; localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' })); });
@@ -61,24 +62,21 @@ const API = 'https://vp-downloader.onrender.com';
 
     await p.evaluate(() => {
       window.__said = [];
-      const isOurs = (n) => n && n.nodeType === 1 && n.id === 'dlQSr';
-      new MutationObserver((records) => {
-        for (const rec of records) {
-          const target = rec.target.nodeType === 1 ? rec.target : rec.target.parentElement;
-          const added = [...(rec.addedNodes || [])].some(isOurs);
-          if (!added && !isOurs(target)) continue;
-          const el = document.getElementById('dlQSr');
-          const text = el ? (el.textContent || '').trim() : '';
-          const last = window.__said[window.__said.length - 1];
-          if (last && last === text) continue;
-          window.__said.push(text);
-        }
+      /* The wake lines are written into #dlStatus (statusEl), so that is the element a person hears. Watch it, and keep every
+         text it holds long enough to be read out. */
+      new MutationObserver(() => {
+        const el = document.getElementById('dlStatus');
+        const text = el ? (el.textContent || '').trim() : '';
+        if (!text) return;
+        const last = window.__said[window.__said.length - 1];
+        if (last === text) return;
+        window.__said.push(text);
       }).observe(document.body, { childList: true, subtree: true, characterData: true });
     });
 
     await p.locator('#dlUrl').fill('https://soundcloud.com/one');
     await p.locator('#dlQAllBtn').click();
-    await p.waitForTimeout(62500);
+    await p.waitForTimeout(64000);
 
     const texts = await p.evaluate(() => window.__said);
     console.log('region said: ' + JSON.stringify(texts));
