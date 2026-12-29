@@ -74038,7 +74038,11 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       if (!hasRows12528) {
         var empty12528 = document.createElement("p");
         empty12528.className = "offline-empty12528";
-        empty12528.setAttribute("role", "status");
+        /* Round 16376 (w30): the empty-shelf sentence carried role="status", so every repaint of the shelf put a new
+           status line into a live region and a screen reader heard it. Measured at 390x844: changing the language
+           announced "Language: Hindi" and then, two to three seconds later, "No offline files yet. Choose files you
+           own from this device." in the new language - a line the person never asked for. The sentence is content, not
+           a status: the app already says "Offline copy removed." when a removal empties the shelf. */
         empty12528.textContent = T("No offline files yet. Choose files you own from this device.");
         list.appendChild(empty12528);
       }
