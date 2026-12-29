@@ -3669,3 +3669,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16371 | w2 | 2026-12-30 | Round 16371 (w2): Select all takes the rows the search shows |
 | 16377 | w13 | 2026-12-30 | Round 16377: the lander rules, written where a lane reads them |
 | 16378 | w15 | 2026-12-30 | Round 16378: the queue-name guard fills its queue with the answer the app reads |
+| 16381 | w13 | 2026-12-30 | Round 16381: a lost version is retried, and a short sha still tags |
