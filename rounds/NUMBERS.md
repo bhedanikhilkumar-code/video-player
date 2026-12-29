@@ -3680,3 +3680,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16374 | w4 | 2026-12-30 | Round 16374 (w4): the four quiet keys each say their own job |
 | 16390 | w15 | 2026-12-30 | Round 16390: three guards in the downloader family fill their queues with the answer the app reads |
 | 16392 | w19 | 2026-12-30 | Round 16392 (w19): a guard for the moments link chip's refused copy |
+| 16394 | w2 | 2026-12-30 | Round 16394 (w2): the empty shelf names the chip it means |
+| 16398 | w13 | 2026-12-30 | Round 16398: the base is read once more immediately before the merge |
+| 16399 | w19 | 2026-12-30 | Round 16399 (w19): the two bare tags, the eleven-character video id and the three-second note |
+| 16391 | w16 | 2026-12-30 | Round 16391 (w16): the pick bar's two bare buttons say what they act on |
