@@ -3513,3 +3513,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16044 | w13 | 2026-12-29 | Round 16044: a stale check that moved |
 | 16186 | downloader | 2026-12-29 | Round 16186 (downloader): a cleared batch says what it actually cleared |
 | 16185 | w4 | 2026-12-29 | Round 16185: 23 sentences that were still English get their Hindi and Gujarati rows |
+| 16187 | w3-storage | 2026-12-29 | Round 16187 (w3-storage): the measurement traps that made a seeded journey read as a broken app |
+| 16180 | w2 | 2026-12-29 | Round 16180 (w2): the not-media guard waits for the offer sentence and for the undo own readyState |
