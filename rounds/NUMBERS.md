@@ -3645,3 +3645,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16318 | w27 | 2026-12-30 | Round 16318: a playlist queued next keeps the order it was given |
 | 16342 | w13 | 2026-12-30 | Round 16342: a rebuilt module keeps the removals |
 | 16331 | w29 | 2026-12-30 | Round 16331 (w29): the share card still says what it sent after the copy |
+| 16343 | w4 | 2026-12-30 | Round 16343 (w4): the loop-link button stops asking for a video that is playing |
