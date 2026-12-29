@@ -7963,6 +7963,20 @@ def merge_refusal_decision(root, detail, has_prep, attempts_left):
         return ''
 
 
+def a_dirty_pr_with_no_conflict_reapplies(mergeable_state, conflicting, attempts_left):
+    """Whether a dirty pull request with no conflicting file is answered by re-applying the round onto the new base.
+
+    Round 16344 (w13), from main and w2's #8158 and #8160: every bundle round rewrites index.html and renames app-1, so two lanes landing at once
+    always touch the same two files. GitHub calls the later pull request dirty with no conflicting file to name - a stale base, not a conflict -
+    and the landing refused and opened another pull request, which went dirty too.
+    """
+    if str(mergeable_state or '') != 'dirty':
+        return False
+    if conflicting:
+        return False
+    return int(attempts_left or 0) > 0
+
+
 def merge_base_decision(root, main_now, base, has_prep, attempts_left):
     """Whether the merge may go ahead, must re-apply first, or has to stop - asked of the base, immediately before the merge.
 
@@ -16508,7 +16522,20 @@ def main():
             _now = (api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok) or {}).get('object', {}).get('sha', '')
         except Exception:
             _now = ''
-        _decision = merge_base_decision(root, _now, _built, bool(args.prep), _MERGE_ATTEMPTS['left'])
+        # Round 16344 (w13), from main and w2's #8158/#8160: a bundle round landing beside another reads dirty with no conflicting file, and the
+        # answer to a stale base is a re-apply - not another pull request. Asking with a base that is not the live one makes the rule say retry.
+        _dirty_stale = False
+        if str((pull or {}).get('mergeable_state') or '') == 'dirty':
+            _files_now = []
+            try:
+                _files_now = conflicting_files(root, ((pull.get('base') or {}).get('sha') or ''), ((pull.get('head') or {}).get('sha') or sha), number=(pull or {}).get('number'))
+            except Exception:
+                _files_now = []
+            _dirty_stale = a_dirty_pr_with_no_conflict_reapplies('dirty', _files_now, _MERGE_ATTEMPTS['left'])
+            if _dirty_stale:
+                print('land: PR #%s reads dirty with no conflicting file behind it, so it is a stale base: the round is re-applied onto the base '
+                      'the pull request now has instead of a refusal and another pull request' % (pull or {}).get('number'), flush=True)
+        _decision = merge_base_decision(root, _now, ('stale-base' if _dirty_stale else _built), bool(args.prep), _MERGE_ATTEMPTS['left'])
         if _decision == 'retry':
             globals()['_MERGE_BASE_MOVED'] = _now
             print('land: origin/main is at %s and this landing built on %s, so the round is re-applied onto it before the merge'
