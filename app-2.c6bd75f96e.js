@@ -2027,7 +2027,15 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         // Round 12974 (w16): taking a row out of a running batch changed only the denominator in the batch line, so a
         // person who cannot see the list heard a number change and could not tell a row that finished from one that
         // failed from one that was taken away. Said plainly, in the app's words.
-        if (wasRun12974) qSrWith(qSrRemoved(), it.title || hostOf(it.body.url)); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ if (qRun) queueLine9061(); else queueResult9061(); }); right.appendChild(xb); }
+        if (wasRun12974) qSrWith(qSrRemoved(), it.title || hostOf(it.body.url)); /* Round 10190 (w2): the count grew with the list and never shrank - a waiting row removed while the queue ran left */ /* the card saying "Downloading 1 / 3" over two rows. Measured after the join fix of Round 10180. */ /* Round 16424 (lane w27): this chip removed a waiting row and then rebuilt the card line from the finished and
+           failed counts alone, so a queue that still held a waiting row answered with the card opening sentence about
+           YouTube links. Measured on the base: two rows restored, one removed, one still waiting, and the line read
+           "YouTube links cannot be downloaded - play them in the player above...". The restored count follows the
+           removal and the same sentence is said with the new number; with nothing waiting the empty sentence returns. */
+        if (it.status === "waiting" && qCameBack922 > 0) qCameBack922--;
+        if (qRun) queueLine9061();
+        else if (qCameBack922 > 0) statusEl.textContent = qCameBack922 === 1 ? T("1 queued download came back and is waiting. Tap Start downloads.") : T("{n} queued downloads came back and are waiting. Tap Start downloads.").replace("{n}", qCameBack922);
+        else queueResult9061(); }); right.appendChild(xb); }
       li.appendChild(l); li.appendChild(right);
       qPlaceN(it, li, [it.body.kind, it.title || "", it.status, it.status === "running" ? Math.min(99, Math.floor(it.progress || 0)) : "", it.err || "", it.saveState8878 || "", it.cancelFailed15570 ? "cancel-failed" : "", it.shared ? "shared" : ""].join("|"));
     });
