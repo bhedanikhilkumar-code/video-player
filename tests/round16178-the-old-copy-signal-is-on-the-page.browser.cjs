@@ -130,7 +130,10 @@ const rowState = (p) => p.evaluate(() => {
     await p.evaluate(() => { const b = document.getElementById('vpOldCopyCheck16097'); if (b) b.click(); });
     let said = '';
     const t1 = Date.now();
-    while (Date.now() - t1 < 25000) {
+    /* Round 16196 (w3-storage sweep): 25 s was the guard's own deadline, not the app's. Measured on this box: the
+       check answers "A new version is ready" at about 28-30 s, so the guard failed on its own timeout and read as an
+       app defect. 60 s, with the answer still polled every 250 ms. */
+    while (Date.now() - t1 < 60000) {
       said = await p.evaluate(() => {
         const m = document.getElementById('updateCheckMsg');
         const t = document.getElementById('vpToast');
