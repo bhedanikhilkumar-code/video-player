@@ -3867,6 +3867,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if(r446&&r446.video===$("lcVideo445")&&card446&&card446.open&&!r446.video.hidden&&!r446.video.ended&&r446.video.paused&&r446.generation===referenceResumeGeneration446&&(r446.video.currentSrc||r446.video.src)===r446.src){var rp446=r446.video.play();if(rp446&&rp446.catch)rp446.catch(function(){});}
   };
   TR_MSG["Focus resumes only its paused source"] = ["फ़ोकस सिर्फ़ अपना रोका वीडियो चलाता है", "ફોકસ ફક્ત પોતે અટકાવેલો વીડિયો ચલાવે છે"];
+TR_MSG["The link carries the next {n} queued videos; {m} stay on this device."] = ["लिंक अगले {n} कतार वाले वीडियो ले जाता है; {m} इसी डिवाइस पर रहते हैं.", "લિંક આગલા {n} કતારના વિડિયો લઈ જાય છે; {m} આ જ ડિવાઇસ પર રહે છે."];
 TR_MSG["Only pinned watched videos - pinned rows stay."] = ["सिर्फ़ पिन किए देखे हुए वीडियो - पिन पंक्तियाँ रहती हैं.", "ફક્ત પિન કરેલા જોયેલા વિડિયો - પિન પંક્તિઓ રહે છે."];
 TR_MSG["Every video in this playlist is the same one - there is no other order to shuffle into."] = ["इस प्लेलिस्ट में हर वीडियो एक ही है - मिलाने के लिए कोई दूसरा क्रम नहीं है.", "આ પ્લેલિસ્ટમાં દરેક વિડિયો એક જ છે - ભેળવવા માટે બીજો ક્રમ નથી."];
 TR_MSG["This code carries the first {n} videos; {m} are left out. Share copies a link with all of them."] = ["यह कोड पहले {n} वीडियो ले जाता है; {m} छूट जाते हैं। शेयर से सारे वीडियो की लिंक कॉपी हो जाती है।", "આ કોડ પહેલા {n} વીડિયો લઈ જાય છે; {m} રહી જાય છે. શેર થી બધા વીડિયોની લિંક કૉપી થાય છે."];
@@ -44542,7 +44543,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
     if(up.length){var b64=btoa(unescape(encodeURIComponent(JSON.stringify({v:up.map(function(x){return [x.id,String(x.title||'').slice(0,120)];})})))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');link+='&q='+b64;}
     vpCopySafe(link,function(ok){
       toast(ok?T('Handoff link copied'):T('Could not copy - select the text and copy it by hand.'));
-      if(ok){var m=$('shareMsg');if(m)m.textContent=T('The link opens this video at this second and offers your upcoming queue on the other device.');}
+      if(ok){var m=$('shareMsg');if(m){var carryN16301=up.length,allN16301=lib.queue.length;m.textContent=(carryN16301>0&&allN16301>carryN16301)?T('The link carries the next {n} queued videos; {m} stay on this device.').replace('{n}',carryN16301).replace('{m}',allN16301-carryN16301):T('The link opens this video at this second and offers your upcoming queue on the other device.');}}
       else vpAsk(T('Copy this link'),link,{readonly:true,okLabel:T('Done')});
     });
   });

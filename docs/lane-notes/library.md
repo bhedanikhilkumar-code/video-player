@@ -1849,3 +1849,18 @@ scrolled to the middle of the viewport. So the app was fine and the guard could 
 
 The press is dispatched on the element now, after scrolling it to the middle - what a tap on it does. Guard-only
 change, no app bytes touched.
+
+## Round 16301 (lane w27): a handoff link names the videos it leaves behind
+
+"Continue on another device" copies a link that carries the next 20 queued videos, and its line said "The link
+opens this video at this second and offers your upcoming queue on the other device" whatever fitted. Measured on
+the base: 30 queued, the copied link carried 20, and nothing on screen said ten were staying behind - so a person
+moves to the TV believing the whole evening travelled.
+
+The line now names both numbers when the link carries fewer than the queue holds: "The link carries the next 20
+queued videos; 10 stay on this device." (one new sentence with its Hindi and Gujarati rows). A queue that fits in
+the link keeps the plain sentence.
+
+Guard: `tests/round15454-a-handoff-link-names-the-videos-it-leaves-behind.browser.cjs` seeds 30, loads a video, presses the chip,
+decodes the copied link to count what it carries, and checks the line names 20 and the 10 that stay; then it
+repeats with 5 queued and checks the plain sentence has no "stay" clause. Red on the base, green with the fix.
