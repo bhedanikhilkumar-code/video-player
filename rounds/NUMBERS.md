@@ -3703,3 +3703,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16422 | w13 | 2026-12-30 | Round 16422: the LANDED line says what the landing cost |
 | 16423 | w13 | 2026-12-30 | Round 16423: a prep that names the wrong bundle is told the right one |
 | 16418 | w2 | 2026-12-30 | Round 16418 (w2): the reset sentence no control uses is gone |
+| 16427 | w13 | 2026-12-30 | Round 16427: a changed bundle must move the shell cache with it |
+| 16425 | w4 | 2026-12-30 | Round 16425 (w4): a repeat limit belongs to the loop it was set on |
