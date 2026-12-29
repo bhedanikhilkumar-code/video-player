@@ -3587,3 +3587,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16268 | w4 | 2026-12-29 | Round 16268: the contrast check reads a glass card the way the browser paints it |
 | 16269 | w13 | 2026-12-29 | Round 16269: a check that could not read a video does not call it dead |
 | 16272 | w13 | 2026-12-29 | Round 16272: a merge tagged on its own version owes nothing |
+| 16273 | w2 | 2026-12-29 | Round 16273 (w2): a guard reads all 12678 translation rows and holds every number |
