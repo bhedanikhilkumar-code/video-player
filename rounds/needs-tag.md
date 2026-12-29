@@ -1,0 +1,15 @@
+# Versions a landing merged without a tag
+
+A row here is a merge whose version nothing named: the landing could not publish its tag. The tag is
+cut later from this file rather than reconstructed from reports.
+
+A row is only a row if the tag is really absent. Check `git tag -l <tag>` (or `git ls-remote --tags origin`) before
+writing one: land.py records a row from the HTTPError of its tag POST, and a 422 there means the reference already exists,
+not that the tag is missing. Round 16116 (w19) cleared the fifteen rows this file carried, because every one of those tags is
+on origin and every one has a GitHub Release - the check was a per-tag `GET /releases/tags/<tag>`, not one releases
+listing: this repository has 786 releases, so a single `per_page=100` listing answers "missing" for anything old.
+
+| tag | version | merge | why | day |
+| --- | --- | --- | --- | --- |
+| v206.9 | 206.9.0 | 735324fe | the tag could not be published (http 422) | 2026-12-29 | w4 | 16236 |
+| v221.7 | 221.7.0 | 58823b3e | the tag v221.7 already points at f623539d, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
