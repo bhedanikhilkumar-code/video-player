@@ -44995,7 +44995,11 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     "No restore points yet.": ["अभी कोई रिस्टोर पॉइंट नहीं.", "હજુ કોઈ રિસ્ટોર પોઇન્ટ નથી."],
     "Restore the lists from this point? Your current lists are saved as a restore point first.": ["इस पॉइंट की लिस्ट वापस लाएँ? आपकी मौजूदा लिस्ट पहले रिस्टोर पॉइंट में सेव हो जाएँगी.", "આ પોઇન્ટની યાદી પાછી લાવો? તમારી હાલની યાદી પહેલાં રિસ્ટોર પોઇન્ટમાં સેવ થશે."],
     "Could not restore your lists - nothing was changed.": ["आपकी लिस्ट वापस नहीं आ सकीं - कुछ भी नहीं बदला.", "તમારી યાદી પાછી આવી શકી નહીં - કંઈ પણ બદલાયું નથી."],
-    "Lists restored.": ["लिस्ट वापस आ गईं.", "યાદી પાછી આવી ગઈ."],
+    /* Round 16280 (w3-storage): the restore line said "Lists restored." over a point that carries exactly four lists, so a
+     person whose history was cleared read it as their library coming back. The line names the four the point carries,
+     and says nothing about the history it never carried. */
+     "Lists restored.": ["लिस्ट वापस आ गईं.", "યાદી પાછી આવી ગઈ."],
+     "Queue, favourites, Watch later and playlists restored.": ["क्यू, पसंदीदा, बाद में देखें और प्लेलिस्ट वापस आ गईं.", "ક્યૂ, મનપસંદ, પછી જુઓ અને પ્લેસલિસ્ટ પાછાં આવ્યાં."],
     "Could not save your current lists first, so nothing was restored.": ["मौजूदा लिस्ट पहले सेव नहीं हो सकी, इसलिए कुछ भी वापस नहीं लाया गया.", "તમારી હાલની યાદી પહેલાં સેવ થઈ શકી નહીં, તેથી કંઈ પણ પાછું લાવ્યું નથી."],
     "Restore point deleted.": ["रिस्टोर पॉइंट हटाया.", "રિસ્ટોર પોઇન્ટ કાઢ્યો."],
     "Peek": ["देखें", "જુઓ"],
@@ -45185,7 +45189,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
           try { savePlaylists(); } catch (eBackSave) {}
           renderPlaylists(); $('rpMsg').textContent = T('Could not restore your lists - nothing was changed.'); paint(); return;
         }
-        renderPlaylists();$('rpMsg').textContent=T('Lists restored.');paint();});
+        renderPlaylists();$('rpMsg').textContent=T('Queue, favourites, Watch later and playlists restored.');paint();});
       return;
     }
     var label=which==='queue'?T('Queue'):which==='favs'?T('Favourites'):T('Watch later');
@@ -45230,7 +45234,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
     return n;
   }
   function rpRestoredLine9418(n) {
-    return T('Lists restored.') + (n ? ' ' + T('Left out saved rows it could not read: ') + n + '.' : '');
+    return T('Queue, favourites, Watch later and playlists restored.') + (n ? ' ' + T('Left out saved rows it could not read: ') + n + '.' : '');
   }
   function restore(p){var q=(p.d.queue||[]).filter(validItem),f=(p.d.favs||[]).filter(validItem),l=(p.d.later||[]).filter(validItem),pl=(p.d.playlists||[]).filter(function(x){return x&&typeof x.name==='string'&&Array.isArray(x.items);});
     // Round 12460 (worker 19): the confirm says the current lists are saved first, so that save has to land before the
