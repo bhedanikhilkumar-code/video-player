@@ -1,0 +1,36 @@
+name: Bundle names
+# Round 8472 (worker 4): the pre-push gate only runs on the way in, and a merge bypasses it, so a merge can leave two
+# app-1 bundles in main - the page names one and the other sits in the tree, or a bundle's name stops matching its bytes.
+# It happened twice on 2026-12-16 and every lane was blocked while it stood, because the gate then refuses every landing.
+# This runs scripts/check-bundles.sh on the merge itself, so the drift is a red run with a commit named in it rather than
+# something a person has to notice.
+on:
+  push:
+    branches: [main]
+    # Not every merge: a run on all of them is the 964-queued-runs shape ci.yml documents and was built to avoid. These
+    # four paths are exactly the ones that can produce the drift, so a merge that cannot break it costs no run.
+    paths:
+      - 'app-*.js'
+      - 'index.html'
+      - 'scripts/check-bundles.sh'
+      - '.github/workflows/bundle-names.yml'
+permissions:
+  contents: read
+concurrency:
+  # One group for the workflow, and a newer merge replaces a pending run: the only question is whether the tip is
+  # consistent now, so a run waiting behind a newer merge has nothing left to answer. Keyed on the workflow rather than
+  # the commit for the reason ci.yml gives - a group keyed per commit left every merge in the queue.
+  group: bundle-names
+  cancel-in-progress: true
+jobs:
+  names:
+    name: app bundle names match their bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The check names the commit that introduced the problem, and that needs history to walk.
+          fetch-depth: 0
+      - name: Every app bundle is named by its own content hash and pointed at by index.html
+        run: sh scripts/check-bundles.sh .
