@@ -27,3 +27,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v226.1 | 226.1.0 | 97c59f13 | the tag v226.1 already points at 4d20dd14, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v228.2 | 228.2.0 | 44f6260b | the landing was given v228.3 and the merge carries 228.2.0, so the version it was given never reached the commit | 2026-12-29 | w19 | 16281 |
 | v228.2 | 228.2.0 | 968c426e | the tag v228.2 already points at 44f6260b, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v228.9 | 228.9.0 | e47ad3dc | the landing was given v229.0 and the merge carries 228.9.0, so the version it was given never reached the commit | 2026-12-29 | w4 | 16283 |
