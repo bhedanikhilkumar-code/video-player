@@ -3578,3 +3578,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16255 | w3-storage | 2026-12-29 | Round 16255 (w3-storage sweep): a coarse-only run prints PASS (coarse-pointer only), so a sweep reads a verdict instead  |
 | 16260 | w13 | 2026-12-29 | Round 16260: a claimed version is carried by the file list |
 | 16261 | w4 | 2026-12-29 | Round 16261: every control has a name and every word is readable |
+| 16264 | w19 | 2026-12-29 | Round 16264 (w19): Clear finished clears the store a reload reads |

@@ -1809,6 +1809,20 @@ function dlDoneSave8878(it) {
     return false;
   }
 }
+function dlDoneForget8878(files) {
+  /* Round 16264 (w19): "Clear finished" emptied the in-memory queue and offered Undo, but the store that a reload reads
+     still held every row - measured with two stored rows: the click left the queue empty and vp-dl-done.v1 at 2, and one
+     reload put both rows back. The clear now takes them out of the store as well, and refuses to claim a clear the store
+     did not take, the way the rest of this app treats a write it could not make. */
+  try {
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(DL_DONE_KEY8878) || "[]"); } catch (e) { a = []; }
+    if (!Array.isArray(a)) a = [];
+    var keep = a.filter(function (x) { return !x || files.indexOf(x.file) < 0; });
+    localStorage.setItem(DL_DONE_KEY8878, JSON.stringify(keep));
+    return true;
+  } catch (e) { return false; }
+}
 function dlDoneRestore8878() {
   try {
     var a = JSON.parse(localStorage.getItem(DL_DONE_KEY8878) || "[]");
@@ -2373,6 +2387,15 @@ qRun = false; qRender();
   function qClearFinRender() { if (!qClearFinBtn) return; qClearFinBtn.hidden = !Q.some(function (q) { return q.status === "done" || q.status === "error"; }); }
   if (qClearFinBtn) qClearFinBtn.addEventListener("click", function () {
     var snap = Q.slice();
+    /* Round 16264 (w19): the rows being cleared are also the store's, so the store goes with them - and when it will not,
+       the clear does not happen and the app's own storage refusal is what the card says. */
+    var storeWas16264 = null;
+    try { storeWas16264 = localStorage.getItem(DL_DONE_KEY8878); } catch (eS16264) { storeWas16264 = null; }
+    var files16264 = Q.filter(function (q) { return q.status === "done" || q.status === "error"; }).map(function (q) { return q.file; }).filter(function (f) { return typeof f === "string" && f; });
+    if (files16264.length && !dlDoneForget8878(files16264)) {
+      statusEl.textContent = T("Could not save: browser storage is full or blocked.");
+      return;
+    }
     Q = Q.filter(function (q) { return q.status !== "done" && q.status !== "error"; });
     qRender();
     // Round 13598 (w19): with the last row cleared the card kept the batch sentence - "1 finished, 1 failed." over a queue
@@ -2394,7 +2417,12 @@ qRun = false; qRender();
         : nErr
           ? T("Cleared {n} failed downloads.").replace("{n}", nErr)
           : T("Cleared {n} finished downloads.").replace("{n}", nFin)),
-      function () { Q = snap; qRender(); }, T("Finished downloads restored"));
+      function () {
+        Q = snap; qRender();
+        /* Round 16264 (w19): the Undo says the finished downloads are back, so the store they are back in is restored
+           too - the exact text it held, so a refusal to write it is the only thing that can leave them gone. */
+        try { if (storeWas16264 === null) localStorage.removeItem(DL_DONE_KEY8878); else localStorage.setItem(DL_DONE_KEY8878, storeWas16264); } catch (eU16264) {}
+      }, T("Finished downloads restored"));
   });
   (window.__relang = window.__relang || []).push(qClearFinRender);
 
