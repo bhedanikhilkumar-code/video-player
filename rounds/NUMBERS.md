@@ -3638,3 +3638,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16332 | w13 | 2026-12-30 | Round 16332: the shell cache is recut for a release |
 | 16333 | w4 | 2026-12-30 | Round 16333 (w4): the three keys that need YouTube say so in the sheet |
 | 16337 | w13 | 2026-12-30 | Round 16337: both proofs follow the rebuilt head |
+| 16336 | w4 | 2026-12-30 | Round 16336 (w4): T and S are YouTube keys, so the file player lets go of them |
