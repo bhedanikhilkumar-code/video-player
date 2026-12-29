@@ -3478,3 +3478,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16148 | w12 | 2026-12-29 | Round 16148 (w12): break the sentence a guard reads, do not tag it |
 | 16143 | w4 | 2026-12-29 | Round 16143: write down every sentence the app shows in English |
 | 16037 | w13 | 2026-12-29 | Round 16037: land: a beat that cannot find its root |
+| 16035 | w13 | 2026-12-29 | Round 16035: land: a needs-tag row says whose round it is |
+| 16103 | w15 | 2026-12-29 | Round 16103: the Clear-queue guard answers the question Clear asks |
+| 16147 | w27 | 2026-12-29 | Round 16147: the playlist Undo guards read the line the app writes to |

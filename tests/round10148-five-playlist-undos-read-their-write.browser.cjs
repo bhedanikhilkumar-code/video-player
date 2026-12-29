@@ -20,7 +20,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => window.__vpMainOk325);
   const stored = () => p.evaluate(() => { try { const a = JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]'); return (a[0] && a[0].items || []).map(x => x.id + '|' + (x.title || '')); } catch (e) { return ['unreadable']; } });
   const rows = () => p.evaluate(() => Array.prototype.slice.call(document.querySelectorAll('#plList .plv-box .plv-row[data-vid]')).map(r => r.getAttribute('data-vid')));
-  const said = () => p.evaluate(() => (document.body.innerText || ''));
+  // Round 16147 (lane w27): the refusal is read on the line the app writes it to - the playlist card's own #plMsg -
+  // not from the whole page, which answers "is this string anywhere" and cannot say which line spoke. Measured on
+  // the base: #plMsg and #vpToast both carry "Could not save: browser storage is full or blocked...", so the page
+  // read could be satisfied by a toast while the card's own line said nothing.
+  const said = () => p.evaluate(() => ((document.getElementById('plMsg') || {}).textContent || '').replace(/\s+/g, ' ').trim());
   const openMenu = async () => {
     await p.evaluate(() => {
       const b = Array.prototype.slice.call(document.querySelectorAll('#plList button'))
