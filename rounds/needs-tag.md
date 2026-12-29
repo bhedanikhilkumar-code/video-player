@@ -44,3 +44,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v235.0 | 235.0.0 | 0f06f360 | the landing was given v235.1 and the merge carries 235.0.0, so the version it was given never reached the commit | 2026-12-29 | w16 | 16295 |
 | v235.7 | 235.7.0 | a2efe772 | the landing was given v235.8 and the merge carries 235.7.0, so the version it was given never reached the commit | 2026-12-29 | w15 | 16302 |
 | v236.3 | 236.3.0 | 67496a3e | the landing was given v236.4 and the merge carries 236.3.0, so the version it was given never reached the commit | 2026-12-29 | w27 | 16301 |
+| v236.3 | 236.3.0 | 259ef823 | the tag v236.3 already points at 67496a3e, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
