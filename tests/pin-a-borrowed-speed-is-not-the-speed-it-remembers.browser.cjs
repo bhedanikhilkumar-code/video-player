@@ -43,7 +43,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const before = await memory();
   assert.equal(before, SPEED, 'premise: the video must be remembered at its own speed before a rush, the memory read ' + before);
 
-  const held = await play.holdPad(p, { ms: 900 });
+  // The hold waits for the app's own rush stamp, not for a clock: the pad's 350 ms hold timer was measured landing
+  // ~1.5 s after the press on a freshly loaded page, so a fixed 900 ms wait read a rush that had not started yet and
+  // called a working app broken.
+  const held = await play.holdPad(p, { ms: 900, waitRush: true });
   assert.ok(held.rush > 0, 'premise: the hold must borrow a speed at all, the flash said "' + held.flash + '"');
   const during = await memory();
   assert.equal(during, SPEED, 'a borrowed speed must not become the speed remembered for this video: during the rush the memory read ' + during);
