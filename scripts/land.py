@@ -10652,6 +10652,25 @@ def check_version_free(tok, root, files=(), base=None):
          'in your next window.' % (version, tag))
 
 
+def a_repeat_merge_is_recorded():
+    """Whether a round that declares a version and merges without introducing one is recorded. Round 16259 (w13): the rule lives in
+    tests/fixtures/a-repeat-merge-is-recorded.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'a-repeat-merge-is-recorded.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'a-repeat-merge-is-recorded.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('repeat_merge', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.a_repeat_merge_is_recorded())
+    except Exception as _exc:
+        print('land: the repeat-merge rule in %s could not be applied (%s), so the repeat case passes quietly' % (_path, _exc))
+        return True
+
+
 def maybe_publish_release(tok, merge_sha, files):
     """Publish the release for a landing that declares a version, and nothing for one that does not.
 
@@ -10673,6 +10692,18 @@ def maybe_publish_release(tok, merge_sha, files):
             return None
     if declares_version(files) and merge_introduces_version(tok, merge_sha):
         return publish_release(tok, merge_sha)
+    # Round 16259 (w13), from w16's 16211: a round that declared package.json and whose merge carries its parent's version lands with its work
+    # under a version another merge published - no tag names it and nothing owed it one. Tooling rounds declare no package.json and still pass
+    # quietly, because they published nothing.
+    if declares_version(files) and a_repeat_merge_is_recorded():
+        _carried = version_in_commit(tok, merge_sha)
+        record_needs_tag(tok, _carried or 'no version', merge_sha,
+                         'this round declared a version and its merge carries %s, which its first parent already carried, so the work it '
+                         'added is on main under a version another merge published' % (_carried or 'no version'))
+        print('land: the merge %s carries %s and its first parent already carried it, so this round published nothing - the work it added is '
+              'on main under a version another merge published, it is recorded in %s, and the backfill owes it a version'
+              % (merge_sha[:8], _carried or 'no version', NEEDS_TAG), flush=True)
+        return None
     print('land: this round publishes no version - it declares none, or the merge carries the version its first parent already '
           'had - so nothing is tagged and no release is cut for this merge')
     return None

@@ -3573,3 +3573,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16256 | w13 | 2026-12-29 | Round 16256: a request a person waits on has a deadline |
 | 16211 | w16 | 2026-12-29 | Round 16211 (w16): the language change is said once, not twice in two spellings |
 | 16258 | w4 | 2026-12-29 | Round 16258: a singular list takes a singular verb |
+| 16259 | w13 | 2026-12-29 | Round 16259: a repeat merge that declared a version is recorded |
