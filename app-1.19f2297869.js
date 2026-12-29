@@ -15088,13 +15088,13 @@ var repl124144 = vpAddedSincePEND(snap415);
       // Round 51: T shows the current time and total length in a short toast, handy in fullscreen.
       else if (k === "t" || k === "T") { if (window.__vpSourceLocal === false) { toast(T("Cinema mode needs a YouTube video.")); e.preventDefault(); return; } if (lpLen8849) { toast(lpT8802(lpv319.currentTime) + " / " + lpT8802(lpLen8849), 1800, { kind: "help" }); } else lpH = false; }
       // Round 52: I shows the picture size (or Audio) and current speed of the open file in a short toast.
-      else if (k === "i" || k === "I") { toast((lpv319.videoWidth > 0 ? lpv319.videoWidth + "x" + lpv319.videoHeight : T("Audio")) + ", " + (Math.round(lpv319.playbackRate * 100) / 100) + "x", 1800, { kind: "help" }); }
+      else if (k === "i" || k === "I") { if (window.__vpSourceLocal === false) { toast(T("Copying the title and link needs a YouTube video.")); e.preventDefault(); return; } toast((lpv319.videoWidth > 0 ? lpv319.videoWidth + "x" + lpv319.videoHeight : T("Audio")) + ", " + (Math.round(lpv319.playbackRate * 100) / 100) + "x", 1800, { kind: "help" }); }
       // Round 53: H shows a short reminder of the file player keys.
       else if (k === "h" || k === "H") { if (window.__vpSourceLocal === false) { toast(T("Favourites keeps YouTube videos.")); e.preventDefault(); return; } var kk6106 = window.__vpKeyShow || null; toast(T("Keys: {back}/{fwd} 10s, O repeat, U undo jump, T time, I info").replace("{back}", kk6106 ? kk6106("back") : "J").replace("{fwd}", kk6106 ? kk6106("fwd") : "L"), 4000, { kind: "help" }); }
       // Round 54: E shows how much time is left in the open file, adjusted for the current speed.
       else if (k === "e" || k === "E") { if (window.__vpSourceLocal === false) { toast(T("The queue keeps YouTube videos.")); e.preventDefault(); return; } if (lpLen8849) { var lpLeft54 = Math.max(0, Math.ceil((lpLen8849 - lpv319.currentTime) / (lpv319.playbackRate || 1))); toast(T("Left: ") + lpT8802(lpLeft54), 1800, { kind: "help" }); } else lpH = false; }
       // Round 55: Z cycles the picture mode Fit, Fill, Stretch through the same chips as the Picture panel.
-      else if (k === "z" || k === "Z") { var lpChips55 = document.querySelectorAll("#lpViewModes .chip[data-value]"), lpAt55 = -1, lpJ55; for (lpJ55 = 0; lpJ55 < lpChips55.length; lpJ55++) if (lpChips55[lpJ55].classList.contains("active")) lpAt55 = lpJ55; if (lpChips55.length) { var lpNext55 = lpChips55[(lpAt55 + 1) % lpChips55.length]; lpNext55.click(); toast(lpNext55.textContent, 1500); } else lpH = false; }
+      else if (k === "z" || k === "Z") { if (window.__vpSourceLocal === false) { toast(T("Skipping in the queue needs a YouTube video.")); e.preventDefault(); return; } var lpChips55 = document.querySelectorAll("#lpViewModes .chip[data-value]"), lpAt55 = -1, lpJ55; for (lpJ55 = 0; lpJ55 < lpChips55.length; lpJ55++) if (lpChips55[lpJ55].classList.contains("active")) lpAt55 = lpJ55; if (lpChips55.length) { var lpNext55 = lpChips55[(lpAt55 + 1) % lpChips55.length]; lpNext55.click(); toast(lpNext55.textContent, 1500); } else lpH = false; }
       // Round 56: Q opens or closes picture in picture through the PiP button, only where the browser offers it.
       else if (k === "q" || k === "Q") { var lpPip56 = $("lpPip"); if (lpPip56 && !lpPip56.hidden && !lpPip56.disabled) lpPip56.click(); else lpH = false; }
       // Round 57: W switches night sound on or off through its button, so quiet scenes stay audible and loud ones calm.
@@ -31595,8 +31595,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc20", "<b>U</b>: jump back to where you were before the last seek", "<b>U</b>: आखिरी सीक से पहले जहां थे वहां वापस जाएं"],
     ["#sc21", "<b>D</b>: switch between dark and light theme", "<b>D</b>: डार्क और लाइट थीम के बीच बदलें"],
     ["#sc22", "<b>Q</b> with a link open: find the video playing now in the queue", "<b>Q</b> लिंक खुला होने पर: चल रहे वीडियो को कतार में खोजें"],
-    ["#sc23", "<b>I</b> with a link open: copy the video title and link, ready to paste in a chat", "<b>I</b> लिंक खुला होने पर: वीडियो का शीर्षक और लिंक कॉपी करें, चैट में चिपकाने के लिए"],
-    ["#sc24", "<b>Z</b> with a link open: skip the playing video and remove it from the queue", "<b>Z</b> लिंक खुला होने पर: चल रहे वीडियो को छोड़कर कतार से हटाएं"],
+    ["#sc23", "<b>I</b> with a YouTube link open: copy the video title and link, ready to paste in a chat", "<b>I</b> YouTube लिंक खुला होने पर: वीडियो का शीर्षक और लिंक कॉपी करें, चैट में चिपकाने के लिए"],
+    ["#sc24", "<b>Z</b> with a YouTube link open: skip the playing video and remove it from the queue", "<b>Z</b> YouTube लिंक खुला होने पर: चल रहे वीडियो को छोड़कर कतार से हटाएं"],
     ["#sc25", "<b>E</b> with a link open: add the playing video to the end of the queue", "<b>E</b> लिंक खुला होने पर: चल रहे वीडियो को कतार के अंत में जोड़ें"],
     // Round 9162 (w2): End lands one second before the end (index.html:13176, so the video does not
     // finish under the press) and the row claimed the end. The row says what the key does.
@@ -31653,8 +31653,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#sc20": "<b>U</b>: છેલ્લી સીક પહેલાં જ્યાં હતા ત્યાં પાછા જાઓ",
  "#sc21": "<b>D</b>: ડાર્ક અને લાઇટ થીમ વચ્ચે બદલો",
  "#sc22": "<b>Q</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો કતારમાં શોધો",
- "#sc23": "<b>I</b> લિંક ખુલ્લી હોય ત્યારે: વીડિયોનું શીર્ષક અને લિંક કૉપી કરો, ચેટમાં પેસ્ટ કરવા માટે",
- "#sc24": "<b>Z</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો છોડીને કતારમાંથી કાઢો",
+ "#sc23": "<b>I</b> YouTube લિંક ખુલ્લી હોય ત્યારે: વીડિયોનું શીર્ષક અને લિંક કૉપી કરો, ચેટમાં પેસ્ટ કરવા માટે",
+ "#sc24": "<b>Z</b> YouTube લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો છોડીને કતારમાંથી કાઢો",
  "#sc25": "<b>E</b> લિંક ખુલ્લી હોય ત્યારે: ચાલતા વીડિયોને કતારના અંતે ઉમેરો",
  "#sc26": "<b>Home</b> / <b>End</b>: વીડિયોની શરૂઆતે, અથવા અંતથી એક સેકન્ડ પહેલાં જાઓ",
  "#sc27": "<b>O</b> YouTube લિંક ખુલ્લી હોય ત્યારે: ચાલતો વીડિયો YouTube પર એ જ સેકન્ડથી ખોલો",
@@ -73559,6 +73559,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "Cinema mode needs a YouTube video.": ["सिनेमा मोड के लिए YouTube वीडियो चाहिए।", "સિનેમા મોડ માટે YouTube વિડિયો જોઈએ."],
       "Saving a moment needs a YouTube video.": ["पल सेव करने के लिए YouTube वीडियो चाहिए।", "ક્ષણ સેવ કરવા માટે YouTube વિડિયો જોઈએ."],
       "This needs a YouTube video, not a link to a file.": ["इसके लिए YouTube वीडियो चाहिए, फ़ाइल का लिंक नहीं।", "આ માટે YouTube વિડિયો જોઈએ, ફાઇલની લિંક નહીં."],
+      "Skipping in the queue needs a YouTube video.": ["कतार में छोड़ने के लिए YouTube वीडियो चाहिए।", "કતારમાં છોડવા માટે YouTube વિડિયો જોઈએ."],
+      "Copying the title and link needs a YouTube video.": ["शीर्षक और लिंक कॉपी करने के लिए YouTube वीडियो चाहिए।", "શીર્ષક અને લિંક કોપી કરવા માટે YouTube વિડિયો જોઈએ."],
 "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
