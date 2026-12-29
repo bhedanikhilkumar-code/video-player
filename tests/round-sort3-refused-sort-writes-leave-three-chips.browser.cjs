@@ -59,13 +59,29 @@ const root = path.resolve(__dirname, '..');
         const blocked = { 'vp-library.v1': 1, 'vp-qsort5648.v1': 1, 'vp-sortaz5646.v1': 1 };
         Storage.prototype.setItem = function (k, v) { if (blocked[k]) throw new Error('QuotaExceededError'); return orig.call(this, k, v); };
         const out = [];
+        // Round 16149 (w3-storage): the toast was read at exactly 1200 ms after each press, and the app repaints that element
+        // between two refusals - measured, the first press leaves "Could not save: browser storage is full or blocked..."
+        // and by 1200 ms after the second press the element is classed "show vp-drain" with an EMPTY text, so the guard
+        // reported that the page said nothing. What the page said is collected over a short window instead of at one
+        // instant, and the empty instant is not a verdict.
+        const saidIn = async (ms) => {
+          let said = '';
+          for (let k = 0; k < Math.ceil(ms / 150); k++) {
+            await new Promise((r) => setTimeout(r, 150));
+            const tt = document.getElementById('vpToast');
+            const tx = tt ? tt.textContent.trim() : '';
+            if (tx) { said = tx; break; }
+          }
+          return said;
+        };
         for (let i = 0; i < 2; i++) {
           const b = document.getElementById(id); if (b) b.click();
-          await new Promise((r) => setTimeout(r, 1200));
+          const said = await saidIn(2000);
+          await new Promise((r) => setTimeout(r, 200));
           const el = document.getElementById(id), t = document.getElementById('vpToast');
           out.push({ label: el ? el.textContent.trim() : 'absent', aria: el ? (el.getAttribute('aria-label') || '') : '',
                      sortaz: localStorage.getItem('vp-sortaz5646.v1'), qsort: localStorage.getItem('vp-qsort5648.v1'),
-                     toast: t ? t.textContent.trim() : '' });
+                     toast: said || (t ? t.textContent.trim() : '') });
         }
         Storage.prototype.setItem = orig;
         return out;
