@@ -9814,6 +9814,29 @@ def publishes_version(root, base, files):
     return str(have) != str(at_base)
 
 
+def version_ahead_of_tip(tok, root):
+    """(ok, tree_version, tip_version): whether the version in this tree is ahead of the one origin/main carries now.
+
+    Round 16029 (w13), from main: the tag check cannot see a merge whose tag is not published yet, so two landings that bump to the same
+    version in one window can both merge with it. The tip's own package.json is the live answer, tagged or not. The rule lives in tests/fixtures/version-ahead.py, a committed module,
+    so the guard can drive it. A tree without it answers yes, which is the older behaviour.
+    """
+    import importlib.util
+    tip = main_tip(tok)
+    tip_version = version_in_commit(tok, tip) or ''
+    tree_version = version_in_tree(root) or ''
+    _path = _rule_fixture(root, 'version-ahead.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('version_ahead', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return bool(_mod.ahead(tree_version, tip_version)), tree_version, tip_version
+        except Exception as _exc:
+            print('land: the version-ahead rule in %s could not be applied (%s), so the tag check stands alone' % (_path, _exc))
+    return True, tree_version, tip_version
+
+
 def check_version_free(tok, root, files=(), base=None):
     """Round 13291 (w19): the version a landing carries must still be free, checked before anything is pushed.
 
@@ -9855,6 +9878,16 @@ def check_version_free(tok, root, files=(), base=None):
                  'again - the tree is untouched and nothing has been pushed or merged' % (version, version))
         stop(7, 'package.json says %r, which is not a tenth-step version (x.y.0), so there is no tag this landing could '
              'publish - the tree is untouched and nothing has been pushed or merged' % version)
+    # Round 16029 (w13), from main: a landing publishes its tag seconds after its merge, so the tag check alone lets a second round merge
+    # inside that window with a version main already carries. The tip's own version is the live question, and it answers whether or not
+    # anything has been tagged yet.
+    _ahead, _tree_v, _tip_v = version_ahead_of_tip(tok, root)
+    if not _ahead:
+        stop(7, 'the round would publish %s, and origin/main already carries %s - a round landed with this version while this one was preparing, and its tag is '
+                'published a few seconds after its merge, so the tag check above could not see it. Two merges carrying one version leave '
+                'one of them unreleasable, and every new function here owes a tag, a Release and an npm publish. The tree is untouched and '
+                'nothing has been pushed or merged: set package.json one tenth step above %s and land again.'
+             % (_tree_v or 'a version', _tip_v or 'that version', _tip_v or 'it'))
     try:
         api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok, quiet=True)
     except urllib.error.HTTPError as e:

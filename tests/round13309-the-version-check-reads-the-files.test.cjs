@@ -56,12 +56,12 @@ assert.equal(quiet.parsed.out.returned, null, 'and it publishes no tag: ' + JSON
 const taken = run(['scripts/land.py', 'package.json'], 'taken');
 assert.equal(taken.status, 0, 'the python ran: ' + taken.text);
 assert.equal(taken.parsed.out.exit, 7, 'a claimed version whose tag is taken still refuses: ' + JSON.stringify(taken.parsed));
-assert.equal(taken.parsed.calls.length, 1, 'and it refuses on the tag read: ' + JSON.stringify(taken.parsed.calls));
+assert.equal(taken.parsed.calls.length, 3, 'and it refuses after asking the tip what it carries and reading the tag: ' + JSON.stringify(taken.parsed.calls));
 
 // 3. The accepting half: a claimed version whose tag is free returns the tag it would publish.
 const free = run(['scripts/land.py', 'package.json'], 'free');
 assert.equal(free.parsed.out.returned, 'v48.4', 'a claimed version whose tag is free returns the tag: ' + JSON.stringify(free.parsed));
-assert.equal(free.parsed.calls.length, 1, 'after exactly one read: ' + JSON.stringify(free.parsed.calls));
+assert.equal(free.parsed.calls.length, 3, 'after the tip read and one tag read: ' + JSON.stringify(free.parsed.calls));
 
 // 4. The predicate the release is gated on, driven directly: the same list that skips the check skips the release.
 const pred = spawnSync('python3', ['-c', [
