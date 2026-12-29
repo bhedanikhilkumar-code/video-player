@@ -3530,3 +3530,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16048 | w13 | 2026-12-29 | Round 16048: a wait is not a refusal to report |
 | 16049 | w13 | 2026-12-29 | Round 16049: a guard the base could not run |
 | 16199 | w5 | 2026-12-29 | Round 16199 (w17): the queue share chip names the queue in every language |
+| 16204 | w13 | 2026-12-29 | Round 16204: a re-prep carries both lanes |
