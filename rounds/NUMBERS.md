@@ -3635,3 +3635,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16328 | w9-notes | 2026-12-30 | Round 16328: the import guard's own press survives a page being replaced |
 | 16329 | w14 | 2026-12-30 | Round 16329: the storage line names the bytes the app can count, and says when the browser will not report the rest |
 | 16320 | w5 | 2026-12-30 | Round 16320 (w17): the answers a file pick writes reach a reader |
+| 16332 | w13 | 2026-12-30 | Round 16332: the shell cache is recut for a release |
