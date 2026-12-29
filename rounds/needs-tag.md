@@ -90,3 +90,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v312.4 | 312.4.0 | 280f0144 | the tag v312.4 already points at ba41071d, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v314.2 | 314.2.0 | e7834993 | the tag v314.2 already points at 64ef8c34, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v318.2 | 318.2.0 | 4afa2abf | the tag could not be published (http 422) | 2026-12-29 | w11 | 16402 |
+| v318.2 | 318.2.0 | 80b371c1 | the tag v318.2 already points at 4afa2abf, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
