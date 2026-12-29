@@ -59,19 +59,28 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
     const measured = [];
     for (const sel of ['#sortLenQueueBtn', '#qPickBtn', '#queueList .lib-item button[aria-label^="Remove"]']) {
       const el = p.locator(sel).first();
-      // land the control in the middle of the viewport, clear of the sticky band at the top
-      for (let i = 0; i < 8; i++) {
+      /* Round 16150 (w2): the control was read while the queue was still painting - measured on the base, #sortLenQueueBtn
+         read 0x0 with the point over it landing on the page wrapper, while the same control measured 112x44 a moment later.
+         The wait is on the control now: it is scrolled into the clear band and its own geometry is what the assertions read. */
+      await el.waitFor({ state: 'visible', timeout: 15000 }).catch(() => {});
+      for (let i = 0; i < 20; i++) {
         const y = await el.evaluate((e) => Math.round(e.getBoundingClientRect().top));
         if (y > 220 && y < 640) break;
         await p.evaluate((d) => { window.scrollBy({ top: d, behavior: 'instant' }); }, y - 430);
-        await p.waitForTimeout(320);
+        await p.waitForTimeout(150);
       }
-      const geo = await el.evaluate((e) => {
-        const r = e.getBoundingClientRect();
-        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        const top = document.elementFromPoint(cx, cy);
-        return { cx, cy, self: top === e, w: Math.round(r.width), h: Math.round(r.height), top: top ? (top.id || String(top.className).slice(0, 16)) : null };
-      });
+      let geo = null;
+      for (let i = 0; i < 20; i++) {
+        geo = await el.evaluate((e) => {
+          const r = e.getBoundingClientRect();
+          const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+          const top = document.elementFromPoint(cx, cy);
+          return { cx, cy, self: top === e, w: Math.round(r.width), h: Math.round(r.height), top: top ? (top.id || String(top.className).slice(0, 16)) : null };
+        });
+        if (geo.self && geo.w >= 44 && geo.h >= 44) break;
+        await p.evaluate((d) => { window.scrollBy({ top: d, behavior: 'instant' }); }, (geo.cy || 0) - 430);
+        await p.waitForTimeout(150);
+      }
       assert.ok(geo.self, 'the reading is of the control itself, not what covers it: ' + sel + ' ' + JSON.stringify(geo));
       assert.ok(geo.w >= 44 && geo.h >= 44, sel + ' is at least 44x44: ' + JSON.stringify([geo.w, geo.h]));
       const rest = await el.evaluate(style);

@@ -3473,3 +3473,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16034 | w13 | 2026-12-29 | Round 16034: land: a dead holder is broken, not waited out |
 | 15510 | w27 | 2026-12-29 | Round 15510: a shuffle that cannot change says so |
 | 16036 | w13 | 2026-12-29 | Round 16036: land: a deletion the tree does not need is dropped |
+| 16146 | w2 | 2026-12-29 | Round 16146: the queue chips wait for their own geometry |
