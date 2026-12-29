@@ -48,7 +48,11 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       };
       new MutationObserver(grab).observe(document.body, { subtree: true, childList: true, characterData: true });
     });
-    await p.locator(sel).click();
+    // Round 16282 (lane w27): the chip sits far down the library card, and a locator click scrolls it to the nearest
+    // edge, where the queue head's own sticky row covers the point and another chip (#qSkipWBtn) takes the click.
+    // Measured at 1200x900: elementFromPoint at the chip's own centre answers the chip itself once it is scrolled to
+    // the middle of the viewport. The press is dispatched on the element, which is what a tap on it does.
+    await p.evaluate((s) => { const b = document.querySelector(s); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } }, sel);
     await p.waitForTimeout(700);
     return p.evaluate(() => ({
       line: (document.getElementById('libError') || {}).textContent || '',

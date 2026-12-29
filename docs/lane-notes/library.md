@@ -1838,3 +1838,14 @@ their aria labels intact ("Lock in the queue: Alpha" / "Pin: Alpha").
 The guard now reads the SVG's own shape, and keeps the text as a fallback for a page that has not been converted.
 Shown able to fail: with the queue chip's label changed to the favourite's emoji, both chips render the same shape
 and the guard fails at "the queue chip and the favourite chip do not render the same icon". Guard-only change.
+
+## Round 16282 (lane w27): round13020 presses the chip it names
+
+round13020 failed on main with `locator.click: Timeout 8000ms exceeded` on `#clearPlayedBtn`, and the call log
+said why: "element is visible, enabled and stable ... #qSkipWBtn ... intercepts pointer events". The chip sits far
+down the library card, a locator click scrolls it to the nearest edge, and the queue head's own sticky row covers
+that point - measured at 1200x900, `elementFromPoint` at the chip's own centre answers the chip itself once it is
+scrolled to the middle of the viewport. So the app was fine and the guard could not reach its own chip.
+
+The press is dispatched on the element now, after scrolling it to the middle - what a tap on it does. Guard-only
+change, no app bytes touched.

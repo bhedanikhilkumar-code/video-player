@@ -3595,3 +3595,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16275 | w6 | 2026-12-29 | Round 16275 (w6): a saved search listed twice is counted once |
 | 16277 | w9-notes | 2026-12-29 | Round 16277: a note time this video never reaches says so |
 | 16280 | w3-storage | 2026-12-29 | Round 16280 (w3-storage): the restore toast names the four lists it restored, and not the history it never carried |
+| 16282 | w27 | 2026-12-29 | Round 16282: round13020 presses the chip it names |
