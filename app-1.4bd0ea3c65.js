@@ -15050,8 +15050,8 @@ var repl124144 = vpAddedSincePEND(snap415);
       else if (k === "Home") { window.__vpSeekLocalTo8842(0); }
       else if (k === "End") { if (lpLen8849) window.__vpSeekLocalTo8842(Math.max(0, lpLen8849 - 1)); else toast(T("Load a video and wait for its length first."), 1600); }
       else if (k === "f" || k === "F") { if (document.fullscreenElement) document.exitFullscreen(); else window.vpEnterFs(lpv319); }
-      else if (k === "n" || k === "N") { var lpN319 = $("lpNext"); if (lpN319 && !lpN319.disabled) lpN319.click(); else lpH = false; }
-      else if (k === "p" || k === "P") { var lpPv319 = $("lpPrev"); if (lpPv319 && !lpPv319.disabled) lpPv319.click(); else lpH = false; }
+      else if (k === "n" || k === "N") { if (window.__vpSourceLocal === false) { toast(T("Next in the queue needs a YouTube video.")); e.preventDefault(); return; } var lpN319 = $("lpNext"); if (lpN319 && !lpN319.disabled) lpN319.click(); else lpH = false; }
+      else if (k === "p" || k === "P") { if (window.__vpSourceLocal === false) { toast(T("Previous in the queue needs a YouTube video.")); e.preventDefault(); return; } var lpPv319 = $("lpPrev"); if (lpPv319 && !lpPv319.disabled) lpPv319.click(); else lpH = false; }
       // Round 384 fix 1: < and > had no local case above, so with a YouTube video loaded
       // behind the file they fell through to the YouTube branch and changed the hidden
       // video's speed instead of the file's; only with no YouTube video loaded at all did
@@ -15098,7 +15098,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // Round 55: Z cycles the picture mode Fit, Fill, Stretch through the same chips as the Picture panel.
       else if (k === "z" || k === "Z") { if (window.__vpSourceLocal === false) { toast(T("Skipping in the queue needs a YouTube video.")); e.preventDefault(); return; } var lpChips55 = document.querySelectorAll("#lpViewModes .chip[data-value]"), lpAt55 = -1, lpJ55; for (lpJ55 = 0; lpJ55 < lpChips55.length; lpJ55++) if (lpChips55[lpJ55].classList.contains("active")) lpAt55 = lpJ55; if (lpChips55.length) { var lpNext55 = lpChips55[(lpAt55 + 1) % lpChips55.length]; lpNext55.click(); toast(lpNext55.textContent, 1500); } else lpH = false; }
       // Round 56: Q opens or closes picture in picture through the PiP button, only where the browser offers it.
-      else if (k === "q" || k === "Q") { var lpPip56 = $("lpPip"); if (lpPip56 && !lpPip56.hidden && !lpPip56.disabled) lpPip56.click(); else lpH = false; }
+      else if (k === "q" || k === "Q") { if (window.__vpSourceLocal === false) { toast(T("Finding the video in the queue needs a YouTube video.")); e.preventDefault(); return; } var lpPip56 = $("lpPip"); if (lpPip56 && !lpPip56.hidden && !lpPip56.disabled) lpPip56.click(); else lpH = false; }
       // Round 57: W switches night sound on or off through its button, so quiet scenes stay audible and loud ones calm.
       else if (k === "w" || k === "W") { if (window.__vpSourceLocal === false) { toast(T("Watch later keeps YouTube videos.")); e.preventDefault(); return; } var lpNight57 = $("lpNightBtn"); if (lpNight57 && !lpNight57.hidden && !lpNight57.disabled) { lpNight57.click(); toast(lpNight57.textContent, 1500); } else lpH = false; }
       // Round 58: Y turns the loaded subtitles off through the Subtitles off button, only while subtitles are on.
@@ -15106,7 +15106,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // file loaded - the overlay this player draws itself - Y did nothing: it only knew the <track> off button,
       // and that button is hidden when the subtitles are the app's own. Round 8141 taught C the same lesson, so
       // Y presses the own-subtitle chip when it is there, and the key toggles the way the sheet says.
-      else if (k === "y" || k === "Y") { var ownY9325 = document.getElementById("subOff314"); if (ownY9325 && !ownY9325.hidden) ownY9325.click(); else { var lpSubOff58 = $("lpSubOff"); if (lpSubOff58 && !lpSubOff58.hidden && !lpSubOff58.disabled) lpSubOff58.click(); else lpH = false; } }
+      else if (k === "y" || k === "Y") { if (window.__vpSourceLocal === false) { toast(T("Copying the link needs a YouTube video.")); e.preventDefault(); return; } var ownY9325 = document.getElementById("subOff314"); if (ownY9325 && !ownY9325.hidden) ownY9325.click(); else { var lpSubOff58 = $("lpSubOff"); if (lpSubOff58 && !lpSubOff58.hidden && !lpSubOff58.disabled) lpSubOff58.click(); else lpH = false; } }
       // Round 59: V switches mono sound on or off through its button, for one-speaker rooms and single-ear listening.
       else if (k === "v" || k === "V") { if (window.__vpSourceLocal === false) { toast(T("Voice search needs a YouTube video.")); e.preventDefault(); return; } var lpMono59 = $("lpMonoBtn"); if (lpMono59 && !lpMono59.hidden && !lpMono59.disabled) { lpMono59.click(); toast(lpMono59.textContent, 1500); } else lpH = false; }
       // Round 60: the semicolon switches skip silence and the apostrophe switches loudness match, through their own buttons.
@@ -73649,6 +73649,10 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "Skipping in the queue needs a YouTube video.": ["कतार में छोड़ने के लिए YouTube वीडियो चाहिए।", "કતારમાં છોડવા માટે YouTube વિડિયો જોઈએ."],
       "Copying the title and link needs a YouTube video.": ["शीर्षक और लिंक कॉपी करने के लिए YouTube वीडियो चाहिए।", "શીર્ષક અને લિંક કોપી કરવા માટે YouTube વિડિયો જોઈએ."],
       "Saved moments need a YouTube video.": ["सेव किए पलों के लिए YouTube वीडियो चाहिए।", "સેવ કરેલા ક્ષણો માટે YouTube વિડિયો જોઈએ."],
+      "Next in the queue needs a YouTube video.": ["कतार में अगले के लिए YouTube वीडियो चाहिए।", "કતારમાં આગળના માટે YouTube વિડિયો જોઈએ."],
+      "Previous in the queue needs a YouTube video.": ["कतार में पिछले के लिए YouTube वीडियो चाहिए।", "કતારમાં પાછલાના માટે YouTube વિડિયો જોઈએ."],
+      "Copying the link needs a YouTube video.": ["लिंक कॉपी करने के लिए YouTube वीडियो चाहिए।", "લિંક કોપી કરવા માટે YouTube વિડિયો જોઈએ."],
+      "Finding the video in the queue needs a YouTube video.": ["कतार में चल रहा वीडियो ढूंढने के लिए YouTube वीडियो चाहिए।", "કતારમાં ચાલતો વિડિયો શોધવા માટે YouTube વિડિયો જોઈએ."],
 "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
