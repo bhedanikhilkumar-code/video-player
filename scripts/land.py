@@ -120,6 +120,15 @@ def token():
 _STUB_CACHE = {}
 
 
+def refuse_a_real_call_with_a_stub(where):
+    """Stop before a real host is called while VP_LAND_API_STUB is set."""
+    if not API_STUB:
+        return
+    stop(6, 'VP_LAND_API_STUB is set (%s) and this landing was about to call the real host %s. A landing whose API is stubbed must never reach '
+            'GitHub, so this stops before the request instead of reading a refusal from the network - and instead of merging something.'
+         % (API_STUB, where))
+
+
 def api_stub():
     if not API_STUB:
         return None
@@ -345,6 +354,7 @@ def api(method, path, body=None, tok=None, quiet=False):
         except TypeError:
             return stub.api(method, path, body=body, tok=tok)
     data = json.dumps(body).encode() if body is not None else None
+    refuse_a_real_call_with_a_stub('api.github.com' + path)
     req = urllib.request.Request('https://api.github.com' + path, data=data, method=method,
                                  headers={'Authorization': 'Bearer ' + tok,
                                           'Accept': 'application/vnd.github+json',
@@ -658,6 +668,7 @@ def graphql(query, variables, tok):
     stub = api_stub()
     if stub is not None:
         return stub.api('POST', '/graphql', body={'query': query, 'variables': variables}, tok=tok)
+    refuse_a_real_call_with_a_stub('api.github.com/graphql')
     req = urllib.request.Request('https://api.github.com/graphql',
                                  data=json.dumps({'query': query, 'variables': variables}).encode(),
                                  method='POST',
