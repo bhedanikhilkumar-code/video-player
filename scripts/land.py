@@ -1052,7 +1052,10 @@ LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # 
 # attempts for 9471 and every abort was the lock or the base, never a conflict in its own change.
 # Round 8590: with a heartbeat a dead holder is detectable in seconds, so the wait can be as long as the call allows. The call's
 # own budget is the real limit; this number is only a ceiling for a caller that gives itself a long wall.
-LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '600'))       # the ceiling on a wait; the call's budget is the real limit
+# Round w13, from main: 600 s on a contended lock spends the call's budget and the API allowance to learn that the fleet is busy.
+# A landing holds the lock for about thirty seconds, so three minutes is ten turns of the queue; past that the lane should take the
+# next window rather than sit on this one.
+LOCK_WAIT = int(os.environ.get('VP_LOCK_WAIT', '180'))       # the ceiling on a wait; the call's budget is the real limit
 # Round w13i: the retry path's own ceiling. A retry has already been proved once, so it waits like a lane that
 # expects the lock soon and gives the round back if it does not.
 LOCK_RETRY_WAIT = int(os.environ.get('VP_LOCK_RETRY_WAIT', '90'))
@@ -4314,7 +4317,7 @@ def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE, retook=False):
     else:
         why = ('This call had no time left in its own budget to wait for it, because the work before the lock spent '
                'it. Retry once: the retry will wait if it can, and a landing holds the lock for about thirty seconds.')
-    return ('another lane holds the landing lock (%s, held %d s ago by %s). Bundle landings are serialized because '
+    return ('the landing lock is busy - another lane holds it (%s, held %d s ago by %s). Bundle landings are serialized because '
             'sixteen lanes rewriting index.html cannot all win that race. %s If the holder is dead the lock goes stale '
             'in %d s and the next lane may break it then.'
             % (LOCK_REF, age, who, why, max(0, max_age - age)))
