@@ -3482,3 +3482,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16103 | w15 | 2026-12-29 | Round 16103: the Clear-queue guard answers the question Clear asks |
 | 16038 | w13 | 2026-12-29 | Round 16038: a break is followed by a take, not a sleep |
 | 16147 | w27 | 2026-12-29 | Round 16147: the playlist Undo guards read the line the app writes to |
+| 16154 | w12 | 2026-12-29 | Round 16154 (w12): round14772 runs from its own tree and reads the page the reload returns |

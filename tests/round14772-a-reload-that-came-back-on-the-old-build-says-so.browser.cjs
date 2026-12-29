@@ -18,7 +18,10 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 
-const root = process.env.VP_ROOT || '/downloads/vp-13303';
+// The tree this guard lives in, unless a run says otherwise. The default used to be '/downloads/vp-13303', a copy
+// that existed only on the box the round was written on: without VP_ROOT the guard read nothing, failed on ENOENT,
+// and the sweep never measured it.
+const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
 const MP4 = process.env.VP_MP4 || '/tmp/probe.mp4';
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.css': 'text/css' };
 const over = {};
@@ -63,6 +66,10 @@ const LATEST = 'You have the latest version.';
   await ctx.addInitScript(() => {
     try {
       localStorage.setItem('vp-tour.v1', '1');
+      // Round 16154: without this the app's first-boot offline-save toast takes the toast slot and the note this
+      // guard is about never gets it - measured, the toast read "Saved for offline use..." and the sentence was
+      // nowhere in the page.
+      localStorage.setItem('vp-offline-told.v1', '1');
       localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
       localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [], favs: [], later: [], hist: [] }));
     } catch (e) {}
@@ -77,6 +84,11 @@ const LATEST = 'You have the latest version.';
 
     await page.evaluate(() => { if (window.__vpUpdateTell12528) window.__vpUpdateTell12528(); });
     await page.waitForTimeout(600);
+    // The train: the site is unreachable when the chip is pressed, so the saved shell answers the reload and the page
+    // comes back on the bundle it was running - the case this guard is named for. The server is closed rather than the
+    // context set offline, because Playwright's offline emulation does not stop the service worker's own fetches.
+    await new Promise((r) => server.close(r));
+    await page.waitForTimeout(700);
     const pressed = await page.evaluate(() => {
       const b = document.querySelector('#vpToast button.vp-offer');
       if (!b) return false;
@@ -84,7 +96,10 @@ const LATEST = 'You have the latest version.';
       return true;
     });
     assert.ok(pressed, 'the update note offers its Reload now chip');
-    await page.waitForLoadState('load').catch(() => null);
+    // The reload, not the load state of the page that pressed: this waits for the document that comes back.
+    await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 60000 });
+    // The read-back speaks 1.2 s after the load event (round 13148's lesson in round12657).
+    await page.waitForTimeout(1600);
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 }).catch(() => null);
     const seen = [];
     for (let i = 0; i < 40; i++) {
