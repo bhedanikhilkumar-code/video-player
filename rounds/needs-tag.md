@@ -75,3 +75,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v283.9 | 283.9.0 | d9e6d70f | the tag v283.9 already points at f7ea5215, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v285.0 | 285.0.0 | 4d9363c2 | the tag v285.0 already points at 27191a66, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v287.2 | 287.2.0 | e2c56beb | the tag v287.2 already points at 4da3dde0, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v288.9 | 288.9.0 | bb424022 | the tag v288.9 already points at d559bebc, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
