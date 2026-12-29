@@ -15,12 +15,28 @@ const root = path.resolve(__dirname, '..');
 const { execFileSync } = require('node:child_process');
 
 const oldName = process.argv[2];
-if (!oldName || !/^app-\d+\.[0-9a-f]{10}\.js$/.test(oldName)) {
-  console.error('usage: node scripts/vp-relink.cjs app-<n>.<10 hex>.js');
+// Round w13, from main: the bundle's name is going stable, and a prep written against the hashed name has to be able to fix itself in
+// one line instead of reading "no such file" and stopping. Both namings are accepted, and a name the tree does not carry is answered
+// with the bundles it does carry - the current name of that family first.
+if (!oldName || !/^app-\d+(\.([0-9a-f]{10}))?\.js$/.test(oldName)) {
+  console.error('usage: node scripts/vp-relink.cjs app-<n>.js   (or the older app-<n>.<10 hex>.js)');
   process.exit(2);
 }
 const oldPath = path.join(root, oldName);
-if (!fs.existsSync(oldPath)) { console.error('no such file: ' + oldName); process.exit(2); }
+if (!fs.existsSync(oldPath)) {
+  const family = oldName.split('.')[0];
+  const here = fs.readdirSync(root).filter((f) => new RegExp('^' + family + '(\\.[0-9a-f]{10})?\\.js$').test(f));
+  console.error('no such file: ' + oldName);
+  if (here.length) {
+    console.error('this tree carries ' + family + ' as: ' + here.join(', ') +
+      ' - relink that name instead; the name is the file that is here, not the one the prep remembers.');
+  } else {
+    const any = fs.readdirSync(root).filter((f) => /^app-\d+(\.[0-9a-f]{10})?\.js$/.test(f));
+    console.error('this tree carries no ' + family + ' bundle at all' + (any.length ? '; it carries: ' + any.join(', ') : '') +
+      ' - check the prep, it may be building the wrong tree.');
+  }
+  process.exit(2);
+}
 // Round 12543 (w15): a tree with two bundles in it is a tree this tool must not touch. Round 12530's landing ran its prep
 // twice - a call killed at the wall whose land.py kept running, and a second attempt beside it - so the first run's renamed
 // bundle was left behind as an untracked file while the second run made another one, and the commit swept the orphan in.
