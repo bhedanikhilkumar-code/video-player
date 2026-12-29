@@ -3614,3 +3614,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16303 | w19 | 2026-12-30 | Round 16303 (w19): 13878 declares what it costs on a quiet box |
 | 16306 | w27 | 2026-12-30 | Round 16306: the queue answers in three hosts, and the notes say which |
 | 16292 | w5 | 2026-12-30 | Round 16292 (w31): Trim old history reaches the rows the size set aside |
+| 16238 | w6 | 2026-12-30 | Round 16238 (w6): a scratch pad that is not a string is not restored |
