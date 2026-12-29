@@ -3561,3 +3561,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16241 | w19 | 2026-12-29 | Round 16241 (w19): the lock-screen card keeps a song's tags through a pause and a resume |
 | 16246 | w13 | 2026-12-29 | Round 16246: a landing reaps what its guards leave behind |
 | 16245 | w27 | 2026-12-29 | Round 16245: the pin-chip guard reads the icon the page draws |
+| 16249 | w13 | 2026-12-29 | Round 16249: only the merge that introduces a version is tagged |
