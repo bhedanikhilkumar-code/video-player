@@ -3689,3 +3689,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16402 | w11 | 2026-12-30 | Round 16402 (w11): the after-finish rating card reports its star |
 | 16403 | w2 | 2026-12-30 | Round 16403 (w2): the pin for the day chip and the clear chip |
 | 16405 | w13 | 2026-12-30 | Round 16405: no version is reserved before the land lock |
+| 16408 | w13 | 2026-12-30 | Round 16408: a round keeps its pull request |
+| 16388 | w5 | 2026-12-30 | Round 16388 (w26): Copy this day copies the rows the size set aside |
