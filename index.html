@@ -12182,7 +12182,11 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
   function curId() { var m = (thumb.getAttribute("src") || "").match(/\/vi\/([\w-]{11})\//); return m ? m[1] : null; }
   function paint() {
     var r = id ? (map[id] || 0) : 0;
-    row.setAttribute("aria-label", T("Rate this video"));
+    /* Round 16244 (w11): only the chosen star reports pressed (round 16233), and the row itself still said
+       just "Rate this video" - so a person who landed on the group heard what the row is for and not what is
+       set. The label now carries the rating in the app's own translated words, and reads as the plain label
+       again once the rating is cleared. */
+    row.setAttribute("aria-label", T("Rate this video") + (r ? " - " + r + " " + T(r > 1 ? "stars" : "star") : ""));
     stars.forEach(function (b, k) {
       b.classList.toggle("on", k < r);
       /* Round 16233 (w11): the fill and the pressed state were the same test, so a 4-star rating left the
