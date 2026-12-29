@@ -4624,6 +4624,15 @@ def lock_holder_state(message, lane):
     return ('mine-alive' if lock_pid_alive(info['pid']) else 'mine-dead'), info
 
 
+def lock_identity_present(message):
+    """Whether a lock commit's message names the lane that took it.
+
+    Round 16041 (w13): the lock ref is claimed on the live tip and then updated by the push that carries the lock commit, so a ref can be held for
+    a second by a commit whose message is a merge message. That is a claim being written, not a dead holder.
+    """
+    return (message or '').strip().startswith('land lock ')
+
+
 def break_if_abandoned(root, tok):
     """Break a lock whose holder is provably dead, from inside the wait. True when the lock is gone because of it.
 
@@ -4638,6 +4647,13 @@ def break_if_abandoned(root, tok):
     except urllib.error.HTTPError:
         return False
     held_at = info['committer']['date']
+    # Round 16041 (w13): a lock ref this call claimed points at the live tip for the moment between the POST and the push that carries the lock
+    # commit, so for that moment its message is a merge message and not a lock message. A ref with no lock identity is not a dead holder - it is a
+    # claim still being written - so the wait reads it again in a moment instead of breaking a lock somebody is in the middle of taking.
+    if not lock_identity_present(info.get('message')):
+        print('land: the landing lock carries no lock message yet, so a lane is still writing its claim - it is held with its identity pending, '
+              'and this wait reads it again rather than breaking it', flush=True)
+        return False
     try:
         age = int((datetime.datetime.now(datetime.timezone.utc)
                    - datetime.datetime.strptime(held_at, '%Y-%m-%dT%H:%M:%SZ')
@@ -4856,6 +4872,26 @@ def lock_commit_here(root, lane, units):
     return sha
 
 
+def claim_ref_first(root):
+    """Whether the lock ref is claimed with one POST on the live tip before the push that carries this call's lock commit.
+
+    Round 16041 (w13), measured on the real lock: a push that creates the ref costs 27 s (17.3 s pack-objects, 27.1 s send-pack); updating a ref
+    already on the remote costs 0.85 s. The rule lives in tests/fixtures/claim-then-push.py, so the guard can drive it. A tree without it keeps the
+    push that creates the ref.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'claim-then-push.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('claim_then_push', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return bool(_mod.claim_then_push())
+        except Exception as _exc:
+            print('land: the claim-then-push rule in %s could not be applied (%s), so the push creates the ref as before' % (_path, _exc))
+    return False
+
+
 def push_lock_ref(root, sha, tok=None):
     """Round w13h, from main: claim the lock by pushing the ref. One git operation, no REST call.
 
@@ -4875,6 +4911,38 @@ def push_lock_ref(root, sha, tok=None):
         api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': sha}, tok=tok, quiet=True)
         return True, ''
     url = 'https://x-access-token:%s@github.com/%s.git' % (tok, REPO) if tok else 'origin'
+    # Round 16041 (w13), measured on the real lock: a push that creates this ref spends 17.3 s in pack-objects and 27.1 s in send-pack, while a
+    # push that updates a ref already on the remote takes 0.85 s - and a refused push never packs, which is why every attempt of a wait was cheap
+    # and the one attempt that mattered cost 27 s. So the claim is a POST that puts the ref on a commit the remote already has, the live tip: that
+    # POST is the atomic step, and 422 when the ref is there is the same fact a rejected push reports. The push that follows is then an update.
+    if tok and claim_ref_first(root):
+        base = subprocess.run(['git', 'rev-parse', 'origin/main'], cwd=root, capture_output=True, text=True).stdout.strip()
+        if base:
+            try:
+                api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': base}, tok=tok, quiet=True)
+            except urllib.error.HTTPError as e:
+                if e.code == 422:
+                    return False, 'held'
+                if e.code not in (404, 500, 502, 503, 504):
+                    return False, 'the landing lock could not be created (http %s)' % e.code
+                base = ''
+            except Exception:
+                base = ''
+            if base:
+                out = subprocess.run(['git', 'push', '--force', url, '%s:%s' % (sha, LOCK_REF)],
+                                     cwd=root, capture_output=True, text=True)
+                if out.returncode == 0:
+                    return True, ''
+                # The ref is this call's from the POST, so a push that failed leaves a ref no other lane can release: hand it back rather than
+                # sit on it, and report what the push said.
+                try:
+                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok, quiet=True)
+                except Exception:
+                    pass
+                said = ((out.stdout or '') + (out.stderr or ''))
+                if tok:
+                    said = said.replace(tok, '***')
+                return False, said.strip().splitlines()[-1] if said.strip() else 'git push said nothing'
     out = subprocess.run(['git', 'push', url, '%s:%s' % (sha, LOCK_REF)], cwd=root, capture_output=True, text=True)
     if out.returncode == 0:
         return True, ''
