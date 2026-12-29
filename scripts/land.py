@@ -74,6 +74,7 @@ import importlib.util
 import json
 import fnmatch
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -2274,6 +2275,17 @@ def version_refusal_is_not_a_collision(root):
         return False
 
 
+def claim_jitter_seconds(attempt):
+    """How long to wait before asking for a version again.
+
+    Round w13, from w21: one round lost three versions in a row - "v290.3 was claimed by another lane between the read and the
+    claim, and the next two versions went the same way" - and every one of them was a version spent to learn that another lane
+    was allocating at the same moment. A short, uneven wait costs one round a second and can win back the version the holder
+    gave back; spending the next number on the first collision cannot.
+    """
+    return round(0.30 * (2 ** attempt) + random.uniform(0.0, 0.40), 2)
+
+
 def claim_version(tok, root, number, lane, why=''):
     """Take the version that rides with this round number, and refuse if its tag already exists.
 
@@ -2291,8 +2303,10 @@ def claim_version(tok, root, number, lane, why=''):
     # collisions in a row - the version space being consumed faster than this call can read it - still stops, and it says
     # so in the same words the single-try path used.
     last = None
-    for _try in range(3):
-        version = next_version(root, tok)
+    _retry_same = None
+    for _try in range(4):
+        version = _retry_same or next_version(root, tok)
+        _retry_same = None
         if version in tags_on_origin(root):
             stop(2, 'version %s already has a tag on origin, so it is published and cannot be cut again. Nothing was claimed; '
                     'run --number again and the next version is offered.' % version)
@@ -2334,8 +2348,19 @@ def claim_version(tok, root, number, lane, why=''):
                                  % (version, again.code, http_detail(again)))
                         _detail = http_detail(again)
                 last = version
+                if _try == 0:
+                    # Round w13, from w21's three lost versions: the first collision asks for the SAME version again after a
+                    # short uneven wait. A version is not lost because two lanes read the same number a moment apart - it is
+                    # lost because both of them immediately reach for the next one.
+                    _retry_same = version
+                    _wait = claim_jitter_seconds(_try)
+                    print('land: version %s was claimed by another lane between the read and the claim (%s). Retrying the same '
+                          'version after %.2fs rather than spending the next one on the first collision'
+                          % (version, _detail, _wait), flush=True)
+                    time.sleep(_wait)
+                    continue
                 print('land: version %s was claimed by another lane between the read and the claim (%s), so this landing takes '
-                      'the next one rather than re-rolling the round (try %d of 3)' % (version, _detail, _try + 1), flush=True)
+                      'the next one rather than re-rolling the round (try %d of 4)' % (version, _detail, _try + 1), flush=True)
                 continue
             stop(5, 'the claim for version %s could not be created (http %s). GitHub said: %s'
                  % (version, e.code, http_detail(e)))
@@ -11344,6 +11369,22 @@ def tag_introduces_version_rule():
         return True
 
 
+def full_commit_sha(tok, sha):
+    """The full sha of a commit this call can reach, or None when it cannot be read.
+
+    Round w13: the tag object is created against the commit's full sha, and a lane that passes the eight characters it copied
+    from a log got a 422 that said nothing about why.
+    """
+    if not sha:
+        return None
+    if len(sha) == 40:
+        return sha
+    try:
+        return (api('GET', '/repos/%s/commits/%s' % (REPO, sha), tok=tok, quiet=True) or {}).get('sha') or None
+    except urllib.error.HTTPError:
+        return None
+
+
 def publish_release(tok, merge_sha):
     """Round 13210 (w12): a landing publishes its tag and its release, or it has not finished.
 
@@ -11430,6 +11471,10 @@ def publish_release(tok, merge_sha):
     print('land: publishing tag %s on %s - the tag, its ref and the release dispatch are the next calls; a cut from here '
           'leaves the tag published or half-made, never missing without a trace' % (tag, merge_sha[:8]), flush=True)
     root = os.environ.get('VP_REPO_DIR') or os.getcwd()
+    # Round w13: git/tags takes the full commit sha, and a lane publishing by hand passes what it has - a short sha. The call
+    # came back 422 and the sentence said only "http 422", so a short sha read as a tag that already exists. The sha is
+    # resolved to the commit's own here, and a refusal prints what GitHub said.
+    merge_sha = full_commit_sha(tok, merge_sha) or merge_sha
     if signed_tag_push(tag, merge_sha, tok, root):
         back = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok)
         if not ((back or {}).get('object') or {}).get('sha'):
@@ -11457,8 +11502,8 @@ def publish_release(tok, merge_sha):
                   'takes it only because that commit is Verified)' % (tag, merge_sha[:8]), flush=True)
         except urllib.error.HTTPError as e:
             record_needs_tag(tok, version, merge_sha, 'the tag could not be published (http %s)' % e.code)
-            print('land: the tag %s could not be published (http %s); the version is recorded in %s and the landing carries '
-                  'on' % (tag, e.code, NEEDS_TAG), flush=True)
+            print('land: the tag %s could not be published (http %s): %s. The version is recorded in %s and the landing '
+                  'carries on' % (tag, e.code, http_detail(e), NEEDS_TAG), flush=True)
             return None
     try:
         dispatch_release_workflow(tok, tag)
