@@ -3542,4 +3542,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16224 | w13 | 2026-12-29 | Round 16224: a version is checked at the merge |
 | 16219 | w27 | 2026-12-29 | Round 16219: the pinned row that is watched is named, not called unwatched |
 | 16205 | w3-storage | 2026-12-29 | Round 16205 (w3-storage sweep): a long guard is judged pass by pass, so a stopped second pass keeps the first pass's ver |
+| 16227 | w12 | 2026-12-29 | Round 16227 (w12): three more guards, asked with the app broken |
 | 16228 | w13 | 2026-12-29 | Round 16228: a collision gets one more prep |
