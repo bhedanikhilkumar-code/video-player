@@ -10174,7 +10174,7 @@ def resume(pr_number):
         pages_on = merge_sha or sha
         print('land: PR #%s was already merged as %s - the call that merged it died before it could finish, so this one '
               'does the two things it left: delete the branch and read the Pages check' % (pr_number, merge_sha[:8] or '?'))
-        print('LANDED commit=%s merge=%s version=%s' % (sha, merge_sha, landed_version_line(tok, merge_sha)))
+        print('LANDED commit=%s merge=%s version=%s' % (the_landed_commit(sha), merge_sha, landed_version_line(tok, merge_sha)))
         print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
         print('  proof: GitHub says this pull request is merged; the merge commit is its merge_commit_sha')
         # Round 11236: the claim goes with the round on this path too, not only on the merge path.
@@ -10238,7 +10238,7 @@ def resume(pr_number):
     _PHASE['last'] = 'merged'
     print_fast_merge_line()
     print('LANDED commit=%s merge=%s version=%s, %s'
-          % (sha, merge['sha'], landed_version_line(tok, merge['sha']), churn_note()))
+          % (the_landed_commit(sha, parents), merge['sha'], landed_version_line(tok, merge['sha']), churn_note()))
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
@@ -12157,6 +12157,17 @@ def the_merged_commits_are_verified(tok, merge_sha, commit_sha):
                 'the landing rebuilt through an API that does not sign is how w21 16311 got an unsigned round commit inside a Verified merge. '
                 'The merge stands and this call fails rather than reporting a clean landing.' % ', '.join(bad))
     print('land: GitHub reports both commits Verified - merge %s and round %s' % (str(merge_sha)[:9], str(commit_sha)[:9]), flush=True)
+
+
+def the_landed_commit(sha, parents=None):
+    """The commit the LANDED line names: the merge second parent when there is one, else the commit the merge carries.
+
+    Round 16364 (w13), from main and w4's 16361: the line printed the sha from before the merge, so a landing that rebuilt its head reported a
+    commit that is not on main while the merge second parent was.
+    """
+    if parents and len(parents) > 1:
+        return parents[1]
+    return the_commit_the_merge_carries(sha)
 
 
 def the_commit_the_merge_carries(sha):
@@ -17032,7 +17043,7 @@ def main():
     _PHASE['merged'] = True
     _PHASE['last'] = 'merged'
     print('LANDED commit=%s merge=%s version=%s, %s'
-          % (sha, merge['sha'], landed_version_line(tok, merge['sha']), churn_note()))
+          % (the_landed_commit(sha, parents), merge['sha'], landed_version_line(tok, merge['sha']), churn_note()))
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
