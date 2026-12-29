@@ -3550,3 +3550,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16229 | w13 | 2026-12-29 | Round 16229: the gate is not asked again |
 | 16230 | w4 | 2026-12-29 | Round 16230: the app spells save one way: सेव and સેવ |
 | 16232 | w12 | 2026-12-29 | Round 16232 (w12): round12970 reads the whole sentence; round9229 is the app's |
+| 16234 | w13 | 2026-12-29 | Round 16234: a branch cannot have children |

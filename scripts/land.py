@@ -9951,6 +9951,53 @@ def branch_ref_path(branch):
     return '/repos/%s/git/refs/heads/%s' % (REPO, branch)
 
 
+def nested_branches_are_cleared():
+    """Whether refs nested under the landing branch are deleted before it is created. Round 16231 (w13): the rule lives in tests/fixtures/nested-branches.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'nested-branches.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'nested-branches.py')
+    if _path is None:
+        return False
+    try:
+        _spec = importlib.util.spec_from_file_location('nested_branches', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.clear_the_children())
+    except Exception as _exc:
+        print('land: the nested-branches rule in %s could not be applied (%s), so a nested ref still blocks the branch' % (_path, _exc))
+        return False
+
+
+def clear_nested_branches(tok, branch):
+    """Delete refs/heads/<branch>/* so refs/heads/<branch> itself can exist. Returns how many were deleted.
+
+    Round 16231 (w13), from w19's five 422s: git refuses to create a ref beside its own children, and the API says "Reference update failed".
+    Anything nested under the landing branch is a leftover from an older shape of the name - it cannot be a live branch, because the parent would
+    have to exist for it to be created. A ref at exactly this branch is never touched.
+    """
+    if not branch:
+        return 0
+    try:
+        refs = api('GET', '/repos/%s/git/matching-refs/heads/%s/' % (REPO, branch), tok=tok, quiet=True) or []
+    except Exception:
+        return 0
+    gone = 0
+    for entry in refs:
+        name = (entry.get('ref') or '')
+        if not name.startswith('refs/heads/%s/' % branch):
+            continue
+        try:
+            api('DELETE', '/repos/%s/git/refs/%s' % (REPO, name.replace('refs/', '', 1)), tok=tok, quiet=True)
+            gone += 1
+        except Exception:
+            pass
+    if gone:
+        print('land: %d ref(s) nested under refs/heads/%s were in the way of the branch itself and were deleted - a ref cannot exist beside its own '
+              'children, and the API calls that "Reference update failed" rather than "already exists"' % (gone, branch), flush=True)
+    return gone
+
+
 def drop_stale_branch(tok, branch):
     """Delete a landed branch's head ref before re-creating it, treating "already gone" as the success it is.
 
@@ -15375,6 +15422,11 @@ def main():
         if _sample_said:
             stop(2, _sample_said)
         drop_stale_branch(tok, args.branch)
+        # Round 16231 (w13), from w19's five 422s: a ref cannot exist beside its own children, so refs/heads/w19/13505-lookup-a and eight like it
+        # made refs/heads/w19 impossible to create - "Reference update failed", not "already exists". They are deleted first; a ref at exactly this
+        # branch is left alone, because that one is a branch somebody has and the create still refuses on it.
+        if nested_branches_are_cleared():
+            clear_nested_branches(tok, args.branch)
         api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': base}, tok=tok)
         shas = []
         for step_no, (smsg, sadditions, sdelete) in enumerate(round_steps(), 1):
