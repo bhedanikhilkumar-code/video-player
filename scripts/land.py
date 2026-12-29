@@ -129,6 +129,13 @@ def refuse_a_real_call_with_a_stub(where):
          % (API_STUB, where))
 
 
+def warn_about_a_fixed_tree_base():
+    """Say loudly when VP_TREE_BASE is set: a prep that reads it builds on the base it names, not on the tip."""
+    if os.environ.get('VP_TREE_BASE'):
+        print('land: VP_TREE_BASE is set to %s. A prep that reads it builds the round on THAT base, and this landing refuses a tree that is not '
+              'on the tip - so the abort that follows is this variable, not the round.' % os.environ.get('VP_TREE_BASE'), flush=True)
+
+
 def api_stub():
     if not API_STUB:
         return None
@@ -8348,7 +8355,7 @@ def base_after_gate_mismatch(head, base, from_gate, has_prep):
     """
     if from_gate and has_prep:
         return head, None
-    return None, ('the tree is at %s, not at the base this landing was written against (%s)' % (head, base))
+    return None, ('the tree is at %s, not at the base this landing was written against (%s). Reset the tree to origin/main and launch in the same call - a tree on another commit is refused here, before the prep, and the round is not what is wrong.' % (head, base))
 
 
 def stale_base(root, base, git=None):
@@ -14695,6 +14702,11 @@ def main():
     # Round 13906 (w4): one guard, the landing's runner, no landing. It sits above the scratch sweep, the re-exec and every
     # read of a token: a lane bisecting a guard must not need a claim, a lock, or a clean box.
     if getattr(args, 'run_guard', None):
+        if not getattr(args, 'test', None):
+            print('land: --run-guard runs ONE guard and exits. IT DOES NOT LAND ANYTHING: no commit, no push, no merge, no tag. A lane that '
+                  'needs the round landed passes --test; a lane bisecting a guard reads the output above and lands with --test. Exiting 3 so no '
+                  'exit code can be read as success.', flush=True)
+            sys.exit(3)
         _root = os.environ.get('VP_REPO_DIR') or os.getcwd()
         sys.exit(run_guard_cli(_root, args.run_guard))
 
