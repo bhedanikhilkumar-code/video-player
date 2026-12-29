@@ -1397,3 +1397,24 @@ Two that a single call cannot judge, and what they say about themselves:
   next person cannot judge. It needs a measured budget before it is run again.
 
 Nothing here is a verdict on those two: a call that was stopped by its own timeout says nothing about the guard.
+
+## Guards that are green in the afternoon and red after midnight
+
+`round16271-todays-list-ticks-off-a-held-row` and `round16278-todays-list-ticks-off-a-held-row` both seed today's list with `new Date().toISOString().slice(0, 10)` - the UTC
+date - and the app builds the day it compares with `getFullYear`, `getMonth` and `getDate`, the local clock. At 01:30 in
+Asia/Kolkata those are different days: the app starts a fresh list, the card reads "Nothing on today's list yet.", and the
+guard fails on its own premise -
+
+```
+(390) the list shows its three videos: {"prog":"Nothing on today's list yet.","rows":0,"doneRows":0,"playRows":0}
+```
+
+The same guards passed the same afternoon, when UTC and local were both the 29th. Both seed the local day now, and 16278
+passes at 01:34 - the run went on to its second pointer pass and was stopped by the call's own timeout, not by an assertion.
+
+This is the shape the register cares about most: the guard was not red because the app was wrong, and it was not green
+because the app was right - it was reporting the clock of the machine it ran on. A day-precise seed has to come from the
+same clock the app reads, or the guard is only true for part of the day.
+
+Two more from the same batch, for the next pass: `round16284-a-held-history-match-is-counted` did not finish in 55 s (no
+verdict), and `round16285`, `round16286` and `round16283` are green on the tip.
