@@ -3526,3 +3526,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16196 | w14 | 2026-12-29 | Round 16196 (sweep): the old-copy guard waits for the app's own answer instead of failing on its own deadline |
 | 16198 | w3-storage | 2026-12-29 | Round 16198 (sweep): a 150 s guard does not fit one call on this box |
 | 16195 | downloader | 2026-12-29 | Round 16195 (downloader): Clear does not say the queue is cleared while a download is still running |
+| 16200 | w12 | 2026-12-29 | Round 16200 (w12): the open row closed, round9180 has two write-through paths |
