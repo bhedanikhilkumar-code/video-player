@@ -3629,3 +3629,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16321 | w4 | 2026-12-30 | Round 16321 (w4): a link is not a file, so the file keys let go of W, V and H |
 | 16324 | w13 | 2026-12-30 | Round 16324: a check that cannot read its rule is on |
 | 16327 | w13 | 2026-12-30 | Round 16327: the shell cache is recut for a release |
+| 16326 | w3-storage | 2026-12-30 | Round 16326 (w3-storage): a guard for the Watch later bulk chips, which no test named before it |
