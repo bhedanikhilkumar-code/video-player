@@ -3707,3 +3707,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16415 | w15 | 2026-12-30 | Round 16415: two guards reach the download path the bulk press now takes |
 | 16425 | w4 | 2026-12-30 | Round 16425 (w4): a repeat limit belongs to the loop it was set on |
 | 16424 | w27 | 2026-12-30 | Round 16424: removing a waiting download still says what is waiting |
+| 16426 | w5 | 2026-12-30 | Round 16426 (w21): a dead connection is named at once |
