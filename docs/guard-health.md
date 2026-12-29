@@ -1213,3 +1213,24 @@ round14772 could not run at all until its tree default was repaired (round 16154
 What this does not cover: the guards in the same family whose subject is a cache or a file count rather than a sentence -
 round10101, 11304, 11604's sibling checks, 11795, 12410, 12445, 13147, 13169, 9180 - were not mutated here. A guard that
 counts what the shell holds needs its own instrument, and the next pass starts from that list.
+
+## The cache guards, measured by breaking the worker
+
+The guards whose subject is a cache or a file count rather than a sentence need a different instrument from the one the
+service-worker family used: there is no sentence to change, so the worker itself is broken and the guard is asked whether
+it notices. Each mutation's occurrence count was printed first, and the tree was restored between runs.
+
+| guard | mutation in `sw.js` | count | colour |
+| --- | --- | --- | --- |
+| round11304 the shell keeps only the scripts it names | the prune of app scripts the page no longer names is disabled (`if (APP_SCRIPT.test(p) && namedScripts.indexOf(p) < 0)` gains a `false &&`) | 1 | red (the old bundle stayed in the shell) |
+| round12445 three updates leave one bundle in the shell | the same prune, disabled | 1 | red (the shell listed the old bundle as well) |
+| round13169 the offline copy is the last whole build | the same prune, disabled | 1 | red (6 !== 5) |
+| round10101 the reload swaps the bundle and drops the old cache | the delete of the previous `vp-shell-*` cache is disabled | 1 | red (the old cache was still there) |
+
+Four guards, four reds. One is open: **round9180 the offline shell serves the language pack** stayed green under two
+mutations that should have stopped the pack from being saved - first removing `LANG_PACK` from the shell decision in the
+fetch handler, then returning early for a language pack before anything is cached - and its own log kept reporting the
+pack "saved in the shell cache". So the cache entry it reads is not written by the path those mutations broke; the next
+pass has to find where the pack is actually stored (the page's own code, or a worker path neither mutation reached) before
+this guard gets a verdict. A guard left green by two mutations in the file it names is either blind or measuring a second
+writer, and the row stays open until the two are told apart.
