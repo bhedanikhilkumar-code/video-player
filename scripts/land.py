@@ -12810,6 +12810,33 @@ def version_declared_by_base_only(module):
     return module
 
 
+def carry_removed_lines(original_text, rebuilt):
+    """Append the removed lines the round module recorded to the module land rebuilt, so the audit still sees them."""
+    import ast
+    try:
+        before = ast.parse(original_text)
+    except Exception:
+        return rebuilt
+    recorded = []
+    for node in before.body:
+        if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+            if any(isinstance(t, ast.Name) and t.id in ('REMOVED', 'REMOVED_CARRIED') for t in node.targets):
+                recorded.extend(node.value.value.splitlines())
+    if not recorded:
+        return rebuilt
+    try:
+        text = open(rebuilt, encoding='utf-8').read()
+    except Exception:
+        return rebuilt
+    missing = [line for line in recorded if line.strip() and line not in text and '"""' not in line]
+    if not missing:
+        return rebuilt
+    with open(rebuilt, 'a', encoding='utf-8') as fh:
+        fh.write(chr(10) + 'REMOVED_CARRIED = r"""' + chr(10) + chr(10).join(missing) + chr(10) + '"""' + chr(10))
+    print('land: the module land rebuilt keeps %d removed line(s) the round prep had recorded' % len(missing), flush=True)
+    return rebuilt
+
+
 def refresh_patch_module(root, base, files, delete, module):
     """Rebuild the patch module from the tree it will be gated on, or say why it was left alone.
 
@@ -12827,6 +12854,10 @@ def refresh_patch_module(root, base, files, delete, module):
         module = module[0] if module else None
     if not module or not os.path.exists(module) or not files:
         return module
+    try:
+        original_text = open(module, encoding='utf-8').read()
+    except Exception:
+        original_text = ''
     mkpatch = os.path.join(root, 'scripts', 'mkpatch.py')
     if not os.path.exists(mkpatch):
         return module
@@ -12856,6 +12887,8 @@ def refresh_patch_module(root, base, files, delete, module):
     # the module this landing had just built for itself. package.json is the landing's own file; a base hash is the whole
     # declaration it needs, and the swap below is what a lane was doing by hand in its prep.
     module = version_declared_by_base_only(module)
+    # Round 16342 (w13), from main and w24: the rebuild can run before the prep touched index.html, and then its diff has no removals at all.
+    module = carry_removed_lines(original_text, module)
     pairs = absent_pairs_from_base(root, base, delete)
     if pairs:
         write_absent_pairs(module, pairs)
