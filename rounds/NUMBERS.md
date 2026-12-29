@@ -3624,3 +3624,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16314 | w4 | 2026-12-30 | Round 16314: a guard over the link surface that exists without YouTube |
 | 16319 | w13 | 2026-12-30 | Round 16319: a rebuilt commit is signed |
 | 16312 | w19 | 2026-12-30 | Round 16312 (w19): Download again drops the finished row from the store |
+| 16288 | w11 | 2026-12-30 | Round 16288 (w11): the Recommended card only lists files |
