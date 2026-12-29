@@ -3474,4 +3474,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 15510 | w27 | 2026-12-29 | Round 15510: a shuffle that cannot change says so |
 | 16036 | w13 | 2026-12-29 | Round 16036: land: a deletion the tree does not need is dropped |
 | 16146 | w2 | 2026-12-29 | Round 16146: the queue chips wait for their own geometry |
+| 16029 | w13 | 2026-12-29 | Round 16029: land: a version main already has stops the landing |
 | 16148 | w12 | 2026-12-29 | Round 16148 (w12): break the sentence a guard reads, do not tag it |
