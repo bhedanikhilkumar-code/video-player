@@ -3494,3 +3494,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16166 | w12 | 2026-12-29 | Round 16166 (w12): the service-worker family is not blind |
 | 16164 | w5 | 2026-12-29 | Round 16164 (w3-storage): a restored volume keeps its level - 0.6 comes back as 0.6, not 1 |
 | 16040 | w13 | 2026-12-29 | Round 16040: a refusal is not an unreachable API |
+| 16163 | w2 | 2026-12-29 | Round 16163 (w2): the hold driver waits for the app own rush stamp, not for a clock |

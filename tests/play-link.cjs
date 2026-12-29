@@ -65,6 +65,17 @@ async function holdPad(p, opts) {
       clientX: 100, clientY: 500
     }));
   }, o.half || PAD_HALF);
+  // The pad starts its hold timer on the press, but that timer runs on the page's own clock: measured at ~1.5 s from
+  // the press on a loaded page even though the app's own delay is 350 ms, because the page's main thread is busy right
+  // after a load. A fixed wait after the press therefore reads the app mid-timer and reports a hold that borrowed
+  // nothing - the same fixed-wait class as the file pick. With waitRush the driver waits for the app's own signal, the
+  // stamp it writes when the rush begins, and keeps ms as the floor for how long the press is held. A page that never
+  // rushes is not a thrown timeout: the read below returns rush 0 and the caller's assertion says what it saw.
+  if (o.waitRush) {
+    try {
+      await p.waitForFunction(() => (window.__vpHoldRushT || 0) > 0, null, { timeout: o.rushTimeout || 8000 });
+    } catch (e) { /* no rush arrived - the caller reads rush 0 and fails on its own words */ }
+  }
   await p.waitForTimeout(o.ms || 700);
   return p.evaluate(() => ({
     rush: window.__vpHoldRushT || 0,
