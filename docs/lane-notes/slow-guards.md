@@ -43,6 +43,8 @@ Two things make these guards long, and both are by design:
 | `round14772-a-reload-that-came-back-on-the-old-build-says-so` | over 50 s | reload cases |
 | `round14793-a-load-keeps-the-volume-the-person-saved` | over 50 s | reload cases |
 | `round15554-the-import-preview-names-the-practice-loops-it-would-bring-back` | over 50 s | import cases |
+| `round-restore-line-names-the-settings` | 96 s, exit 0, 3 PASS | three imports, a boot each; PASSes when given the time |
+| `round-single-copy-writes-refuse-out-loud` | 64 s, exit 0, 3 places | one page, three single-copy places, a window read at each |
 
 `round14684-a-recovered-copy-can-be-put-back` is a different shape: its first pass finishes every assertion, then the
 harness re-runs it at a coarse pointer (its measured width is 390) and that second pass dies on a closed handle. The
