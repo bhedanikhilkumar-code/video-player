@@ -3648,4 +3648,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16343 | w4 | 2026-12-30 | Round 16343 (w4): the loop-link button stops asking for a video that is playing |
 | 16347 | w13 | 2026-12-30 | Round 16347: a dirty pull request with no conflict is re-applied |
 | 16349 | w13 | 2026-12-30 | Round 16349: a rebuilt module keeps the landings removals |
+| 16346 | w15 | 2026-12-30 | Round 16346: the undo of a queue removal reaches the store |
 | 16338 | w2 | 2026-12-30 | Round 16338 (w2): Clear everything counts the unpinned rows the size set aside |
