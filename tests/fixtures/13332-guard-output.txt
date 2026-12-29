@@ -1,0 +1,183 @@
+node:assert:883
+    throw err;
+    ^
+
+AssertionError [ERR_ASSERTION]: and yt-dlp is installed for the guard that imports it
+    at Object.<anonymous> (/tmp/vr2/tests/round13332-a-runner-says-skip-not-red.test.cjs:94:10)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'name: CI - real regressions and security\n' +
+    'on:\n' +
+    '  # 2026-12-15: no pull_request trigger. A round opens a pull request and merges it seconds later,\n' +
+    '  # so a round used to queue two full matrices - one on the branch that was merged before its run\n' +
+    '  # could start, one on the merge - and neither proved anything before the next round replaced it.\n' +
+    '  # A concurrency group only replaces the run at the head of its group, so every merge still added\n' +
+    '  # one more queued run: 964 queued at 16:52 against a handful of runners. A merged change is now\n' +
+    '  # proved by the gate below, which runs on the tip on a cadence instead of once per commit. What a\n' +
+    '  # run proves is unchanged; how often it is re-proven is not.\n' +
+    '  #\n' +
+    "  # 2026-12-16: the gate no longer depends on the scheduler alone. GitHub's scheduled events are\n" +
+    '  # best-effort and this account has lost them: the 12:00Z gate on 2026-12-15 was never delivered,\n' +
+    '  # the three scheduled runs before it were created 28 minutes to 2.5 hours late and then sat in\n' +
+    '  # the queue until a sweep cancelled them, and the 20:30Z gate on 2026-12-15 (= 02:00 IST on\n' +
+    '  # 2026-12-16) had produced no run at all by 02:55 IST. So the schedule stays, a second fire a day\n' +
+    "  # hedges a single dropped fire, and a push that touches the gate's own machinery or its security\n" +
+    '  # inputs runs the same gate with no scheduler involved. A missing gate is still an alert, not an\n' +
+    '  # assumption that it ran.\n' +
+    '  workflow_dispatch:\n' +
+    '  schedule:\n' +
+    '    # Round 13362 (w9): the tip-verification cron, kept as best effort and not relied on.\n' +
+    '    #\n' +
+    '    # Round 13445 (w9): a schedule on this repository is delivered hours late and unpredictably, so nothing may depend on\n' +
+    '    # this one. The run list is the evidence: this cron asks for seventy-two fires a day and produced four in twenty-four\n' +
+    '    # hours - 2026-12-22T16:03Z, 21:50Z, 2026-12-23T00:40Z and 02:19Z - while the six-hourly secret scan it sits beside\n' +
+    '    # ran once on schedule at 2026-12-22T23:07Z. Late and irregular is the behaviour, not a fault to fix here.\n' +
+    '    #\n' +
+    '    # What the tip check actually rides is the release dispatch: Package and release runs on every versioned merge and its\n' +
+    '    # last job dispatches this workflow for the tip, and a dispatch is never cancelled by the next merge. So this cron is a\n' +
+    '    # second chance, not the signal.\n' +
+    "    - cron: '*/20 * * * *'\n" +
+    '    # 02:00 IST: the daily gate.\n' +
+    "    - cron: '30 20 * * *'\n" +
+    '    # 14:00 IST: the same gate again, so one dropped fire costs a delay and not a day.\n' +
+    "    - cron: '30 8 * * *'\n" +
+    '  push:\n' +
+    '    # Not every merge: the app bundle and the lane notes change on almost every round, so a filter\n' +
+    '    # on those would be a gate per merge again. This fires on a merge that changes what the gate\n' +
+    '    # itself reads or the security surface it scans, which is exactly when the scheduler being\n' +
+    '    # quiet must not be the reason nothing was proved.\n' +
+    '    branches: [main]\n' +
+    '    paths:\n' +
+    "      - '.github/workflows/ci.yml'\n" +
+    "      - '.gitleaks.toml'\n" +
+    "      - 'scripts/ci-regressions.py'\n" +
+    "      - 'scripts/ci-static.test.cjs'\n" +
+    "      - 'package.json'\n" +
+    "      - 'package-lock.json'\n" +
+    "      - 'server/**'\n" +
+    "      - 'tests/security_*'\n" +
+    '      # 13383: the secret-scanning guards are a security input too. 13361 changed one and produced no run at\n' +
+    '      # all, because this filter named tests/security_* and nothing under tests/gitleaks-*.\n' +
+    "      - 'tests/gitleaks-*'\n" +
+    'permissions:\n' +
+    '  contents: read\n' +
+    'concurrency:\n' +
+    '  # Two groups, never one per commit. GitHub cancels an existing *pending* run in a group whenever\n' +
+    '  # a newer run enters that group, whatever cancel-in-progress says, and cancel-in-progress only\n' +
+    '  # governs runs that are already executing\n' +
+    '  # (https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).\n' +
+    '  #\n' +
+    '  # A gate - scheduled or dispatched - keeps a group of its own that nothing cancels, so a merge\n' +
+    '  # can never kill the only full run of the day. A push run is the one that is meant to be\n' +
+    "  # replaced: a newer merge that touches the gate's inputs cancels the older one instead of adding\n" +
+    '  # another queued run, which is what piled up 964 runs on 12-15 when the group was keyed per\n' +
+    '  # commit. #2487 and the 12-14 change keyed the group on the commit, which left every merge in\n' +
+    '  # the queue.\n' +
+    "  group: ci-${{ github.workflow }}-${{ github.event_name == 'push' && 'merge' || 'gate' }}\n" +
+    '  # Round 13581 (w2), from main: a run that cancels its own shards can never answer the count. Node 3/4 was cancelled\n' +
+    '  # by the next run entering the group, and two such runs made 50 failures look like 30 - the 23 that "went away"\n' +
+    '  # were guards that never ran. A newer run now waits in the queue instead of ending the one in flight.\n' +
+    '  cancel-in-progress: false\n' +
+    'jobs:\n' +
+    '  tipcheck:\n' +
+    '    # Round 13362 (w9): has this tip been checked already? The cron fires every twenty minutes; this job is the only thing\n' +
+    '    # that runs when the answer is yes. refs/ci-checked/tip moves on every run that COMPLETED, whatever its verdict - so a\n' +
+    '    # red tip is checked once, not every twenty minutes until someone fixes it. refs/ci-verified/tip moves only on green,\n' +
+    '    # and the two being different is the standing signal that the tip is red.\n' +
+    '    #\n' +
+    '    # It moves only from a run whose jobs all completed: not cancelled, not neutral. A cancelled run moving ci-checked\n' +
+    '    # would let the cron skip a tip that was never checked, which is the same defect one layer down.\n' +
+    '    name: Is this tip already checked\n' +
+    "    if: github.event_name == 'schedule'\n" +
+    '    runs-on: ubuntu-latest\n' +
+    '    timeout-minutes: 5\n' +
+    '    outputs:\n' +
+    '      run: ${{ steps.cmp.outputs.run }}\n' +
+    '      tip: ${{ steps.cmp.outputs.tip }}\n' +
+    '    steps:\n' +
+    '      - name: Compare the tip with the last checked sha\n' +
+    '        id: cmp\n' +
+    '        env:\n' +
+    '          GH_TOKEN: ${{ github.token }}\n' +
+    '        run: |\n' +
+    '          tip=$(gh api "repos/${{ github.repository }}/git/ref/heads/main" --jq .object.sha)\n' +
+    '          echo "tip=$tip" >> "$GITHUB_OUTPUT"\n' +
+    '          checked=$(gh api "repos/${{ github.repository }}/git/ref/ci-checked/tip" --jq .object.sha 2>/dev/null || true)\n' +
+    '          if [ "$checked" = "$tip" ]; then\n' +
+    '            echo "run=false" >> "$GITHUB_OUTPUT"\n' +
+    '            echo "The tip $tip has already been checked; this fire spends no shards." >> "$GITHUB_STEP_SUMMARY"\n' +
+    '          else\n' +
+    '            echo "run=true" >> "$GITHUB_OUTPUT"\n' +
+    '            echo "Checking tip $tip (last checked: ${checked:-never})." >> "$GITHUB_STEP_SUMMARY"\n' +
+    '          fi\n' +
+    '  node:\n' +
+    '    name: Node regressions (${{ matrix.shard }}/4)\n' +
+    '    needs: tipcheck\n' +
+    '    # Round 13394 (w9): always() is load-bearing. tipcheck runs only on the schedule, and GitHub skips a job whose need\n' +
+    '    # was skipped whatever this line says - without always() the whole gate runs nothing on a push or a dispatch.\n' +
+    "    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')\n" +
+    '    runs-on: ubuntu-latest\n' +
+    '    timeout-minutes: 40\n' +
+    '    strategy:\n' +
+    '      fail-fast: false\n' +
+    '      matrix:\n' +
+    '        shard: [0, 1, 2, 3]\n' +
+    '    steps:\n' +
+    '      - uses: actions/checkout@v4\n' +
+    '      - uses: actions/setup-node@v4\n' +
+    '        with:\n' +
+    "          node-version: '22'\n" +
+    "      # 2026-12-16: not every regression script is pure node. Two of them (round9166's strip test and\n" +
+    "      # round9170's artifact test) run scripts/package-static.mjs, which strips with acorn, so on a clean\n" +
+    '      # runner they failed with "the stripper needs the acorn parser" while the other 1835 passed. Same\n' +
+    '      # install as the static job, for the same reason.\n' +
+    '      - name: Install the dev dependency the package build strips with\n' +
+    '        run: npm ci --ignore-scripts --no-audit --no-fund\n' +
+    '      # Round 13279 (w4), from main: round11274 builds a soak fixture with ffmpeg and round11292 reads it back, so on a\n' +
+    '      # runner without ffmpeg two node scripts failed for a missing binary rather than for the code. The python job has\n' +
+    '      # installed it since it gained a media test; the node job is where the two scripts actually run. About 45 s a shard\n' +
+    "      # (apt update plus the package), so roughly three minutes across the four shards - the next run's timings say exactly.\n" +
+    '      - name: Install ffmpeg for the soak-fixture scripts\n' +
+    '        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg\n' +
+    "      # Round 13332 (w9): a runner has no committer, so every guard that drives a landing died on the gate's own refusal -\n" +
+    `      # "this landing would commit as nobody" - which says nothing about the code. The identity is the runner's.\n` +
+    '      - name: Give the runner a committer identity\n' +
+    '        run: |\n' +
+    '          git config --global user.name "CI runner"\n' +
+    '          git config --global user.email "ci-runner@users.noreply.github.com"\n' +
+    '      # Round 13332 (w9): one guard reads origin/main~1, and a shallow checkout does not carry it.\n' +
+    '      - name: Deepen the checkout so origin/main~1 exists\n' +
+    '        run: git fetch --quiet --deepen 2 origin main || true\n' +
+    '      # Round 13332 (w9) added yt-dlp here by hand, for one guard that imported it. Round 13442: the next server dependency did\n' +
+    '      # not follow - flask is imported by server/app.py, five node guards run python guards that import the app, and all five\n' +
+    `      # died on "ModuleNotFoundError: No module named 'flask'" in the scheduled gate. The server's own job installs\n` +
+    '      # server/requirements.txt, so this job installs the same file rather than a list a person has to remember to extend.\n' +
+    "      - name: Install the server's requirements for the server-import guards\n" +
+    '        run: python3 -m pip install --quiet -r server/requirements.txt\n' +
+    '      - run: python3 scripts/ci-regressions.py node --shard ${{ matrix.shard }} --shards 4\n' +
+    '      - uses: actions/upload-artifact@v4\n' +
+    '        if: always()\n' +
+    '        with:\n' +
+    '          name: node-${{ matrix.shard }}\n' +
+    '          path: test-results/\n' +
+    '          retention-days: 7\n' +
+    '  landing:\n' +
+    '    name: Landing guards (need a landing context)\n' +
+    '    needs: tipcheck\n' +
+    "    if: always() && (github.event_name != 'schedule' || needs.tipcheck.outputs.run == 'true')\n" +
+    '    runs-on: ubuntu-latest\n' +
+    '    timeout-minutes: 40\n' +
+    '    # Round 13515 (w2), from mai'... 7797 more characters,
+  expected: /pip install --quiet yt-dlp/,
+  operator: 'match',
+  diff: 'simple'
+}
+
+Node.js v22.23.5
