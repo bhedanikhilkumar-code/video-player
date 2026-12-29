@@ -3555,3 +3555,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16236 | w4 | 2026-12-29 | Round 16236: the rows stored as escapes get the one spelling too |
 | 16239 | w13 | 2026-12-29 | Round 16239: an allocated version must reach the tree |
 | 16240 | w12 | 2026-12-29 | Round 16240 (w12): round9229 waits for the switch, not 700 ms |
+| 16233 | w11 | 2026-12-29 | Round 16233 (w11): the rating row marks the chosen star |
+| 16242 | w4 | 2026-12-29 | Round 16242: the English-word guard reads the escaped rows too |
