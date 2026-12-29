@@ -60,3 +60,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v264.2 | 264.2.0 | 9af2aa38 | the tag v264.2 already points at 4602d50b, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v264.6 | 264.6.0 | 92258adc | the tag v264.6 already points at 5140dc43, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v265.1 | 265.1.0 | 8d20d84a | the tag v265.1 already points at bbc9aa87, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
+| v266.3 | 266.3.0 | 9e2f1f18 | the tag v266.3 already points at 480a7985, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
