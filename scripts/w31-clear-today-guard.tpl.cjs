@@ -79,6 +79,29 @@ function store() {
         assert.equal(raised.filter((id) => /^oldvid/.test(id)).length, 5, '(' + width + ') at a size of 200 the five older rows are still there: ' + JSON.stringify(raised));
       }
     }
+    // Clear everything is the other half of the same rule: a row the store holds and this tab never drew is still
+    // cleared, and the history does not come back on the next open.
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.evaluate(() => { localStorage.clear(); });
+    await seed();
+    await p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('vp-library.v1'));
+      s.hist.push({ id: 'othertab000', title: 'row from another tab', ts: Date.now() - 999999, t: 0, dur: 600 });
+      localStorage.setItem('vp-library.v1', JSON.stringify(s));
+      window.vpConfirm = async () => true;
+    });
+    await new Promise((r) => setTimeout(r, 700));
+    await p.click('#clearHistBtn');
+    await p.waitForFunction(() => { const t = document.getElementById('vpToast'); return t && /History cleared/.test(t.textContent || ''); }, null, { timeout: 15000 });
+    const wiped = await stored();
+    assert.ok(wiped, 'the store is still readable after Clear everything');
+    assert.equal(wiped.length, 0, 'Clear everything empties the store even when it holds a row this tab never drew: ' + JSON.stringify(wiped));
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await p.waitForFunction(() => window.__vpMainOk325 || true, null, { timeout: 30000 }).catch(() => null);
+    await new Promise((r) => setTimeout(r, 1500));
+    const back = await drawn();
+    assert.equal(back.length, 0, 'and no row comes back on the next open: ' + JSON.stringify(back));
+
     console.log('PASS clear-today-keeps-the-rows-the-size-set-aside: the older rows stay on the device through the clear and its Undo, at 390 and at 320');
   });
 })().catch((e) => { console.error(e && e.stack || e); process.exit(1); });

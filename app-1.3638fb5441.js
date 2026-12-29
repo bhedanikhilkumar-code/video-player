@@ -4375,20 +4375,18 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
            that still holds those rows reads a clear instead of repairing them back. */
         var clearAt7472 = Date.now(), clearedNow7472 = null;
         libClearedAt7472 = {}; libClearedIds7472 = {};
-        /* Round 16271 (w31): a list this tab emptied is a clear only when the store holds nothing else in it. The
-           history keeps a size, so the store holds rows the list never drew: clearing today's rows emptied the list
-           and this save wrote an empty history over five rows it had never shown (measured at 390x844, size 20, 20
-           rows today and 5 older: "20 videos removed", store 25 -> 0, and nothing came back at size 200). Rows the
-           store holds outside this tab's own baseline are not this tab's to clear - the merge below keeps them. */
-        function libStoreKeepsOutside7472(k) {
-          var baseIdsK = {};
-          (Array.isArray(libBase7472[k]) ? libBase7472[k] : []).forEach(function (x) { if (x && x.id) baseIdsK[x.id] = 1; });
-          return (Array.isArray(stored7472[k]) ? stored7472[k] : []).some(function (x) { return x && x.id && !baseIdsK[x.id]; });
-        }
+                /* Round 16278 (w31): Clear today removes today's rows and leaves the rows the history size set aside where
+           they are - but an emptied list is this save's own signal for "the whole list was cleared", so the store
+           was written empty over rows it had never drawn (measured at 390x844, size 20, 20 rows today and 5 older:
+           "20 videos removed", store 25 -> 0, and nothing came back at size 200). Clear today says so here, for the
+           length of its own save; Clear everything says nothing, and still empties the store. Round 16271 tried this
+           with "the store holds nothing outside this tab's baseline", which also stopped Clear everything from
+           clearing the rows it had set aside (measured: "History cleared - 20 videos", store kept 5 older rows and
+           one written by another tab, and the next open drew them again). */
         ["queue", "favs", "later", "hist"].forEach(function (k) {
           var was = Array.isArray(libBase7472[k]) ? libBase7472[k].length : 0;
           var now = Array.isArray(lib[k]) ? lib[k].length : 0;
-          if (was > 0 && now === 0 && !libStoreKeepsOutside7472(k)) {
+          if (was > 0 && now === 0 && !(k === "hist" && window.__vpKeepSetAside395 === true)) {
             if (!clearedNow7472) clearedNow7472 = {};
             clearedNow7472[k] = clearAt7472;
             libClearedAt7472[k] = clearAt7472;
@@ -48394,7 +48392,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var resKeptTODAY = false;
       try { var rk0 = JSON.parse(res || "null"); if (rk0 && rk0.id && goneIds[rk0.id]) { try { localStorage.removeItem("vp-resume.v1"); resGone = true; } catch (e2) { resKeptTODAY = true; } if (!resGone) { try { resKeptTODAY = localStorage.getItem("vp-resume.v1") !== null; } catch (e3) { resKeptTODAY = true; } } var rb = $("resumeBox"); if (rb) rb.hidden = !resKeptTODAY; } } catch (e) {}
       lib.hist = lib.hist.filter(function (h) { return !(h && typeof h.ts === "number" && h.ts >= start); });
-      var okLib7433_5 = saveLib(); renderLib();
+      var keepAside395 = false;
+      if (!lib.hist.length && typeof histHeldNow395 === "function") keepAside395 = histHeldNow395().length > 0;
+      if (keepAside395) window.__vpKeepSetAside395 = true;
+      var okLib7433_5 = saveLib();
+      window.__vpKeepSetAside395 = false;
+      renderLib();
       if (okLib7433_5 !== false) toastUndo((gone.length === 1 ? T("1 video removed") : gone.length + " " + T("videos removed")) + (resKeptTODAY ? " \u00b7 " + T("The Continue card could not be removed and may come back.") : ""), function () {
         var ok13105 = true;
         lib.hist = snap; saveLib();
