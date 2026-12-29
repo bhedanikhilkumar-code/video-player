@@ -3519,3 +3519,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16046 | w13 | 2026-12-29 | Round 16046: a 405 is main moving |
 | 16191 | w4 | 2026-12-29 | Round 16191: five translated rows stop saying queue, share and audio in English |
 | 16190 | w16 | 2026-12-29 | Round 16190 (w16): a note asked for during the language repaint is still heard |
+| 16193 | w4 | 2026-12-29 | Round 16193: five translated rows stop saying queue, share and audio in English |
