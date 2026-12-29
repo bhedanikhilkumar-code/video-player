@@ -3506,3 +3506,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16173 | w17 | 2026-12-29 | Round 16173 (lane w17): a step label the row has to cut answers a hover with the whole step |
 | 16179 | w5 | 2026-12-29 | Round 16179 (w4): forty-five sentences speak Hindi and Gujarati |
 | 16178 | w14 | 2026-12-29 | Round 16178: the old-copy signal is on the page, not only inside the collapsed Help section |
+| 16043 | w13 | 2026-12-29 | Round 16043: the post-merge work leaves the lock |
