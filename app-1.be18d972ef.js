@@ -5766,8 +5766,14 @@ function paintQueue12471() {
     setTimeout(function () {
       /* Round 15399 (w31): the list is not painted on the crossing any more - the word draws the cap's own rows and the
          line offers the older matches (measured: painting them on the way in cost 4.5 s at 400 rows). */
+      /* Round 16302 (w15): the way back had no repaint. A word that only matches rows the cap set aside draws them through
+         the Show them chip; clearing the box emptied the drawn set but left those rows and their "older entry" marks on
+         screen, so the cap stopped being a cap the moment it was used. The way back repaints the list it had grown, which
+         is the cap's own rows - the way in still paints nothing, which is what round 15399 measured. */
+      var wasDrawn16302 = histHeldDrawn395;
       histHeldDrawn395 = "";
       if (typeof histHeldOffer395 === "function") histHeldOffer395();
+      if (!hasWord && wasDrawn16302) { try { paintHist11358(function () {}); if (typeof paintHistDays === "function") paintHistDays(); applyLibSearch(); } catch (eR16302) {} }
       if (hadFocus395) { try { libSearch.focus(); } catch (eF395) {} }
     }, 0);
   }

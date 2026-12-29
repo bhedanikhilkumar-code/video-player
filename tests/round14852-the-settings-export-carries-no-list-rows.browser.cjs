@@ -1,7 +1,9 @@
 /* Round 14852 (lane w27): the settings export must not carry the lists inside the restore points.
  *
- * What the screen promises: the chip reads "Export settings, without lists" and the line under it says "Settings saved
- * (no lists). Import this file on another device to carry the same settings over." On the base the settings object
+ * What the screen promises: the chip reads "Export settings, without lists" and the line under it says "Settings download
+ * started (no lists). Import this file on another device to carry the same settings over." (The sentence used to read
+ * "Settings saved (no lists)"; it changed with the round that stopped claiming a save the app cannot see, and this guard
+ * follows the new words while still pinning the same promise: no list rows in the file.) On the base the settings object
  * carried vp-restorepoints.v1, and a restore point is a snapshot of the lists - measured: a Watch later row and a queue
  * row sat in the settings file with their titles and ids, so a person who shared their setup shared their saved videos.
  *
@@ -64,7 +66,7 @@ function want(ok, what) { if (!ok) fail.push(what); }
     await p.waitForTimeout(1800);
 
     const msg = await p.evaluate(() => (document.getElementById('libBackupMsg') || {}).textContent || '');
-    want(/Settings saved \(no lists\)/.test(msg), 'the panel should say "Settings saved (no lists)", it said: ' + JSON.stringify(msg));
+    want(/Settings download started \(no lists\)/.test(msg), 'the panel should say "Settings download started (no lists)", it said: ' + JSON.stringify(msg));
     want(dls.length === 1, 'the chip should write one file, it wrote: ' + dls.length);
 
     if (dls.length) {
