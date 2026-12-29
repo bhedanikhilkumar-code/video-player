@@ -123,6 +123,14 @@ if [ "$n" -eq 0 ]; then
 elif [ -f "$MANIFEST" ]; then
   for f in app-*.js; do
     [ -f "$f" ] || continue
+    # Round w13: the decision changed here, and it changed on purpose. Round 11796 made the manifest the thing that ties a stable-named
+    # bundle to its bytes; that rule can only hold by rewriting the manifest on every bundle round, which is the churn the stable name
+    # exists to end. A stable bundle's bytes are tied instead by scripts/check-bundle-cache-bust.py - against the base, and against
+    # sw.js's vp-shell-v<N> - so the manifest records the hashed bundles and says nothing about the stable ones.
+    case "$f" in
+      app-*.[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].js) ;;
+      *) continue ;;
+    esac
     got=$(sha1sum "$f" | cut -c1-10)
     rec=$(awk -v k="$f" '$1 == k { print $2 }' "$MANIFEST" 2>/dev/null | head -1)
     if [ -z "$rec" ]; then

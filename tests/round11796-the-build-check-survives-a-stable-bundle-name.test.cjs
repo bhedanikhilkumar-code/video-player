@@ -1,8 +1,13 @@
 // Round 11796 (worker 4), from main: the build check that catches "a bundle edited with nothing telling a returning device" is
 // scripts/check-bundles.sh. It read the announcement off the file's name - the name carries the first ten hex of the bundle's own
 // sha1 - and a stable name makes that impossible. The failure it was built for does not go away when the name stops changing; it
-// gets quieter, which is worse. So the tree records what it shipped in scripts/bundles.manifest, and the same one command answers
-// "is this tree consistent" for both worlds: a hashed name must still carry its content, a stable name must match the manifest.
+// gets quieter, which is worse. So the same one command answers "is this tree consistent" for both worlds: a hashed name must still
+// carry its content, and a stable name's bytes are tied to the base and to sw.js's cache version by scripts/check-bundle-cache-bust.py.
+//
+// Round w13 changed that second half on purpose. 11796 put it in scripts/bundles.manifest, which can only record a stable bundle's bytes
+// by being rewritten on every bundle round - the churn the stable name exists to end - so the announcement lives in the cache version
+// now, where a device actually reads it. This guard was rewritten to the new decision rather than deleted, because the failure it was
+// written for is still the failure it must catch.
 //
 // What this drives: the real scripts/check-bundles.sh, run against small trees this guard builds, one tree per case. Both remedies
 // are different - relink while the name is still hashed, update the manifest once it is stable - so each case asserts the sentence
@@ -64,14 +69,17 @@ const hashedA = 'app-1.' + sha1(bodyA) + '.js';
   assert.ok(!/ten-hex/.test(r.out), 'and is not refused for carrying no hash in its name');
 }
 
-// Four: the same failure as case two, in the world with a stable name. Nothing in the name can carry it, so the manifest is where
-// the announcement lives, and the remedy is to update the manifest in the same commit.
+// Four: the same failure as case two, in the world with a stable name - and the answer changed in round w13. A tree with no base to
+// compare against is not refused on the manifest's account any more, because the manifest is no longer where a stable bundle's bytes
+// are recorded; the refusal for an edited stable bundle comes from scripts/check-bundle-cache-bust.py, against the base and against
+// sw.js's cache version. That check has its own guard (tests/guard-bundle-cache-bust.cjs), and this case asserts the half that lives
+// here: the manifest neither ties the bundle nor is named as the remedy.
 {
   const edited = bodyA + 'var b = 2;\n';
   const r = run(tree({ name: 'app-1.js', body: edited, manifest: ['app-1.js ' + sha1(bodyA)] }));
-  assert.equal(r.code, 1, 'an edited bundle under a stable name fails');
-  assert.match(r.out, /bundles\.manifest/, 'and names the manifest as what announced it: ' + r.out.trim());
-  assert.match(r.out, /--write/, 'and says how to record the new bytes: ' + r.out.trim());
+  assert.equal(r.code, 0, 'an edited stable bundle is not refused on the manifest account: ' + r.out.trim());
+  assert.ok(!/is not recorded in/.test(r.out) && !/--write/.test(r.out),
+    'and the manifest is not named as what announced it: ' + r.out.trim());
 }
 
 // Five: a bundle the page never loads is still caught, whichever naming the tree uses.
