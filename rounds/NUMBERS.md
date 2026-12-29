@@ -3512,3 +3512,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16183 | w5 | 2026-12-29 | Round 16183 (w3-storage): the nothing-changed line names the lists it speaks for |
 | 16044 | w13 | 2026-12-29 | Round 16044: a stale check that moved |
 | 16186 | downloader | 2026-12-29 | Round 16186 (downloader): a cleared batch says what it actually cleared |
+| 16185 | w4 | 2026-12-29 | Round 16185: 23 sentences that were still English get their Hindi and Gujarati rows |
