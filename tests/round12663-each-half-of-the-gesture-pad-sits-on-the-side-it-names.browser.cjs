@@ -25,14 +25,18 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   // observable of which side the pad computed - the seek input itself is fed by the YouTube stub and never moves here.
   // Mouse pointer events, not synthetic touch: two touchStarts in a row leave two pointer ids in the pad's own
   // multi-touch guard, which then declines the gesture (measured - the flash stayed empty until this changed).
+  // Round 16210 (w2): the two taps go out inside one page call, the way the pad's own driver sends them. Two CDP mouse presses
+  // from here are two Node round trips apart, and on a loaded page the browser read the second press as a repeat: the pad
+  // was measured receiving pointerdown, pointerup, click and then a bare pointerup with no pointerdown - one tap, so a
+  // double-tap window of 350 ms of the app's own clock never opened, and the pad said nothing. One pointerId, paired
+  // down/up, twice, keeps the pad's own multi-touch guard quiet and the gap at zero.
   const tapTwice = async (x, y) => {
-    for (let i = 0; i < 2; i++) {
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
-      await p.waitForTimeout(40);
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
-      await p.waitForTimeout(90);
-    }
-    const said = await p.evaluate(() => ({ flash: (document.getElementById('gpFlash') || {}).textContent || '', msg: (document.getElementById('gpMsg') || {}).textContent || '' }));
+    const said = await p.evaluate(([x, y]) => {
+      const pad = document.getElementById('gesturePad');
+      const mk = (t, b) => new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, buttons: b, clientX: x, clientY: y });
+      for (let i = 0; i < 2; i++) { pad.dispatchEvent(mk('pointerdown', 1)); pad.dispatchEvent(mk('pointerup', 0)); }
+      return { flash: (document.getElementById('gpFlash') || {}).textContent || '', msg: (document.getElementById('gpMsg') || {}).textContent || '' };
+    }, [x, y]);
     await p.waitForTimeout(700);
     return said;
   };
