@@ -4916,33 +4916,32 @@ def push_lock_ref(root, sha, tok=None):
     # and the one attempt that mattered cost 27 s. So the claim is a POST that puts the ref on a commit the remote already has, the live tip: that
     # POST is the atomic step, and 422 when the ref is there is the same fact a rejected push reports. The push that follows is then an update.
     if tok and claim_ref_first(root):
-        base = subprocess.run(['git', 'rev-parse', 'origin/main'], cwd=root, capture_output=True, text=True).stdout.strip()
-        if base:
+        # Round 16042 (w13), measured on the real lock after 16041: claiming the ref on the tip and then pushing the lock commit still spent 27.4 s
+        # packing, because the lock commit is built in this worktree with parents=[] and the remote has never seen it. heartbeat_once already writes a
+        # lock commit on the server - POST /git/commits with the message, the tree and no parents - so the create is that call and then one POST that
+        # creates the ref on what the API returned. Two calls, atomic in the same way: 422 when the ref is there is the same fact a rejected push
+        # reports. No push runs on the create, and the ref names the lane, the units, the pid and the run from the moment it exists.
+        try:
+            message = subprocess.run(['git', 'log', '-1', '--format=%B', sha], cwd=root, capture_output=True, text=True).stdout.strip()
+            tree = subprocess.run(['git', 'rev-parse', sha + '^{tree}'], cwd=root, capture_output=True, text=True).stdout.strip()
+        except Exception:
+            message = tree = ''
+        if message and tree:
             try:
-                api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': base}, tok=tok, quiet=True)
+                made = api('POST', '/repos/%s/git/commits' % REPO,
+                           {'message': message, 'tree': tree, 'parents': []}, tok=tok, quiet=True)
+                api('POST', '/repos/%s/git/refs' % REPO, {'ref': LOCK_REF, 'sha': made['sha']}, tok=tok, quiet=True)
+                globals()['_SERVER_LOCK_SHA'] = made['sha']
+                return True, ''
             except urllib.error.HTTPError as e:
                 if e.code == 422:
                     return False, 'held'
                 if e.code not in (404, 500, 502, 503, 504):
                     return False, 'the landing lock could not be created (http %s)' % e.code
-                base = ''
             except Exception:
-                base = ''
-            if base:
-                out = subprocess.run(['git', 'push', '--force', url, '%s:%s' % (sha, LOCK_REF)],
-                                     cwd=root, capture_output=True, text=True)
-                if out.returncode == 0:
-                    return True, ''
-                # The ref is this call's from the POST, so a push that failed leaves a ref no other lane can release: hand it back rather than
-                # sit on it, and report what the push said.
-                try:
-                    api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok, quiet=True)
-                except Exception:
-                    pass
-                said = ((out.stdout or '') + (out.stderr or ''))
-                if tok:
-                    said = said.replace(tok, '***')
-                return False, said.strip().splitlines()[-1] if said.strip() else 'git push said nothing'
+                pass
+            # A create that got as far as the commit but not the ref is not a lock anybody holds: the ref below is the older way in, and the
+            # commit it made is simply unused.
     out = subprocess.run(['git', 'push', url, '%s:%s' % (sha, LOCK_REF)], cwd=root, capture_output=True, text=True)
     if out.returncode == 0:
         return True, ''
@@ -5066,6 +5065,11 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                 stop(5, 'the landing lock could not be created over git: %s' % why)
             if not pushed:
                 raise _LockHeld('the landing lock is held by another lane')
+            # Round 16042 (w13): the ref carries the server's lock commit now, not the one this worktree built, so that is the lock's identity
+            # from here on - it is what a beat re-points and what a release reads.
+            _server_sha = globals().pop('_SERVER_LOCK_SHA', None)
+            if _server_sha:
+                lock_commit = _server_sha
             waited = time.monotonic() - wait_started if wait_started is not None else 0
             if waited:
                 phase('lock')
