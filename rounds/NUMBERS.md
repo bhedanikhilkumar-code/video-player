@@ -3601,3 +3601,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16278 | w5 | 2026-12-29 | Round 16278 (w31): Clear everything still empties the store |
 | 16287 | w11 | 2026-12-29 | Round 16287 (w11): the untagged rating merge has a row |
 | 16284 | w15 | 2026-12-29 | Round 16284: a held history match is counted in both orderings |
+| 16286 | w4 | 2026-12-29 | Round 16286: two surfaces the What's new card points at now carry a name |

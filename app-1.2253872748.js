@@ -12533,6 +12533,18 @@ var repl124144 = vpAddedSincePEND(snap415);
   // Seekbar preview: hovering or dragging the bar shows the exact time at that point.
   // YouTube does not share per-second preview frames with embedded players, so this is a precise time bubble.
   var seekTip = $("seekTip");
+  // Round 16286 (w4): the bubble that names the moment under the pointer is a live status region with a name of
+  // its own, so a screen reader hears the position and the chapter it is naming instead of an unnamed div.
+  (function () {
+    if (!seekTip) return;
+    var nameTip = function () {
+      seekTip.setAttribute("role", "status");
+      seekTip.setAttribute("aria-live", "polite");
+      seekTip.setAttribute("aria-label", T("Seek position, with the chapter name"));
+    };
+    nameTip();
+    (window.__relang = window.__relang || []).push(nameTip);
+  })();
   function seekTipShow(clientX) {
     if (!seekTip || !(duration > 0)) return;
     var r = seek.getBoundingClientRect();
@@ -36081,7 +36093,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Mini player time switch": 325,
     "Mini player: any corner": 294,
     "Mix order for saved lists": 304,
-    "Moments named while scrubbing": 7552,
+    "Seek position, with the chapter name": 7552,
     "Moments that name themselves": 304,
     "Moments to note": 325,
     "Monthly data budget": 3264,
@@ -52126,6 +52138,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var el = $(id); if (el) return el;
     var anchor = document.querySelector(anchorSel || "#ctl-sleep"); if (!anchor || !anchor.parentNode) return null;
     el = document.createElement("div"); el.className = "ctl-card"; el.id = id; el.style.alignSelf = "start";
+    // Round 16286 (w4): a card this helper builds carries its own heading as its name, so the card itself can be
+    // announced and the What's new row that jumps to it lands on something with a name.
+    el.setAttribute("role", "group"); el.setAttribute("aria-labelledby", id + "H");
     var h = document.createElement("h3"); h.id = id + "H"; el.appendChild(h);
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
     (window.__relang = window.__relang || []).push(function () { h.textContent = T(titleKey); }); h.textContent = T(titleKey);
@@ -73393,6 +73408,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "Step forward pauses immediately with Soft pause": ["एक कदम आगे - सॉफ़्ट स्टेप्स के साथ तुरंत रुकता है", "એક પગલું આગળ - સોફ્ટ સ્ટેપ્સ સાથે તરત થંભે છે"],
       "Play link status follows the language": ["लिंक चलाएं की स्थिति भाषा के साथ बदलती है", "લિંક ચલાવોની સ્થિતિ ભાષા સાથે બદલાય છે"],
       "App lock: Set a PIN clears after save or cancel": ["ऐप लॉक: सेव या रद्द के बाद पिन हट जाता है", "એપ લૉક: સેવ કે રદ પછી પિન દૂર થાય છે"],
+      "Seek position, with the chapter name": ["सीक स्थिति, अध्याय के नाम के साथ", "સીક સ્થિતિ, પ્રકરણના નામ સાથે"],
 "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
