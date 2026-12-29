@@ -17,7 +17,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [core.md](lane-notes/core.md) | 2 | The core playback lane: the player, the speed and quality controls, loop and A-B, seeking, and the per-video memories those controls write. |
 | [library.md](lane-notes/library.md) | 149 | The library and search lane: the automatic backup's three-video gate, what the card's own line promises, and the reminder that still speaks for a device holding only notes. |
 | [w5.md](lane-notes/w5.md) | 1 | The single-switch scan and the dock's rest: how the scan steps, what it steps over, and where the mini dock stops after a drag. |
-| [w19.md](lane-notes/w19.md) | 73 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
+| [w19.md](lane-notes/w19.md) | 74 | Multi-tab and data integrity: what a store the app could not read is kept as and what clearing it costs, the backup that names what it leaves out, the rollbacks that put both stores back, and the traps this lane paid for. |
 | [ci.md](lane-notes/ci.md) | 6 | The Actions queue and its API: why cancel accepts and does nothing, force-cancel, and why a concurrency group keyed on the ref was one group for every run. |
 | [w2.md](lane-notes/w2.md) | 207 | The captions, settings, shortcut-help and i18n lane. Everything whose branch names w2. |
 | [w7.md](lane-notes/w7.md) | 1 | The downloader, the download queue and its status line, and which note holds the line. |
@@ -32,7 +32,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w4.md](lane-notes/w4.md) | 79 | The player's visual design and accessibility: focus, contrast, tap targets, the sweeps that measure them, the widths where a layout stops holding, what a measuring instrument owes the page, and how a count about the suite can be wrong. |
 | [w17.md](lane-notes/w17.md) | 200 | Long strings and mixed direction: a number inside a sentence (the count-of-a-set audit and the Getting started line that ignored its count), the two sites that still shorten a name by UTF-16 units, and the placeholder audit that came back clean. |
 | [playlists.md](lane-notes/playlists.md) | 113 | The playlists card: create, rename, playlist order, row order, the .m3u import, and what a row that is unavailable does. |
-| [w11.md](lane-notes/w11.md) | 217 | The channel chips, the ratings, and the feed stop rule: what the surfaces promise at 390 wide, the round that found the Feed limit describing two of its five feeds, and the traps this lane paid for. |
+| [w11.md](lane-notes/w11.md) | 216 | The channel chips, the ratings, and the feed stop rule: what the surfaces promise at 390 wide, the round that found the Feed limit describing two of its five feeds, and the traps this lane paid for. |
 | [w13.md](lane-notes/w13.md) | 179 | Full screen, picture-in-picture and the media session: what the OS is handed, what each surface promises, and the file that had no picture to float. |
 | [w14.md](lane-notes/w14.md) | 119 | Offline and update: the service worker, the cache, the update prompt, what a person sees with no network, and the round that found the update check claiming the latest version with the network down. |
 | [w15.md](lane-notes/w15.md) | 121 | Performance and long sessions: big stores, 200+ rows, scroll and render cost, memory over an hour of use, and the clear that a no-op guard turned into nothing. |

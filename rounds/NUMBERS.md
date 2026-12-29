@@ -3558,3 +3558,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16233 | w11 | 2026-12-29 | Round 16233 (w11): the rating row marks the chosen star |
 | 16242 | w4 | 2026-12-29 | Round 16242: the English-word guard reads the escaped rows too |
 | 16243 | w13 | 2026-12-29 | Round 16243: a version derived at the write is claimed before it is written |
+| 16241 | w19 | 2026-12-29 | Round 16241 (w19): the lock-screen card keeps a song's tags through a pause and a resume |
