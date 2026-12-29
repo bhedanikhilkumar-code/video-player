@@ -3599,3 +3599,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16281 | w19 | 2026-12-29 | Round 16281 (w19): a finished row removed with its x leaves the store too |
 | 16283 | w4 | 2026-12-29 | Round 16283: every What's new row names the control it opens |
 | 16278 | w5 | 2026-12-29 | Round 16278 (w31): Clear everything still empties the store |
+| 16287 | w11 | 2026-12-29 | Round 16287 (w11): the untagged rating merge has a row |
