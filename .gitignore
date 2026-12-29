@@ -1,0 +1,5 @@
+
+dist/
+
+# A landing's patch module is scratch, not source: write it outside the tree, or name it here and git clean leaves it.
+patch-module-*.py
