@@ -51,7 +51,16 @@ const SEED = { favs: [{ id: 'aaaaaaaaaaa', title: 'Alpha' }, { id: 'bbbbbbbbbbb'
       const rows = [...document.querySelectorAll('li.lib-item')];
       const queueRows = rows.slice(0, qLen);
       const favRows = rows.slice(qLen);
-      const glyph = (li) => { const b = li.querySelector('.pin-chip'); return b ? b.textContent.trim() : null; };
+      // Round 16245 (lane w27): the app draws an emoji chip as an inline SVG (the vp-ic pass replaces the text), so
+      // the chip's textContent is empty and this guard's premise failed on a page that still shows two different icons.
+      // The icon is the SVG's own shape now; the text stays as the fallback for a page that has not been converted.
+      const glyph = (li) => {
+        const b = li.querySelector('.pin-chip');
+        if (!b) return null;
+        const svg = b.querySelector('svg');
+        const shape = svg ? (svg.innerHTML || '').replace(/\s+/g, ' ').trim() : '';
+        return shape || (b.textContent || '').trim() || null;
+      };
       const aria = (li) => { const b = li.querySelector('.pin-chip'); return b ? b.getAttribute('aria-label') : null; };
       return { queueLen: qLen, favLen: favRows.length,
         queueGlyph: queueRows[0] ? glyph(queueRows[0]) : null, queueAria: queueRows[0] ? aria(queueRows[0]) : null,

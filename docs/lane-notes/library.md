@@ -1826,3 +1826,15 @@ videos before the current one." is kept for a queue with genuinely nothing watch
 Guard: `tests/round16219-the-pinned-row-is-named-not-called-unwatched.browser.cjs` - a pinned finished row (the pin is named, the
 queue untouched), a pinned and an unpinned finished row (the unpinned one goes, the count is named), and a pinned
 row that was never watched (the queue untouched and "No watched videos"). Red on the base at the first case.
+
+## Round 16245 (lane w27): the pin-chip guard reads the icon the page draws
+
+round9229 checks that the queue's lock chip and a favourite's pin chip do not render the same icon. It read each
+chip's `textContent`, which the app no longer has: the emoji-to-icon pass (`vp-ic`) replaces the label with an
+inline SVG, so both chips now read as an empty string and the guard fails on its own premise on a page that still
+draws two different icons. Measured on the base: `{"queueGlyph":"","favGlyph":""}` with the two chips present and
+their aria labels intact ("Lock in the queue: Alpha" / "Pin: Alpha").
+
+The guard now reads the SVG's own shape, and keeps the text as a fallback for a page that has not been converted.
+Shown able to fail: with the queue chip's label changed to the favourite's emoji, both chips render the same shape
+and the guard fails at "the queue chip and the favourite chip do not render the same icon". Guard-only change.
