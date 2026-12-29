@@ -12180,7 +12180,12 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     row.setAttribute("aria-label", T("Rate this video"));
     stars.forEach(function (b, k) {
       b.classList.toggle("on", k < r);
-      b.setAttribute("aria-pressed", k < r ? "true" : "false");
+      /* Round 16233 (w11): the fill and the pressed state were the same test, so a 4-star rating left the
+         three lower stars announcing themselves as pressed - four toggle buttons pressed at once, and nothing
+         saying which one is the rating. Measured on the base: after tapping 4 stars the store held
+         {"dQw4w9WgXcQ":4} and the chips read true,true,true,true,false. The fill stays k < r; only the star the
+         person chose is pressed. */
+      b.setAttribute("aria-pressed", k + 1 === r ? "true" : "false");
       b.setAttribute("aria-label", (k + 1) + " " + T(k ? "stars" : "star"));
     });
     txt.textContent = r ? T("Your rating") + ": " + r + "/5" : T("Rate this video");
