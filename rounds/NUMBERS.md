@@ -3520,3 +3520,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16191 | w4 | 2026-12-29 | Round 16191: five translated rows stop saying queue, share and audio in English |
 | 16190 | w16 | 2026-12-29 | Round 16190 (w16): a note asked for during the language repaint is still heard |
 | 16193 | w4 | 2026-12-29 | Round 16193: five translated rows stop saying queue, share and audio in English |
+| 16194 | w15 | 2026-12-29 | Round 16194: the 14453 guard runs again and a blurred note follows the store |
+| 16192 | w5 | 2026-12-29 | Round 16192 (w17): the Remove chip in the continue row says what it removes |
+| 16047 | w13 | 2026-12-29 | Round 16047: a refused ref create says why |
