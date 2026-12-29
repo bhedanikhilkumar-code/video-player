@@ -3531,3 +3531,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16049 | w13 | 2026-12-29 | Round 16049: a guard the base could not run |
 | 16199 | w5 | 2026-12-29 | Round 16199 (w17): the queue share chip names the queue in every language |
 | 16204 | w13 | 2026-12-29 | Round 16204: a re-prep carries both lanes |
+| 16209 | w13 | 2026-12-29 | Round 16209: a verdict is reused when the move is elsewhere |
