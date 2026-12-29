@@ -114,9 +114,9 @@ const agree = (entry, control) => {
 
   // the two rows whose control is painted only while a video is playing cannot be judged on a page with no video,
   // and they are named here so a third row cannot quietly join them
-  // the rows that cannot be judged from the name of what answers: two chips painted only while a video plays, and two
-  // cards that carry no name of their own. They are listed so a fifth row cannot join them without this test saying so.
-  const NAMELESS = ['#chapNow408', '#liveBtn289', '#seekTip'];
+  // the rows that cannot be judged from the name of what answers: the two chips painted only while a video plays. They
+  // are listed so a third row cannot join them without this test saying so.
+  const NAMELESS = ['#chapNow408', '#liveBtn289'];
   const unjudged = [];
   const failures = [];
   for (const r of rows) {

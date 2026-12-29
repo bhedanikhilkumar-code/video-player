@@ -2117,7 +2117,7 @@
       ["Sort Watch later by length", "sort watch later by length shortest longest first duration long big quick small video order list arrange organise sort by length", "#laterSortLenBtn"],
       ["Sort favourites by length", "sort favourites by length shortest longest duration order list arrange sort by length", "#favSortLenBtn"],
       ["Try again", "auto retry playback error hiccup try again once flaky network reload video failed", "#playerRetryBtn"],
-      ["Moments named while scrubbing", "seek bar hover scrub bubble shows saved moment name time tooltip find favourite spot", "#seekTip"],
+      ["Seek position, with the chapter name", "seek bar hover scrub bubble shows saved moment name time tooltip find favourite spot", "#seekTip"],
       ["Quiet hours", "quiet hours night silent daily alarm play at eye rest do not disturb window from to sleep", "#quietRow293"],
       ["Skip the alarm once", "skip next alarm once tomorrow morning off one day only keep routine late night", "#alarmSkipBtn293"],
       ["Test the daily alarm", "test daily alarm sound hear check loud volume works morning try listen", "#alarmTestBtn293"],
