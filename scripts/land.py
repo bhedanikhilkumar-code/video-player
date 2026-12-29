@@ -11458,6 +11458,76 @@ def print_fast_merge_line():
                           time.time() - _RUN_T0))
 
 
+def conflicting_files_from_merge_tree(text):
+    """The paths git names as conflicting in merge-tree output, and nothing else.
+
+    Round 16252 (w13), from w6's 16238: the landing printed mergeable_state=dirty four times and never a file, so a lane could not tell a
+    conflict from what landed from a verdict it could not act on. The rule lives in tests/fixtures/dirty-verdict-names-its-files.py.
+    """
+    files = []
+    for line in (text or '').splitlines():
+        if 'CONFLICT (' not in line:
+            continue
+        _tail = line.rsplit(' in ', 1)
+        if len(_tail) != 2:
+            continue
+        _name = _tail[1].strip()
+        if _name and _name not in files:
+            files.append(_name)
+    return files
+
+
+def conflicting_files(root, base, head, number=None):
+    """The files that conflict between these two commits, read here rather than guessed from a state.
+
+    Round 16252 (w13): a dirty verdict with no files behind it is not actionable. The commits are fetched when they are not already here,
+    and git's own merge-tree answers which paths conflict - the modern form first, the classic one as the fallback for an older git.
+    """
+    if not base or not head:
+        return []
+    def _run(*args):
+        return subprocess.run(['git', '-C', root] + list(args), capture_output=True, text=True, timeout=60)
+    try:
+        here = _run('cat-file', '-e', head + '^{commit}')
+        if here.returncode != 0:
+            ref = 'refs/pull/%s/head' % number if number else head
+            if _run('fetch', '--quiet', 'origin', ref).returncode != 0:
+                return []
+            if number:
+                _run('fetch', '--quiet', 'origin', '%s:%s' % (ref, 'refs/remotes/pr/%s' % number))
+                got = _run('rev-parse', 'FETCH_HEAD')
+                if got.returncode == 0 and got.stdout.strip():
+                    head = got.stdout.strip()
+        modern = _run('merge-tree', '--write-tree', '--name-only', base, head)
+        if modern.returncode in (0, 1) and (modern.stdout or '').strip():
+            lines = [l.strip() for l in modern.stdout.splitlines() if l.strip()]
+            if lines and re.match(r'^[0-9a-f]{40}$', lines[0]):
+                return [l for l in lines[1:] if not l.startswith(('Auto-merging', 'CONFLICT', 'changed in both'))]
+        classic = _run('merge-tree', base, head)
+        return conflicting_files_from_merge_tree(classic.stdout or '')
+    except Exception as e:
+        print('land: the conflicting files could not be read from %s and %s (%s)' % (str(base)[:8], str(head)[:8], e))
+        return []
+
+
+def dirty_verdict_rule():
+    """Whether a dirty verdict must name its files. Round 16252 (w13): tests/fixtures/dirty-verdict-names-its-files.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'dirty-verdict-names-its-files.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'dirty-verdict-names-its-files.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('dirty_verdict', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.a_dirty_verdict_names_its_files())
+    except Exception as _exc:
+        print('land: the dirty-verdict rule in %s could not be applied (%s), so the state is printed alone' % (_path, _exc))
+        return True
+
+
 def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5, 10), reread=None):
     """Ask for the merge, and ask again on a 405 before handing the round back to the caller.
 
@@ -11489,8 +11559,27 @@ def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5,
                 except urllib.error.HTTPError:
                     state = ' (the pull request could not be read)'
             if dirty:
-                print('land: PR #%s is dirty%s - a conflict with what landed, not main moving - so this merge is not waited out'
-                      % (pull.get('number'), state), flush=True)
+                # Round 16252 (w13), from w6's 16238: four attempts, each rebuilt on a fresh base, and every merge read dirty with no file
+                # behind the verdict. The files are the only thing a lane can act on, so they are read from the two commits and named - and a
+                # verdict whose files cannot be read is not called a conflict, because this landing did not prove one.
+                _files = []
+                if dirty_verdict_rule():
+                    try:
+                        _files = conflicting_files(os.environ.get('VP_REPO_DIR') or os.getcwd(),
+                                                   ((pull.get('base') or {}).get('sha') or ''),
+                                                   ((pull.get('head') or {}).get('sha') or ''),
+                                                   number=pull.get('number'))
+                    except Exception:
+                        _files = []
+                if _files:
+                    print('land: PR #%s is dirty%s - the files that conflict are %s. A conflict with what landed is not main moving, so this '
+                          'merge is not waited out: rebuild the round on the new base, or change the files it touches'
+                          % (pull.get('number'), state, ', '.join(_files[:8])), flush=True)
+                else:
+                    print('land: PR #%s reads dirty%s and no conflicting file could be read from %s and %s, so this landing does not call it a '
+                          'conflict: it is a refusal it cannot explain, the round goes back, and the next lane reads the pull request itself'
+                          % (pull.get('number'), state, ((pull.get('base') or {}).get('sha') or 'the base')[:8],
+                             ((pull.get('head') or {}).get('sha') or 'the head')[:8]), flush=True)
                 raise
             if state:
                 print('land: PR #%s before the next ask:%s' % (pull.get('number'), state), flush=True)
