@@ -12834,7 +12834,8 @@ def carry_removed_lines(original_text, rebuilt):
     recorded = []
     for node in before.body:
         if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
-            if any(isinstance(t, ast.Name) and t.id in ('REMOVED', 'REMOVED_CARRIED') for t in node.targets):
+            if any(isinstance(t, ast.Name) and t.id in ('REMOVED', 'REMOVED_CARRIED', 'REMOVED_BY_LANDING')
+                   for t in node.targets):
                 recorded.extend(node.value.value.splitlines())
     if not recorded:
         return rebuilt
