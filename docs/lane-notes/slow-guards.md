@@ -60,3 +60,17 @@ teardown artefact, and it is counted apart from pass and fail on purpose.
    `/tmp/w17-namehead` (another lane's scratch) and died with `ENOENT: ... scandir` before a single assertion on every
    clean box. Round 14633 fixed the same class for the `/tmp/fixture*.mp4` guards by having the guard write its own
    fixture.
+
+## A 150 s guard does not fit one call on this box
+
+The harness's per-guard budget is declared at the top of most files as `// GUARD-BUDGET: <n> s`, and the rule here is to
+give a guard that budget before judging it. On this box that rule runs into a harder limit: a single tool call is
+stopped at about 120 s, so a guard that declares 150 s is cut off by the call, not by its own budget, and the harness
+says so in its own words - "not judged - the run was stopped by a signal".
+
+Measured 2026-12-29 on round 16190 (three boots at a phone width, 150 s declared): stopped at 110 s, twice, with no
+assertion reached and nothing to blame the app for.
+
+What to do with a 150 s guard here: run it with the longest call the box allows and record the wall time and the
+declared budget together ("stopped at 110 s, budget 150 s"), which is neither a pass nor a red. If the guard's own flow
+can be split, split it, so each half fits a call. Never record the cut-off as a red guard.
