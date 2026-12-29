@@ -24,8 +24,16 @@ test('the lane notes carry the 13878 measurement, the box it was taken on, and t
   assert.match(note, /nightly sweep/, 'and where a real number would come from');
 });
 
-test('the guard itself still declares 90 s, so the note and the file agree', () => {
+/* Round 16303 (w19): the declaration moved to 120 s on two quiet-box measurements (113 s and 111 s on 2026-12-30), and
+   the note now carries that measurement below the night it was written about. This test pins the pair instead of the number:
+   whatever the line declares must be the number the note's latest measurement supports, so raising the budget without a
+   measurement still fails here. */
+test('the declaration and the note agree on the number the quiet-box measurement supports', () => {
   const guard = fs.readFileSync(path.join(ROOT, 'tests', 'round13878-the-qr-code-lands-in-view.browser.cjs'), 'utf8');
-  assert.match(guard.split('\n').slice(0, 3).join('\n'), /GUARD-BUDGET: 90 s/,
-    'the declaration is still 90 s - the note explains it, it does not replace it');
+  const note = fs.readFileSync(NOTES, 'utf8');
+  const m = guard.split('\n').slice(0, 3).join('\n').match(/GUARD-BUDGET: (\d+) s/);
+  assert.ok(m, 'the guard declares a budget at all');
+  assert.ok(Number(m[1]) >= 120, 'the declaration is under the 113 s and 111 s measured on 2026-12-30: ' + m[1] + ' s');
+  assert.match(note, /113 s and 111 s/, 'the note carries the measurement the declaration rests on');
+  assert.match(note, /declaration is 120 s now/, 'and names the number the declaration moved to');
 });

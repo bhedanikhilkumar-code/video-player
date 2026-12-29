@@ -3611,3 +3611,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16302 | w15 | 2026-12-29 | Round 16302: the history cap comes back, and two guards follow their sentences |
 | 16301 | w27 | 2026-12-29 | Round 16301: a handoff link names the videos it leaves behind |
 | 16293 | w13 | 2026-12-30 | Round 16293: a second bundle for one number stops the landing |
+| 16303 | w19 | 2026-12-30 | Round 16303 (w19): 13878 declares what it costs on a quiet box |
