@@ -15168,8 +15168,9 @@ def main():
             # Round 8566, from main: the tree changed under the change, so the round's own tests run again here, inside the
             # lock, and only on the rounds that re-prepped. The gate is not re-run - it is the expensive part and its checks
             # are about the change rather than the base. A test that fails on the re-applied tree stops the landing here.
-            print('land: the re-applied tree does not carry the bytes the gate proved (%s), so the round own tests run again '
-                  'here and the gate is asked again before the commit' % ', '.join(_diff)[:200], flush=True)
+            print('land: the re-applied tree does not carry the bytes the gate proved (%s), so the round\'s own tests run again '
+                  'on this tree; the gate is not re-run - its checks are about the change, and this is the tree the commit is built from'
+                  % ', '.join(_diff)[:200], flush=True)
             def _run_one(test):
                 run = subprocess.run(['node', test], cwd=root, capture_output=True, text=True,
                                      env=round_test_env_for(root, env))
