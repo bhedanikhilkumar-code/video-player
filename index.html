@@ -16214,6 +16214,13 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 (function () {
   "use strict";
   var KEEP = { lpPickName: 1, lpSessionMsg: 1 };
+  /* Round ROUNDNNN (lane w17): a file pick is not only a source change. The cards that take a file and then answer
+     about it write that answer into a region of their own, inside this hush's window - measured on the base, the lock
+     card's "Locked backup saved (...)", the moments import's "Added 2 moments." and the queue import's "Added 2 to
+     the queue." each landed with aria-live="off" and were put back to polite with the words already in the region, so
+     a reader heard none of them. These three are answers to the pick, like the two above; the counters the picks
+     repaint (#marksTotal, #queueTime, #dataSize) are the storm and stay quiet. */
+  Object.assign(KEEP, { lockMsg322: 1, markPasteMsg: 1, plPasteMsg: 1 });
   var quiet = false, timer = 0;
   function all() {
     return Array.prototype.slice.call(document.querySelectorAll('[aria-live],[role="status"],[role="alert"]'));
