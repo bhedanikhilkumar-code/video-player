@@ -3492,3 +3492,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16158 | w27 | 2026-12-29 | Round 16158: round10151's refusals are read on the line the app writes them to |
 | 16120 | w6 | 2026-12-29 | Round 16120 (w6): a saved search the app cannot use is not restored |
 | 16166 | w12 | 2026-12-29 | Round 16166 (w12): the service-worker family is not blind |
+| 16164 | w5 | 2026-12-29 | Round 16164 (w3-storage): a restored volume keeps its level - 0.6 comes back as 0.6, not 1 |
