@@ -43297,6 +43297,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
     "Show only the biggest 5": ["\u0938\u093f\u0930\u094d\u092b\u093c 5 \u0938\u092c\u0938\u0947 \u092c\u0921\u093c\u0947 \u0926\u093f\u0916\u093e\u090f\u0902", "\u0aab\u0a95\u0acd\u0aa4 5 \u0ab8\u0acc\u0aa5\u0ac0 \u0aae\u0acb\u0a9f\u0abe \u0aac\u0aa4\u0abe\u0ab5\u0acb"],
    "and one more kind of saved data": ["और एक तरह का सेव डेटा", "અને એક પ્રકારનો સેવ કરેલો ડેટા"],
     "Other data": ["अन्य डेटा", "અન્ય ડેટા"],
+    "Other saved data": ["अन्य सेव डेटा", "અન્ય સેવ ડેટા"],
     "Damaged copy:": ["खराब कॉपी:", "બગડેલી કોપી:"],
    /* Round 15028 (w22): the one name above that had no row yet ("Practice loops" already has one), in the the card paints in - in this map, not a
       runtime add, so the coverage check that reads every T() key finds them. */
@@ -43588,12 +43589,15 @@ var addedPEND4 = vpAddedSincePEND(snap);
        17 KB above Settings 3.8 KB). The copies are the rows that can be biggest, because the stores they copy are the
        big ones and the copy is capped at 100 KB. Rounds 7654-7657 named the stores beside it for the same reason. */
     function nameOf(k) {
+      /* Round 16202 (w29): an unknown store read "Other data (vp-zzz.v1)" - a raw key as the name of the row, at
+         the top of the card, at the moment a person opens it to find out what is using the space. The label is
+         words now, and the key moves to the row's title (set below) so it is still there for a support answer. */
       if (NAMES[k]) return T(NAMES[k]);
       if (k && k.indexOf("vp-corrupt-") === 0) {
         var inner = k.slice("vp-corrupt-".length);
-        return T("Damaged copy:") + " " + T(NAMES[inner] || inner);
+        return T("Damaged copy:") + " " + T(NAMES[inner] || "Other saved data");
       }
-      return T("Other data") + " (" + k + ")";
+      return T("Other saved data");
     }
     var showAll7668 = false;
     function paint() {
@@ -43615,6 +43619,8 @@ var addedPEND4 = vpAddedSincePEND(snap);
         // (the five rows below, and the line after them says how many more stores the card is not showing)
         var r = document.createElement("div"); r.className = "row bin-row";
         var a = document.createElement("span"); a.className = "hint bin-t"; a.textContent = nameOf(it.k);
+        /* Round 16202 (w29): the raw key is the detail, not the name - kept as the row's title. */
+        a.title = String(it.k || ""); a.setAttribute("data-store", String(it.k || ""));
         var b = document.createElement("span"); b.className = "hint"; b.textContent = kb(it.n);
         r.appendChild(a); r.appendChild(b); panel.appendChild(r);
       });
