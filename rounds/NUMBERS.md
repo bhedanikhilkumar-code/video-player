@@ -3605,3 +3605,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16289 | w13 | 2026-12-29 | Round 16289: the merge carries the version the landing was given |
 | 16285 | w2 | 2026-12-29 | Round 16285 (w2): Clear history empties the store of the rows the list never drew |
 | 16290 | w12 | 2026-12-29 | Round 16290 (w12): changed-guards pass, the newest nine |
+| 16294 | w2 | 2026-12-29 | Round 16294 (w2): one app-1 bundle on the tree, and the clear fix back in the one the page names |

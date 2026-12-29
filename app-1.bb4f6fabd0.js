@@ -4375,20 +4375,18 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
            that still holds those rows reads a clear instead of repairing them back. */
         var clearAt7472 = Date.now(), clearedNow7472 = null;
         libClearedAt7472 = {}; libClearedIds7472 = {};
-        /* Round 16271 (w31): a list this tab emptied is a clear only when the store holds nothing else in it. The
-           history keeps a size, so the store holds rows the list never drew: clearing today's rows emptied the list
-           and this save wrote an empty history over five rows it had never shown (measured at 390x844, size 20, 20
-           rows today and 5 older: "20 videos removed", store 25 -> 0, and nothing came back at size 200). Rows the
-           store holds outside this tab's own baseline are not this tab's to clear - the merge below keeps them. */
-        function libStoreKeepsOutside7472(k) {
-          var baseIdsK = {};
-          (Array.isArray(libBase7472[k]) ? libBase7472[k] : []).forEach(function (x) { if (x && x.id) baseIdsK[x.id] = 1; });
-          return (Array.isArray(stored7472[k]) ? stored7472[k] : []).some(function (x) { return x && x.id && !baseIdsK[x.id]; });
-        }
+                /* Round 16278 (w31): Clear today removes today's rows and leaves the rows the history size set aside where
+           they are - but an emptied list is this save's own signal for "the whole list was cleared", so the store
+           was written empty over rows it had never drawn (measured at 390x844, size 20, 20 rows today and 5 older:
+           "20 videos removed", store 25 -> 0, and nothing came back at size 200). Clear today says so here, for the
+           length of its own save; Clear everything says nothing, and still empties the store. Round 16271 tried this
+           with "the store holds nothing outside this tab's baseline", which also stopped Clear everything from
+           clearing the rows it had set aside (measured: "History cleared - 20 videos", store kept 5 older rows and
+           one written by another tab, and the next open drew them again). */
         ["queue", "favs", "later", "hist"].forEach(function (k) {
           var was = Array.isArray(libBase7472[k]) ? libBase7472[k].length : 0;
           var now = Array.isArray(lib[k]) ? lib[k].length : 0;
-          if (was > 0 && now === 0 && !libStoreKeepsOutside7472(k)) {
+          if (was > 0 && now === 0 && !(k === "hist" && window.__vpKeepSetAside395 === true)) {
             if (!clearedNow7472) clearedNow7472 = {};
             clearedNow7472[k] = clearAt7472;
             libClearedAt7472[k] = clearAt7472;
@@ -5666,7 +5664,8 @@ function paintQueue12471() {
   // five times. It is drawn inside fillList so every repaint, from any wrapper, carries it.
   Object.assign(TR_MSG, {
     "History holds the last {n} videos - older ones are dropped.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે."],
-      "{k} older entries match this word": ["इस शब्द से {k} पुरानी प्रविष्टियाँ मिलती हैं", "આ શબ્દ સાથે {k} જૂની એન્ટ્રીઓ મળે છે"],
+      "1 older entry matches this word": ["\u0907\u0938 \u0936\u092c\u094d\u0926 \u0938\u0947 1 \u092a\u0941\u0930\u093e\u0928\u0940 \u092a\u094d\u0930\u0935\u093f\u0937\u094d\u091f\u093f \u092e\u093f\u0932\u0924\u0940 \u0939\u0948", "\u0a86 \u0ab6\u0aac\u0acd\u0aa6 \u0ab8\u0abe\u0aa5\u0ac7 1 \u0a9c\u0ac2\u0aa8\u0ac0 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aae\u0ab3\u0ac7 \u0a9b\u0ac7"],
+   "{k} older entries match this word": ["इस शब्द से {k} पुरानी प्रविष्टियाँ मिलती हैं", "આ શબ્દ સાથે {k} જૂની એન્ટ્રીઓ મળે છે"],
    "Show them": ["दिखाएं", "બતાવો"],
    "Draw the older entries this word matches": ["इस शब्द से मिलने वाली पुरानी प्रविष्टियाँ दिखाएं", "આ શબ્દ સાથે મળતી જૂની એન્ટ્રીઓ બતાવો"],
    "History holds the last {n} videos - {m} older entries stay on this device and are not shown.": ["इतिहास में आखिरी {n} वीडियो ही दिखते हैं - {m} पुरानी प्रविष्टियाँ इस डिवाइस पर रहती हैं और नहीं दिखतीं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ દેખાય છે - {m} જૂની એન્ટ્રીઓ આ ડિવાઇસ પર રહે છે અને દેખાતી નથી."],
@@ -5729,10 +5728,12 @@ function paintQueue12471() {
     var qO395 = String(($("libSearch") || {}).value || "").trim().toLowerCase();
     if (!qO395 || qO395 === histHeldDrawn395) return;
     var heldO395 = histHeldNow395().filter(function (x) { return libSearchHit202(x, qO395); });
+    window.__vpHeldOfferCount16284 = heldO395.length;
     if (!heldO395.length) return;
     var liO395 = document.createElement("li"); liO395.className = "hist-held-note"; liO395.style.cssText = "list-style:none;margin:8px 2px 2px";
     var pO395 = document.createElement("p"); pO395.className = "hint";
-    pO395.textContent = T("{k} older entries match this word").replace("{k}", heldO395.length);
+    /* Round 16284 (w15): this line said "1 older entries match this word" for a single one. */
+    pO395.textContent = heldO395.length === 1 ? T("1 older entry matches this word") : T("{k} older entries match this word").replace("{k}", heldO395.length);
     var bO395 = document.createElement("button"); bO395.type = "button"; bO395.className = "chip hist-held-show"; bO395.textContent = T("Show them");
     bO395.setAttribute("aria-label", T("Draw the older entries this word matches"));
     bO395.addEventListener("click", function () {
@@ -5747,7 +5748,7 @@ function paintQueue12471() {
     try {
       var msgW27 = document.getElementById("libSearchMsg");
       if (msgW27 && /^Nothing matches\./.test((msgW27.textContent || "").trim())) {
-        msgW27.textContent = T("{k} older entries match this word").replace("{k}", heldO395.length);
+        msgW27.textContent = heldO395.length === 1 ? T("1 older entry matches this word") : T("{k} older entries match this word").replace("{k}", heldO395.length);
       }
     } catch (eW27b) {}
   }
@@ -8575,11 +8576,13 @@ var repl124143 = vpAddedSincePEND(snapSh412);
 var resKeptNEXT = false; try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptNEXT = true; }
 if (!resKeptNEXT) { try { resKeptNEXT = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptNEXT = true; } }
 $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
-    /* Round 16285 (w2): Clear is the person asking for the whole list, and the save above merges this tab's copy with the
+    /* Round 16294 (w2): Clear is the person asking for the whole list, and the save above merges this tab's copy with the
        store - so the rows the store held but this tab never drew (the history keeps a size, so 25 rows with size 20 drew 20)
-       survived the clear and came back on the next open. Measured on the base: 25 rows in the store, 20 on screen, Clear
-       history -> "History cleared", store 25 -> 5, and the 5 older rows were back after a reload. The store keeps only the
-       pinned rows this clear leaves behind, the same rows the list keeps. */
+       survived the clear and came back on the next open. Measured: 25 rows in the store, 20 on screen, Clear history ->
+       "History cleared", store 25 -> 5, and the five older rows were back after a reload. The store now keeps only the
+       pinned rows this clear leaves behind, the same rows the list keeps, and the list is read back from what was written
+       so the screen and the store agree. This is round 16285's fix, re-applied: its bundle was left behind when the next
+       round renamed app-1, and the live bundle never carried it. */
     try {
       var rawClr7472 = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
       if (rawClr7472 && Array.isArray(rawClr7472.hist)) {
@@ -8587,8 +8590,6 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
         if (keptRaw7472.length !== rawClr7472.hist.length) {
           rawClr7472.hist = keptRaw7472;
           localStorage.setItem("vp-library.v1", JSON.stringify(rawClr7472));
-          /* the save above handed the rows it merged back into this tab's own list, so the list is read from the store it
-             just wrote - without this the store is empty and the screen still shows the five rows nobody cleared. */
           lib.hist = keptRaw7472.slice();
           renderLib();
         }
@@ -12551,6 +12552,18 @@ var repl124144 = vpAddedSincePEND(snap415);
   // Seekbar preview: hovering or dragging the bar shows the exact time at that point.
   // YouTube does not share per-second preview frames with embedded players, so this is a precise time bubble.
   var seekTip = $("seekTip");
+  // Round 16286 (w4): the bubble that names the moment under the pointer is a live status region with a name of
+  // its own, so a screen reader hears the position and the chapter it is naming instead of an unnamed div.
+  (function () {
+    if (!seekTip) return;
+    var nameTip = function () {
+      seekTip.setAttribute("role", "status");
+      seekTip.setAttribute("aria-live", "polite");
+      seekTip.setAttribute("aria-label", T("Seek position, with the chapter name"));
+    };
+    nameTip();
+    (window.__relang = window.__relang || []).push(nameTip);
+  })();
   function seekTipShow(clientX) {
     if (!seekTip || !(duration > 0)) return;
     var r = seek.getBoundingClientRect();
@@ -20919,6 +20932,19 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
              return " (" + T("the favourites list shows {n} at a time").replace("{n}", FAV_MATCH_CAP10014) + ")";
            }
            return " (" + T("a video can be in more than one list") + ")"; })() : (libAnySaved5633() ? T((libUnknownOp27436(q) ? (libUnknownOp27436(q) + " " + T("is not a filter. The filters are is:fav, is:later, is:queued, is:new, is:played, is:short, is:long, has:note, has:moment, is:rated, is:snoozed, is:pinned, has:reason, has:loop, has:lyrics, has:photo, has:voice, has:timed, is:archived, channel:name, tag:name, has:tag, is:finished, is:unfinished.")) : libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Save a video link to your library - local files stay on this device."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
+    /* Round 16284 (w15): round 15549 corrected this summary from the offer note, but the note is drawn once when the box
+       crosses empty-to-word and the summary is repainted by everything after it - so typing the word first and then
+       picking the History scope left the line saying "Nothing matches. Try another word." over a Show them chip that
+       offered the very match. The line is corrected here, after it is written, from the count the note on screen holds,
+       so the two surfaces always name the same rows. */
+    try {
+      var msgN16284 = document.getElementById("libSearchMsg");
+      var noteN16284 = document.querySelector(".hist-held-note");
+      var heldN16284 = window.__vpHeldOfferCount16284;
+      if (msgN16284 && noteN16284 && heldN16284 && /^Nothing matches\./.test(String(msgN16284.textContent || "").trim())) {
+        msgN16284.textContent = heldN16284 === 1 ? T("1 older entry matches this word") : T("{k} older entries match this word").replace("{k}", heldN16284);
+      }
+    } catch (eN16284) {}
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
@@ -35768,7 +35794,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Auto PiP": 539,
     "Auto sleep timer": 318,
     "Auto-favourite after N plays": 325,
-    "Auto-retry on a hiccup": 7552,
+    "Try again": 7552,
     "Auto-save moments": 7552,
     "Automatic backup": 294,
     "Back 100 seconds button": 0,
@@ -35846,7 +35872,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Caption size": 287,
     "Captions too small": 9425,
     "Car mode": 287,
-    "Car mode keeps YouTube visible": 7559,
+    "Car mode": 7559,
     "Cast key": 418,
     "Channel feed": 320,
     "Channel names on list rows": 469,
@@ -35915,19 +35941,19 @@ $("plPasteAdd").addEventListener("click", function () {
     "Countdown finishes before pausing": 0,
     "Countdown timer": 414,
     "Current chapter marked on local files": 408,
-    "Daily alarm playlist": 7552,
-    "Daily play alarm": 7552,
+    "Alarm plays": 7552,
+    "Daily alarm": 7552,
     "Designer themes": 8982,
     "Device mini player respects Save and Cancel": 0,
     "Device mini player stays docked while scrolling": 0,
     "Dialogue boost": 294,
     "Dim watched rows": 0,
     "Direct links keep file progress separate": 303,
-    "Direct-link status follows the language": 7621,
+    "Play link status follows the language": 7621,
     "Double view": 7552,
     "Double-click full screen": 303,
     "Double-tap seek": 294,
-    "Download saved device copy": 8127,
+    "Offline file shelf: download a saved copy": 8127,
     "Downloads finished alert": 0,
     "Drag the loop handles on the waveform": 0,
     "Drift-off sound": 294,
@@ -36003,21 +36029,21 @@ $("plPasteAdd").addEventListener("click", function () {
     "Frame gallery": 491,
     "Frame history keeps keyboard focus": 494,
     "Frame preview follows your selection": 0,
-    "Frame steps pause immediately with Soft pause": 7621,
+    "Step forward pauses immediately with Soft pause": 7621,
     "Full screen button": 0,
-    "Full screen on play": 7552,
+    "Full screen when a video starts": 7552,
     "Gallery messages keep their language": 0,
     "Gallery view": 7552,
     "Go to the playing video": 287,
     "Guest session": 325,
     "Gujarati voice commands": 283,
     "Hall sound": 285,
-    "Help search leaves your storage tools visible": 7621,
+    "Search help questions leaves your storage tools visible": 7621,
     "Hide shorts in Watch later": 325,
     "Hide watched in a playlist": 287,
     "History length filter": 477,
     "Hop between parts": 464,
-    "Hot spots": 7552,
+    "Jump to the most replayed part": 7552,
     "Import a restore point": 0,
     "Import an .m3u playlist": 280,
     "Import direct-media playlists": 3527,
@@ -36045,11 +36071,11 @@ $("plPasteAdd").addEventListener("click", function () {
     "Keep first 10 in Watch later": 304,
     "Keep first 10 in favourites": 304,
     "Keep only picked": 7552,
-    "Keep screen on": 7552,
+    "Keep the screen on while playing": 7552,
     "Language on the first open": 341,
     "Left-handed layout": 303,
     "Library search builder": 5637,
-    "Likes and views on the card": 7552,
+    "Show likes, dislikes and views": 7552,
     "Live wipe comparison": 448,
     "Local artwork respects the active player": 445,
     "Local playback errors stay with their file": 445,
@@ -36086,7 +36112,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Mini player time switch": 325,
     "Mini player: any corner": 294,
     "Mix order for saved lists": 304,
-    "Moments named while scrubbing": 7552,
+    "Seek position, with the chapter name": 7552,
     "Moments that name themselves": 304,
     "Moments to note": 325,
     "Monthly data budget": 3264,
@@ -36124,7 +36150,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Own subtitle file": 304,
     "Own subtitle look": 9431,
     "Own subtitle size": 9157,
-    "PIN setup clears after save or cancel": 7621,
+    "App lock: Set a PIN clears after save or cancel": 7621,
     "Paired viewing stage": 446,
     "Park the playing video": 294,
     "Pause at chapter end": 287,
@@ -36146,7 +36172,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Pin queue rows": 294,
     "Pinch to zoom": 294,
     "Pinned actions in Search": 5975,
-    "Play a direct link": 7621,
+    "Play link": 7621,
     "Play from middle button": 0,
     "Play from quarter button": 0,
     "Play from three quarters button": 0,
@@ -36154,7 +36180,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Play next or queue from a Smart list row": 553,
     "Play pause button": 5936,
     "Play start button": 5936,
-    "Playback ended alert": 9425,
+    "Alert at the end": 9425,
     "Playback error log": 294,
     "Playing-only sleep timer works without YouTube": 445,
     "Playlist default quality": 294,
@@ -36200,7 +36226,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Rename a video": 0,
     "Rename from the info card": 0,
     "Repair offline app": 0,
-    "Repair saved session": 8127,
+    "Saved offline sessions: repair a session": 8127,
     "Reschedule a watch reminder": 8208,
     "Reset sound button": 5936,
     "Responsive language switching": 0,
@@ -48413,7 +48439,12 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var resKeptTODAY = false;
       try { var rk0 = JSON.parse(res || "null"); if (rk0 && rk0.id && goneIds[rk0.id]) { try { localStorage.removeItem("vp-resume.v1"); resGone = true; } catch (e2) { resKeptTODAY = true; } if (!resGone) { try { resKeptTODAY = localStorage.getItem("vp-resume.v1") !== null; } catch (e3) { resKeptTODAY = true; } } var rb = $("resumeBox"); if (rb) rb.hidden = !resKeptTODAY; } } catch (e) {}
       lib.hist = lib.hist.filter(function (h) { return !(h && typeof h.ts === "number" && h.ts >= start); });
-      var okLib7433_5 = saveLib(); renderLib();
+      var keepAside395 = false;
+      if (!lib.hist.length && typeof histHeldNow395 === "function") keepAside395 = histHeldNow395().length > 0;
+      if (keepAside395) window.__vpKeepSetAside395 = true;
+      var okLib7433_5 = saveLib();
+      window.__vpKeepSetAside395 = false;
+      renderLib();
       if (okLib7433_5 !== false) toastUndo((gone.length === 1 ? T("1 video removed") : gone.length + " " + T("videos removed")) + (resKeptTODAY ? " \u00b7 " + T("The Continue card could not be removed and may come back.") : ""), function () {
         var ok13105 = true;
         lib.hist = snap; saveLib();
@@ -52126,6 +52157,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     var el = $(id); if (el) return el;
     var anchor = document.querySelector(anchorSel || "#ctl-sleep"); if (!anchor || !anchor.parentNode) return null;
     el = document.createElement("div"); el.className = "ctl-card"; el.id = id; el.style.alignSelf = "start";
+    // Round 16286 (w4): a card this helper builds carries its own heading as its name, so the card itself can be
+    // announced and the What's new row that jumps to it lands on something with a name.
+    el.setAttribute("role", "group"); el.setAttribute("aria-labelledby", id + "H");
     var h = document.createElement("h3"); h.id = id + "H"; el.appendChild(h);
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
     (window.__relang = window.__relang || []).push(function () { h.textContent = T(titleKey); }); h.textContent = T(titleKey);
@@ -58901,7 +58935,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     // picture was hidden. It clears the top safe area now, and the overlay's measured padding follows it.
     st.textContent += "html.car-video432 #playerDock.is-mini.is-mini{inset:calc(12px + env(safe-area-inset-top,0px)) auto auto 50%!important}";
     st.textContent += '#vpCar287 .car-content432{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}#vpCar287.car-with-video432{padding:264px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));justify-content:flex-start}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 280px);overflow:auto;padding:4px;box-sizing:border-box;gap:12px}html.car-video432 #playerDock.is-mini{inset:12px auto auto 50%!important;transform:translateX(-50%)!important;width:min(440px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important}html.car-video432 #playerDock.is-mini>:not(#frameBox){display:none!important}html.car-video432 #playerDock.is-mini #frameBox{min-height:200px!important;margin:0!important}@media(max-width:480px){#vpCar287.car-with-video432{padding-top:228px}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 244px)}}';
-    window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Car mode keeps YouTube visible","#carBtn287");},3920);});
+    window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Car mode","#carBtn287");},3920);});
     var carVideo432 = false, carMiniWas432 = false;
     function showCarVideo432(show) {
       if(!ov || carVideo432===show)return;
@@ -60398,7 +60432,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "The next alarm is skipped once - it rings again the day after.": ["अगला अलार्म एक बार छोड़ा गया - अगले दिन फिर बजेगा.", "આગલો અલાર્મ એક વાર છોડાયો - પછીના દિવસે ફરી વાગશે."],
     "Skip cancelled - the alarm rings as usual.": ["स्किप रद्द - अलार्म हमेशा की तरह बजेगा.", "સ્કિપ રદ - અલાર્મ સામાન્ય રીતે વાગશે."]
   });
-  WNEW.unshift(["Daily play alarm", "#alarmRow290"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
+  WNEW.unshift(["Daily alarm", "#alarmRow290"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
   // Quiet hours (round 293 new 2): the daily alarm (round 290), Play at (round 246) and the
   // Eye rest (round 268) all interrupt on their own schedule - fine by day, but a night owl
   // does not want the app starting a video or freezing one at 2 am. One row under the alarm
@@ -64222,22 +64256,22 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         : "This link would not play here - the site may not allow playing on other pages. Try the Downloader below instead.");
     });
     document.addEventListener("vp-local-closed", function () { watching = false; expected347 = ""; message(""); });
-    if (window.__vpWnew283) window.__vpWnew283("Play a direct link", "#lpLinkRow303");
+    if (window.__vpWnew283) window.__vpWnew283("Play link", "#lpLinkRow303");
   })();
 
   TR_MSG["Direct-link status follows the language"] = ["सीधे लिंक की स्थिति चुनी भाषा में", "સીધી લિંકની સ્થિતિ પસંદ કરેલી ભાષામાં"];
   TR_MSG["That is a YouTube page, not a video. Open the video itself and copy its link."] = ["यह YouTube का पेज है, वीडियो नहीं। वीडियो खोलकर उसका लिंक कॉपी करें।", "આ YouTubeનું પેજ છે, વીડિયો નથી. વીડિયો ખોલીને તેની લિંક કૉપી કરો."];
-  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Direct-link status follows the language", "#lpLinkRow303"); }, 1200); });
+  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Play link status follows the language", "#lpLinkRow303"); }, 1200); });
 
   TR_MSG["Close files clears the picked-file name"] = ["फ़ाइलें बंद करने पर चुना नाम भी हटता है", "ફાઇલો બંધ કરતાં પસંદ કરેલું નામ પણ દૂર થાય છે"];
   window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Close files clears the picked-file name", "#lpClose"); }, 1210); });
 
-  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Frame steps pause immediately with Soft pause", "#lpFrameNext"); }, 1220); });
+  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Step forward pauses immediately with Soft pause", "#lpFrameNext"); }, 1220); });
 
   TR_MSG["Help search leaves your storage tools visible"] = ["मदद की खोज स्टोरेज टूल नहीं छिपाती", "સહાયની શોધ સ્ટોરેજ સાધનો છુપાવતી નથી"];
-  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Help search leaves your storage tools visible", "#faqSearch"); }, 1260); });
+  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Search help questions leaves your storage tools visible", "#faqSearch"); }, 1260); });
 
-  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("PIN setup clears after save or cancel", "#lockRow288"); }, 1270); });
+  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("App lock: Set a PIN clears after save or cancel", "#lockRow288"); }, 1270); });
 
   // Mini player size (round 304 new 1): the floating mini player is one fixed small
   // rectangle - right for a glance while you scroll, cramped for a match or lecture you
@@ -71098,7 +71132,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   // so the card can put them where they belong instead of wherever the timer happened to land.
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitles not showing", "#vpSubWhy9416", 9416); }, 6700); });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Captions too small", "#vpSizeWhy9424", 9424); }, 6800); });
-  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Playback ended alert", "#qEndAlertBtn355"); }, 1390); });
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Alert at the end", "#qEndAlertBtn355"); }, 1390); });
   // Round 357 new 1: Remember the zoom per video. Rotation (279), picture look (279),
   // speed (299) and EQ per video all have memory chips, but Picture zoom kept one
   // device-wide setting - reopening a vertical phone clip or a cropped lecture meant
@@ -73385,7 +73419,16 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   (function(){
     var host=$("lp"), playerInput=$("lpFile");if(!host||!playerInput)return;
     Object.assign(TR_MSG,{
-      "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
+            "Alert at the end": ["अंत पर सूचना", "અંતે સૂચના"],
+      "Try again": ["फिर कोशिश करें", "ફરી પ્રયાસ કરો"],
+      "Offline file shelf: download a saved copy": ["ऑफ़लाइन फ़ाइल शेल्फ़: सेव कॉपी डाउनलोड करें", "ઑફલાઇન ફાઇલ શેલ્ફ: સેવ કરેલી નકલ ડાઉનલોડ કરો"],
+      "Saved offline sessions: repair a session": ["सेव ऑफ़लाइन सत्र: सत्र ठीक करें", "સેવ કરેલા ઑફલાઇન સત્ર: સત્ર સુધારો"],
+      "Search help questions leaves your storage tools visible": ["मदद के सवाल खोजें - आपका स्टोरेज वैसा ही रहता है", "મદદના સવાલ શોધો - તમારું સ્ટોરેજ અકબંધ રહે છે"],
+      "Step forward pauses immediately with Soft pause": ["एक कदम आगे - सॉफ़्ट स्टेप्स के साथ तुरंत रुकता है", "એક પગલું આગળ - સોફ્ટ સ્ટેપ્સ સાથે તરત થંભે છે"],
+      "Play link status follows the language": ["लिंक चलाएं की स्थिति भाषा के साथ बदलती है", "લિંક ચલાવોની સ્થિતિ ભાષા સાથે બદલાય છે"],
+      "App lock: Set a PIN clears after save or cancel": ["ऐप लॉक: सेव या रद्द के बाद पिन हट जाता है", "એપ લૉક: સેવ કે રદ પછી પિન દૂર થાય છે"],
+      "Seek position, with the chapter name": ["सीक स्थिति, अध्याय के नाम के साथ", "સીક સ્થિતિ, પ્રકરણના નામ સાથે"],
+"Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
       "This saved copy could not be downloaded. It may be missing or storage may be unavailable.": ["यह सेव कॉपी डाउनलोड नहीं हो सकी. यह गायब हो सकती है या स्टोरेज अनुपलब्ध है.", "આ સેવ કરેલી નકલ ડાઉનલોડ થઈ શકી નહીં. તે ગાયબ હોઈ શકે અથવા સ્ટોરેજ ઉપલબ્ધ નથી."],
@@ -73849,8 +73892,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   })();
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Offline session builder","#offlineSession435");},4120);});
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Saved offline sessions","#offlineSaved435");},4220);});
-  window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Download saved device copy","#offlineShelf432");},4320);});
-  window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Repair saved session","#offlineSaved435");},4420);});
+  window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Offline file shelf: download a saved copy","#offlineShelf432");},4320);});
+  window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Saved offline sessions: repair a session","#offlineSaved435");},4420);});
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Offline file bundle","#offlineBundle437");},4520);});
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Restore offline file bundle","#offlineBundle437");},4620);});
   // Round 431: a single switch can scan real playback actions without needing a mouse,
