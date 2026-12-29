@@ -3664,3 +3664,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16370 | w15 | 2026-12-30 | Round 16370: the downloader caret guard fills its queue with the answer the app reads |
 | 16368 | w13 | 2026-12-30 | Round 16368: the merge head is the one we sent |
 | 16334 | w19 | 2026-12-30 | Round 16334 (w19): a copy the browser refused is not silent on the loop and moments link chips |
+| 16372 | downloader | 2026-12-30 | Round 16372 (downloader): a pasted item that is not a link is named |
+| 16365 | w6 | 2026-12-30 | Round 16365 (w6): one unreadable search is counted once |
