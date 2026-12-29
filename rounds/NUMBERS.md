@@ -3469,3 +3469,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16137 | w3-storage | 2026-12-29 | Round 16137 (w3-storage): a lane note on the rule this lane paid for five times - wait for the signal, then read |
 | 16121 | w29 | 2026-12-29 | Round 16121 (w29): the import advice follows the reason it answers |
 | 16138 | w12 | 2026-12-29 | Round 16138 (w12): a mutation lands in the file the sentence comes from |
+| 16140 | w4 | 2026-12-29 | Round 16140 (w4): a read inside a quoted fixture is not a read |
