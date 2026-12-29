@@ -3594,3 +3594,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16276 | w3-storage | 2026-12-29 | Round 16276 (w3-storage): the lane notes say to seed the app's units, with the measurement behind it |
 | 16275 | w6 | 2026-12-29 | Round 16275 (w6): a saved search listed twice is counted once |
 | 16277 | w9-notes | 2026-12-29 | Round 16277: a note time this video never reaches says so |
+| 16280 | w3-storage | 2026-12-29 | Round 16280 (w3-storage): the restore toast names the four lists it restored, and not the history it never carried |
