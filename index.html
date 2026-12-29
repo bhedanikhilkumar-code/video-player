@@ -15437,6 +15437,36 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     if (!want || want === t) return;
     h.textContent = want;
   }
+  // Round 16277: a note's time button promises to jump to that time ("Times like 1:23 in
+  // your note become buttons that jump there"). A note written for a longer edit keeps a
+  // time this video never reaches, and the press jumped the player to the end and said
+  // nothing, so it looked like it worked and landed somewhere else. Say it, and leave the
+  // player where it was.
+  (function () {
+    function wire16277() {
+      var box = document.getElementById("noteTimes");
+      if (!box || box.getAttribute("data-past16277")) return;
+      box.setAttribute("data-past16277", "1");
+      box.addEventListener("click", function (ev) {
+        var b = ev.target && ev.target.closest ? ev.target.closest("button, a, [data-t]") : null;
+        if (!b || !box.contains(b)) return;
+        var m = /(\d+):(\d\d)/.exec((b.textContent || "").replace(/\s+/g, " "));
+        if (!m) return;
+        var at = (+m[1]) * 60 + (+m[2]);
+        var s = document.getElementById("seek");
+        var dur = s ? Number(s.max) : 0;
+        if (!(dur > 0) || at <= dur) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        var say = (typeof window.T === "function") ? window.T("That is past the end of this video") : "That is past the end of this video";
+        var line = document.getElementById("noteStatus");
+        if (line) line.textContent = say;
+      }, true);
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire16277);
+    else wire16277();
+    (window.__relang = window.__relang || []).push(wire16277);
+  })();
   function repaint15309() {
     if (typeof window.T !== "function") return;
     var a = document.getElementById("skipLib");
