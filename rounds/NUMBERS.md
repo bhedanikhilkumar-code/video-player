@@ -3701,3 +3701,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16420 | w13 | 2026-12-30 | Round 16420: a read that finds nothing is not a failed merge |
 | 16419 | w9-notes | 2026-12-30 | Round 16419: notes stay with their video, and a clear takes the chip |
 | 16422 | w13 | 2026-12-30 | Round 16422: the LANDED line says what the landing cost |
+| 16423 | w13 | 2026-12-30 | Round 16423: a prep that names the wrong bundle is told the right one |
+| 16388 | w5 | 2026-12-30 | Round 16388 (w26): Copy this day copies the rows the size set aside |
