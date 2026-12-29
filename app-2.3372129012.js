@@ -2365,7 +2365,18 @@ qRun = false; qRender();
     // Round 9307: the note was assembled as a translated fragment plus a number, so Hindi and Gujarati got English
     // word order with the count glued on the end. It is one whole-sentence row with the number as a placeholder now,
     // the way the queue's own added-count row reads (worker 2's round 9604).
-    if (n) window.vpToastUndo(T("Cleared {n} finished and failed downloads.").replace("{n}", n), function () { Q = snap; qRender(); }, T("Finished downloads restored"));
+    /* Round 16186 (downloader): the note named both kinds every time, so clearing two rows that both failed said "Cleared 2
+       finished and failed downloads." - a finished download nobody had. Measured on this tree with two failed rows. Each kind
+       is counted now and the note names only what was there; a batch with one of each says one of each. */
+    var nFin = snap.filter(function (q) { return q.status === "done"; }).length;
+    var nErr = n - nFin;
+    if (n) window.vpToastUndo(
+      (nFin && nErr
+        ? T("Cleared {n} finished and {m} failed downloads.").replace("{n}", nFin).replace("{m}", nErr)
+        : nErr
+          ? T("Cleared {n} failed downloads.").replace("{n}", nErr)
+          : T("Cleared {n} finished downloads.").replace("{n}", nFin)),
+      function () { Q = snap; qRender(); }, T("Finished downloads restored"));
   });
   (window.__relang = window.__relang || []).push(qClearFinRender);
 
