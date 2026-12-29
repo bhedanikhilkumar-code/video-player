@@ -25173,7 +25173,13 @@ var repl124149 = vpAddedSincePEND(snap415);
             var file = s[k];
             if (now === null || now === undefined || file === undefined) return;
             if (k === "vp-saved-searches.v1" && Array.isArray(now)) {
-              var keptSsW6 = now.filter(function (x) { return typeof x === "string" && x.trim(); });
+              /* Round 16275 (w6): keep the first of each search, so a file that lists one twice leaves one row in the
+                 store. A row that is not a search at all is counted as one the app could not read, as before. */
+                 var keptSsW6 = [], ssSeenW6b = {};
+                 now.forEach(function (x) {
+                   if (typeof x === "string" && x.trim()) { if (!ssSeenW6b[x]) { ssSeenW6b[x] = 1; keptSsW6.push(x); } }
+                   else ssDropW6++;
+                 });
               if (keptSsW6.length !== now.length) {
                 ssDropW6 += now.length - keptSsW6.length;
                 if (impSet3314(k, JSON.stringify(keptSsW6))) now = keptSsW6;
@@ -44889,7 +44895,10 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
         var ssFile15171 = set15171["vp-saved-searches.v1"];
         if (Array.isArray(ssFile15171)) {
           var ssHave15171 = []; try { var ssNow15171 = JSON.parse(localStorage.getItem("vp-saved-searches.v1") || "[]"); if (Array.isArray(ssNow15171)) ssHave15171 = ssNow15171; } catch (eSsHave15171) {}
-          ssFile15171.forEach(function (q) { if (typeof q === "string" && q.trim() && ssHave15171.indexOf(q) < 0) ssNew15171++; });
+          /* Round 16275 (w6): the file can carry the same search twice, and this counted it twice - the dialog said
+             "Saved searches +2" while the restore added one. Count each new search once. */
+           var ssSeenW6 = {};
+           ssFile15171.forEach(function (q) { if (typeof q === "string" && q.trim() && ssHave15171.indexOf(q) < 0 && !ssSeenW6[q]) { ssSeenW6[q] = 1; ssNew15171++; } });
         }
         var scrFile15171 = set15171["vp-scratch.v1"];
         var scrHave15171 = null; try { scrHave15171 = localStorage.getItem("vp-scratch.v1"); } catch (eScrHave15171) {}
