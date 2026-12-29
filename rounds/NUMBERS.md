@@ -3666,3 +3666,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16334 | w19 | 2026-12-30 | Round 16334 (w19): a copy the browser refused is not silent on the loop and moments link chips |
 | 16372 | downloader | 2026-12-30 | Round 16372 (downloader): a pasted item that is not a link is named |
 | 16373 | w13 | 2026-12-30 | Round 16373: the lander says what it does |
+| 16371 | w2 | 2026-12-30 | Round 16371 (w2): Select all takes the rows the search shows |
+| 16377 | w13 | 2026-12-30 | Round 16377: the lander rules, written where a lane reads them |
+| 16365 | w6 | 2026-12-30 | Round 16365 (w6): one unreadable search is counted once |
