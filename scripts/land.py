@@ -10679,17 +10679,8 @@ def rebuild_head_with_version(tok, branch, message, root):
     """
     _path = os.path.join(root, 'package.json')
     text = open(_path, encoding='utf-8').read()
-    ref = api('GET', '/repos/%s/git/ref/heads/%s' % (REPO, branch), tok=tok)
-    head = ref['object']['sha']
-    commit = api('GET', '/repos/%s/git/commits/%s' % (REPO, head), tok=tok)
-    blob = api('POST', '/repos/%s/git/blobs' % REPO, {'content': text, 'encoding': 'utf-8'}, tok=tok)
-    tree = api('POST', '/repos/%s/git/trees' % REPO,
-               {'base_tree': commit['tree']['sha'],
-                'tree': [{'path': 'package.json', 'mode': '100644', 'type': 'blob', 'sha': blob['sha']}]}, tok=tok)
-    made = api('POST', '/repos/%s/git/commits' % REPO,
-               {'message': message, 'tree': tree['sha'], 'parents': [head]}, tok=tok)
-    api('PATCH', '/repos/%s/git/refs/heads/%s' % (REPO, branch), {'sha': made['sha'], 'force': True}, tok=tok)
-    return made['sha']
+    # Round 16313 (w13): this rebuild made d8b9b46b7, the unsigned commit inside w21's Verified merge. createCommitOnBranch signs it.
+    return rebuild_head_on_branch(tok, branch, message, 'package.json', text)
 
 
 def write_version_into_tree(root, version):
@@ -11965,6 +11956,31 @@ def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5,
             sleep(pause)
 
 
+def rebuild_head_on_branch(tok, branch, message, path, text):
+    """Rebuild a landed branch head with one file replaced, through createCommitOnBranch, and return the new commit sha.
+
+    Round 16313 (w13), from main and w21's 16311: 9a7e5df1c is Verified and its round commit d8b9b46b7 carries no gpgsig, because the rebuild
+    that made it went through POST /git/commits, which GitHub does not sign. Sixteen of the last forty commits on main are unverified and every
+    one is a rebuilt commit. This is the same mutation the round commit is created with, so GitHub signs the rebuild too.
+    """
+    head = api('GET', '/repos/%s/git/ref/heads/%s' % (REPO, branch), tok=tok)['object']['sha']
+    lines = (message or '').splitlines() or ['rebuild']
+    res = graphql(
+        'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }',
+        {'input': {'branch': {'repositoryNameWithOwner': REPO, 'branchName': branch},
+                   'message': {'headline': lines[0], 'body': '\n'.join(lines[1:]).strip() or ' '},
+                   'fileChanges': {'additions': [{'path': path,
+                                                  'contents': base64.b64encode(text.encode('utf-8')).decode('ascii')}]},
+                   'expectedHeadOid': head}}, tok)
+    if commit_refused(res):
+        stop(4, 'the branch head could not be rebuilt with %s, so nothing was merged: %s'
+             % (path, commit_refusal_detail(res)))
+    made = res['data']['createCommitOnBranch']['commit']['oid']
+    print('land: the branch head is rebuilt as %s with %s through createCommitOnBranch, so GitHub signs the commit' % (made[:8], path),
+          flush=True)
+    return made
+
+
 def refresh_ledger_blob(tok, branch, message, text):
     """Rebuild a landed branch's head with `text` as rounds/NUMBERS.md, and return the new commit sha.
 
@@ -11973,17 +11989,9 @@ def refresh_ledger_blob(tok, branch, message, text):
     rebuilt the way the version blob is: a blob, a tree over the old one, a commit on the old head, and the branch moved to it.
     The worktree is untouched; this is the commit the merge will carry.
     """
-    ref = api('GET', '/repos/%s/git/ref/heads/%s' % (REPO, branch), tok=tok)
-    head = ref['object']['sha']
-    commit = api('GET', '/repos/%s/git/commits/%s' % (REPO, head), tok=tok)
-    blob = api('POST', '/repos/%s/git/blobs' % REPO, {'content': text, 'encoding': 'utf-8'}, tok=tok)
-    tree = api('POST', '/repos/%s/git/trees' % REPO,
-               {'base_tree': commit['tree']['sha'],
-                'tree': [{'path': LEDGER, 'mode': '100644', 'type': 'blob', 'sha': blob['sha']}]}, tok=tok)
-    made = api('POST', '/repos/%s/git/commits' % REPO,
-               {'message': message, 'tree': tree['sha'], 'parents': [head]}, tok=tok)
-    api('PATCH', '/repos/%s/git/refs/heads/%s' % (REPO, branch), {'sha': made['sha'], 'force': True}, tok=tok)
-    return made['sha']
+    # Round 16313 (w13): this rebuild went through POST /git/commits, which GitHub does not sign, so the commit the merge carried was
+    # unverified while the merge itself was Verified. It goes through createCommitOnBranch now.
+    return rebuild_head_on_branch(tok, branch, message, LEDGER, text)
 
 
 GATE_GREEN_MARKER = 'gate-green:'
