@@ -71,11 +71,20 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(Math.abs(t2 - (t1 - TAP)) <= NEAR, 'a double-tap on the left half must go back the ' + TAP + 's the pad promises: it went from ' + t1 + 's to ' + t2 + 's');
   const t3 = await gesture(() => play.padTap(p, '#gpRight'), /Forward (\d+) seconds, now at (\d+:\d\d)/);
   assert.ok(Math.abs(t3 - (t2 + TAP)) <= NEAR, 'a double-tap on the right half must go forward the ' + TAP + 's the pad promises: it went from ' + t2 + 's to ' + t3 + 's');
+  // A swipe is five dispatched events and a slow page makes that seconds of real time - measured at 4.1 s for one
+  // swipe, during which the video played on. The swipe has to be measured against the app's own clock read the moment
+  // before the gesture, not against the line the previous gesture left behind: the app seeks from the time it holds,
+  // and on that run the clock read 50.5 s, the pad said "now at 0:22" and the player was told 22.5 - the pad was right
+  // and the comparison was 3 s of playback out. Measured on a page whose main thread is busy; a faster box hides it.
+  const clock = async () => ((await play.position(p)) || {}).pos;
+  const t4from = await clock();
+  assert.ok(typeof t4from === 'number', 'premise: the app\'s own clock must be readable before a swipe, it read ' + t4from);
   const t4 = await gesture(() => play.padSwipe(p, 'left'), /Back (\d+) seconds, now at (\d+:\d\d)/);
-  assert.ok(Math.abs(t4 - Math.max(0, t3 - SWIPE)) <= NEAR, 'a swipe left must go back the ' + SWIPE + 's the pad promises: it went from ' + t3 + 's to ' + t4 + 's');
+  assert.ok(Math.abs(t4 - Math.max(0, t4from - SWIPE)) <= NEAR, 'a swipe left must go back the ' + SWIPE + 's the pad promises: it went from ' + t4from + 's to ' + t4 + 's');
   const dur = (await play.position(p) || {}).dur || 60;
+  const t5from = await clock();
   const t5 = await gesture(() => play.padSwipe(p, 'right'), /Forward (\d+) seconds, now at (\d+:\d\d)/);
-  assert.ok(Math.abs(t5 - Math.min(t4 + SWIPE, dur)) <= NEAR, 'a swipe right must go forward the ' + SWIPE + 's the pad promises, or to the end: it went from ' + t4 + 's to ' + t5 + 's of ' + dur + 's');
+  assert.ok(Math.abs(t5 - Math.min(t5from + SWIPE, dur)) <= NEAR, 'a swipe right must go forward the ' + SWIPE + 's the pad promises, or to the end: it went from ' + t5from + 's to ' + t5 + 's of ' + dur + 's');
 
   // The volume half: up is louder, down is quieter, and the same swipe back lands where it started.
   const v0 = (await vols()).slice(-1)[0];
