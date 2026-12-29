@@ -3477,3 +3477,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16029 | w13 | 2026-12-29 | Round 16029: land: a version main already has stops the landing |
 | 16148 | w12 | 2026-12-29 | Round 16148 (w12): break the sentence a guard reads, do not tag it |
 | 16143 | w4 | 2026-12-29 | Round 16143: write down every sentence the app shows in English |
+| 16037 | w13 | 2026-12-29 | Round 16037: land: a beat that cannot find its root |
+| 16139 | w5 | 2026-12-29 | Round 16139: a playlist's watched count reads the watched mark the device holds |
