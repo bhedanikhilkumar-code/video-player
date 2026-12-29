@@ -21659,6 +21659,19 @@ qPos = sp; saveLib(); renderLib();
   // That script asks this now, and this is the only declaration.
   window.__vpPlMax = function () { return PL_MAX; };
   var plList = $("plList"), plName = $("plName"), plMsg = $("plMsg");
+  /* Round 16139 (w31): every watched answer on a playlist came from findIn(lib.hist, id), which carries only the
+     rows the list draws - the rows the size set aside live in histHeld395. Measured: a playlist of five finished
+     videos, every one of them beyond the size, read "0/5 watched" and its queue chip queued all five. On window so
+     the count, the bar and the chips below all ask the same question. */
+  window.__plWatched395 = function (id) {
+    var hi395 = findIn(lib.hist, id);
+    if (hi395 >= 0 && lib.hist[hi395].done === true) return true;
+    if (typeof histHeldNow395 === "function") {
+      var held395 = histHeldNow395();
+      for (var i395 = 0; i395 < held395.length; i395++) { if (held395[i395] && held395[i395].id === id && held395[i395].done === true) return true; }
+    }
+    return false;
+  };
   var playlists = [];
   /* Round 9419: the same silent drop round 9418 closed for the library happened one store over - a playlist's rows
      were filtered by the validator at load, so a playlist came back with fewer videos than the device held and
@@ -22457,7 +22470,7 @@ var repl124147 = vpAddedSincePEND(snapSh412);
       });
       btn(T("Play unwatched"), "", function () {
         if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
-        var un = pl.items.filter(function (x) { var hi = findIn(lib.hist, x.id); return !(hi >= 0 && lib.hist[hi].done); });
+        var un = pl.items.filter(function (x) { return !window.__plWatched395(x.id); });
         if (!un.length) { plSay(T("Everything in this playlist is watched.")); return; }
         var snap415 = lib.queue.slice(), sp415 = qPos, sa415 = qAfter;
         lib.queue = un.map(function (x) { return { id: x.id, title: x.title }; }); qPos = -1; qAfter = -1;
@@ -22587,7 +22600,7 @@ var repl124148 = vpAddedSincePEND(snap415);
         "Everything in this playlist is watched or already queued.": ["इस प्लेलिस्ट में सब कुछ देखा जा चुका है या पहले से कतार में है.", "આ પ્લેલિસ્ટમાં બધું જોઈ લીધું છે અથવા પહેલેથી કતારમાં છે."]
       });
       var qUnwBtn326 = btn(T("\u2795 Queue playlist unwatched"), "", function () { if (!pl.items.length) { plSay(T("No videos in this playlist yet.")); return; }
-        var un = pl.items.filter(function (x) { var hi = findIn(lib.hist, x.id); return !(hi >= 0 && lib.hist[hi].done); });
+        var un = pl.items.filter(function (x) { return !window.__plWatched395(x.id); });
         // Round 7354: the queue cap cut this add short with no word, and a full queue was reported as
         // "Everything in this playlist is watched or already queued." Both are counted and named now.
         var snapQ326 = lib.queue.slice(), spQ326 = qPos, nQ326 = 0, fullQ326 = 0;
@@ -37133,7 +37146,7 @@ $("plPasteAdd").addEventListener("click", function () {
       }
       if (!pl.items.length) { box.hidden = true; return; }
       var w = 0;
-      pl.items.forEach(function (x) { var hi = findIn(lib.hist, x.id); if (hi >= 0 && lib.hist[hi].done) w++; });
+      pl.items.forEach(function (x) { if (window.__plWatched395(x.id)) w++; });
       box.hidden = false;
       box.firstChild.firstChild.style.width = Math.round(w / pl.items.length * 100) + "%";
       box.lastChild.textContent = w + "/" + pl.items.length + " " + T("watched");
