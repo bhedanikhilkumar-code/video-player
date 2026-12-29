@@ -1810,3 +1810,19 @@ words). It says "No watched videos before the current one." only when there is g
 Guard: `tests/round16168-a-finished-video-is-watched-wherever-it-sits.browser.cjs` drives four cases - two finished rows and nothing playing, two rows above a real playing row,
 nothing watched, and Clear upcoming with nothing playing - and checks the queue contents and the sentence each time.
 Red on the base at the first case, green with the fix.
+
+## Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched
+
+Round 16168 made Clear watched count a video the history holds as finished wherever it sits in the queue, and left
+one answer wrong: when the only watched rows are pinned nothing is removed, and the chip said "No watched videos
+before the current one." over a watched row on screen. Measured on the base: a queue of one pinned finished video,
+nothing playing, chip pressed - the queue unchanged and that sentence in #libError.
+
+The chip now names the pin as the reason: "Only pinned watched videos - pinned rows stay." (one new sentence, with
+its Hindi and Gujarati rows). The existing "Only pinned videos before this one - pinned rows stay." still answers
+when the pinned watched rows are above a playing row, where "before this one" means something, and "No watched
+videos before the current one." is kept for a queue with genuinely nothing watched in it.
+
+Guard: `tests/round16219-the-pinned-row-is-named-not-called-unwatched.browser.cjs` - a pinned finished row (the pin is named, the
+queue untouched), a pinned and an unpinned finished row (the unpinned one goes, the count is named), and a pinned
+row that was never watched (the queue untouched and "No watched videos"). Red on the base at the first case.

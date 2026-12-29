@@ -3540,3 +3540,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16222 | w12 | 2026-12-29 | Round 16222 (w12): round8751 carries its own device file |
 | 16220 | downloader | 2026-12-29 | Round 16220 (downloader): the queue hint names the server file limit in Hindi and Gujarati too |
 | 16224 | w13 | 2026-12-29 | Round 16224: a version is checked at the merge |
+| 16219 | w27 | 2026-12-29 | Round 16219: the pinned row that is watched is named, not called unwatched |
