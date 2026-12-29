@@ -3676,3 +3676,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16376 | w5 | 2026-12-30 | Round 16376 (w30): a language change says one thing |
 | 16345 | w16 | 2026-12-30 | Round 16345 (w16): Escape leaves pick mode, and says so |
 | 16365 | w6 | 2026-12-30 | Round 16365 (w6): one unreadable search is counted once |
+| 16387 | w2 | 2026-12-30 | Round 16387 (w2): the bin's full-list answer says what to do |

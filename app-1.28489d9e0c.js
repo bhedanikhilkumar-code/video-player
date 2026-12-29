@@ -42857,7 +42857,11 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         r.addEventListener("click", function () {
           var list = b.list === "favs" ? lib.favs : lib.later;
           if (findIn(list, b.item.id) >= 0) { toast(T("Already in that list.")); return; }
-          if (b.list === "later" && lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos).")); return; }
+          /* Round 16387 (lane w27): restoring a Watch later row into a full Watch later said "Watch later is full (50
+             videos)." and stopped - the same state the add paths answer with "Remove one first.", which is the only thing
+             the person can do about it. Measured with 50 in Watch later and a "Zebra gone" row in the bin: the row stayed,
+             the note named the cap and left the next step out. The sentence is the app's own, so no new words. */
+          if (b.list === "later" && lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos). Remove one first.")); return; }
           var it = b.item; if (b.list === "later") it.ts = it.ts || Date.now();
           // Round 9321: the bin row was deleted and saved before the video was put back, so a refused list write
           // left the video nowhere - out of the bin (that write landed) and never in Favourites or Watch later - and
