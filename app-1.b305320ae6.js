@@ -33802,6 +33802,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Notes imported: {n}": ["नोट्स लाए गए: {n}", "નોંધો લાવ્યા: {n}"],
     "Notes you edited after the import were kept: ": ["इम्पोर्ट के बाद बदले गए नोट्स रखे गए: ", "ઈમ્પોર્ટ પછી બદલેલી નોંધો રાખી: "],
     " (skipped, already have a note: ": [" (छोड़े, पहले से नोट है: ", " (છોડ્યા, પહેલેથી નોંધ છે: "],
+    " (skipped, could not be read: ": [" (छोड़े, पढ़े नहीं जा सके: ", " (છોડ્યા, વાંચી શકાયા નહીં: "], /* round-notes-unread-w17 */
     "Import notes from a file": ["फ़ाइल से नोट्स लाएं", "ફાઇલમાંથી નોંધો લાવો"]
   });
   (function () {
@@ -33822,7 +33823,11 @@ $("plPasteAdd").addEventListener("click", function () {
       var rd = new FileReader();
       rd.onload = function () {
         var items = window.__vpParseNotesFile(String(rd.result || ""));
-        if (!items.length) { toast(T("That file has no notes to import.")); return; }
+        /* round-notes-unread-w17: a block the parser could not read is named, not dropped in silence */
+        var blocksW17 = String(rd.result || "").replace(/\r\n?/g, "\n").split(/\n\s*-{4,}\s*\n/).filter(function (b17) { return b17.trim(); }).length;
+        var unreadW17 = Math.max(0, blocksW17 - items.length);
+        var unreadSayW17 = unreadW17 ? T(" (skipped, could not be read: ") + unreadW17 + ")" : "";
+        if (!items.length) { toast(T("That file has no notes to import.") + unreadSayW17); return; }
         noteFlush();
         var added = [], skipped = 0, fullN3330 = 0;
         items.forEach(function (it) {
@@ -33836,7 +33841,7 @@ $("plPasteAdd").addEventListener("click", function () {
         // "Notes imported: 0" - a zero where a state belongs, and the count sat outside the translated sentence.
         // Nothing imported is a state and is named as one; the reasons that follow still say which ones were
         // skipped and why.
-        if (!added.length) { toast(T("No notes were imported.") + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "")); return; }
+        if (!added.length) { toast(T("No notes were imported.") + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "") + unreadSayW17); return; }
         var okNoteImport11339 = notesSave(); renderNotes(); if (typeof renderLib === "function") renderLib();
         // Round 229 fix: the Undo deleted every imported note by id, so a note you edited
         // after the import (one added line, then a tap on Undo) lost your edit with it.
@@ -33848,7 +33853,7 @@ $("plPasteAdd").addEventListener("click", function () {
         // while the device takes nothing. The count is a claim about the store, so a refusal says what happened instead.
         var noteImportMsg11339 = okNoteImport11339 === false
           ? T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")
-          : T("Notes imported: {n}").replace("{n}", added.length) + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "");
+          : T("Notes imported: {n}").replace("{n}", added.length) + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "") + unreadSayW17;
         toastUndo(noteImportMsg11339, function () {
           var kept = 0;
           added.forEach(function (id) { if (notes[id] === importedMap[id]) delete notes[id]; else kept++; });
