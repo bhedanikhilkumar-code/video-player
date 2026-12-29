@@ -85,25 +85,53 @@ process.chdir(path.join(__dirname, '..'));
     assert.equal(b.store, 400, '(b) the store still holds every row it had: ' + JSON.stringify(b.store));
     assert.equal(b.marks, 0, '(b) no mark without a search: ' + JSON.stringify(b.marks));
 
-    // (c) a word that matches a row older than the cap: the row is drawn, it says so, and the summary counts it.
+    // (c) a word that matches a row older than the cap: the line counts it, the chip draws it, and it says "older entry".
+    // Round 16289 (w15): the behaviour this step was written against changed in round 15399 by design - the list is not
+    // painted on the crossing any more; the word draws the cap's own rows and the line offers the older matches behind a
+    // "Show them" chip. The step follows that design and still pins what round 15124 was about: the match is counted, it
+    // is reachable in one tap, and the row says on itself that it is older than the cap.
     await search('number 100');
     await p.waitForFunction(() => {
       const s = document.getElementById('libSearchMsg');
       return s && (s.textContent || '').trim().length > 0;
     }, null, { timeout: 20000 });
-    const c = await read();
+    const c0 = await read();
+    assert.doesNotMatch(c0.summary, /Nothing matches/, '(c) the search no longer answers nothing over a row the device holds: ' + JSON.stringify(c0.summary));
+    assert.match(c0.summary, /1 older entry matches this word/, '(c) the line counts the one older match, in the singular: ' + JSON.stringify(c0.summary));
+    const showThem = p.locator('#histList button', { hasText: /^Show them$/ }).first();
+    assert.equal(await showThem.count(), 1, '(c) the line names a way to the older match and that chip is on screen');
+    await showThem.click({ timeout: 8000 });
+    await p.waitForFunction(() => document.querySelector('#histList li[data-vid="vid00000100"]'), null, { timeout: 15000 });
     const row = await p.evaluate(() => {
       const r = document.querySelector('#histList li[data-vid="vid00000100"]');
       if (!r) return null;
       const m = r.querySelector('.hist-older-395');
       return { shown: r.style.display !== 'none', mark: m ? (m.textContent || '').trim() : '', text: (r.textContent || '').replace(/\s+/g, ' ').trim() };
     });
-    assert.ok(row && row.shown, '(c) the row older than the cap is on screen: ' + JSON.stringify(row));
+    assert.ok(row && row.shown, '(c) the row older than the cap is on screen after the chip the line names: ' + JSON.stringify(row));
     assert.equal(row.mark, 'older entry', '(c) and it says on itself that it is older than the cap: ' + JSON.stringify(row));
-    assert.match(row.text, /history video number 100/, '(c) it is the row the word asked for: ' + JSON.stringify(row.text));
-    assert.doesNotMatch(c.summary, /Nothing matches/, '(c) the search no longer answers nothing over a row the device holds: ' + JSON.stringify(c.summary));
+    assert.match(row.text, /history video number 100/, '(c) it is the row the word asked for: ' + JSON.stringify(row));
+    const c = await read();
     assert.match(c.summary, /Showing \d+ of \d+/, '(c) the summary counts the match: ' + JSON.stringify(c.summary));
     assert.equal(c.store, 400, '(c) the search changed nothing in the store: ' + JSON.stringify(c.store));
+
+    // (c2) three older matches keep the plural, and the same chip draws all three with their marks.
+    await seed(rows(400, 0), 20);
+    await p.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('vp-library.v1'));
+      [120, 130, 140].forEach((i) => { s.hist[i].title = 'history video zeta ' + i; });
+      localStorage.setItem('vp-library.v1', JSON.stringify(s));
+    });
+    await p.reload({ waitUntil: 'domcontentloaded' });
+    await p.waitForFunction(() => document.querySelectorAll('#histList li[data-vid]').length > 0, null, { timeout: 30000 });
+    await search('zeta');
+    await p.waitForFunction(() => /older entries match this word/.test((document.getElementById('libSearchMsg') || {}).textContent || ''), null, { timeout: 20000 });
+    const c2a = await read();
+    assert.match(c2a.summary, /3 older entries match this word/, '(c2) three older matches keep the plural: ' + JSON.stringify(c2a.summary));
+    await p.locator('#histList button', { hasText: /^Show them$/ }).first().click({ timeout: 8000 });
+    await p.waitForFunction(() => document.querySelectorAll('#histList .hist-older-395').length === 3, null, { timeout: 15000 });
+    const c2 = await read();
+    assert.equal(c2.marks, 3, '(c2) the chip drew the three older matches with their marks: ' + JSON.stringify(c2));
 
     // the cap is still a cap: clearing the word takes the older rows off the screen again, and their marks with them.
     await search('');
