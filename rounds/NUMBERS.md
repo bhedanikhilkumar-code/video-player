@@ -3709,3 +3709,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16424 | w27 | 2026-12-30 | Round 16424: removing a waiting download still says what is waiting |
 | 16426 | w5 | 2026-12-30 | Round 16426 (w21): a dead connection is named at once |
 | 16433 | w13 | 2026-12-30 | Round 16433: a stable bundle is tied by its bytes, not by the manifest |
+| 16428 | w3-storage | 2026-12-30 | Round 16428 (w3-storage): the select panel drops ticks whose rows are gone |

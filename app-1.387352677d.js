@@ -43014,7 +43014,12 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     // Round 9319: the count lives inside its sentence, and nothing moved is a state with its own words.
     "Moved {n}": ["ले गए: {n}", "ખસેડ્યા: {n}"],
     "Moved {n} to Watch later": ["{n} बाद में देखें में ले गए", "{n} પછી જુઓમાં ખસેડ્યા"],
-    "Moved {n} to favourites": ["{n} पसंदीदा में ले गए", "{n} મનપસંદમાં ખસેડ્યા"],
+/* Round 16428 (w3-storage): the select panel kept ticking rows another tab had already removed - measured with two
+     tabs on Watch later, "Select all" ticking two rows, the other tab clearing the list, and Add to queue then
+     saying "Already in the queue" over an empty queue while the videos were in neither list. The line says what
+     happened instead. */
+     "Those videos are no longer in that list.": ["वे वीडियो अब उस सूची में नहीं हैं.", "તે વીડિયો હવે એ યાદીમાં નથી."],
+         "Moved {n} to favourites": ["{n} पसंदीदा में ले गए", "{n} મનપસંદમાં ખસેડ્યા"],
     "Nothing was moved.": ["कुछ नहीं ले जाया गया.", "કંઈ ખસેડ્યું નથી."],
     "Nothing was moved - those videos were already in the other list, and they are no longer in this one.": ["कुछ नहीं ले जाया गया - वे वीडियो पहले से दूसरी सूची में थे, और अब इस सूची में नहीं हैं.", "કંઈ ખસેડ્યું નથી - તે વિડિયો પહેલેથી બીજી યાદીમાં હતા, અને હવે આ યાદીમાં નથી."],
     "Restored the selection": ["चयन वापस आया", "પસંદગી પાછી આવી"],
@@ -43026,7 +43031,21 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     var chosen = {};
     function ul() { return src.value === "later" ? $("laterList") : $("favList"); }
     function ids() { return Object.keys(chosen).filter(function (k) { return chosen[k]; }); }
-    function count() { var n = ids().length; info.textContent = n + " " + T("selected"); [qB, mvB, rmB].forEach(function (b) { b.disabled = !n; }); }
+    function count() { var n = ids().length; info.textContent = n + " " + T("selected") + (goneNoteN ? " \u00b7 " + goneNoteN : ""); [qB, mvB, rmB].forEach(function (b) { b.disabled = !n; }); }
+    /* Round 16428 (w3-storage): a tick outlived the row it pointed at. The ticks are dropped when their rows are gone,
+       the panel names the loss, and the three actions stop before they can claim something they did not do. */
+    var goneNoteN = "";
+    function pruneChosen() {
+      var l = listObj(src.value), dropped = 0;
+      Object.keys(chosen).forEach(function (k) { if (!chosen[k]) return; if (findIn(l, k) < 0) { delete chosen[k]; dropped++; } });
+      if (dropped) goneNoteN = T("Those videos are no longer in that list.");
+      return dropped;
+    }
+    function guardTicks() {
+      var gone = pruneChosen(); count();
+      if (!ids().length && gone) { toast(T("Those videos are no longer in that list.")); return true; }
+      return false;
+    }
     function paint() {
       btn.textContent = T("Select videos"); allB.textContent = T("Select all"); noneB.textContent = T("Select none"); qB.textContent = T("Add to queue");
       mvB.textContent = T("Move to the other list"); rmB.textContent = T("Remove"); doneB.textContent = T("Close");
@@ -43036,6 +43055,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     function decorate() {
       document.querySelectorAll(".sel-cb").forEach(function (c) { c.remove(); });
       if (panel.hidden) return;
+      pruneChosen(); count();
       ul().querySelectorAll("li[data-vid]").forEach(function (li) {
         var id = li.getAttribute("data-vid"), c = document.createElement("input"); c.type = "checkbox"; c.className = "sel-cb"; c.checked = !!chosen[id];
         c.setAttribute("aria-label", (li.textContent || id).trim().slice(0, 60));
@@ -43108,7 +43128,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     qB.addEventListener("click", function () {
       // Round 7353: the select panel's add and move stopped at the 50-video caps without a word, and a
       // full queue was reported as "Already in that list." - the rows that did not fit are counted now.
-      if (need()) return; var n = 0, snap = lib.queue.slice(), sp = qPos, fullQ7353 = 0;
+      if (guardTicks()) return; if (need()) return; var n = 0, snap = lib.queue.slice(), sp = qPos, fullQ7353 = 0;
       // Round 7396: Add to queue rebuilt each ticked row as {id, title}, so a pinned row landed in the queue unpinned
       // and without its note, and the queue's clean-up chips could then drop it. The row's own fields travel with it now.
       pickRows().forEach(function (x) {
@@ -43126,19 +43146,19 @@ var addedPEND4 = vpAddedSincePEND(snap);
                  shape the app's other queue sentences already use. */
               toastUndo(fullQ7353
                 ? T("{n} added to the queue, {m} left out - the queue holds {c} videos.").replace("{n}", n).replace("{m}", fullQ7353).replace("{c}", QUEUE_CAP)
-                : T("Added to the queue") + ": " + (n === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(n))), function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue"));
+                : T("Added to the queue") + ": " + (n === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(n))), function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : (ids().length && !pickRows().length ? T("Those videos are no longer in that list.") : T("Already in the queue")));
       chosen = {}; decorate(); count();
     });
     function snapLists() { return JSON.stringify({ f: lib.favs, l: lib.later }); }
     function restore(s) { var o = JSON.parse(s); lib.favs = o.f; lib.later = o.l; saveLib(); renderLib(); }
     rmB.addEventListener("click", function () {
-      if (need()) return; var s = snapLists(), n = ids().length, k = src.value;
+      if (guardTicks()) return; if (need()) return; var s = snapLists(), n = ids().length, k = src.value;
       listObj(k).splice(0, listObj(k).length, ...listObj(k).filter(function (x) { return !chosen[x.id]; }));
       chosen = {}; var okLib7440_10 = saveLib(); renderLib(); count();
       if (okLib7440_10 !== false) toastUndo(T("Removed") + ": " + (n === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(n))), function () { restore(s); }, T("Restored the selection"));
     });
     mvB.addEventListener("click", function () {
-      if (need()) return; var s = snapLists(), from = src.value, to = from === "later" ? "fav" : "later", rows = pickRows(), moved = 0, already9319 = 0, stayed7353 = 0, dest = to === "later" ? lib.later : lib.favs, srcL = listObj(from);
+      if (guardTicks()) return; if (need()) return; var s = snapLists(), from = src.value, to = from === "later" ? "fav" : "later", rows = pickRows(), moved = 0, already9319 = 0, stayed7353 = 0, dest = to === "later" ? lib.later : lib.favs, srcL = listObj(from);
       rows.forEach(function (x) {
         // Round 9319: a ticked video that was already in the other list was taken out of this one and not
         // counted, so moving a selection that was already over there emptied the list and said "Moved 0".
