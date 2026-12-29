@@ -1355,3 +1355,23 @@ So the fix made the guard measure the app rather than the box, and it did not ma
 The lesson is the one this register keeps paying for: a fixed wait in a guard measures the box it ran on, and a red that
 comes from a fixed wait is a claim about the box until the guard is run with the wait replaced by the signal. I read it as
 an app defect and wrote that down; the next person should not inherit that.
+
+## A click that waits for a navigation nothing schedules
+
+`round13233-the-paused-clock-waits-three-minutes` came back red on a quiet box with a shape none of the earlier click rows
+had: the click landed - `locator resolved to <button id=playBtn> Pause`, `click action done` - and then the guard died on
+`waiting for scheduled navigations to finish` after eight seconds. Not a dead control, and not the click's own timeout.
+
+Measured on this box: the click took **7509 ms** while logging no navigation request and no frame navigation at all. The
+button is `<button type="button" id="playBtn">`, it submits no form, and the app navigates nowhere when it is pressed - so
+Playwright was waiting for a navigation that nothing schedules, and the 8 s ceiling is simply how long that wait lasts on a
+box slower than this one.
+
+Both presses take the wait off now (`click({ noWaitAfter: true })`): the first click drops to 4117 ms and the guard passes.
+The guard still measures what it was written for - with the app's three-minute gate changed to fire at once
+(`if (Date.now() - pclkSince >= 180000)` -> `>= 0`, one occurrence) it fails on "the clock is on screen nine seconds into a
+pause, where the chip promises three minutes".
+
+This is a different family from round 16018's click wait: that one is the click's own actionability and timeout, and this
+one is the post-click navigation wait. A guard that presses a button which navigates nowhere does not need it, and a box
+that is slow enough makes it fatal.

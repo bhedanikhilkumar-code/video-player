@@ -3589,3 +3589,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16272 | w13 | 2026-12-29 | Round 16272: a merge tagged on its own version owes nothing |
 | 16273 | w2 | 2026-12-29 | Round 16273 (w2): a guard reads all 12678 translation rows and holds every number |
 | 16274 | w13 | 2026-12-29 | Round 16274: the ledger is checked by its rows, not its hash |
+| 16270 | w12 | 2026-12-29 | Round 16270 (w12): round13233 stops waiting for a navigation nothing schedules |
