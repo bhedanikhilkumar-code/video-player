@@ -40775,9 +40775,24 @@ var repl1241412 = vpAddedSincePEND(snap415);
   (function () {
     var uBtn = $("updateCheckBtn"), uMsg = $("updateCheckMsg");
     if (!uBtn) return;
-    function uPaint() { uBtn.textContent = T("Check for updates"); }
+    // Round 16235 (w14): the chip's own name never moved - it said "Check for updates" while it was checking, and it still
+    // said it when the sentence beside it asked for a reload, so the one control on the row offered a check while the
+    // words asked for something else. The label follows the state now, in the app's own words: "Checking for an update..."
+    // while the check runs, "Reload now" when a new build is ready (and pressing it reloads), and "Check for updates"
+    // whenever pressing it would check again. No new string.
+    var uState = "idle";
+    function uPaint() {
+      uBtn.textContent = T(uState === "checking" ? "Checking for an update..." : (uState === "ready" ? "Reload now" : "Check for updates"));
+    }
     (window.__relang = window.__relang || []).push(uPaint); uPaint();
     uBtn.addEventListener("click", function () {
+      // Round 16235 (w14): the label says what the press does, so the press does it. The record is the one the note's own
+      // "Reload now" chip writes, so a reload that comes back on the same build is still answered honestly.
+      if (uState === "ready") {
+        try { sessionStorage.setItem("vp-update-reload.v1", JSON.stringify({ scripts: (window.__vpAppScripts13147 ? window.__vpAppScripts13147() : []), at: Date.now() })); } catch (e) {}
+        location.reload();
+        return;
+      }
       if (!("serviceWorker" in navigator) || location.protocol !== "https:") { if (uMsg) { uMsg.textContent = T("Update check needs a secure (https) page."); uMsg.classList.remove("vp-chipmsg-checking12528", "vp-chipmsg-ok12528", "vp-chipmsg-ready12528"); uMsg.classList.add("vp-chipmsg-failed12528"); } return; }
       // Round 9812 (worker 14): with the network down the browser's update check resolves without fetching
       // anything, so `found` stayed false and the four-second fallback below said "You have the latest version."
@@ -40785,6 +40800,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
       // and it is the honest answer here: nothing was fetched, so nothing is claimed.
       if (navigator.onLine === false) { if (uMsg) { uMsg.textContent = T("You are offline - the check needs internet."); uMsg.classList.remove("vp-chipmsg-checking12528", "vp-chipmsg-ok12528", "vp-chipmsg-ready12528"); uMsg.classList.add("vp-chipmsg-failed12528"); } return; }
       uBtn.disabled = true; uBtn.setAttribute("aria-busy", "true");
+      uState = "checking"; uPaint();
       // Round 12956 (worker 14): every state of this chip rendered as the same muted hint, so in progress, action needed and
       // failed looked identical until the sentence was read. Each state now carries its own class, and the button says it is busy.
       if (uMsg) { uMsg.textContent = T("Checking for an update..."); uMsg.classList.remove("vp-chipmsg-ok12528", "vp-chipmsg-ready12528", "vp-chipmsg-failed12528"); uMsg.classList.add("vp-chipmsg-checking12528"); }
@@ -40799,6 +40815,10 @@ var repl1241412 = vpAddedSincePEND(snap415);
       var abortTimer = setTimeout(function () { try { abortCheck.abort(); } catch (e) {} }, CHECK_ABORT_MS12528);
       function uDone(t) {
       clearTimeout(abortTimer); uBtn.disabled = false; uBtn.removeAttribute("aria-busy");
+      // Round 16235 (w14): the label follows the answer - "Reload now" when the sentence asks for a reload, the chip's own
+      // name whenever pressing it would check again.
+      uState = (t === T("A new version is ready - reload the page to use it.")) ? "ready" : "idle";
+      uPaint();
       // The tone follows the answer the app already gives, in whatever language it is in: the sentence is compared to the app's
       // own strings through T(), so a Hindi or Gujarati answer is classified by the same rule as the English one.
       if (uMsg) {
