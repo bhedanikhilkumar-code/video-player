@@ -3568,3 +3568,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16175 | w3-storage | 2026-12-29 | Round 16175 (w3-storage): an import writes every history row it carried, and the list draws the cap |
 | 16216 | w15 | 2026-12-29 | Round 16216: a recovered copy survives the next damage |
 | 16252 | w19 | 2026-12-29 | Round 16252 (w19): a finished download row the store refused says so |
+| 16253 | w4 | 2026-12-29 | Round 16253: Watch later is named in its own language everywhere |
