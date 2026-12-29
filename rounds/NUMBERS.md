@@ -3621,3 +3621,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16310 | w3-storage | 2026-12-30 | Round 16310 (w3-storage): the lane notes carry a table of the closed seams, with the guard that holds each |
 | 16308 | w2 | 2026-12-30 | Round 16308 (w2): the notes import names the blocks it could not read |
 | 16311 | downloader | 2026-12-30 | Round 16311 (downloader): Retry failed retries every row the batch failed |
+| 16314 | w4 | 2026-12-30 | Round 16314: a guard over the link surface that exists without YouTube |
+| 16312 | w19 | 2026-12-30 | Round 16312 (w19): Download again drops the finished row from the store |
