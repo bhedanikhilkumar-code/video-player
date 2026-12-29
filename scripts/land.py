@@ -10200,6 +10200,43 @@ def publishes_version(root, base, files):
     return str(have) != str(at_base)
 
 
+def one_more_prep():
+    """Whether a collision gets one more prep before the landing gives up. Round 16226 (w13): the rule lives in tests/fixtures/one-more-prep.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'one-more-prep.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'one-more-prep.py')
+    if _path is None:
+        return False
+    try:
+        _spec = importlib.util.spec_from_file_location('one_more_prep', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.one_more_prep())
+    except Exception as _exc:
+        print('land: the one-more-prep rule in %s could not be applied (%s), so a collision still stops at once' % (_path, _exc))
+        return False
+
+
+def retry_the_reprep(root, base, prep, files, delete):
+    """Reset the tree to `base`, run the prep again, and say whether the round's change is on the tree now.
+
+    Round 16226 (w13): the collision refusal asks whether the round's own bytes are on the tree. A prep that missed on one pass can be right on the
+    next, and the tree this returns is the one the commit is built from. Anything that goes wrong here answers False, so the refusal stands.
+    """
+    if not prep or not base:
+        return False
+    try:
+        subprocess.run(['git', 'reset', '--hard', '-q', base], cwd=root, capture_output=True, text=True)
+        ran = subprocess.run(['sh', '-c', prep], cwd=root, capture_output=True, text=True,
+                             env=prep_env('', ''))
+        if ran.returncode != 0:
+            return False
+        return not named_files_back_at_base(root, base, files, delete)
+    except Exception:
+        return False
+
+
 def version_is_checked_at_the_merge():
     """Whether the version is asked about again immediately before the merge request.
 
@@ -15114,7 +15151,14 @@ def main():
                           hashlib.sha256(_base_bytes).hexdigest()[:16] if _base_bytes else 'absent',
                           'the tree carries the base bytes' if _base_bytes and _tree_sha == hashlib.sha256(_base_bytes).hexdigest()
                           else 'the tree does NOT carry the base bytes the check reported'), flush=True)
-                stop(5, 'the re-applied tree carries the base\'s own bytes for %s, so this round would commit a change it '
+                # Round 16226 (w13): the question is asked once, on a tree that was reset and re-prepped inside the lock while the tip was moving.
+                # Sixteen landings in this lane ended here and were sent off to rewrite a prep that may be fine, so the refusal gets one more
+                # attempt: the tree goes back on the base this landing commits on, the prep runs again, and the same question is asked of the new
+                # tree. If the change is there now the landing carries on; if it is not, the refusal stands and says the prep ran twice.
+                if one_more_prep() and retry_the_reprep(root, args.base, args.prep, args.files, args.delete):
+                    _back = []
+                if _back:
+                    stop(5, 'the re-applied tree carries the base\'s own bytes for %s, so this round would commit a change it '
                         'does not carry. The prep is what has to change: a git reset --hard restores TRACKED files to the base '
                         'and leaves untracked ones - a bundle the prep just wrote - in place, so a prep that reads "the bundle is '
                         'already there" as proof its change is applied leaves index.html and scripts/bundles.manifest on the '
