@@ -150,6 +150,13 @@ else
   bad=$((bad + 1))
 fi
 
+# Round w13, from main: with a stable bundle name, the name no longer says whether the bytes changed - and a device that cached the old
+# bytes under that name keeps them. The cache-bust check is called here so every gate that already runs this script asks that question
+# too: a stable bundle whose bytes moved requires sw.js's vp-shell-v<n> to move with it.
+if [ -f scripts/check-bundle-cache-bust.py ]; then
+  python3 scripts/check-bundle-cache-bust.py --base "${BUNDLE_BASE:-origin/main}" || bad=$((bad + 1))
+fi
+
 if [ "$bad" -ne 0 ]; then
   exit 1
 fi
