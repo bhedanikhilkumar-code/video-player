@@ -40,7 +40,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [queue.md](lane-notes/queue.md) | 52 | The queue and the up-next strip: the reorder controls the queue-only painter dropped after a removal and its undo, what the strip promises, what this lane ruled out, and two rules it paid for. |
 | [moments-notes-lyrics.md](lane-notes/moments-notes-lyrics.md) | 145 | The moment list and the markers a person adds, the notes text, and the lyric lines: what each surface promises, the instrument notes for driving these cards, and the clear that claimed a clear over words the store still held. The note's 600 limit and the three instrument lessons that cost rounds before they landed. |
 
-| [launching.md](lane-notes/launching.md) | 37 | Launching a landing and knowing it finished: the 120-second call cap, `VP_CALL_BUDGET`, the detached process question, and how a lane reads what its landing did. |
+| [launching.md](lane-notes/launching.md) | 38 | Launching a landing and knowing it finished: the 120-second call cap, `VP_CALL_BUDGET`, the detached process question, and how a lane reads what its landing did. |
 | [stacks.md](lane-notes/stacks.md) | 10 | Stacks: two rounds in one landing - the shapes that landed, and the three gates that stopped the fleet's first lane stack. |
 | [timers.md](lane-notes/timers.md) | 64 | The timers and reminders: the sleep timer, the break reminder, the Take a break chip, the stall watch and the snooze - what each one does when the time it promises arrives. |
 | [w16.md](lane-notes/w16.md) | 125 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
@@ -55,7 +55,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [message-hosts.md](lane-notes/message-hosts.md) | 3 | Every element the app writes a sentence into: the announcing elements in index.html and the hosts the bundle writes, so a guard can ask the right one. |
 | [wait-for-the-signal.md](lane-notes/wait-for-the-signal.md) | 3 | The rule this lane paid for five times in one day: no fixed sleep before a read - wait for the reload, the settling line, the debounced store or the panel's own flag - the five measurements that decided those rounds (16083, 16132, 16135, w11's 12955/12963/12964, 16068), and how to settle the next red guard with a 400 ms poll and a written timeline. |
 | [translation-gaps.md](lane-notes/translation-gaps.md) | 3 | sentences passed to T() with no Hindi/Gujarati row, recomputed by round16143 |
-The rows above sum to 2995 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 2996 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line

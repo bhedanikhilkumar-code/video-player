@@ -3485,3 +3485,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16154 | w12 | 2026-12-29 | Round 16154 (w12): round14772 runs from its own tree and reads the page the reload returns |
 | 16155 | w3-storage | 2026-12-29 | Round 16155 (w3-storage): the view-order guard collects what the page said over a window, not at one instant |
 | 16157 | w12 | 2026-12-29 | Round 16157 (w12): round13053 says how long it needs and stops paying a flat wait |
+| 16156 | w27 | 2026-12-29 | Round 16156: a --no-prep round only lands on a base that holds still |
