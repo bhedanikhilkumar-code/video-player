@@ -3528,3 +3528,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16195 | downloader | 2026-12-29 | Round 16195 (downloader): Clear does not say the queue is cleared while a download is still running |
 | 16200 | w12 | 2026-12-29 | Round 16200 (w12): the open row closed, round9180 has two write-through paths |
 | 16048 | w13 | 2026-12-29 | Round 16048: a wait is not a refusal to report |
+| 16049 | w13 | 2026-12-29 | Round 16049: a guard the base could not run |
+| 16180 | w2 | 2026-12-29 | Round 16180 (w2): the not-media guard waits for the offer sentence and for the undo own readyState |
