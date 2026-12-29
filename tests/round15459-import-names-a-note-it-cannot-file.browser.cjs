@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { chromium } = require('playwright');
 const root = process.cwd();
-const fake = require('/home/sandbox/work/video-player/tests/fake-player-iframe.cjs');
+const fake = require('./fake-player-iframe.cjs');
 const VID = 'M7lc1UVf-VE';
 function serve() { return new Promise((res, rej) => { const s = http.createServer((q, r) => { try { const rel = new URL(q.url, 'http://l').pathname.replace(/^\//, '') || 'index.html'; const f = path.join(root, rel); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.statusCode = 404; r.end('no'); return; } r.setHeader('Content-Type', f.endsWith('.html') ? 'text/html; charset=utf-8' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream'); r.end(fs.readFileSync(f)); } catch (e) { r.statusCode = 500; r.end('e'); } }); s.on('error', rej); s.listen(0, '127.0.0.1', () => res(s)); }); }
 async function boot(b, origin) {
@@ -35,8 +35,17 @@ async function confirmAndWait(p) {
     if (clicked) break;
     await p.waitForTimeout(150);
   }
-  for (let i = 0; i < 60; i++) { const t = await msgOf(p); if (/^Imported |^Nothing /.test(t)) return t; await p.waitForTimeout(150); }
-  return await msgOf(p);
+  /* Round 16307 (w15): the import can navigate the page while this poll is reading the line, and the read then throws
+     "Execution context was destroyed" - measured red in a landing's guard pool twice (19 s) while the same guard passed
+     alone. A read that lands on a page being replaced is not an answer, so it is skipped and the poll keeps going; the
+     app comes back on its own and the line is read from the new page. */
+  for (let i = 0; i < 60; i++) {
+    let t = '';
+    try { t = await msgOf(p); } catch (e) { t = ''; }
+    if (/^Imported |^Nothing /.test(t)) return t;
+    await p.waitForTimeout(150);
+  }
+  try { return await msgOf(p); } catch (e) { return ''; }
 }
 (async () => {
   const srv = await serve(); const origin = 'http://127.0.0.1:' + srv.address().port;
