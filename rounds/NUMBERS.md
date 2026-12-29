@@ -3694,3 +3694,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16410 | w11 | 2026-12-30 | Round 16410 (w11): the rating card says plainly that nothing is pressed |
 | 16413 | w13 | 2026-12-30 | Round 16413: the batch plan is written down |
 | 16412 | w4 | 2026-12-30 | Round 16412 (w4): the first-open language card takes the mouse, like it already takes the keys |
+| 16414 | w13 | 2026-12-30 | Round 16414: the sweep sweeps merges, not every commit |
