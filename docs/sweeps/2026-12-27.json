@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-27",
+  "guards": [
+    {
+      "file": "tests/ci-summary-a-cancelled-push-is-not-a-verdict.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.18
+    },
+    {
+      "file": "tests/round1108-words-balance-fkeys.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round1214-title-middle-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round12906-a-floor-is-not-an-estimate.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.07
+    },
+    {
+      "file": "tests/round13362-a-superseded-run-is-neutral.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.12
+    },
+    {
+      "file": "tests/round13777-order.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 14.05
+    },
+    {
+      "file": "tests/round1409-whatsnew-pause-start-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round14600-the-file-list-names-a-path-once.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.15
+    },
+    {
+      "file": "tests/round1649-whatsnew-volume-90-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/round1889-whatsnew-volume-30-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round2129-whatsnew-speed-105-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round2369-whatsnew-speed-365-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round2609-whatsnew-back-18-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round2832-words-forward-540-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round3072-words-forward-5400-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round347-link-status.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round621-hamming.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 2.39
+    },
+    {
+      "file": "tests/round721-alternating-graph.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/round758-window-bypass-bottlenecks-totals.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.32
+    },
+    {
+      "file": "tests/round788-i18n.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.15
+    },
+    {
+      "file": "tests/round814-control.browser.cjs",
+      "kind": "browser",
+      "status": "pass",
+      "seconds": 14.71
+    },
+    {
+      "file": "tests/round8542-the-slow-families-declare-their-cost.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.69
+    },
+    {
+      "file": "tests/round8980-a-base-behind-origin-main-is-refused.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.16
+    }
+  ],
+  "totals": {
+    "pass": 23,
+    "fail": 0,
+    "skip": 0
+  }
+}
