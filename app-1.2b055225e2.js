@@ -332,7 +332,25 @@ function sayQueueLine12435(txt) {
       }
       if (!bad) return;
       var copied = false;
-      if (raw.length <= 102400) { try { localStorage.setItem("vp-corrupt-" + k, raw); copied = true; } catch (e) {} }
+      /* Round 16216 (w15): this line wrote the new damage over whatever vp-corrupt-<store> already held, so a copy kept
+         from an earlier damage - the one the notice told the person about - was destroyed by the next one, and the card then
+         offered that empty copy back. The plain key is written once and never again; later damage goes to its own
+         vp-corrupt-2-<store> .. vp-corrupt-4-<store> key, and when all of those are taken nothing is overwritten. `copied`
+         stays true only when a copy is on disk, so the notice never promises bytes that are not there. */
+      if (raw.length <= 102400) { try {
+        var slotN16216 = "vp-corrupt-" + k, copySeenN16216 = false;
+        try {
+          if (localStorage.getItem(slotN16216) !== null) {
+            copySeenN16216 = true; slotN16216 = null;
+            for (var iN16216 = 2; iN16216 <= 4; iN16216++) {
+              var cN16216 = "vp-corrupt-" + iN16216 + "-" + k;
+              if (localStorage.getItem(cN16216) === null) { slotN16216 = cN16216; break; }
+            }
+          }
+        } catch (eN16216) { slotN16216 = null; }
+        if (slotN16216) { localStorage.setItem(slotN16216, raw); copied = true; }
+        else if (copySeenN16216) copied = true;
+      } catch (e) {} }
       try { localStorage.removeItem(k); } catch (e) {}
       corrupt9388.push({ k: k, copied: copied });
     });
@@ -62788,7 +62806,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         var nmLabel9462 = nmFriendly9462 ? T(nmFriendly9462) : T("Other data");
         if (it[0].indexOf("vp-corrupt-") === 0) {
           var nmInner9407 = "";
-          try { nmInner9407 = window.__vpStoreName9462 ? window.__vpStoreName9462(it[0].slice(11)) : ""; } catch (eIn9407) { nmInner9407 = ""; }
+          try { nmInner9407 = window.__vpStoreName9462 ? window.__vpStoreName9462(it[0].slice(11).replace(/^\d+-/, "")) : ""; } catch (eIn9407) { nmInner9407 = ""; }
           nmLabel9462 = T("Recovered copy") + " \u00b7 " + (nmInner9407 ? T(nmInner9407) : T("Other data"));
         }
         nmName9462.textContent = nmLabel9462;
@@ -62818,11 +62836,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
             var rawN = ""; try { rawN = String(localStorage.getItem(it[0]) || ""); } catch (eRawN) { rawN = ""; }
             try {
               var aN = document.createElement("a");
-              var headN = "# video-player-recovered " + it[0].replace(/^vp-corrupt-/, "") + "\n";
+              var headN = "# video-player-recovered " + it[0].replace(/^vp-corrupt-(\d+-)?/, "") + "\n";
               /* Round 14684 (w16): the file says which store it is, so the way back can check it rather than trust a
                  file name the person may have changed. */
               aN.href = URL.createObjectURL(new Blob([headN + rawN], { type: "text/plain" }));
-              aN.download = "video-player-recovered-" + it[0].replace(/^vp-corrupt-/, "").replace(/[^A-Za-z0-9._-]/g, "_") + ".txt";
+              aN.download = "video-player-recovered-" + it[0].replace(/^vp-corrupt-(\d+-)?/, "").replace(/[^A-Za-z0-9._-]/g, "_") + ".txt";
               document.body.appendChild(aN); aN.click(); aN.remove();
               setTimeout(function () { URL.revokeObjectURL(aN.href); }, 4000);
               toast(T("Recovered copy saved as a text file"));
