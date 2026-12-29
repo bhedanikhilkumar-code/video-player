@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict');
+require('./round538-harness.cjs')(async ({p,c}) => {
+  const cdp = await c.newCDPSession(p);
+  await p.setViewportSize({width:844,height:390});
+  await p.evaluate(() => { window.__vpCarVideo432 = true; window.dispatchEvent(new Event('scroll')); });
+  await p.waitForFunction(() => playerDock.classList.contains('is-mini'));
+  await p.addStyleTag({content:'#playerDock.is-mini{animation:none!important}'});
+  const grip = p.locator('#miniGrip302');
+  await grip.scrollIntoViewIfNeeded();
+  const b = await grip.boundingBox(), x = b.x+b.width/2, y = b.y+b.height/2;
+  await p.mouse.move(x,y);
+  await p.mouse.down();
+  await p.mouse.move(2,2,{steps:3});
+  await p.mouse.up();
+  await p.waitForFunction(() => document.documentElement.classList.contains('mini-c-tl'));
+  await p.setViewportSize({width:390,height:844});
+  const side = p.locator('#miniSide');
+  await side.scrollIntoViewIfNeeded();
+  const sb = await side.boundingBox(), target = {x:sb.x+sb.width/2,y:sb.y+sb.height/2};
+  assert.equal(await p.evaluate(({x,y}) => document.elementFromPoint(x,y)?.id,target),'miniSide');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[target]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const result = await p.evaluate(() => {
+    const r = playerDock.getBoundingClientRect();
+    return {left:r.left,bottom:innerHeight-r.bottom,selectedSide:document.documentElement.classList.contains('mini-left')?'left':'right'};
+  });
+  assert.equal(result.selectedSide,'right',`Move to the other side should move a top-left dock to bottom-right: ${JSON.stringify(result)}`);
+  assert.ok(result.bottom < 20 && result.left > 30);
+  console.log('PASS a real tap on the side switch moves a top-left dock to bottom-right');
+});
