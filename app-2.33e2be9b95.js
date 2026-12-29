@@ -144,7 +144,18 @@
   // never appeared on this card and nothing was said - the person saw a download finish and then an empty list.
   // The card's own clear button (8245) already puts the app's storage warning in front of the person when a
   // removal is refused, and the downloader's saveDlUrl already warns on a refused write; the add now does too.
-  function histAdd(it) { var h = histGet().filter(function (x) { return !(x.url === it.url && x.kind === it.kind && (x.codec || "") === (it.codec || "")); }); h.unshift(it); try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 10))); } catch (e) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW928) {} } histRender(); }
+  function histAdd(it) { var h = histGet().filter(function (x) { return !(x.url === it.url && x.kind === it.kind && (x.codec || "") === (it.codec || "")); }); h.unshift(it);
+    /* Round 16265 (downloader): the list keeps ten rows and the eleventh download pushed the oldest one out in silence -
+       the panel is headed "Recent downloads" and read as the whole list. The row that fell off is named in the panel line
+       under the list, which stays until the next download. A toast was tried first and lost the race with the card's own
+       batch notes, so this is a line of its own. */
+    var dropped16265 = h.length > 10 ? h[10] : null;
+    try { localStorage.setItem(HK, JSON.stringify(h.slice(0, 10))); } catch (e) { try { if (typeof window.vpStorageWarn475 === "function") window.vpStorageWarn475(); } catch (eW928) {} } histRender(); histDrop16265(dropped16265); }
+  function histDrop16265(row) {
+    var el = $("dlHistDrop"); if (!el) return;
+    if (!row) { el.hidden = true; el.textContent = ""; return; }
+    el.textContent = T("Oldest download dropped: {t}.").replace("{t}", row.title || row.url || ""); el.hidden = false;
+  }
   function histRender() {
     var h = histGet(); histWrap.hidden = !h.length; histEl.innerHTML = "";
     h.forEach(function (it) {
