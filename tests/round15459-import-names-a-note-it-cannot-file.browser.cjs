@@ -22,16 +22,26 @@ async function boot(b, origin) {
 }
 const msgOf = (p) => p.evaluate(() => ((document.getElementById('libBackupMsg') || {}).textContent || '').replace(/\s+/g, ' ').trim());
 async function confirmAndWait(p) {
+  /* Round 16328 (w9-notes): the press that starts the import can land on a page being
+     replaced, and that read throws "Execution context was destroyed" - measured twice on
+     this guard (19 s each, 02:42 and 02:00) while the same guard passed alone at 38 s.
+     Round 16307 covered the read of the line; this is the press itself, so a destroyed
+     context counts as "not pressed yet" and the poll keeps going on the new page. */
   for (let i = 0; i < 40; i++) {
-    const clicked = await p.evaluate(() => {
-      const bg = document.getElementById('vpAskBg');
-      if (!bg) return false;
-      const shown = (bg.matches && bg.matches(':popover-open')) || getComputedStyle(bg).display !== 'none';
-      if (!shown) return false;
-      const yes = [...bg.querySelectorAll('button')].find((x) => /^Import$/i.test((x.textContent || '').trim()));
-      if (yes) { yes.click(); return true; }
-      return false;
-    });
+    let clicked = false;
+    try {
+      clicked = await p.evaluate(() => {
+        const bg = document.getElementById('vpAskBg');
+        if (!bg) return false;
+        const shown = (bg.matches && bg.matches(':popover-open')) || getComputedStyle(bg).display !== 'none';
+        if (!shown) return false;
+        const yes = [...bg.querySelectorAll('button')].find((x) => /^Import$/i.test((x.textContent || '').trim()));
+        if (yes) { yes.click(); return true; }
+        return false;
+      });
+    } catch (e) {
+      clicked = false;
+    }
     if (clicked) break;
     await p.waitForTimeout(150);
   }
