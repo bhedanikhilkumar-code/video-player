@@ -1646,6 +1646,15 @@ function render() {
   })();
   // ---- Download queue ----
   var Q = [], DL_CAP = 20, qRun = false, qSeq = 0, qPaused11946 = false, qEl = $("dlQ"), qWrap = $("dlQWrap"), batchResults8873 = new Map(), qFailedLastBatch8873 = [];
+  /* Round 16311 (downloader): a row joining the queue starts a new batch for the retry chip, so the failures that
+     chip would retry are this batch's. The list used to be rebuilt whenever the queue looked idle, and it looks idle
+     between two rows of one batch - before the later rows are even added. */
+  function qAddRow16311(row) {
+    /* A row added to an empty queue starts a new batch, so the failures the retry chip would take are this batch's.
+       Rows added while the card still holds any are part of the same visible run and keep their failures. */
+    if (!Q.length) qFailedLastBatch8873 = [];
+    Q.push(row); return row;
+  }
   // Round 12974 (w16): the queue's only live region was the card's batch line, so a person who cannot see the list heard
   // "Downloading 1 / 3" and then nothing until "1 finished, 1 failed." - four row state changes in between, and a removal
   // that said only that a denominator had changed. This region speaks the states a person can act on - a row starting,
@@ -2104,7 +2113,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     if (!saved || !saved.length || Q.length) return;
     saved.forEach(function (row) {
       if (!row || !row.body || typeof row.body !== "object" || !row.body.url) return;
-      Q.push({ id: ++qSeq, body: row.body, title: row.title || "", status: "waiting", progress: 0 });
+      qAddRow16311({ id: ++qSeq, body: row.body, title: row.title || "", status: "waiting", progress: 0 });
     });
     if (!Q.length) return;
     qRender();
@@ -2164,7 +2173,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
        (qClearFinRender) - which is the ordinary way a queue of twenty gets there, since twenty pending items are the
        common shape. It names a control that exists in the state it is printed in. */
     if (Q.length >= DL_CAP) { showErr(qFullMsg()); return false; }
-    Q.push({ id: ++qSeq, body: body, title: title, status: "waiting", progress: 0 });
+    qAddRow16311({ id: ++qSeq, body: body, title: title, status: "waiting", progress: 0 });
     if (!deferPaint && !qNext()) qRender();
     // Round 10180 (w2): the card's count is written when a row starts, so a row that joined a running queue left the
     // line saying "Downloading 1 / 1" while the list under it held two rows and the second read "Waiting" - measured
@@ -2335,6 +2344,7 @@ function qNext() {
       clearWakeQ(); it.status = "error"; var c = e && e.code;
       qSrWith(T("The download failed."), it.title || hostOf(it.body.url));
       batchResults8873.set(it.id, "error");
+      if (qFailedLastBatch8873.indexOf(it.id) < 0) qFailedLastBatch8873.push(it.id);
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "The download failed, and the free server did not say why. Try again, or try another link.");
       // Round 11946 (w2): a pause is not this row's problem alone - measured today, three queued links became three
       // requests in seconds, each refused with rate_limited, because the queue started the next row immediately.
@@ -2359,8 +2369,8 @@ qRun = false; qRender();
         batchResults8873.forEach(function (result) { if (result === "done") done++; else failed++; });
         // Round 13557 (w19): the chip that retries failures keeps the ids of this run's failures, so it can retry those and
         // not a row that failed in an earlier run. batchResults8873 is cleared below, because the sentence describes one run.
-        qFailedLastBatch8873 = [];
-        batchResults8873.forEach(function (result, id) { if (result === "error") qFailedLastBatch8873.push(id); });
+        /* Round 16311 (downloader): the retry list is kept by the failure itself now, so an idle moment only ends the map
+           the batch sentence is counted from - it does not rewrite which rows the retry chip will take. */
         batchResults8873.clear();
         // Round 9145: the result sentence lives inside the downloader card, so a person who shut the card while a
         // batch ran was told nothing when it finished - the line was written off screen and out of the accessibility
@@ -2516,7 +2526,7 @@ qRun = false; qRender();
     // Round 9302: this sentence was written to the status line and replaced in the same tick, because qNext hands
     // the line to the queue at once (9061) - so "Retrying 5 failed downloads." was never on screen. The count is what
     // the person wants after tapping the chip, so it goes where the queue taking the line cannot erase it.
-    if (n) { toast(T("Retrying {n} failed downloads.").replace("{n}", n)); qNext(); }
+    if (n) { toast(T(n === 1 ? "Retrying 1 failed download." : "Retrying {n} failed downloads.").replace("{n}", n)); qNext(); }
   });
   (window.__relang = window.__relang || []).push(qRetryRender);
   $("dlQClear").addEventListener("click", function () {
