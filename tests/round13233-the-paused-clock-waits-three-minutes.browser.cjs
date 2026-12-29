@@ -32,8 +32,11 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   await p.waitForTimeout(800);
   assert.equal(await p.evaluate(() => JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}').pauseClock), true, 'premise: the paused clock chip is not on');
 
+  // Round 16270 (w12): the play button schedules no navigation - measured, a click on it logged no navigation request and no
+  // frame navigation, and still spent 7.5 s in Playwright's post-click wait for one, which is the 8 s timeout w19
+  // met on a slower box. The wait is off; the state this guard reads is asserted below either way.
   const shown = () => p.evaluate(() => { const el = document.getElementById('vpPauseClock'); return !!(el && el.classList.contains('show')); });
-  await p.locator('#playBtn').click();
+  await p.locator('#playBtn').click({ noWaitAfter: true });
   // three real seconds of pause per tick, the way round 11253 measured it: the gate reads the pause on a three second tick,
   // and the controls have to be on screen for that tick to count it at all
   await p.waitForTimeout(9000);
@@ -48,7 +51,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   // playing again takes it away
   await p.mouse.move(300, 300);
   await p.waitForTimeout(300);
-  await p.locator('#playBtn').click();
+  await p.locator('#playBtn').click({ noWaitAfter: true });
   await p.waitForTimeout(4500);
   assert.equal(await shown(), false, 'the clock stayed on screen after playback resumed');
 
