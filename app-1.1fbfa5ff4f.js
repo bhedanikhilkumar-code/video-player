@@ -18959,6 +18959,10 @@ function decorateQueue() {
   if (qPickBtn) qPickBtn.addEventListener("click", function () {
     prefs.qPick = !qPickOn(); if (!prefs.qPick) qPicked = [];
     savePrefs(); renderLib(); vpPop(qPickBtn);
+    /* Round W16: this chip flipped aria-pressed and swapped the queue panel into pick mode without saying which way it
+       went - the bar's own "Tap videos to pick them." is a hint about what to do next, and turning it off said nothing at
+       all. Its three neighbours on the same row each say their state, so this one does too. */
+    try { if (window.toast) window.toast(T("Pick many") + ": " + T(prefs.qPick ? "on" : "off")); } catch (eW16pick) {}
   });
   if ($("qPickAllBtn")) $("qPickAllBtn").addEventListener("click", function () { qPicked = lib.queue.slice(); renderLib(); });
   if ($("qPickNoneBtn")) $("qPickNoneBtn").addEventListener("click", function () { qPicked = []; renderLib(); });
