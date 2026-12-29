@@ -3582,3 +3582,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16262 | w16 | 2026-12-29 | Round 16262 (w16): every language change is said at once, at the press |
 | 16265 | downloader | 2026-12-29 | Round 16265 (downloader): the recent-downloads list names the ten it keeps and the row that drops |
 | 16267 | w13 | 2026-12-29 | Round 16267: a merge left without a tag is recorded |
+| 16244 | w11 | 2026-12-29 | Round 16244 (w11): the rating row says the chosen rating |
