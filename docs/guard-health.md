@@ -1160,3 +1160,27 @@ confirm the mutated file is the one the app reads that sentence from - for the u
 English sentence and `app-1` for the table that translates it - before reading the guard's colour. A guard that stays
 green under a mutation in the file the sentence is read from is a finding; one that stays green under a mutation somewhere
 else is a measurement of nothing.
+
+## A guard that could not run, and what it read when it finally did
+
+`round14772-a-reload-that-came-back-on-the-old-build-says-so` had never measured anything. Its tree came from
+`process.env.VP_ROOT || '/downloads/vp-13303'`, a copy that existed only on the box the round was written on, so every run
+without `VP_ROOT` in the environment failed on ENOENT - and a sweep that cannot start a guard reports nothing about it.
+Measured with the default pointed at the tree the guard lives in, it came back red on a clean tip, and the reason was
+three separate faults in the guard, none of them the app's:
+
+1. The page's first-boot offline-save toast took the toast slot. The guard's init script set the tour, the preferences and
+   the library, but not `vp-offline-told.v1`, so at boot the app said "Saved for offline use. The app opens without
+   internet; videos still need a connection." into the one element the note is raised in. The sentence the guard asserted
+   was nowhere in the document - a text walk found it once, inside the inline script's own source.
+2. The guard never closed the server, so the press reloaded from a live site and nothing made the reload come back on the
+   old build - the case in its own name. It closes the server before the press now, the way round12657 does, and waits
+   700 ms for the shell to take over.
+3. It waited for `waitForLoadState('load')` after the press, which the page that pressed had already reached. It waits for
+   the document that comes back to be complete, then 1.6 s for the read-back, which speaks 1.2 s after the load event -
+   round 13148's lesson, written down in round12657 and not carried here.
+
+Green on a clean tip after the repair, and red under a mutation of the sentence it reads: with `index.html`'s "still on the
+old version" changed to "still on an older build" (one occurrence) the guard fails on "the card says the page is still on
+the old build", and the card it prints carries the mutated sentence. Nothing a person using the player can see changes:
+the app was right all along, and the guard had never said so.
