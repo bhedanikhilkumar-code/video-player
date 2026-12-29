@@ -4228,7 +4228,14 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
   function libDropMark7472(ids) {
     for (var iD7472 = 0; iD7472 < (ids || []).length; iD7472++) { if (ids[iD7472]) libDropped7472[ids[iD7472]] = Date.now(); }
   }
-  function libDroppedFresh7472(id) { var atD7472 = libDropped7472[id]; return typeof atD7472 === "number" && Date.now() - atD7472 < 15000; }
+  /* Round 16346 (w15): the undo of a removal clears the mark, but the store still carries the mark the removal wrote, and
+     the merge re-applies it from there before it reads it - so a queue row the undo put back was dropped again on the way
+     out: the row drew, the summary counted it, and a reload lost it. A revived row is one this tab holds now, and it wins
+     over a stored mark for the same fifteen seconds the marks live. */
+  var libRevived7472 = {};
+  function libRevive7472(ids) { for (var iV7472 = 0; iV7472 < (ids || []).length; iV7472++) { if (ids[iV7472]) libRevived7472[ids[iV7472]] = Date.now(); } }
+  function libRevivedFresh7472(id) { var atV7472 = libRevived7472[id]; return typeof atV7472 === "number" && Date.now() - atV7472 < 15000; }
+  function libDroppedFresh7472(id) { if (libRevivedFresh7472(id)) return false; var atD7472 = libDropped7472[id]; return typeof atD7472 === "number" && Date.now() - atD7472 < 15000; }
   function libDropClear7472(ids) { for (var iC7472 = 0; iC7472 < (ids || []).length; iC7472++) { delete libDropped7472[ids[iC7472]]; } }
   /* Round 16061 (w15): the marks ride with the save, so the tab that still holds the row hears that it went. */
   function libDropPayload7472() {
@@ -5492,6 +5499,8 @@ function paintQueue12471() {
       var backW30 = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; });
       /* Round 16061 (w15): the undo puts the row back, so the mark that said it went has to go with it. */
       libDropClear7472([item.id]);
+      /* Round 16346 (w15): the row is back in this tab, so the mark the removal left in the store must not take it again. */
+      libRevive7472([item.id]);
       lib.queue = backW30; qPos = snapP; qAfter = snapA; saveLib();
       /* Round w30: the save's merge compacts positions, so a row put back in the middle came back at the END of the
          queue while the note said "Queue restored" - the order is the play order, so that is a lie. If the order the
@@ -5500,6 +5509,11 @@ function paintQueue12471() {
       if (lib.queue.map(function (x) { return x.id; }).join(",") !== backW30.map(function (x) { return x.id; }).join(",")) {
         lib.queue = backW30.slice(); saveLib();
       }
+      /* Round 16346 (w15): the search line is recounted by the removal's own refresh (15017), and the undo's repaint is the
+         queue's, which never runs it - measured once in a landing's guard pool: after Undo the line came back empty over
+         three rows and a full store. The same refresh runs here, after the repaint that follows, so the line names the rows
+         the undo put back. */
+      try { setTimeout(function () { if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017(); }, 0); } catch (eS16346) {}
       if (typeof renderQueueOnly13458 === "function") renderQueueOnly13458(); else paintQueue12471();
       /* Round 15023 (w2): the queue's own Filter box keeps its count in "N of M shown", and this repaint is the queue's
          own - it never runs the library pass that recounts that line, so removing the row the box had matched left the
