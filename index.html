@@ -16375,5 +16375,44 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   paint();
 })();
 </script>
+<script>
+/* Round 16295 (w16): the offline banner is role="alert" and sits in the page from the start with its words already written,
+   so showing it changed nothing a reader could hear - measured at 390x844: the banner appeared and no live region said a
+   word. The banner's own sentence is said through a region of its own the moment it appears, in whatever language the
+   banner is showing. Nothing new is written for the person to read; the region is sr-only and says what is on screen. */
+(function () {
+  "use strict";
+  function ready() {
+    var banner = document.getElementById("offlineBanner");
+    if (!banner || !window.MutationObserver) return;
+    var said = document.getElementById("offlineSaidW16");
+    if (!said) {
+      said = document.createElement("span");
+      said.id = "offlineSaidW16";
+      said.className = "sr-only";
+      said.setAttribute("role", "status");
+      said.setAttribute("aria-live", "polite");
+      said.setAttribute("aria-atomic", "true");
+      banner.parentNode.insertBefore(said, banner);
+    }
+    var wasHidden = banner.hidden;
+    function words() {
+      return (banner.textContent || "").replace(/\s+/g, " ").trim();
+    }
+    new MutationObserver(function () {
+      if (banner.hidden === wasHidden) return;
+      wasHidden = banner.hidden;
+      if (banner.hidden) return;
+      var t = words();
+      if (!t) return;
+      said.textContent = "";
+      setTimeout(function () { said.textContent = t; }, 30);
+    }).observe(banner, { attributes: true, attributeFilter: ["hidden"] });
+    banner.setAttribute("data-r-offline-w16", "1");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ready);
+  else ready();
+})();
+</script>
 </body>
           </html>
