@@ -1777,3 +1777,20 @@ list the panel was showing was Favourites, and the rows were in it, so the sente
 was not the reason and left the queue unnamed. The app already has the right words for this ("Already in the
 queue", the row chip's own sentence); the select panel says them now. A add that puts rows in still says so,
 which the guard checks beside it.
+
+## Round 15510 (lane w27): a shuffle that cannot change says so
+
+"Shuffle order" retried the shuffle up to five times when the dice landed on the order the playlist already had,
+then saved the unchanged order and said "Playlist order shuffled" anyway. On a two-row playlist each try is a coin
+toss, so about one press in sixty left the list exactly as it was while the app claimed otherwise. Measured with
+the dice pinned (Math.random = 0.9, the same branch a person reaches by chance): before
+["aaaaaaaaaaa","ccccccccccc"], after the same, toast "Playlist order shuffled: Mix - press Alt+Z to undo."
+
+The change is real now: when the dice have moved nothing, the first pair of rows that are not the same video is
+swapped, so a press always changes the order it can change. A playlist whose rows are all one video cannot change
+at all, and says that instead of claiming a shuffle. One new sentence, with its Hindi and Gujarati rows.
+
+Guard: `tests/round15510-a-shuffle-that-cannot-change-says-so.browser.cjs` pins the dice, presses Shuffle order on
+two different rows and checks the order really changed and the same two rows are still there, then presses it on a
+playlist of two identical rows and checks the order is untouched and the new sentence is the one that speaks. Red
+on the base at the first check, green with the fix.
