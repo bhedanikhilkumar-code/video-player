@@ -10658,15 +10658,20 @@ def the_merge_version_rule(name, func):
     if _path is None:
         _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'a-merge-that-carries-another-version.py')
     if _path is None:
-        return False
+        # Round 16324 (w13), from 16299's own landing: the fixture is a file the round ADDS, and the merge path restores the worktree to the base
+        # before merging - so at the one moment this check matters the fixture was not there. It answered False, the check was skipped, and 16299
+        # merged a version another merge already carried. A safety check that cannot read its rule is ON.
+        print('land: the merge-version rule is not in the tree here, so the check is ON rather than skipped', flush=True)
+        return True
     try:
         _spec = importlib.util.spec_from_file_location('a_merge_that_carries_another_version', _path)
         _mod = importlib.util.module_from_spec(_spec)
         _spec.loader.exec_module(_mod)
         return bool(getattr(_mod, func)())
     except Exception as _exc:
-        print('land: the merge-version rule in %s could not be applied (%s), so it is not asked' % (_path, _exc))
-        return False
+        print('land: the merge-version rule in %s could not be applied (%s), so the check is ON rather than skipped' % (_path, _exc),
+              flush=True)
+        return True
 
 
 def rebuild_head_with_version(tok, branch, message, root):
