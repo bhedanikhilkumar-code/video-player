@@ -57341,12 +57341,12 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var wrap = document.createElement("span"); wrap.className = "rate-after-stars";
       for (var i = 1; i <= 5; i++) (function (n) {
         var b = document.createElement("button"); b.type = "button"; b.className = "rate-star"; b.textContent = "★";
-        /* Round 16402 (w11): this card built five buttons that said what each one rates and never said which one is
-           set - the info row beside the player has reported its chosen star since 16233/16244, and this card, the one a
-           person meets the moment a video ends, reported nothing. Each star now carries its pressed state, set when the
-           card is built from the rating this video already has and re-set after a tap. */
-        var afterRate16402 = 0; try { afterRate16402 = Number((window.__vpRateMap9905() || {})[id]) || 0; } catch (eARP16402) {}
-        b.setAttribute("aria-pressed", String(afterRate16402 === n));
+        /* Round 16410 (w11): 16402 gave these five stars a pressed state, set when the card was built from the rating
+           the video already has - but the hook below builds this card only for a video with no rating, so that half could
+           never run: the card always opened with nothing pressed, which is the one thing it has to say, and the build-time
+           read of the store was a promise it could not keep. The stars say "not pressed" plainly now, and the tap still
+           re-sets them from the store, which is the only moment the state can change. */
+        b.setAttribute("aria-pressed", "false");
         b.setAttribute("aria-label", n + " " + T(n > 1 ? "stars" : "star"));
         b.addEventListener("click", function () {
           var m = window.__vpRateMap9905();
