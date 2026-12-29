@@ -15122,7 +15122,12 @@ def main():
         # here and written below with no ref ever created for it, so two rounds that derive the same one both write it. It is
         # reserved here - and a number already taken moves the landing to the next free one - so the write is the second half
         # of a claim rather than a guess.
-        globals()['_CLAIMED_VERSION'] = claim_version_for_round(root, args.base, _number)
+        # Round w13, from main and w21's 16393: this line reserved a version ref HERE, before the lock, so every lane in the fleet
+        # read the same max version and raced for it - "v311.3 was claimed by another lane between the read and the claim", then
+        # v311.4, then the round aborted. A retry only changes which lane loses. Nothing is reserved before the lock now: the
+        # version a ref already names is read back here, and the claim itself is taken inside the lock, where
+        # allocate_version_if_needed decides it against the tree that is about to be committed.
+        globals()['_CLAIMED_VERSION'] = version_for_number(root, _number)
         # Round w13v, from main and the audit lane: a version allocated HERE is allocated before the lock, so two lanes that
         # prep on one base derive the same number, the first claim wins, and the second round refuses and has to be run
         # again. main's audit of main's own history shows the result: 14405 carried 92.0.0 at 00:46, 14269 carried 91.6.0 at
