@@ -2226,6 +2226,8 @@ def claim_version(tok, root, number, lane, why=''):
     letting a lane cut over a published version.
     """
     global _CLAIMED_VERSION
+    globals()['_ROUND_NUMBER'] = number
+    globals()['_LANE_NAME'] = lane
     # Round w13c, from main and w17's post-14433 abort: a version lost between the read and the claim is a race, not a
     # fault, and the lane that loses it is the one that has to re-roll a whole landing to learn that. The next version is
     # the answer the abort was telling the lane to go and get, so the landing gets it here, inside the lock it already
@@ -3416,6 +3418,15 @@ def allocated_version_reached_the_tree(allocated, tree_version):
         return True
     if allocated_version_rule() is False:
         return True
+    # Round 16240 (w13), from this round's own guard: the allocation is a claim name ("v206.4") and the tree carries a package version
+    # ("206.4.0"), so a text comparison called every honest allocation a mismatch and stopped every round that allocates a version - the
+    # very rounds the check exists for. The two are compared the way the tag compares them, by major and minor.
+    def _key(v):
+        m = re.match(r'^v?(\d+)\.(\d+)', str(v or '').strip())
+        return (int(m.group(1)), int(m.group(2))) if m else None
+    _a, _t = _key(allocated), _key(tree_version)
+    if _a and _t:
+        return _a == _t
     return str(allocated).strip() == str(tree_version or '').strip()
 
 
@@ -3435,6 +3446,73 @@ def allocated_version_rule():
     except Exception as _exc:
         print('land: the allocated-version rule in %s could not be applied (%s), so the tag check stands alone' % (_path, _exc))
         return False
+
+
+def reserve_version(tok, version, why=''):
+    """Create the ref that holds one version, so no other lane can take it until this landing merges.
+
+    Round 16240 (w13): the write derives a number of its own when the tags have moved past the claimed one, and it used to write that number
+    without a ref - so the number was free for any lane to derive too. This is the same ref claim_version creates, for a version the landing
+    picked later in the call. True when the ref is this landing's, False when another lane holds it.
+    """
+    number = globals().get('_ROUND_NUMBER') or 'the write'
+    lane = globals().get('_LANE_NAME') or 'a landing'
+    main_sha = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
+    tree = api('GET', '/repos/%s/commits/%s' % (REPO, main_sha), tok=tok)['commit']['tree']['sha']
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    message = ('version %s claimed %s by %s with round %s - %s%s'
+               % (version, stamp, lane, number, (why or 'no purpose given').strip(), identity_tag()))
+    sha = api('POST', '/repos/%s/git/commits' % REPO, {'message': message, 'tree': tree, 'parents': []}, tok=tok)['sha']
+    try:
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': version_ref(version), 'sha': sha}, tok=tok)
+        return True
+    except urllib.error.HTTPError as e:
+        if e.code in (422, 409):
+            return False
+        stop(5, 'the claim for the version %s this landing derived at the write could not be created (http %s). GitHub said: %s'
+             % (version, e.code, http_detail(e)))
+
+
+def claim_the_derived_version(tok, version, seen):
+    """Reserve the version the write derived, moving to the next free one when another lane already holds it.
+
+    Round 16240 (w13): a number derived from the tags and the claims is only free at the moment it is read, so the ref decides - the same
+    answer the allocator gives, for a number picked later in the same call. Three refusals in a row mean the version space is being consumed
+    faster than this call can read it, which is the one case that stops instead of moving on.
+    """
+    if derived_version_rule() is False:
+        return version
+    tries = 0
+    while True:
+        if reserve_version(tok, version, 'derived at the write, because the version the round claimed was overtaken'):
+            return version
+        print('land: the version %s this landing derived at the write is already held by another lane, so this landing takes the next one '
+              'rather than writing a number it does not hold (try %d of 3)' % (version, tries + 1), flush=True)
+        seen = set(seen) | {str(version).lstrip('v')}
+        version = bump_past(seen)
+        tries += 1
+        if not version or tries >= 3:
+            stop(7, 'three versions in a row were held by other lanes before this landing could reserve one, so it has no version it can '
+                    'publish. Nothing has been committed: land again in the next window, when the tags have stopped moving.')
+
+
+def derived_version_rule():
+    """Whether a version derived at the write must be reserved before it is written. Round 16240 (w13): tests/fixtures/re-derived-version.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 're-derived-version.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 're-derived-version.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('re_derived_version', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.the_write_claims_what_it_writes())
+    except Exception as _exc:
+        print('land: the re-derived-version rule in %s could not be applied (%s), so the write reserves what it writes as before'
+              % (_path, _exc))
+        return True
 
 
 def put_version_in_tree(root, base):
@@ -3478,9 +3556,18 @@ def put_version_in_tree(root, base):
         _seen = _seen | {_in_file}
     _fresh = bump_past(_seen)
     if _fresh and version_key(_fresh) > version_key(claimed):
+        # Round 16240 (w13): the number derived here is written into package.json and merged, so it is the landing's own from this moment -
+        # and a number nobody holds is one another lane derives in the same window. The ref is created first, the version is what the ref
+        # leaves free, and the allocation moves with it, so the check that the tree carries the allocated version holds for this path too.
+        _reserved = claim_the_derived_version(token(), _fresh, _seen)
+        if _reserved and _reserved != _fresh:
+            print('land: the version %s this landing derived at the write was held by another lane, so it writes %s instead'
+                  % (_fresh, _reserved))
+        _fresh = _reserved or _fresh
         print('land: the version claimed at --number was %s, and the tags on origin or the base package.json have moved past it '
               'since - %s is the next one that is not taken, so this landing writes that' % (claimed, _fresh))
         globals()['_CLAIMED_VERSION'] = _fresh
+        globals()['_ALLOCATED_VERSION'] = _fresh
         claimed = _fresh
     want = claimed[1:] if claimed.startswith('v') else claimed
     file_version = want + '.0'
