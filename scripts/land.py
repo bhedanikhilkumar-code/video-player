@@ -2156,6 +2156,26 @@ def allocate_version_if_needed(tok, root, number, lane, files, claimed):
     return version, 'allocated'
 
 
+def version_refusal_is_not_a_collision(root):
+    """Whether a refused version ref is read before it is called a collision.
+
+    Round 16045 (w13): the rule lives in tests/fixtures/version-refusal.py, a committed module, so the guard can drive both refusals.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'version-refusal.py')
+    if _path is None:
+        return False
+    try:
+        _spec = importlib.util.spec_from_file_location('version_refusal', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.read_the_ref_before_calling_it_a_collision())
+    except Exception as _exc:
+        print('land: the version-refusal rule in %s could not be applied (%s), so every 422 is read as a collision as before'
+              % (_path, _exc))
+        return False
+
+
 def claim_version(tok, root, number, lane, why=''):
     """Take the version that rides with this round number, and refuse if its tag already exists.
 
@@ -2187,9 +2207,35 @@ def claim_version(tok, root, number, lane, why=''):
             break
         except urllib.error.HTTPError as e:
             if e.code in (422, 409):
+                # Round 16045 (w13), from w19's three aborts: three numbers (v201.9, v202.8, v203.0) were each refused with 422 and each time
+                # the ref was absent right after. A collision leaves the winner's ref behind; an absent ref means nobody holds it and the commit
+                # the ref names is not visible to the API yet - and a new number cannot fix that, it only spends one. The body is printed so the
+                # next lane reads which refusal it was, and a refusal with no ref behind it asks for the same version once more.
+                _detail = http_detail(e)
+                _held = False
+                try:
+                    api('GET', '/repos/%s/git/ref/%s' % (REPO, version_ref(version).replace('refs/', '', 1)), tok=tok, quiet=True)
+                    _held = True
+                except urllib.error.HTTPError:
+                    _held = False
+                except Exception:
+                    _held = False
+                if not _held and version_refusal_is_not_a_collision(root):
+                    print('land: version %s was refused (%s) and no ref of that name is there, so nobody holds it - the commit it names is '
+                          'not visible to the API yet. This landing asks for the same version once more rather than spending the next number'
+                          % (version, _detail), flush=True)
+                    time.sleep(1)
+                    try:
+                        api('POST', '/repos/%s/git/refs' % REPO, {'ref': version_ref(version), 'sha': sha}, tok=tok)
+                        break
+                    except urllib.error.HTTPError as again:
+                        if again.code not in (422, 409):
+                            stop(5, 'the claim for version %s could not be created (http %s). GitHub said: %s'
+                                 % (version, again.code, http_detail(again)))
+                        _detail = http_detail(again)
                 last = version
-                print('land: version %s was claimed by another lane between the read and the claim, so this landing takes '
-                      'the next one rather than re-rolling the round (try %d of 3)' % (version, _try + 1), flush=True)
+                print('land: version %s was claimed by another lane between the read and the claim (%s), so this landing takes '
+                      'the next one rather than re-rolling the round (try %d of 3)' % (version, _detail, _try + 1), flush=True)
                 continue
             stop(5, 'the claim for version %s could not be created (http %s). GitHub said: %s'
                  % (version, e.code, http_detail(e)))
