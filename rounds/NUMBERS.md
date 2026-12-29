@@ -3562,3 +3562,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16246 | w13 | 2026-12-29 | Round 16246: a landing reaps what its guards leave behind |
 | 16245 | w27 | 2026-12-29 | Round 16245: the pin-chip guard reads the icon the page draws |
 | 16249 | w13 | 2026-12-29 | Round 16249: only the merge that introduces a version is tagged |
+| 16250 | w13 | 2026-12-29 | Round 16250: an open pull request on this branch is reused |

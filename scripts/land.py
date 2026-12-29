@@ -7981,6 +7981,27 @@ def holding_check(runs):
     return None
 
 
+def pull_reuse_decision(root, open_pulls, branch):
+    """The open pull request this round should use, or None to create one.
+
+    Round 16026 (w13), from main and w4's 16051: the reuse path was a cure for a failed create, so every re-apply opened another pull request
+    on the same branch and the merge fought the same 405 on each of them. The rule lives in tests/fixtures/pull-reuse.py, a committed module,
+    so the guard can drive it. A tree without it creates one, which is the older behaviour.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'pull-reuse.py')
+    if _path is None:
+        return None
+    try:
+        _spec = importlib.util.spec_from_file_location('pull_reuse', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return _mod.reusable(open_pulls, branch)
+    except Exception as _exc:
+        print('land: the pull-reuse rule in %s could not be applied (%s), so a new pull request is opened' % (_path, _exc))
+        return None
+
+
 def pr_failure_recovery(branch, sha, detail=''):
     """The lines a lane gets when the commit and push worked and the pull request did not.
 
@@ -15847,11 +15868,24 @@ def main():
         pr_body = pr_body.rstrip('\n') + '\n\ngate-green: %s\n' % args.base
         pull = None
         pr_error = None
+        # Round 16026 (w13), from main and w4's 16051: a re-apply pushes this branch again, and this call used to open another pull request
+        # for it every time - three attempts left three open PRs on one branch, and the merge met the same 405 on each. An open PR whose head
+        # is this branch is this round's PR, so it is looked for before the create rather than only after a failed one.
+        try:
+            _open = [x for x in (api('GET', '/repos/%s/pulls?head=%s:%s&state=open'
+                                     % (REPO, REPO.split('/')[0], args.branch), tok=tok, quiet=True) or [])
+                     if x.get('head', {}).get('ref') == args.branch]
+        except Exception:
+            _open = []
+        _reused = pull_reuse_decision(root, _open, args.branch)
+        if _reused is not None:
+            pull = _reused
+            print('land: reusing the open PR #%s for %s instead of opening another one' % (pull['number'], args.branch), flush=True)
         # Round 8524: the branch is pushed and the pull request is created immediately after, and GitHub can answer 422
         # because the new ref has not propagated yet - the same create succeeds a few seconds later. Three landings
         # tonight died on that 422 with a good commit already pushed, and the message said only "http 422", because the
         # response body was thrown away. Retry a few times, and keep the body so the message says what GitHub said.
-        for pause in PR_RETRY_PAUSES:
+        for pause in (PR_RETRY_PAUSES if pull is None else ()):
             if pause:
                 time.sleep(pause)
             try:
