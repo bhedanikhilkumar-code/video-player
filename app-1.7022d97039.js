@@ -8880,24 +8880,36 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // Round 406 fix 2: adopt the playing row first, or qPos = -1 wrongly answers
     // "No watched videos" when earlier rows really did play.
     qAdoptPlaying292();
-    if (!(qPos > 0)) { showLibErr(T("No watched videos before the current one.")); return; }
+    /* Round 16168 (lane w27): a video the history says is finished is watched wherever it sits in the queue, not
+       only above the playing row. Measured on the base: a queue of five with two rows the history holds as done,
+       nothing playing, and the chip answered "No watched videos before the current one." and removed nothing. */
+    var watchedAlso16168 = {};
+    try { (lib.hist || []).forEach(function (h16168) { if (h16168 && h16168.done && h16168.id) watchedAlso16168[h16168.id] = 1; }); } catch (e16168) {}
     // Round 11210 (worker 19): the Undo wrote the queue snapshot back (lib.queue = snap; qPos = sp), so a row another
     // tab removed between the clear and the undo came back with it while the note said "Queue restored". This is the
     // removal-shaped member of the family 9910-9980/11105 fixed for the add-shaped undos, and a removal's take-back
     // cannot filter - it has to re-insert. So the chip records the rows it takes with the places they held, and the
     // undo puts exactly those back, on top of the queue as the store has it when Undo is pressed.
-    var sp = qPos, playing11210 = lib.queue[qPos];
+    var sp = qPos, playing11210 = qPos >= 0 ? lib.queue[qPos] : null;
     // Round 297 new 3: pinned queue rows survive clean-up chips.
-    var keptPin = lib.queue.slice(0, qPos).filter(function (x) { return x.pin; });
-    var gone11210 = [];
-    for (var g11210 = 0; g11210 < qPos; g11210++) if (!lib.queue[g11210].pin) gone11210.push({ at: g11210, row: lib.queue[g11210] });
+    var keptPin = [], gone11210 = [];
+    for (var w16168 = 0; w16168 < lib.queue.length; w16168++) {
+      if (w16168 === sp) continue;
+      var row16168 = lib.queue[w16168];
+      if (!((sp > 0 && w16168 < sp) || watchedAlso16168[row16168.id])) continue;
+      if (row16168.pin) { if (sp > 0 && w16168 < sp) keptPin.push(row16168); continue; }
+      gone11210.push({ at: w16168, row: row16168 });
+    }
     var n = gone11210.length;
     // Round 13020 (w2): pinned rows above the playing one survive this chip, and when they were all that was there the
     // count came out 0 and the chip answered "No watched videos before the current one." over the rows it had just kept -
     // the same sentence, word for word, that the queue gives when there is nothing there at all. The card's other clean-up
     // chips name the lock when pins are all that is left (Clear upcoming, Keep next 10); this was the last one that did not.
     if (n <= 0) { if (keptPin.length) { showLibErr(T("Only pinned videos before this one - pinned rows stay.")); return; } showLibErr(T("No watched videos before the current one.")); return; }
-    lib.queue = keptPin.concat(lib.queue.slice(qPos)); qPos = keptPin.length; var okLib7438_4 = saveLib(); renderLib(); showLibErr("");
+    var kept16168 = [];
+    for (var k16168 = 0; k16168 < lib.queue.length; k16168++) { if (!gone11210.some(function (g16168) { return g16168.at === k16168; })) kept16168.push(lib.queue[k16168]); }
+    lib.queue = kept16168; qPos = playing11210 ? kept16168.indexOf(playing11210) : -1;
+    var okLib7438_4 = saveLib(); renderLib(); showLibErr("");
     if (okLib7438_4 !== false) toastUndo(n === 1 ? T("1 watched video removed") : n + " " + T("watched videos removed"), function () {
       var back11210 = vpRemovedUndo11210(gone11210, playing11210, sp);
       lib.queue = back11210.list; qPos = back11210.pos; if (back11210.pos < 0) qAfter = back11210.after;
