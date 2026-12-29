@@ -371,8 +371,13 @@ def api(method, path, body=None, tok=None, quiet=False):
                     # names the cause never reached the log at all, and five landings were lost without it. A refused ref create is printed here
                     # whatever the caller asked for, with the ref and the commit it names, because that pair is the ordering question: a ref names
                     # a commit, and a body that says the object or the reference does not exist is about that commit being there yet.
-                    if str(method) == 'POST' and str(path).endswith('/git/refs') and ref_create_refusal_is_read():
-                        _asked = body if isinstance(body, dict) else {}
+                    _asked = body if isinstance(body, dict) else {}
+                    # Round 16048 (w13), measured on 16047's own landing: the lock claim is a ref create too, and a wait asks again and again, so
+                    # the line written to name a lost landing's cause fired nine times for one wait. The lock ref is the one refusal that is
+                    # expected and already reported - the wait names the holder, the age and how long it will wait - so it is excluded by name and
+                    # every other ref create still reports its refusal.
+                    if str(method) == 'POST' and str(path).endswith('/git/refs') and ref_create_refusal_is_read() \
+                            and not str(_asked.get('ref') or '').endswith(LOCK_PATH):
                         _raw = ''
                         try:
                             _raw = e.read().decode('utf8', 'replace')
