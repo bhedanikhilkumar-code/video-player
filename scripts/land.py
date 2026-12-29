@@ -12785,14 +12785,16 @@ def regenerate_bundle_pointers(root, base=None):
         if len(names) == 1:
             chosen[number] = names[0]
             continue
-        named = [n for n in names if _base_names_a_bundle(root, base, n)]
-        if len(named) != 1:
-            stop(2, 'the tree carries %d bundles numbered app-%d (%s) and nothing says which one the page should name - the '
-                    'base this landing was written against names %s of them. A relink deletes the bundle it replaces, so '
-                    'two files for one number is a tree nobody can read: delete the one this round does not mean and land '
-                    'again. Nothing was committed.'
-                 % (len(names), number, ', '.join(names), len(named)))
-        chosen[number] = named[0]
+        # Round 16291 (w13), from main's two tracked app-1 bundles: this used to pick the bundle the base names and carry on, so a round
+        # that relinked but left the bundle it replaced in the tree committed both - the page pointing at the old one and the new bundle
+        # riding along in the round's own file list. main then carried app-1.2253872748.js and app-1.953cdf86f7.js and refused every bundle
+        # round after it. Two files for one number is a tree nobody can read, whatever the base names, so the refusal is unconditional and
+        # it happens here, before the commit.
+        stop(2, 'the tree carries %d bundles numbered app-%d (%s) - the base this landing was written against names %s of them, and the '
+                'page can only point at one. A relink deletes the bundle it replaces, so two files for one number is a tree nobody can '
+                'read: delete the one this round does not mean and land again. Nothing was committed.'
+             % (len(names), number, ', '.join(names),
+                len([n for n in names if _base_names_a_bundle(root, base, n)])))
     wrote = []
     page = os.path.join(root, 'index.html')
     if os.path.exists(page):
