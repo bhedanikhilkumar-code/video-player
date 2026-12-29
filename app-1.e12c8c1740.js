@@ -63310,7 +63310,12 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     var btn = $("abLinkBtn298"); if (!btn) return;
     function paint298l() { btn.textContent = "\uD83D\uDD17 " + T("Copy loop link"); }
     btn.addEventListener("click", function () {
-      if (!curId) { toastFail9064(T("Load a video first, then copy the loop link.")); return; }
+      if (!curId) {
+        // Round 16343 (w4): the sentence for a control that needs a saved video, which says something true
+        // whether nothing is loaded, a file from this device is playing, or a link is.
+        toastFail9064(window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first, then copy the loop link.") : T("Load a video first, then copy the loop link."));
+        return;
+      }
       if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first, then copy the loop link.")); return; }
       var link = location.origin + location.pathname + "?v=" + curId + "&loop=" + abA + "-" + abB;
       vpCopySafe(link, function (ok) { if (ok) toast(T("Loop link copied - it opens this video with the same A-B loop.")); });
@@ -73530,6 +73535,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "The queue keeps YouTube videos.": ["क्यू में YouTube वीडियो ही जाते हैं।", "ક્યૂમાં YouTube વિડિયો જ જાય છે."],
       "Cinema mode needs a YouTube video.": ["सिनेमा मोड के लिए YouTube वीडियो चाहिए।", "સિનેમા મોડ માટે YouTube વિડિયો જોઈએ."],
       "Saving a moment needs a YouTube video.": ["पल सेव करने के लिए YouTube वीडियो चाहिए।", "ક્ષણ સેવ કરવા માટે YouTube વિડિયો જોઈએ."],
+      "This needs a YouTube video, not a link to a file.": ["इसके लिए YouTube वीडियो चाहिए, फ़ाइल का लिंक नहीं।", "આ માટે YouTube વિડિયો જોઈએ, ફાઇલની લિંક નહીં."],
 "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
