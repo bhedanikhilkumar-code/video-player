@@ -42654,6 +42654,8 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     "Removed": ["हटाए", "કાઢ્યા"],
     // Round 9319: the count lives inside its sentence, and nothing moved is a state with its own words.
     "Moved {n}": ["ले गए: {n}", "ખસેડ્યા: {n}"],
+    "Moved {n} to Watch later": ["{n} बाद में देखें में ले गए", "{n} પછી જુઓમાં ખસેડ્યા"],
+    "Moved {n} to favourites": ["{n} पसंदीदा में ले गए", "{n} મનપસંદમાં ખસેડ્યા"],
     "Nothing was moved.": ["कुछ नहीं ले जाया गया.", "કંઈ ખસેડ્યું નથી."],
     "Nothing was moved - those videos were already in the other list, and they are no longer in this one.": ["कुछ नहीं ले जाया गया - वे वीडियो पहले से दूसरी सूची में थे, और अब इस सूची में नहीं हैं.", "કંઈ ખસેડ્યું નથી - તે વિડિયો પહેલેથી બીજી યાદીમાં હતા, અને હવે આ યાદીમાં નથી."],
     "Restored the selection": ["चयन वापस आया", "પસંદગી પાછી આવી"],
@@ -42733,7 +42735,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
                  shape the app's other queue sentences already use. */
               toastUndo(fullQ7353
                 ? T("{n} added to the queue, {m} left out - the queue holds {c} videos.").replace("{n}", n).replace("{m}", fullQ7353).replace("{c}", QUEUE_CAP)
-                : T("Added to the queue") + " " + n, function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue"));
+                : T("Added to the queue") + ": " + (n === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(n))), function () { vpUndoAddPEND(addedPEND4); qPos = sp; saveLib(); renderLib(); }, T("Queue restored")); } else toast(fullQ7353 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue"));
       chosen = {}; decorate(); count();
     });
     function snapLists() { return JSON.stringify({ f: lib.favs, l: lib.later }); }
@@ -42742,7 +42744,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       if (need()) return; var s = snapLists(), n = ids().length, k = src.value;
       listObj(k).splice(0, listObj(k).length, ...listObj(k).filter(function (x) { return !chosen[x.id]; }));
       chosen = {}; var okLib7440_10 = saveLib(); renderLib(); count();
-      if (okLib7440_10 !== false) toastUndo(T("Removed") + " " + n, function () { restore(s); }, T("Restored the selection"));
+      if (okLib7440_10 !== false) toastUndo(T("Removed") + ": " + (n === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(n))), function () { restore(s); }, T("Restored the selection"));
     });
     mvB.addEventListener("click", function () {
       if (need()) return; var s = snapLists(), from = src.value, to = from === "later" ? "fav" : "later", rows = pickRows(), moved = 0, already9319 = 0, stayed7353 = 0, dest = to === "later" ? lib.later : lib.favs, srcL = listObj(from);
@@ -42764,7 +42766,7 @@ var addedPEND4 = vpAddedSincePEND(snap);
       // Round 9319: the note is one row with its count inside it, and the case where nothing moved names the
       // state and says what actually happened - the videos were already in the other list and are no longer in
       // this one - instead of printing "Moved 0" over a list that had just been emptied.
-      var movedTxt9319 = moved ? T("Moved {n}").replace("{n}", moved) : (already9319 ? T("Nothing was moved - those videos were already in the other list, and they are no longer in this one.") : T("Nothing was moved."));
+      var movedTxt9319 = moved ? T(to === "later" ? "Moved {n} to Watch later" : "Moved {n} to favourites").replace("{n}", moved === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(moved))) : (already9319 ? T("Nothing was moved - those videos were already in the other list, and they are no longer in this one.") : T("Nothing was moved."));
       if (okLib7440_11 !== false) toastUndo(movedTxt9319 + (stayed7353 ? " - " + stayed7353 + " " + T("stayed - Watch later is full at " + LATER_CAP + ".") : ""), function () { restore(s); }, T("Restored the selection"));
     });
   })();
