@@ -8655,6 +8655,48 @@ def _basefile_paths(patch_paths):
     return out
 
 
+def drop_unchanged_deletions(root, base, deletes, patches=()):
+    """The delete list with paths the tree still carries unchanged removed, and the ones dropped.
+
+    Round 16036 (w13), from w21's 16130: the plan's delete targets came from an earlier pass and the module was rebuilt on the moved base, so the
+    landing was refused for not declaring the deletion of a file that is present, referenced and unchanged. A path the tree still carries with
+    the base's own bytes is not a deletion. The rule lives in tests/fixtures/drop-unchanged.py, a committed module, so the guard can drive it. A
+    tree without it drops nothing, which is the older behaviour.
+    """
+    import importlib.util
+    import os
+    if not deletes:
+        return list(deletes or ()), []
+    _path = _rule_fixture(root, 'drop-unchanged.py')
+    if _path is None:
+        return list(deletes), []
+    try:
+        _spec = importlib.util.spec_from_file_location('drop_unchanged', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+    except Exception as _exc:
+        print('land: the drop-unchanged rule in %s could not be applied (%s), so nothing is dropped' % (_path, _exc))
+        return list(deletes), []
+    kept, dropped = [], []
+    for rel in deletes:
+        try:
+            present = os.path.exists(os.path.join(root, rel))
+            tree_sha = None
+            if present:
+                import hashlib
+                with open(os.path.join(root, rel), 'rb') as fh:
+                    tree_sha = hashlib.sha256(fh.read()).hexdigest()
+            base_sha = _sha_of_blob(root, base, rel)
+        except Exception:
+            kept.append(rel)
+            continue
+        if _mod.drop(present, tree_sha, base_sha):
+            dropped.append(rel)
+        else:
+            kept.append(rel)
+    return kept, dropped
+
+
 def _sha_of_blob(root, ref, path):
     r = subprocess.run(['git', 'cat-file', 'blob', ref + ':' + path], cwd=root, capture_output=True)
     if r.returncode != 0:
@@ -13915,6 +13957,12 @@ def main():
     # Round 153xx (w13), from main and w11/w17: --delete was decided before the lock, and the re-apply can retire a different
     # bundle than the one it names. The module's own absent declarations are the truth; the base answers which of them exist.
     args.delete = carry_declared_deletions(root, args.base, patches_for_check(args), args.delete)
+    # Round 16036 (w13), from w21's 16130: a delete target the tree still carries with the base's own bytes is not a deletion - the plan and the
+    # module were built in different passes. It is dropped here, with a line, instead of being refused later for a removal that does not exist.
+    args.delete, _dropped = drop_unchanged_deletions(root, args.base, args.delete, patches_for_check(args))
+    if _dropped:
+        print('land: the plan deleted %s, but the tree carries it unchanged, so the removal is dropped - the round does not remove it and the '
+              'module is right not to declare it' % ', '.join(_dropped[:4]), flush=True)
     touched = sorted(set(list(args.files or ()) + list(args.delete or ()) + [c for c in changed if not c.endswith('/')]))
     # Round 12588 (lane 13): the subject and the body are refused when they still carry a placeholder, before anything is
     # committed and in --check-only too, because a subject cannot be fixed after the merge.
@@ -14412,6 +14460,10 @@ def main():
             args.files = _keep_ledger_row(args.files)
             # Round 153xx (w13): the re-apply is the moment the base moved, so it is the moment the delete list is recomputed.
             args.delete = carry_declared_deletions(root, args.base, patches_for_check(args), args.delete)
+            args.delete, _dropped2 = drop_unchanged_deletions(root, args.base, args.delete, patches_for_check(args))
+            if _dropped2:
+                print('land: the plan deleted %s, but the tree carries it unchanged, so the removal is dropped - the round does not remove it '
+                      'and the module is right not to declare it' % ', '.join(_dropped2[:4]), flush=True)
             preflight(root, args.base, patches_for_check(args), sorted(set(list(args.files or ()) + list(args.delete or ()))), args.markers,
                       deletes=list(args.delete or ()))
 
