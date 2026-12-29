@@ -16169,5 +16169,36 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<script id="round-step-title-w17">
+/* Round NNNNNN (lane w17): a step label the row has to cut answers a hover with the whole step. Only a label that is
+   actually wider than its box gets the title, so a label that fits is untouched. */
+(function () {
+  if (window.__vpStepTitleW17) return;
+  window.__vpStepTitleW17 = 1;
+  function pass() {
+    var spans = document.querySelectorAll('#gsList li > span');
+    for (var i = 0; i < spans.length; i++) {
+      var el = spans[i];
+      if (el.getAttribute('aria-hidden') === 'true' || el.classList.contains('hint')) continue;
+      var text = (el.textContent || '').trim();
+      if (!text) continue;
+      var cut = el.scrollWidth > el.clientWidth + 1;
+      if (cut && el.getAttribute('title') !== text) el.setAttribute('title', text);
+      if (!cut && el.getAttribute('title') === text) el.removeAttribute('title');
+    }
+  }
+  var queued = 0;
+  function schedule() {
+    if (queued) return;
+    queued = 1;
+    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+  }
+  schedule();
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+  window.addEventListener('resize', schedule);
+})();
+</script>
 </body>
           </html>
