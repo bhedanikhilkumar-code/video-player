@@ -11,3 +11,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 
 | tag | version | merge | why | day |
 | --- | --- | --- | --- | --- |
+| v206.9 | 206.9.0 | 735324fe | the tag could not be published (http 422) | 2026-12-29 | w4 | 16236 |
