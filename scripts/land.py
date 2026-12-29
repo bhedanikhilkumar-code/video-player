@@ -6142,6 +6142,111 @@ def sweep_guard_fixtures(pid):
     return gone
 
 
+_LIVE_CHILDREN = set()
+
+
+def become_a_child_subreaper():
+    """Make this landing the subreaper for its own descendants, so a guard's leftovers are its to reap.
+
+    Round 16246 (w13), from this box's /proc: 115 zombies, all parented to PID 1, 45 chrome and 24 chrome_crashpad among them. A guard's
+    browser is a grandchild - killpg ends it when the guard does, and it is then reparented to init, which on this box never reaps. With
+    PR_SET_CHILD_SUBREAPER the nearest living ancestor takes it instead, and that ancestor is this landing.
+    """
+    if orphan_reaping_rule() is False:
+        return False
+    try:
+        import ctypes
+        libc = ctypes.CDLL('libc.so.6', use_errno=True)
+        # PR_SET_CHILD_SUBREAPER = 36
+        return libc.prctl(36, 1, 0, 0, 0) == 0
+    except Exception as e:
+        print('land: this landing could not become a child subreaper (%s), so a guard\'s leftovers are reparented to init as before' % e,
+              flush=True)
+        return False
+
+
+def zombie_children(proc='/proc'):
+    """The pids that are this process's own children and are already dead, read from /proc.
+
+    Round 16246 (w13): read from /proc rather than from a bookkeeping set, because the corpses this landing inherits are children it never
+    started - a guard's browser is not in any Popen of ours, and only its ppid says it is ours now.
+    """
+    found = []
+    try:
+        names = os.listdir(proc)
+    except OSError:
+        return found
+    me = os.getpid()
+    for name in names:
+        if not name.isdigit():
+            continue
+        try:
+            with open(os.path.join(proc, name, 'stat'), 'rb') as fh:
+                rest = fh.read().rsplit(b')', 1)[-1].split()
+        except OSError:
+            continue
+        if len(rest) < 2 or rest[0] != b'Z':
+            continue
+        try:
+            if int(rest[1]) != me:
+                continue
+        except ValueError:
+            continue
+        found.append(int(name))
+    return found
+
+
+def reap_orphans(proc='/proc', settle=0.0):
+    """Reap the dead children this landing inherited, and leave the ones it is still waiting for alone.
+
+    Round 16246 (w13): a killed grandchild takes a moment to die, so the read is repeated for up to `settle` seconds after the last corpse
+    is taken. A pid this landing is still waiting on is skipped: reaping it here would take the status Popen.wait() is waiting for.
+    """
+    if orphan_reaping_rule() is False:
+        return 0
+    _waitpid = globals().get('_WAITPID') or os.waitpid
+    total, passes = 0, 0
+    deadline = time.time() + max(0.0, float(settle or 0.0))
+    while True:
+        taken = 0
+        for pid in zombie_children(proc):
+            if pid in _LIVE_CHILDREN:
+                continue
+            try:
+                done, _ = _waitpid(pid, os.WNOHANG)
+            except (ChildProcessError, OSError):
+                continue
+            if done:
+                taken += 1
+        total += taken
+        passes += 1
+        if passes >= 6 or time.time() >= deadline:
+            break
+        if not taken:
+            time.sleep(0.05)
+    if total:
+        print('land: reaped %d child(ren) a guard left behind, so they do not stay on the box as zombies' % total, flush=True)
+    return total
+
+
+def orphan_reaping_rule():
+    """Whether this landing reaps what its guards leave behind. Round 16246 (w13): tests/fixtures/orphan-reaping.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'orphan-reaping.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'orphan-reaping.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('orphan_reaping', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.orphans_are_reaped_here())
+    except Exception as _exc:
+        print('land: the orphan-reaping rule in %s could not be applied (%s), so the landing reaps as before' % (_path, _exc))
+        return True
+
+
 def run_guard(path, root, seconds, env=None):
     """Run one guard in its own process group, and kill the whole group if it runs over.
 
@@ -6162,6 +6267,8 @@ def run_guard(path, root, seconds, env=None):
     _err_file = tempfile.TemporaryFile(mode='w+')
     proc = subprocess.Popen(['node', path], cwd=root, stdout=_out_file, stderr=_err_file, text=True,
                             env=guard_env(env), start_new_session=True)
+    # Round 16246 (w13): the pid this landing is waiting for is not a corpse to reap, whatever /proc says for a moment.
+    _LIVE_CHILDREN.add(proc.pid)
     global _LAST_GUARD_OUT
     try:
         proc.wait(timeout=seconds)
@@ -6182,6 +6289,10 @@ def run_guard(path, root, seconds, env=None):
         except (ProcessLookupError, PermissionError, OSError):
             pass
         sweep_guard_fixtures(proc.pid)
+        _LIVE_CHILDREN.discard(proc.pid)
+        # Round 16246 (w13): the group was just killed, and what it held reparents here - reaped now, while the landing is the one that
+        # can still do it, instead of staying a corpse on the box until init feels like it.
+        reap_orphans(settle=0.25)
         _out_file.close()
         _err_file.close()
         return proc.returncode, round(time.time() - started, 1)
@@ -6197,6 +6308,8 @@ def run_guard(path, root, seconds, env=None):
         except subprocess.TimeoutExpired:
             pass
         sweep_guard_fixtures(proc.pid)
+        _LIVE_CHILDREN.discard(proc.pid)
+        reap_orphans(settle=0.25)
         return None, round(time.time() - started, 1)
 
 
@@ -13685,6 +13798,9 @@ def required_flags(args):
 
 
 def main():
+    # Round 16246 (w13), from this box's /proc: the landing takes its descendants as its own children for the length of the call, so the
+    # browsers its guards leave behind are reaped here rather than piling up on an init that does not reap.
+    become_a_child_subreaper()
     ap = argparse.ArgumentParser()
     ap.add_argument('--branch')
     ap.add_argument('--base')
