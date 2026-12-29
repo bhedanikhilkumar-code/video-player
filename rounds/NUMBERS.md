@@ -3507,3 +3507,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16179 | w5 | 2026-12-29 | Round 16179 (w4): forty-five sentences speak Hindi and Gujarati |
 | 16178 | w14 | 2026-12-29 | Round 16178: the old-copy signal is on the page, not only inside the collapsed Help section |
 | 16043 | w13 | 2026-12-29 | Round 16043: the post-merge work leaves the lock |
+| 16181 | w14 | 2026-12-29 | Round 16181: the stand-in API answers the base version the guard's fixture actually carries |

@@ -210,7 +210,10 @@ def api(method, path, body=None, tok=None):
         import base64
         ref = path.split('ref=', 1)[1].split('&')[0] if 'ref=' in path else ''
         released = STATE.get('release_version') or '44.5.0'
-        carried = (STATE.get('base_version') or '44.4.0') if not os.environ.get('VP_LAND_API_STUB_SAME_VERSION') else released
+        # Round 16181 (w14): a guard whose fixture carries its own version was answered 44.4.0 here, so the
+        # landing refused it as a duplicate of a version main already carries. The base version is the
+        # guard's to state; with none stated the stand-in answers what it always did.
+        carried = (os.environ.get('VP_LAND_API_STUB_BASE_VERSION') or STATE.get('base_version') or '44.4.0') if not os.environ.get('VP_LAND_API_STUB_SAME_VERSION') else released
         version = carried if ref == STATE['main'] else released
         return {'content': base64.b64encode(json.dumps({'name': 'video-player', 'version': version}).encode()).decode()}
     if '/git/ref/tags/' in path and method == 'GET':

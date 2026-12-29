@@ -135,7 +135,10 @@ function runStack(s, extra) {
   return spawnSync('python3', args, {
     cwd: s.work, encoding: 'utf8', timeout: 100000,
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', VP_CALL_BUDGET: '900', VP_LAND_REEXEC: '1',
-      VP_LAND_API_STUB: STUB, VP_LAND_API_STUB_MAIN: s.base, VP_LAND_API_STUB_LOG: s.log },
+      VP_LAND_API_STUB: STUB, VP_LAND_API_STUB_MAIN: s.base, VP_LAND_API_STUB_LOG: s.log,
+      // Round 16181 (w14): this fixture's package.json is 36.2.0, so the stand-in answers 36.2.0 for origin/main too.
+      // Without it the landing compared its 36.3.0 against the stand-in's hardcoded 44.4.0 and refused the stack.
+      VP_LAND_API_STUB_BASE_VERSION: '36.2.0' },
   });
 }
 
