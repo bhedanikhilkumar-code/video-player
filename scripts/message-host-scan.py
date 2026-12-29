@@ -92,7 +92,17 @@ def main():
     for p in sorted(glob.glob(os.path.join(d, '*.cjs'))):
         src = io.open(p, encoding='utf-8', errors='surrogateescape').read()
         code = '\n'.join(l for l in src.split('\n') if not l.lstrip().startswith('//'))
-        if 'document.body.innerText' in code or 'document.body.textContent' in code:
+        # a read inside a quoted string is a fixture the guard writes for another test, not a read it makes
+        real = []
+        for l in code.split('\n'):
+            m = re.search(r'document\.body\.(?:innerText|textContent)', l)
+            if not m:
+                continue
+            before = l[:m.start()]
+            if before.count("'") % 2 or before.count('"') % 2:
+                continue  # inside a quoted string: a fixture the guard writes, not a read it makes
+            real.append(l)
+        if real:
             files.append((os.path.basename(p), src))
     print('guards that read the whole page: %d' % len(files))
     for name, src in files:
