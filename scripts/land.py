@@ -366,6 +366,22 @@ def api(method, path, body=None, tok=None, quiet=False):
             # HTTP answer at all says the API could not be reached.
             if isinstance(e, urllib.error.HTTPError):
                 if 400 <= int(getattr(e, 'code', 0) or 0) < 500:
+                    # Round 16047 (w13), from w19's five aborts: HTTPError is a URLError, so this branch is where every 4xx leaves - the handler
+                    # that prints a refusal note sits below it and never runs for one. Every ref create asks for quiet as well, so the body that
+                    # names the cause never reached the log at all, and five landings were lost without it. A refused ref create is printed here
+                    # whatever the caller asked for, with the ref and the commit it names, because that pair is the ordering question: a ref names
+                    # a commit, and a body that says the object or the reference does not exist is about that commit being there yet.
+                    if str(method) == 'POST' and str(path).endswith('/git/refs') and ref_create_refusal_is_read():
+                        _asked = body if isinstance(body, dict) else {}
+                        _raw = ''
+                        try:
+                            _raw = e.read().decode('utf8', 'replace')
+                        except Exception:
+                            pass
+                        print(refusal_note(method, path, e.code, _raw, getattr(e, 'headers', {}) or {}), flush=True)
+                        print('land: that refusal was for the ref %s at commit %s - read the pair, not the code: a ref create names a commit, and a '
+                              'body that says the object or the reference does not exist is about that commit being there yet, not about another lane'
+                              % (_asked.get('ref') or '(no ref in the request)', _asked.get('sha') or '(no sha in the request)'), flush=True)
                     raise
                 if transient < 2 and retry_is_safe(method, path, body):
                     transient += 1
@@ -484,6 +500,27 @@ def rate_limit_wait(code, body, headers, now=None):
         except (TypeError, ValueError):
             return 60.0
     return None
+
+
+def ref_create_refusal_is_read():
+    """Whether a refused ref create is printed even when its caller asked for quiet.
+
+    Round 16047 (w13), from w19's five aborts: the rule lives in tests/fixtures/ref-create-refusal.py, a committed module, so the guard can drive it.
+    """
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'ref-create-refusal.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'ref-create-refusal.py')
+    if _path is None:
+        return False
+    try:
+        _spec = importlib.util.spec_from_file_location('ref_create_refusal', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.print_it_whatever_was_asked())
+    except Exception as _exc:
+        print('land: the ref-create rule in %s could not be applied (%s), so a quiet refusal stays quiet' % (_path, _exc))
+        return False
 
 
 def refusal_note(method, path, code, body, headers):
