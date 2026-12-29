@@ -1863,3 +1863,20 @@ the link keeps the plain sentence.
 Guard: `tests/round15454-a-handoff-link-names-the-videos-it-leaves-behind.browser.cjs` seeds 30, loads a video, presses the
 chip, decodes the copied link to count what it carries, and checks the line names 20 and the 10 that stay; then it
 repeats with 5 queued and checks the plain sentence has no "stay" clause. Red on the base, green with the fix.
+
+## Round 16306 (lane w27): the queue answers in three hosts
+
+A guard that asks "did the app say anything" has to ask the element the app answered in. Measured on the base,
+one action at a time:
+
+- the queue head's clean-up chips answer in the library card's own line `#libError` (Clear watched, Remove
+  duplicates, Reverse order, Keep next 10) or in the toast `#vpToast` (Clear upcoming, Drop 30+ min, Clear the
+  queue);
+- the "+ Add to queue" chip's refusal lands in the link card's line `#linkError`: with 50 queued it says "1 left
+  out - the queue holds 50 videos." while `#vpToast` and `#libError` both stay empty;
+- a playlist row's "Add to queue" answers in the playlist card's line `#plMsg` ("Added 2 videos to the queue. 3
+  not added: the queue is full at 50 videos.").
+
+Two guards written this week read the wrong one and reported silence over a page that had spoken. Read the host
+first: `scripts/message-hosts.py` lists every element the app writes into, and the row for an action is the chip
+that caused it, not the card that happens to be on screen.
