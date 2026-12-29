@@ -31699,20 +31699,26 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
     var all = document.querySelectorAll('[aria-live], [role="status"], [role="alert"]');
     var held = [];
     for (var i = 0; i < all.length; i++) {
+      /* Round W16: the language line is said here, before the repaint begins, and its region is never muted. Measured on
+         the base: a Gujarati switch said nothing for seconds - the line waited for the pack to land - and then arrived
+         after the next switch, naming a language the person had already left. The word is known at the press; the page
+         follows when the pack does. */
+      if (all[i].id === "langSaid") continue;
       held.push([all[i], all[i].getAttribute("aria-live")]);
       all[i].setAttribute("aria-live", "off");
     }
+    (function sayLangNowW16() {
+      var el = document.getElementById("langSaid");
+      if (!el) return;
+      el.textContent = "";
+      setTimeout(function () { el.textContent = T("Language") + ": " + (LANG_SAID8728[lg] || lg); }, 0);
+    })();
     // The repaint is deferred - applyLang(true) hands its passes to a timer - so the quiet is held until those passes have
     // run, not just until paint() returns. Measured: restoring at once left all 119 regions speaking again.
     function restore() {
       for (var j = 0; j < held.length; j++) {
         if (held[j][1] === null) held[j][0].removeAttribute("aria-live");
         else held[j][0].setAttribute("aria-live", held[j][1]);
-      }
-      var said = document.getElementById("langSaid");
-      if (said) {
-        said.textContent = "";
-        setTimeout(function () { said.textContent = T("Language") + ": " + (LANG_SAID8728[lg] || lg); }, 80);
       }
       var heldW16 = window.__vpQuietW16 || null;
       window.__vpQuietW16 = null;
