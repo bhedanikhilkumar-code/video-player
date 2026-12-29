@@ -9693,6 +9693,96 @@ def resume(pr_number):
     watch_pages(merge['sha'], tok)
 
 
+def postmerge_queue_on(root):
+    """Whether the post-merge work is written down before the lock goes back, and drained by the next landing.
+
+    Round 16043 (w13): the rule lives in tests/fixtures/postmerge-queue.py, a committed module, so the guard can drive it.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'postmerge-queue.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('postmerge_queue', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return bool(_mod.queue_after_merge())
+        except Exception as _exc:
+            print('land: the post-merge queue rule in %s could not be applied (%s), so the steps run inside the lock as before' % (_path, _exc))
+    return False
+
+
+def postmerge_ref(merge_sha):
+    """The ref that says what one landed merge still owes."""
+    return 'postmerge/%s' % (merge_sha or '')[:12]
+
+
+def queue_postmerge(tok, merge_sha, branch, root, version_owed):
+    """Write down the work this landing still owes, before the lock goes back. True when it is written."""
+    try:
+        tree = api('GET', '/repos/%s/git/commits/%s' % (REPO, merge_sha), tok=tok, quiet=True)['tree']['sha']
+        message = 'postmerge %s branch %s version %s' % (merge_sha, branch or 'none', 'owed' if version_owed else 'none')
+        made = api('POST', '/repos/%s/git/commits' % REPO, {'message': message, 'tree': tree, 'parents': []}, tok=tok, quiet=True)
+        api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/' + postmerge_ref(merge_sha), 'sha': made['sha']}, tok=tok, quiet=True)
+        return True
+    except Exception as exc:
+        print('land: the post-merge work for %s could not be written down (%s). The steps still run in this call; a call that dies here leaves '
+              'its tag and branch to a resume.' % ((merge_sha or '')[:8], exc))
+        return False
+
+
+def clear_postmerge(tok, merge_sha):
+    """Take the entry down once this landing has finished what it owed."""
+    try:
+        api('DELETE', '/repos/%s/git/refs/%s' % (REPO, postmerge_ref(merge_sha)), tok=tok, quiet=True)
+        return True
+    except Exception:
+        return False
+
+
+def drain_postmerge(tok, root):
+    """Finish what earlier landings left queued: their branch delete and their release. Returns how many were finished."""
+    try:
+        refs = api('GET', '/repos/%s/git/matching-refs/postmerge' % REPO, tok=tok, quiet=True)
+    except Exception:
+        return 0
+    finished = 0
+    for entry in refs or []:
+        name = (entry.get('ref') or '')
+        sha = ((entry.get('object') or {}).get('sha')) or ''
+        if not name or not sha:
+            continue
+        try:
+            message = api('GET', '/repos/%s/git/commits/%s' % (REPO, sha), tok=tok, quiet=True).get('message', '') or ''
+        except Exception:
+            continue
+        words = message.split()
+        merge_sha = words[1] if len(words) > 1 else ''
+        branch = words[words.index('branch') + 1] if 'branch' in words and words.index('branch') + 1 < len(words) else ''
+        owed = 'version owed' in message
+        ok = True
+        if branch and branch != 'none':
+            try:
+                drop_branch(tok, branch, root)
+            except Exception as exc:
+                ok = False
+                print('land: the queued branch %s for %s could not be deleted (%s); it stays queued' % (branch, merge_sha[:8], exc))
+        if owed and merge_sha:
+            try:
+                publish_release_for_resume(tok, merge_sha)
+            except Exception as exc:
+                ok = False
+                print('land: the queued release for %s could not be cut (%s); it stays queued' % (merge_sha[:8], exc))
+        if ok:
+            try:
+                api('DELETE', '/repos/%s/git/refs/%s' % (REPO, name.replace('refs/', '', 1)), tok=tok, quiet=True)
+                finished += 1
+            except Exception:
+                pass
+    if finished:
+        print('land: finished the post-merge work %d earlier landing(s) left queued' % finished)
+    return finished
+
+
 def branch_ref_path(branch):
     """The API path that deletes a landed branch's head ref."""
     return '/repos/%s/git/refs/heads/%s' % (REPO, branch)
@@ -15583,10 +15673,22 @@ def main():
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
+    # Round 16043 (w13): the merge is the last thing that needs the lock. Everything after it - the branch delete, the tag, the Release, the Pages
+    # read - ran inside the lock and made the serial half of a landing minutes long, with every other lane waiting on work that no longer needs
+    # exclusivity: the merge moved the tip, and nothing after it can be undone by another lane landing. So the work that is still owed is written
+    # down first, then the lock goes back, and the steps run outside it. A step that finishes clears the entry; one that fails leaves it for the
+    # next landing to finish.
+    _queued = False
+    if postmerge_queue_on(root):
+        _queued = queue_postmerge(tok, merge['sha'], args.branch, root, bool(declares_version(args.files)))
+        release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
     drop_branch(tok, args.branch, root)
     phase('branch')
     maybe_publish_release(tok, merge['sha'], args.files)
     phase('release')
+    if _queued:
+        clear_postmerge(tok, merge['sha'])
+        drain_postmerge(tok, root)
     require_merged(args)
     print(floor_verdict(_FLOOR_S, gate_seconds, time.time() - _PHASE_T0))
 
