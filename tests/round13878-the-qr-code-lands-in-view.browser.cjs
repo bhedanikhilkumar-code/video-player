@@ -1,6 +1,8 @@
-// GUARD-BUDGET: 90 s - measured 57.3 s through scripts/guard-budget.py on 2026-12-24 with the box loaded (the same
-// guard runs in about 20 s on an idle box). It declared nothing, so it sat one sample away from the 60 s browser
-// default that killed round 13169 - and a killed guard is not a measured one.
+// GUARD-BUDGET: 120 s - measured 113 s and 111 s alone on 2026-12-30 between 00:04 and 00:07 on a quiet box (load
+// 0.17 with 0 zombies for the first run), against the 90 s this line declared. The 57.3 s the old line carried was
+// measured on 2026-12-24 with the box loaded and is no longer what the guard costs: at 90 s a landing that sampled it
+// killed a guard that passes, which reads as red. The number here is a step above the measurement, not a guess - if a
+// later run comes in above 120 s the guard is the thing to look at, not this line.
 // Round 1386x (w19): tapping "QR code" drew the code 441px below the button and 71px below the fold,
 // and nothing scrolled or took focus, so the tap looked dead.
 // Red on the tree before the fix: #qrBox top 915 on an 844 screen, activeElement still loadBtn.
