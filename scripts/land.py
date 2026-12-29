@@ -2215,6 +2215,11 @@ def allocate_version_if_needed(tok, root, number, lane, files, claimed):
     'named' is the case every round had before that; 'allocated' is the path that replaces the prep's write; 'none' is a round
     that carries no app code, which publishes nothing and is the only round that legitimately has no version.
     """
+    # Round 16299 (w13): the round and the lane are known here whatever path the version took. claim_version used to be the only place they
+    # were set, so a landing that took a NAMED version reserved its derived number with the round "the write" - and no later process could find
+    # that version by its round, which is how 43dec86a and 0f06f360 left versions nobody could reach.
+    globals()['_ROUND_NUMBER'] = number
+    globals()['_LANE_NAME'] = lane
     if claimed:
         return claimed, 'named'
     # Round 14871 (w13), from main and w10: a tooling round publishes nothing - it declares no package.json and cuts no tag -
@@ -10646,6 +10651,130 @@ def retry_the_reprep(root, base, prep, files, delete):
         return False
 
 
+def the_merge_version_rule(name, func):
+    """Load one answer from tests/fixtures/a-merge-that-carries-another-version.py, or False when the fixture is not there."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'a-merge-that-carries-another-version.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'a-merge-that-carries-another-version.py')
+    if _path is None:
+        return False
+    try:
+        _spec = importlib.util.spec_from_file_location('a_merge_that_carries_another_version', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(getattr(_mod, func)())
+    except Exception as _exc:
+        print('land: the merge-version rule in %s could not be applied (%s), so it is not asked' % (_path, _exc))
+        return False
+
+
+def rebuild_head_with_version(tok, branch, message, root):
+    """Rebuild a landed branch's head with the package.json the worktree now carries, and return the new commit sha.
+
+    Round 16299 (w13), from main: the ledger has had this rebuild since 14824 - a blob, a tree over the old one, a commit on the old head, the
+    branch moved to it. The version needs the same one. A landing derives its version at the write and then commits a tree built earlier, so the
+    derived number reaches the worktree and not the commit; this is the step that puts it in the commit the merge will carry. The worktree is
+    untouched.
+    """
+    _path = os.path.join(root, 'package.json')
+    text = open(_path, encoding='utf-8').read()
+    ref = api('GET', '/repos/%s/git/ref/heads/%s' % (REPO, branch), tok=tok)
+    head = ref['object']['sha']
+    commit = api('GET', '/repos/%s/git/commits/%s' % (REPO, head), tok=tok)
+    blob = api('POST', '/repos/%s/git/blobs' % REPO, {'content': text, 'encoding': 'utf-8'}, tok=tok)
+    tree = api('POST', '/repos/%s/git/trees' % REPO,
+               {'base_tree': commit['tree']['sha'],
+                'tree': [{'path': 'package.json', 'mode': '100644', 'type': 'blob', 'sha': blob['sha']}]}, tok=tok)
+    made = api('POST', '/repos/%s/git/commits' % REPO,
+               {'message': message, 'tree': tree['sha'], 'parents': [head]}, tok=tok)
+    api('PATCH', '/repos/%s/git/refs/heads/%s' % (REPO, branch), {'sha': made['sha'], 'force': True}, tok=tok)
+    return made['sha']
+
+
+def write_version_into_tree(root, version):
+    """Put one version into the worktree package.json, keeping the rest of the file exactly as it is."""
+    _path = os.path.join(root, 'package.json')
+    text = open(_path, encoding='utf-8').read()
+    want = str(version or '').lstrip('v')
+    if not want:
+        return None
+    fresh, count = re.subn(r'("version"\s*:\s*)"[^"]*"', lambda m: m.group(1) + '"' + want + '.0"', text, count=1)
+    if not count:
+        return None
+    open(_path, 'w', encoding='utf-8', newline='').write(fresh)
+    return want + '.0'
+
+
+def a_version_another_merge_carries(tok, root, carried):
+    """Whether the version this commit carries is already taken - by a tag on origin, or by the tip of main."""
+    _taken = set()
+    try:
+        _taken = {str(v).lstrip('v') for v in (tags_on_origin(root) or ())}
+    except Exception as _exc:
+        print('land: the tags on origin could not be read here (%s), so this landing cannot say whether its version is taken' % _exc)
+    _tip = ''
+    try:
+        _tip = version_in_commit(tok, main_tip(tok)) or ''
+    except Exception:
+        _tip = ''
+
+    def _key(v):
+        return '.'.join(str(v or '').strip().split('.')[:2])
+    if not carried:
+        return False
+    return _key(carried) in _taken or _key(carried) == _key(_tip)
+
+
+def the_merge_carries_the_version_it_holds(tok, root, sha, claimed, branch=None, message=''):
+    """Make the commit about to be merged carry the version this landing holds - by rebuilding it when it does not - and stop if that fails.
+
+    Round 16299 (w13), from main and four merges on one version: 67496a3e carries 236.3.0 with tag v236.3 on it, and three later merges carry
+    236.3.0 as well. 7c49eff89 carries 237.6.0, so the derive runs; the rebuild is what is missing. Main's shape is derive first and fail last:
+    a taken version is derived past and the commit is rebuilt with the new number, and only a landing that cannot derive one stops.
+    """
+    if not the_merge_version_rule('a_merge_that_carries_another_version_fails', 'a_merge_that_carries_another_version_fails'):
+        return
+    carried = None
+    try:
+        carried = version_in_commit(tok, sha)
+    except Exception as _exc:
+        stop(7, 'the commit %s this landing is about to merge could not be read for its version (%s), so this landing cannot say which version '
+                'the merge would carry. Nothing has been merged.' % (str(sha)[:9], _exc))
+    if claimed and allocated_version_reached_the_tree(claimed, carried) and not a_version_another_merge_carries(tok, root, carried):
+        print('land: the commit %s this landing is about to merge carries %s, which is the version it holds and no other merge has'
+              % (str(sha)[:9], carried), flush=True)
+        return
+    # Derive first: the next version the tags, the claims and the tip leave free, written into the tree and into a rebuilt commit.
+    _fresh = None
+    try:
+        _fresh = next_version(root, tok)
+    except Exception as _exc:
+        print('land: no version could be derived at the merge (%s)' % _exc, flush=True)
+    if not _fresh:
+        stop(7, 'the commit %s this landing is about to merge carries %s, and that version is taken - and no free version could be derived '
+                'here, so there is nothing this landing could merge under. Nothing has been merged.' % (str(sha)[:9], carried or 'nothing'))
+    try:
+        reserve_version(tok, _fresh, 'derived at the merge, because the version the commit carried was taken by another merge')
+    except SystemExit:
+        raise
+    except Exception as _exc:
+        print('land: the version %s derived at the merge could not be reserved (%s), and this landing writes it anyway' % (_fresh, _exc))
+    globals()['_CLAIMED_VERSION'] = _fresh
+    globals()['_ALLOCATED_VERSION'] = _fresh
+    _wrote = write_version_into_tree(root, _fresh)
+    if not _wrote:
+        stop(7, 'the version %s derived at the merge could not be written into package.json, so the commit could not be rebuilt with it. '
+                'Nothing has been merged.' % _fresh)
+    _made = rebuild_head_with_version(tok, branch, message, root)
+    _now = version_in_commit(tok, _made)
+    if not allocated_version_reached_the_tree(_fresh, _now):
+        stop(7, 'the commit was rebuilt as %s with %s, and it still carries %s, so this landing cannot make the merge carry its version. '
+                'Nothing has been merged.' % (str(_made)[:9], _wrote, _now or 'nothing'))
+    print('land: the commit this landing would have merged carried %s, so it derived %s, wrote %s and rebuilt the branch head as %s - the merge '
+          'carries %s' % (carried or 'nothing', _fresh, _wrote, str(_made)[:9], _now), flush=True)
+
+
 def version_is_checked_at_the_merge():
     """Whether the version is asked about again immediately before the merge request.
 
@@ -16291,6 +16420,10 @@ def main():
         # a version main already carries, which is how two merges carried 205.0.0. The check is asked again here, seconds before the PUT.
         if version_is_checked_at_the_merge():
             check_version_free(tok, root, args.files, base=args.base)
+        # Round 16299 (w13): every check above reads the worktree and the merge carries the commit. 43dec86a merged 233.8.0 with v234.1 held,
+        # and four merges carried 236.3.0. The commit is read here, and rebuilt with the version this landing derives if it has to be.
+        the_merge_carries_the_version_it_holds(tok, root, sha, globals().get('_CLAIMED_VERSION'), branch=args.branch,
+                                               message=open(args.message_file, encoding='utf8').read().strip())
         return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
 
