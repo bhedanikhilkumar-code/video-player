@@ -16911,16 +16911,19 @@ def main():
     # 4. The proof.
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
     parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
+    # Round 16334 (w13), from the bump round at 02:20: this is the second proof site and it still asked about the sha from before a rebuild. The
+    # merge carried the rebuilt head, the tag was published on it, and the landing died here - so the commit the merge carries is the question.
+    _carried = the_commit_the_merge_carries(sha)
     on_github = True
     try:
-        api('GET', '/repos/%s/commits/%s' % (REPO, sha), tok=tok)
+        api('GET', '/repos/%s/commits/%s' % (REPO, _carried), tok=tok)
     except urllib.error.HTTPError as e:
         on_github = False
-        print('land: GitHub does not have %s (http %s)' % (sha, e.code))
-    is_parent = sha in parents
+        print('land: GitHub does not have %s (http %s)' % (_carried, e.code))
+    is_parent = _carried in parents
     if not (on_github and is_parent):
         stop(6, 'SHA_FINAL is NOT proved - %s on_github=%s is_parent_of_merge=%s, merge %s parents %s'
-             % (sha, on_github, is_parent, merge['sha'], parents))
+             % (_carried, on_github, is_parent, merge['sha'], parents))
     # Round 13827 (w4), from w6's 13711: the merge is recorded where it is PROVED, immediately before the verdict is
     # printed, so no route can print LANDED and then be told it never merged. require_merged reads this flag; the re-apply
     # path merged, printed LANDED and exited 9 because it set the flag nowhere.
