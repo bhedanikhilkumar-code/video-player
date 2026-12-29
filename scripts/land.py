@@ -10704,6 +10704,25 @@ def a_repeat_merge_is_recorded():
         return True
 
 
+def a_merge_tagged_on_its_own_version_owes_nothing():
+    """Whether a merge already tagged on the version it carries owes nothing. Round 16271 (w13): the rule lives in
+    tests/fixtures/a-merge-tagged-on-its-own-version-owes-nothing.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'a-merge-tagged-on-its-own-version-owes-nothing.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'a-merge-tagged-on-its-own-version-owes-nothing.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('tagged_owes_nothing', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.a_merge_tagged_on_its_own_version_owes_nothing())
+    except Exception as _exc:
+        print('land: the tagged-owes-nothing rule in %s could not be applied (%s), so the merge is read as before' % (_path, _exc))
+        return True
+
+
 def a_merge_left_without_a_tag_is_recorded():
     """Whether a merge this landing leaves untagged is written into rounds/needs-tag.md. Round 16266 (w13): the rule lives in
     tests/fixtures/a-merge-left-without-a-tag-is-recorded.py."""
@@ -10723,6 +10742,32 @@ def a_merge_left_without_a_tag_is_recorded():
         return True
 
 
+def tag_points_at_this_merge(tok, version, merge_sha):
+    """Whether the tag for this version exists and points at this merge - the question that tells a debt from a late tag.
+
+    Round 16271 (w13), from main: 16266 (v222.4 -> 8682ba83) and 16175 (v210.4 -> 4e6d50c1) were both reported as owed while their own tags
+    already pointed at them. An unreadable tag answers False, which keeps the older, louder behaviour.
+    """
+    tag = tag_name_for(version)
+    if not tag or not merge_sha:
+        return False
+    try:
+        held = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok, quiet=True)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        raise
+    sha = ((held or {}).get('object') or {}).get('sha')
+    if not sha:
+        return False
+    commit = sha
+    try:
+        commit = (api('GET', '/repos/%s/git/tags/%s' % (REPO, sha), tok=tok, quiet=True) or {}).get('object', {}).get('sha') or sha
+    except urllib.error.HTTPError:
+        commit = sha
+    return bool(commit and commit == merge_sha)
+
+
 def maybe_publish_release(tok, merge_sha, files):
     """Publish the release for a landing that declares a version, and nothing for one that does not.
 
@@ -10738,6 +10783,14 @@ def maybe_publish_release(tok, merge_sha, files):
     if _claimed and declares_version(files):
         _carried = version_in_commit(tok, merge_sha)
         if _carried and _carried != _claimed[1:] + '.0' and not _carried.startswith(_claimed[1:] + '.'):
+            # Round 16271 (w13), from main: twice today this branch called a tagged merge untagged - 16266 (v222.4 on 8682ba83) and 16175
+            # (v210.4 on 4e6d50c1) - and lanes chased a version debt that did not exist. The merge's own tag is read first: when it points at
+            # this merge nothing is owed, the allocated number is simply free, and no row is written.
+            if a_merge_tagged_on_its_own_version_owes_nothing() and tag_points_at_this_merge(tok, _carried, merge_sha):
+                print('land: this landing was given %s and the merge %s carries %s - and %s is already on that merge, so nothing is owed for '
+                      'it and no row is written; the number this landing allocated is free'
+                      % (_claimed, merge_sha[:8], _carried, tag_name_for(_carried) or _carried), flush=True)
+                return tag_name_for(_carried)
             # Round 16266 (w13), from w21's 16265: this line said the version was owed and wrote nothing down, so a merge carrying 220.8.0
             # with no v220.8 on origin left no row for the backfill to work from. The two branches that end a merge untagged both record now.
             if a_merge_left_without_a_tag_is_recorded():
