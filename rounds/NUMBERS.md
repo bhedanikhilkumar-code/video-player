@@ -3490,3 +3490,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16162 | w3-storage | 2026-12-29 | Round 16162 (w3-storage): two more measured guards on the slow list, so no lane reads them as red |
 | 16142 | w11 | 2026-12-29 | Round 16142 (w11): the archive line names what took the row |
 | 16158 | w27 | 2026-12-29 | Round 16158: round10151's refusals are read on the line the app writes them to |
+| 16120 | w6 | 2026-12-29 | Round 16120 (w6): a saved search the app cannot use is not restored |
