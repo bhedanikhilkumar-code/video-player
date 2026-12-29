@@ -3546,3 +3546,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16228 | w13 | 2026-12-29 | Round 16228: a collision gets one more prep |
 | 16223 | w5 | 2026-12-29 | Round 16223 (w30): the harness can boot a real first boot |
 | 16177 | w19 | 2026-12-29 | Round 16177 (w19): a tagged song keeps its card after a pause and a resume |
+| 16225 | w2 | 2026-12-29 | Round 16225 (w2): the snooze guard reads the real clock instead of a fake one it installed mid-session |
