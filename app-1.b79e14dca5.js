@@ -40862,6 +40862,12 @@ var repl1241412 = vpAddedSincePEND(snap415);
   (window.__relang = window.__relang || []).push(histDonePaint);
   histDonePaint();
   if (histDoneBtn) histDoneBtn.addEventListener("click", function () {
+    /* Round 16316 (w31): the chip walked the rows the list draws, and the rows the size sets aside are in the
+       device's history too - so five finished rows sat in the store while the line said "No finished videos in
+       history." (measured at 390x844, size 20: store 25, 5 of them finished, nothing removed). They go into the
+       list first and that list is written down, so the filter below takes them with the rest. */
+    var doneHeldIdsTODAY = [];
+    if (typeof histHeldNow395 === "function") { var doneHeldTODAY = histHeldNow395().filter(function (x) { return x && x.done === true; }); if (doneHeldTODAY.length) { doneHeldIdsTODAY = doneHeldTODAY.map(function (x) { return x.id; }); lib.hist = lib.hist.concat(doneHeldTODAY); saveLib(); } }
     var snap = lib.hist.slice();
     var keep = lib.hist.filter(function (x) { return !(x && x.done === true) || x.keep320 === true; });
     var n = snap.length - keep.length;
@@ -40871,7 +40877,12 @@ var repl1241412 = vpAddedSincePEND(snap415);
     var pinOnly13018 = snap.filter(function (x) { return x && x.done === true && x.keep320 === true; }).length;
     if (!n) { showLibErr(T(pinOnly13018 > 0 ? "Every finished row is pinned - unpin one first." : "No finished videos in history.")); return; }
     showLibErr("");
-    lib.hist = keep; var okLib7439_11 = saveLib(); renderLib();
+    lib.hist = keep;
+    /* Round 16316 (w31): the set-aside rows this chip wrote down a moment ago are removed on purpose now - without
+       this the save keeps a row this tab wrote in the same breath and the five finished rows stayed in the store
+       after the toast said they were gone. */
+    if (doneHeldIdsTODAY.length && typeof libWroteDrop7472 === "function") libWroteDrop7472(doneHeldIdsTODAY);
+    var okLib7439_11 = saveLib(); renderLib();
     if (typeof renderContinue === "function") renderContinue();
     if (okLib7439_11 !== false) toastUndo(n === 1 ? T("1 finished video removed from history") : n + " " + T("finished videos removed from history"), function () {
       lib.hist = snap; saveLib(); renderLib();
