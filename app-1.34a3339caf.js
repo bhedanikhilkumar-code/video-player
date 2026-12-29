@@ -3799,6 +3799,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     if(r446&&r446.video===$("lcVideo445")&&card446&&card446.open&&!r446.video.hidden&&!r446.video.ended&&r446.video.paused&&r446.generation===referenceResumeGeneration446&&(r446.video.currentSrc||r446.video.src)===r446.src){var rp446=r446.video.play();if(rp446&&rp446.catch)rp446.catch(function(){});}
   };
   TR_MSG["Focus resumes only its paused source"] = ["फ़ोकस सिर्फ़ अपना रोका वीडियो चलाता है", "ફોકસ ફક્ત પોતે અટકાવેલો વીડિયો ચલાવે છે"];
+TR_MSG["Every video in this playlist is the same one - there is no other order to shuffle into."] = ["इस प्लेलिस्ट में हर वीडियो एक ही है - मिलाने के लिए कोई दूसरा क्रम नहीं है.", "આ પ્લેલિસ્ટમાં દરેક વિડિયો એક જ છે - ભેળવવા માટે બીજો ક્રમ નથી."];
 TR_MSG["This code carries the first {n} videos; {m} are left out. Share copies a link with all of them."] = ["यह कोड पहली {n} वीडियो ले जाता है; {m} छूट जाती हैं। Share से सारी वीडियो की लिंक कॉपी हो जाती है।", "આ કોડ પહેલી {n} વીડિયો લઈ જાય છે; {m} રહી જાય છે. Share થી બધા વીડિયોની લિંક કોપી થાય છે."];
 TR_MSG["Not even {n} videos fit in one QR code. Share copies a link instead."] = ["एक QR कोड में {n} वीडियो भी नहीं आतीं। Share से लिंक कॉपी हो जाता है।", "એક QR કોડમાં {n} વીડિયો પણ ન આવે. Share થી લિંક કોપી થાય છે."];
   /* Round 13943 (downloader): the download card can ask for captions inside the saved video, in the three languages the app speaks. */  TR_MSG["Captions in the saved file"] = ["सहेजी गई फ़ाइल में कैप्शन", "સાચવેલી ફાઇલમાં કૅપ્શન"];  TR_MSG["Captions will be added to the video."] = ["कैप्शन वीडियो में जुड़ जाएंगे।", "કૅપ્શન વીડિયોમાં ઉમેરાશે."];  TR_MSG["Captions:"] = ["कैप्शन:", "કૅપ્શન:"];  TR_MSG["Include subtitles"] = ["सबटाइटल शामिल करें", "સબટાઇટલ ઉમેરો"];  TR_MSG["The video will be saved without captions."] = ["वीडियो बिना कैप्शन के सहेजा जाएगा।", "વીડિયો કૅપ્શન વગર સાચવાશે."];  TR_MSG["This site had no caption in that language - the video was saved without captions."] = ["इस साइट पर उस भाषा में कैप्शन नहीं थे - वीडियो बिना कैप्शन के सहेजा गया।", "આ સાઇટ પર એ ભાષામાં કૅપ્શન નહોતા - વીડિયો કૅપ્શન વગર સાચવાયો."];
@@ -22778,6 +22779,17 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           for (var i = mix.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = mix[i]; mix[i] = mix[j]; mix[j] = t; }
           tries++;
         } while (tries < 5 && mix.every(function (x, i) { return x === snap[i]; }));
+        /* Round 15510 (lane w27): the retry above is a hope, not a promise - six tries at a coin toss leave a two-row
+           playlist in its old order about one press in sixty, and the toast below said "Playlist order shuffled"
+           anyway. Measured with the dice pinned: before ['aaaaaaaaaaa','ccccccccccc'], after the same, toast "Playlist
+           order shuffled: Mix". The change is made real here: when the dice moved nothing, the first pair of rows that
+           are not the same video is swapped, and a playlist whose rows are all one video says so instead. */
+        if (mix.every(function (x, i) { return x === snap[i]; })) {
+          var same15510 = -1;
+          for (var k15510 = 0; k15510 + 1 < mix.length; k15510++) { if (mix[k15510].id !== mix[k15510 + 1].id) { same15510 = k15510; break; } }
+          if (same15510 < 0) { plSay(T("Every video in this playlist is the same one - there is no other order to shuffle into.")); return; }
+          var swap15510 = mix[same15510]; mix[same15510] = mix[same15510 + 1]; mix[same15510 + 1] = swap15510;
+        }
         pl.items = mix;
         var okPl47465 = savePlaylists(); renderPlaylists();
         if (okPl47465 !== false) { toastUndo(T("Playlist order shuffled:") + " " + pl.name, function () { plUndoItems10148(pl, snap); }, T("Playlist restored")); }
