@@ -1,0 +1,50 @@
+// GUARD-BUDGET: 150 s - one export, one import and two reads on this box at 2026-12-27 07:5x.
+// Round 15012 (lane queue): timestamped notes that come back from a backup are named in the result.
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { chromium } = (() => {
+  const tries = [process.env.VP_PLAYWRIGHT, 'playwright', '/tmp/gatedeps/node_modules/playwright', '/tmp/vbr-fast/node_modules/playwright'].filter(Boolean);
+  for (const t of tries) { try { return require(t); } catch (e) {} }
+  throw new Error('playwright not found - set VP_PLAYWRIGHT to the playwright package this box has');
+})();
+const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
+(async () => {
+  const srv = http.createServer((q, r) => {
+    try {
+      const f = path.join(root, new URL(q.url, 'http://local').pathname.replace(/^\//, '') || 'index.html');
+      r.setHeader('Content-Type', f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'application/javascript' : 'application/octet-stream');
+      r.end(fs.readFileSync(f));
+    } catch (e) { r.writeHead(404); r.end(); }
+  });
+  const origin = await new Promise((res, rej) => { srv.once('error', rej); srv.listen(0, '127.0.0.1', () => res('http://127.0.0.1:' + srv.address().port)); });
+  const br = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] });
+  try {
+    const ctx = await br.newContext({ acceptDownloads: true });
+    const p = await ctx.newPage({ viewport: { width: 1280, height: 1400 } }); p.setDefaultTimeout(40000);
+    const boot = async () => { await p.goto(origin + '/?s=' + Date.now(), { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 }); await p.waitForTimeout(1400); };
+    await p.goto(origin + '/', { waitUntil: 'domcontentloaded' });
+    await p.evaluate(() => {
+      localStorage.clear(); localStorage.setItem('vp-tour.v1', '1');
+      localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [], favs: [], hist: [] }));
+      localStorage.setItem('vp-tnotes306.v1', JSON.stringify({ dQw4w9WgXcQ: [{ t: 5, x: 'one' }, { t: 9, x: 'two' }], '9bZkp7q19f0': [{ t: 3, x: 'three' }] }));
+    });
+    await boot();
+    const file = path.join(os.tmpdir(), 'vp-tnotes-guard-' + process.pid + '.json');
+    const got = await Promise.all([p.waitForEvent('download', { timeout: 25000 }).catch(() => null), p.evaluate(() => { const b = document.getElementById('libExport'); if (b) b.click(); })]);
+    assert.ok(got[0], 'the backup chip wrote a file');
+    await got[0].saveAs(file);
+    await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); });
+    await boot();
+    await p.setInputFiles('#libImportFile', file);
+    await p.waitForTimeout(3000);
+    const said = await p.evaluate(() => { const m = document.getElementById('libBackupMsg'); return m ? (m.textContent || '').replace(/\s+/g, ' ').trim() : ''; });
+    const stored = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem('vp-tnotes306.v1') || '{}'); return Object.keys(t).reduce((n, k) => n + ((t[k] || []).length), 0); });
+    assert.equal(stored, 3, 'three timestamped notes landed: ' + stored);
+    assert.match(said, /Timestamped notes restored: 3/, 'and the result names them: ' + said);
+    fs.rmSync(file, { force: true });
+    console.log('PASS the import result names the timestamped notes it restored: ' + JSON.stringify({ said, stored }));
+  } finally { await br.close(); srv.close(); }
+})().catch((e) => { console.error(e && e.stack || e); process.exit(1); });
