@@ -5407,7 +5407,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 15510 (lane w27): the shuffle makes its change real -->
 <!-- Round 16168 (lane w27): a finished video is watched wherever it sits in the queue -->
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
-<script src="app-1.00a6e25316.js"></script>
+<script src="app-1.6ef3d100d5.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -5601,7 +5601,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 })();
 </script>
 <script src="app-2.1fdf271ecf.js"></script>
-<script src="app-3.9f535081b4.js"></script>
+<script src="app-3.6e2f2a82d1.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
    detached into PiP by another site (browser security), so YouTube videos keep using YouTube's own
@@ -6017,7 +6017,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     if (document.querySelectorAll("#lpChList li").length > chBefore12794 && window.__vpChEmbedded584) window.__vpChEmbedded584(true);
   }
   var doneFor = "", artUrl = "", posterSet = false;
-  function clear() { window.__vpAudioInfo = null; line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } if (posterSet) { vid.removeAttribute("poster"); posterSet = false; } }
+  function clear() { window.__vpAudioInfo = null; window.__vpMsTag16177 = null; line.hidden = true; line.textContent = ""; box.hidden = true; body.textContent = ""; rows = []; if (artUrl) { URL.revokeObjectURL(artUrl); artUrl = ""; } if (posterSet) { vid.removeAttribute("poster"); posterSet = false; } }
   async function apply() {
     var src = vid.currentSrc || vid.getAttribute("src") || "";
     if (!src || src === doneFor) return;
@@ -6052,7 +6052,14 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
           } catch (e9851) {}
           meta.artwork = [art9851];
         }
-        if (meta.title) ns.metadata = new MediaMetadata(meta);
+        if (meta.title) {
+          /* Round 16177 (w19): the card a tagged file earns was built here and nowhere else knew it, so the player's
+             own repaint - which runs on every play event - put the file name over the song. The tags are published as
+             a fact for that paint to read, so one card describes one file whichever side writes it last. The metadata
+             is still set here: this is the read that has the tags. */
+          window.__vpMsTag16177 = { src: src, title: meta.title, artist: meta.artist || "", album: meta.album || "", artwork: meta.artwork || [] };
+          ns.metadata = new MediaMetadata(meta);
+        }
       } catch (e) {}
     }
   }
