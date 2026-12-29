@@ -10876,6 +10876,45 @@ def dispatch_release_workflow(tok, tag):
     print('land: dispatched %s for %s' % (RELEASE_WORKFLOW, tag))
 
 
+def version_the_merge_introduces(tok, merge_sha):
+    """(introduced, mine, parent): whether this merge carries a version its first parent does not - None when unreadable.
+
+    Round 16251 (w13), from the fleet: v207.7 was cut on a merge whose package.json carried the same version as its first parent, because
+    the only question the resume path asked answered "owed" when it could not read the parent. Three answers, and the third is not a yes:
+    an unreadable parent is recorded in rounds/needs-tag.md for the backfill, never turned into a tag on a merge nobody can say published.
+    """
+    mine = version_in_commit(tok, merge_sha)
+    try:
+        c = api('GET', '/repos/%s/commits/%s' % (REPO, merge_sha), tok=tok, quiet=True) or {}
+    except Exception:
+        c = {}
+    parents = [p.get('sha') for p in (c.get('parents') or []) if (p or {}).get('sha')]
+    if not mine or not parents:
+        return None, mine, None
+    parent = version_in_commit(tok, parents[0])
+    if parent is None:
+        return None, mine, None
+    return (mine != parent), mine, parent
+
+
+def tag_introduces_version_rule():
+    """Whether only the merge that introduces a version is tagged. Round 16251 (w13): tests/fixtures/tag-introduces-version.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'tag-introduces-version.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'tag-introduces-version.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('tag_introduces_version', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.only_the_merge_that_introduces_it())
+    except Exception as _exc:
+        print('land: the tag-introduces-version rule in %s could not be applied (%s), so the tag is cut as before' % (_path, _exc))
+        return True
+
+
 def publish_release(tok, merge_sha):
     """Round 13210 (w12): a landing publishes its tag and its release, or it has not finished.
 
@@ -10892,6 +10931,22 @@ def publish_release(tok, merge_sha):
     if not version:
         stop(7, 'the merge %s carries no package.json version, so this landing cannot cut the tag its release needs'
              % merge_sha[:8])
+    # Round 16251 (w13), from the fleet: v207.7 was cut on 16242's merge, which carries the same version as its first parent, while 16233
+    # was the round that bumped it. A tag names the merge that published the version, so it is cut only where the version is introduced.
+    if tag_introduces_version_rule():
+        _introduced, _mine, _parent = version_the_merge_introduces(tok, merge_sha)
+        if _introduced is None:
+            record_needs_tag(tok, version, merge_sha, 'the version its first parent carries could not be read, so this landing cannot say '
+                                                      'whether this merge introduced %s' % version)
+            print('land: the version the first parent of %s carries could not be read, so this landing does not cut %s on it - the '
+                  'merge stands, the version is recorded in %s, and the backfill owns the tag'
+                  % (merge_sha[:8], tag_name_for(version) or version, NEEDS_TAG), flush=True)
+            return None
+        if not _introduced:
+            print('land: the merge %s carries %s and its first parent carries %s, so this merge introduces no version - a tag cut here '
+                  'would name a round that published nothing. Nothing is tagged for it; the version belongs to the merge that introduced it.'
+                  % (merge_sha[:8], _mine, _parent), flush=True)
+            return None
     tag = tag_name_for(version)
     if not tag:
         stop(7, 'package.json in the merge says %r, which is not a tenth-step version, so there is no tag to cut for it'
