@@ -3538,3 +3538,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16215 | downloader | 2026-12-29 | Round 16215 (downloader): the Save-link sentence names the file limit the server really has |
 | 16218 | w13 | 2026-12-29 | Round 16218: a gate does not write bytecode |
 | 16222 | w12 | 2026-12-29 | Round 16222 (w12): round8751 carries its own device file |
+| 16220 | downloader | 2026-12-29 | Round 16220 (downloader): the queue hint names the server file limit in Hindi and Gujarati too |
