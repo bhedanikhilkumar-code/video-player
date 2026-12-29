@@ -1326,3 +1326,32 @@ Not a timing artefact: a copy of the guard that waits for `document.documentElem
 the same way, and the Hindi pack does carry the row ("1 line has no text." -> "1 लाइन में कोई टेक्स्ट नहीं है."). So the
 translation exists and the message is not being rebuilt through it. That is the app's to fix, and this round does not
 touch it - the row stays open with the measurement above, for whoever owns the subtitle line.
+
+## The row I got wrong: round9229 was the guard's, not the app's
+
+The section above this one said round9229's Hindi failure was the app's. It was mine, and the correction matters more than
+the fix: the guard switched language and waited a flat 700 ms, and the measurement behind "not a timing artefact" was a
+copy that waited for `document.documentElement.lang === 'hi'` and then 1.2 s - not long enough either.
+
+Measured again, printing the page's own state after the switch: at 1500 ms the line is Hindi -
+
+```
+{"lang":"hi","packs":0,"text":"सबटाइटल लोड हुई: bad.vtt (1 लाइन) 1 लाइन खत्म होने से पहले ही शुरू होती है. 1 लाइन में कोई टेक्स्ट नहीं है."}
+```
+
+- and `packs: 0` says the Hindi rows that rebuild it come from the bundle, not from a language pack the guard's server
+cannot serve. The app rebuilds the line on a language switch; the guard gave it 700 ms to do it.
+
+It waits for the rebuild now (language is `hi` and the line carries Devanagari, up to six seconds) and passes twice in a
+row. The guard is still toothless-checked: with `dropNote9229`'s "1 line ends before it starts." hard-coded to English in
+`app-5` (one occurrence), the rebuilt line keeps the English fragment and the guard fails on it -
+
+```
+a language switch rebuilds the line in Hindi ("सबटाइटल लोड हुई: bad.vtt (1 लाइन) 1 line ends before it starts. 1 लाइन में ...")
+```
+
+So the fix made the guard measure the app rather than the box, and it did not make it pass.
+
+The lesson is the one this register keeps paying for: a fixed wait in a guard measures the box it ran on, and a red that
+comes from a fixed wait is a claim about the box until the guard is run with the wait replaced by the signal. I read it as
+an app defect and wrote that down; the next person should not inherit that.
