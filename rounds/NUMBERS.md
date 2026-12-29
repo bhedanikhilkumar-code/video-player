@@ -3704,3 +3704,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16423 | w13 | 2026-12-30 | Round 16423: a prep that names the wrong bundle is told the right one |
 | 16418 | w2 | 2026-12-30 | Round 16418 (w2): the reset sentence no control uses is gone |
 | 16427 | w13 | 2026-12-30 | Round 16427: a changed bundle must move the shell cache with it |
+| 16415 | w15 | 2026-12-30 | Round 16415: two guards reach the download path the bulk press now takes |

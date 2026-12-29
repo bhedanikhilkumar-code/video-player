@@ -19,6 +19,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       posts++;
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(posts <= 2 ? { error: { code: 'extract_failed' } } : { id: 'd' + posts }) });
     }
+    /* The bulk press opens each link before it queues the row (round 13968), so the lookup has to answer: a lookup left running
+       keeps the batch inside its own thirty-second wait and no row is ever queued. The download attempts hang on purpose - that
+       is what keeps the queue running when the line is read. */
+    if (/^\/tasks\/i\d+$/.test(u)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', progress: 100, result: { title: 'Track', formats: [{ kind: 'video', url: '/files/x', label: 'video' }], items: [] }, file: '/files/x', name: 'x.mp3' }) });
     if (u.startsWith('/tasks/')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'running', progress: 10 }) });
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
   });
