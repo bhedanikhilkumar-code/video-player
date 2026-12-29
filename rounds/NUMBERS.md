@@ -3616,3 +3616,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16292 | w5 | 2026-12-30 | Round 16292 (w31): Trim old history reaches the rows the size set aside |
 | 16238 | w6 | 2026-12-30 | Round 16238 (w6): a scratch pad that is not a string is not restored |
 | 16307 | w15 | 2026-12-30 | Round 16307: the last two guards read the harness from their own tree |
+| 16305 | w2 | 2026-12-30 | Round 16305 (w2): Clear this day leaves the rows the history size set aside |

@@ -18694,7 +18694,22 @@ function decorateQueue() {
       if (lib.hist.some(function (y14893) { return y14893 && y14893.id === x14893 && y14893.keep320 === true; })) keptPin14893++;
     });
     var pinSuffix14893 = keptPin14893 ? " \u00b7 " + keptPin14893 + " " + (keptPin14893 === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : "";
-    var okLib7437_6 = saveLib(); renderLib();
+    /* Round 16305 (w2): the history size sets rows aside - a size of 20 over a store of 25 draws the newest 20 and
+       holds 5 back - and an emptied list is saveLib's own signal for "the whole list was cleared". Measured at
+       390x844 with 20 rows saved today and 5 three days old: this chip carried only the 20 ids of its own heading,
+       the store went 25 -> 0, "Day removed from history." said so over five days nobody asked for, and the undo put
+       back only the 20 the list had drawn. Round 16278 repaired the same reading for Clear today by saying so for
+       the length of its own save; this chip says it too, so the rows the size set aside stay where they are. Clear
+       everything sets nothing and still empties the store. */
+    var setAside16305 = false;
+    if (!lib.hist.length) {
+      var raw16305 = null; try { raw16305 = localStorage.getItem(LIB_KEY); } catch (e16305) {}
+      if (raw16305) { try { var st16305 = JSON.parse(raw16305); setAside16305 = !!(st16305 && st16305.hist && st16305.hist.length); } catch (e16305b) {} }
+    }
+    if (setAside16305) window.__vpKeepSetAside395 = true;
+    var okLib7437_6 = saveLib();
+    window.__vpKeepSetAside395 = false;
+    renderLib();
     if (okLib7437_6 !== false) toastUndo(T("Day removed from history.") + pinSuffix14893 + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
       var ok13105 = true;
       lib.hist = snapH; saveLib(); renderLib();
