@@ -24,7 +24,12 @@ function hist() {
 }
 // today's list: two finished videos whose rows the size set aside, and one drawn row not finished
 function today() {
-  return { d: new Date().toISOString().slice(0, 10), v: [
+  // Round 16348 (w12): the day this seeds has to be the day the app compares, and the app builds that from the local
+  // clock (getFullYear/getMonth/getDate). toISOString is UTC: after midnight in Asia/Kolkata it names yesterday, the
+  // app starts a fresh list, and these guards read red at 01:30 while they were green the same afternoon.
+  const d0 = new Date();
+  const dk = d0.getFullYear() + '-' + ('0' + (d0.getMonth() + 1)).slice(-2) + '-' + ('0' + d0.getDate()).slice(-2);
+  return { d: dk, v: [
     { id: 'vid00000020', t: 'history video number 20' },
     { id: 'vid00000021', t: 'history video number 21' },
     { id: 'vid00000000', t: 'history video number 0' },
