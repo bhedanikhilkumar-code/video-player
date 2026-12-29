@@ -42982,6 +42982,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
   // other list, or Remove - Remove and Move have the usual Undo toast, Watch later keeps its 50 cap.
   Object.assign(TR_MSG, {
     "Select videos": ["वीडियो चुनें", "વીડિયો પસંદ કરો"],
+    "Select all ({n} shown)": ["सभी चुनें ({n} दिख रहे)", "બધા પસંદ કરો ({n} દેખાય છે)"],
     "Move to the other list": ["दूसरी सूची में ले जाएं", "બીજી યાદીમાં ખસેડો"],
     "selected": ["चुने गए", "પસંદ કર્યા"],
     "Tick some videos first.": ["पहले कुछ वीडियो टिक करें.", "પહેલા થોડા વીડિયો ટિક કરો."],
@@ -43017,7 +43018,28 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         c.addEventListener("change", function () { chosen[id] = c.checked; count(); });
         li.style.position = "relative"; li.insertBefore(c, li.firstChild);
       });
+      /* Round 16371 (lane w27): with a search on, Select all ticked every row in the list - measured with "alpha" in
+         the search box, one row drawn and four in Favourites, the chip ticked four and the panel said "4 selected", and
+         Remove then took the three the person could not see. The chip says what it will take while a search is on, and
+         the count follows the rows it actually ticked. With no search the label and the behaviour are what they were. */
+      labelW27();
     }
+    function labelW27() {
+      try {
+        var qW27 = (document.getElementById("libSearch") || {}).value || "";
+        var shownW27 = 0;
+        ul().querySelectorAll("li[data-vid]").forEach(function (li) { var r = li.getBoundingClientRect(); if (r.height > 0 && r.width > 0) shownW27++; });
+        allB.textContent = qW27.trim() ? T("Select all ({n} shown)").replace("{n}", shownW27) : T("Select all");
+      } catch (eW27lab) {}
+    }
+    /* the search hides rows without rebuilding them, so decorate() is not called when it changes - the chip's label is
+       brought up to date on the box's own input, after the list has had time to paint. */
+    try {
+      var sqW27 = document.getElementById("libSearch");
+      if (sqW27) sqW27.addEventListener("input", function () {
+        [0, 120, 400, 900].forEach(function (ms) { setTimeout(function () { labelW27(); }, ms); });
+      });
+    } catch (eW27sq) {}
     var rl0 = renderLib; renderLib = function () { var r = rl0.apply(this, arguments); try { decorate(); } catch (e) {} return r; };
     /* Round 16069 (lane w27): with the panel open and four videos ticked, typing in the search box and clearing it
        again left every row without a tick box while the panel still said "4 selected" - the search repaints the rows
@@ -43045,7 +43067,18 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
     btn.addEventListener("click", function () { open(panel.hidden); });
     doneB.addEventListener("click", function () { open(false); try { btn.focus(); } catch (e) {} });
     src.addEventListener("change", function () { chosen = {}; paint(); decorate(); try { ul().scrollIntoView({ block: "start" }); } catch (e) {} });
-    allB.addEventListener("click", function () { ul().querySelectorAll("li[data-vid]").forEach(function (li) { chosen[li.getAttribute("data-vid")] = true; }); decorate(); count(); });
+    allB.addEventListener("click", function () {
+      /* Round 16371 (lane w27): the chip took every row in the list whatever the search was showing, so a person who
+         filtered to one row and pressed it got four ticked and four removed. It takes the rows the list is drawing while
+         a search is on, and every row when it is not - which is what the chip's own label says in each state. */
+      var qW27a = (document.getElementById("libSearch") || {}).value || "";
+      var shownOnlyW27 = !!qW27a.trim();
+      ul().querySelectorAll("li[data-vid]").forEach(function (li) {
+        if (shownOnlyW27) { var rW27 = li.getBoundingClientRect(); if (!(rW27.height > 0 && rW27.width > 0)) return; }
+        chosen[li.getAttribute("data-vid")] = true;
+      });
+      decorate(); count();
+    });
     noneB.addEventListener("click", function () { chosen = {}; decorate(); count(); });
     function need() { if (!ids().length) { window.toastFail9064(T("Tick some videos first.")); return true; } return false; }
     qB.addEventListener("click", function () {
