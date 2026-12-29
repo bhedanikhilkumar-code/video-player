@@ -16259,5 +16259,54 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.addEventListener('resize', schedule);
 })();
 </script>
+<script id="round-continue-remove-w17">
+/* Round NNNNNN (lane w17): the Remove chip in the continue row says what it removes, the way its siblings do. The name
+   comes from the row's own title span; a chip that already carries a name, or a row with no name, is left alone. */
+(function () {
+  if (window.__vpContinueRemoveW17) return;
+  window.__vpContinueRemoveW17 = 1;
+  function nameOf(li) {
+    var span = li.querySelector('.lib-open span > span');
+    if (span) {
+      var t = (span.textContent || '').trim();
+      if (t) return t;
+    }
+    var named = li.querySelector('button[aria-label]');
+    if (named) {
+      var v = named.getAttribute('aria-label') || '';
+      var at = v.indexOf(': ');
+      if (at > 0) return v.slice(at + 2).trim();
+    }
+    return '';
+  }
+  function pass() {
+    var rows = document.querySelectorAll('#continueList li.lib-item');
+    for (var i = 0; i < rows.length; i++) {
+      var li = rows[i];
+      var chips = li.querySelectorAll('button.chip');
+      for (var c = 0; c < chips.length; c++) {
+        var chip = chips[c];
+        if (chip.getAttribute('aria-label')) continue;
+        var word = (chip.textContent || '').trim();
+        if (!word) continue;
+        var name = nameOf(li);
+        if (!name) continue;
+        chip.setAttribute('aria-label', word + ': ' + name);
+        if (!chip.getAttribute('title')) chip.setAttribute('title', word + ': ' + name);
+      }
+    }
+  }
+  var queued = 0;
+  function schedule() {
+    if (queued) return;
+    queued = 1;
+    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+  }
+  schedule();
+  if (window.MutationObserver) {
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+})();
+</script>
 </body>
           </html>
