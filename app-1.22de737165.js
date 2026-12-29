@@ -4367,8 +4367,15 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
            merging a view the clear already replaced. */
         var clearedMap7472 = (stored7472.cleared7472 && typeof stored7472.cleared7472 === "object") ? stored7472.cleared7472 : {};
         function clearedSince7472(k) { return typeof clearedMap7472[k] === "number" && clearedMap7472[k] > libBaseAt7472; }
+        /* Round 16318 (lane w27): the queue's three-way merge is there for a second tab, and when the store still
+           holds exactly what this tab read at load there is no second tab to merge with. Merging anyway re-placed
+           the rows this tab had just put in a chosen order - measured: a playlist queued next came out
+           [pp1,qq1,pp2,pp3] over [pp1,pp2,pp3,qq1], and an empty queue came out empty. A store that matches the
+           baseline is this tab's own writing, so the order this tab built is the order that is kept; a store that
+           differs still merges, and a row another tab added still arrives. */
+        var queueStoreSame16318 = JSON.stringify((stored7472 && stored7472.queue) || []) === JSON.stringify((libBase7472 && libBase7472.queue) || []);
         var merged7472 = {
-          queue: libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue, clearedSince7472("queue")).slice(0, QUEUE_CAP),
+          queue: (queueStoreSame16318 ? lib.queue.slice() : libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue, clearedSince7472("queue"))).slice(0, QUEUE_CAP),
           favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs, clearedSince7472("favs")),
           later: libMergeList7472(stored7472.later, libBase7472.later, lib.later, clearedSince7472("later")).slice(0, LATER_CAP),
           hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist, clearedSince7472("hist")),
