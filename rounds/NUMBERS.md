@@ -3486,3 +3486,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16155 | w3-storage | 2026-12-29 | Round 16155 (w3-storage): the view-order guard collects what the page said over a window, not at one instant |
 | 16157 | w12 | 2026-12-29 | Round 16157 (w12): round13053 says how long it needs and stops paying a flat wait |
 | 16156 | w27 | 2026-12-29 | Round 16156: a --no-prep round only lands on a base that holds still |
+| 16159 | w19 | 2026-12-29 | Round 16159 (w19): the 13878 budget note keeps its numbers, its box and the decision not to raise it |
