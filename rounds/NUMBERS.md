@@ -3553,3 +3553,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16234 | w13 | 2026-12-29 | Round 16234: a branch cannot have children |
 | 16231 | w19 | 2026-12-29 | Round 16231 (w19): the tap-target round's boxes are measured, not the ones from before it |
 | 16236 | w4 | 2026-12-29 | Round 16236: the rows stored as escapes get the one spelling too |
+| 16239 | w13 | 2026-12-29 | Round 16239: an allocated version must reach the tree |
