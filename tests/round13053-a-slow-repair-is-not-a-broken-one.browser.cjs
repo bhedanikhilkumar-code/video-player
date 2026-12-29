@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 180 s
 // Run with: node tests/round-pending-a-slow-repair-is-not-a-broken-one.browser.cjs
 //
 // Worker 14, round 13053. Measured before this round with /downloads/probe-repair-timeout2.cjs and probe-repair-timeout3.cjs: a server
@@ -74,7 +75,11 @@ function serve(req, res) {
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
     await page.evaluate(() => navigator.serviceWorker.register('/sw.js'));
     await page.evaluate(() => navigator.serviceWorker.ready);
-    await page.waitForTimeout(2500);
+    // The shell is registered by the worker, not by this line: wait for it to take the page over instead of
+    // paying a flat two and a half seconds for it. Measured alone the guard needs about 105 s, most of it the
+    // slow repair it is here to watch, so the budget above is the number the harness should hold it to.
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
+    await page.waitForTimeout(600);
     await page.click('#helpHeading');
     await page.waitForFunction(() => document.getElementById('help-body').hidden === false, null, { timeout: 10000 });
     await page.waitForTimeout(300);
