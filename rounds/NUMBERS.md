@@ -3671,3 +3671,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16378 | w15 | 2026-12-30 | Round 16378: the queue-name guard fills its queue with the answer the app reads |
 | 16381 | w13 | 2026-12-30 | Round 16381: a lost version is retried, and a short sha still tags |
 | 16382 | w15 | 2026-12-30 | Round 16382: the save-chip guard fills its queue with the answer the app reads |
+| 16383 | w13 | 2026-12-30 | Round 16383: a mergeable=False verdict is a stale base, not a merge |
+| 16379 | w2 | 2026-12-30 | Round 16379 (w2): the move note is one sentence |
