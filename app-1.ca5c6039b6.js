@@ -35749,7 +35749,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Auto PiP": 539,
     "Auto sleep timer": 318,
     "Auto-favourite after N plays": 325,
-    "Auto-retry on a hiccup": 7552,
+    "Try again": 7552,
     "Auto-save moments": 7552,
     "Automatic backup": 294,
     "Back 100 seconds button": 0,
@@ -35827,7 +35827,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Caption size": 287,
     "Captions too small": 9425,
     "Car mode": 287,
-    "Car mode keeps YouTube visible": 7559,
+    "Car mode": 7559,
     "Cast key": 418,
     "Channel feed": 320,
     "Channel names on list rows": 469,
@@ -35896,19 +35896,19 @@ $("plPasteAdd").addEventListener("click", function () {
     "Countdown finishes before pausing": 0,
     "Countdown timer": 414,
     "Current chapter marked on local files": 408,
-    "Daily alarm playlist": 7552,
-    "Daily play alarm": 7552,
+    "Alarm plays": 7552,
+    "Daily alarm": 7552,
     "Designer themes": 8982,
     "Device mini player respects Save and Cancel": 0,
     "Device mini player stays docked while scrolling": 0,
     "Dialogue boost": 294,
     "Dim watched rows": 0,
     "Direct links keep file progress separate": 303,
-    "Direct-link status follows the language": 7621,
+    "Play link status follows the language": 7621,
     "Double view": 7552,
     "Double-click full screen": 303,
     "Double-tap seek": 294,
-    "Download saved device copy": 8127,
+    "Offline file shelf: download a saved copy": 8127,
     "Downloads finished alert": 0,
     "Drag the loop handles on the waveform": 0,
     "Drift-off sound": 294,
@@ -35984,21 +35984,21 @@ $("plPasteAdd").addEventListener("click", function () {
     "Frame gallery": 491,
     "Frame history keeps keyboard focus": 494,
     "Frame preview follows your selection": 0,
-    "Frame steps pause immediately with Soft pause": 7621,
+    "Step forward pauses immediately with Soft pause": 7621,
     "Full screen button": 0,
-    "Full screen on play": 7552,
+    "Full screen when a video starts": 7552,
     "Gallery messages keep their language": 0,
     "Gallery view": 7552,
     "Go to the playing video": 287,
     "Guest session": 325,
     "Gujarati voice commands": 283,
     "Hall sound": 285,
-    "Help search leaves your storage tools visible": 7621,
+    "Search help questions leaves your storage tools visible": 7621,
     "Hide shorts in Watch later": 325,
     "Hide watched in a playlist": 287,
     "History length filter": 477,
     "Hop between parts": 464,
-    "Hot spots": 7552,
+    "Jump to the most replayed part": 7552,
     "Import a restore point": 0,
     "Import an .m3u playlist": 280,
     "Import direct-media playlists": 3527,
@@ -36026,11 +36026,11 @@ $("plPasteAdd").addEventListener("click", function () {
     "Keep first 10 in Watch later": 304,
     "Keep first 10 in favourites": 304,
     "Keep only picked": 7552,
-    "Keep screen on": 7552,
+    "Keep the screen on while playing": 7552,
     "Language on the first open": 341,
     "Left-handed layout": 303,
     "Library search builder": 5637,
-    "Likes and views on the card": 7552,
+    "Show likes, dislikes and views": 7552,
     "Live wipe comparison": 448,
     "Local artwork respects the active player": 445,
     "Local playback errors stay with their file": 445,
@@ -36105,7 +36105,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Own subtitle file": 304,
     "Own subtitle look": 9431,
     "Own subtitle size": 9157,
-    "PIN setup clears after save or cancel": 7621,
+    "App lock: Set a PIN clears after save or cancel": 7621,
     "Paired viewing stage": 446,
     "Park the playing video": 294,
     "Pause at chapter end": 287,
@@ -36127,7 +36127,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Pin queue rows": 294,
     "Pinch to zoom": 294,
     "Pinned actions in Search": 5975,
-    "Play a direct link": 7621,
+    "Play link": 7621,
     "Play from middle button": 0,
     "Play from quarter button": 0,
     "Play from three quarters button": 0,
@@ -36135,7 +36135,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Play next or queue from a Smart list row": 553,
     "Play pause button": 5936,
     "Play start button": 5936,
-    "Playback ended alert": 9425,
+    "Alert at the end": 9425,
     "Playback error log": 294,
     "Playing-only sleep timer works without YouTube": 445,
     "Playlist default quality": 294,
@@ -36181,7 +36181,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Rename a video": 0,
     "Rename from the info card": 0,
     "Repair offline app": 0,
-    "Repair saved session": 8127,
+    "Saved offline sessions: repair a session": 8127,
     "Reschedule a watch reminder": 8208,
     "Reset sound button": 5936,
     "Responsive language switching": 0,
@@ -58882,7 +58882,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     // picture was hidden. It clears the top safe area now, and the overlay's measured padding follows it.
     st.textContent += "html.car-video432 #playerDock.is-mini.is-mini{inset:calc(12px + env(safe-area-inset-top,0px)) auto auto 50%!important}";
     st.textContent += '#vpCar287 .car-content432{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}#vpCar287.car-with-video432{padding:264px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));justify-content:flex-start}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 280px);overflow:auto;padding:4px;box-sizing:border-box;gap:12px}html.car-video432 #playerDock.is-mini{inset:12px auto auto 50%!important;transform:translateX(-50%)!important;width:min(440px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important}html.car-video432 #playerDock.is-mini>:not(#frameBox){display:none!important}html.car-video432 #playerDock.is-mini #frameBox{min-height:200px!important;margin:0!important}@media(max-width:480px){#vpCar287.car-with-video432{padding-top:228px}#vpCar287.car-with-video432 .car-content432{max-height:calc(100dvh - 244px)}}';
-    window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Car mode keeps YouTube visible","#carBtn287");},3920);});
+    window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Car mode","#carBtn287");},3920);});
     var carVideo432 = false, carMiniWas432 = false;
     function showCarVideo432(show) {
       if(!ov || carVideo432===show)return;
@@ -60379,7 +60379,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "The next alarm is skipped once - it rings again the day after.": ["अगला अलार्म एक बार छोड़ा गया - अगले दिन फिर बजेगा.", "આગલો અલાર્મ એક વાર છોડાયો - પછીના દિવસે ફરી વાગશે."],
     "Skip cancelled - the alarm rings as usual.": ["स्किप रद्द - अलार्म हमेशा की तरह बजेगा.", "સ્કિપ રદ - અલાર્મ સામાન્ય રીતે વાગશે."]
   });
-  WNEW.unshift(["Daily play alarm", "#alarmRow290"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
+  WNEW.unshift(["Daily alarm", "#alarmRow290"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
   // Quiet hours (round 293 new 2): the daily alarm (round 290), Play at (round 246) and the
   // Eye rest (round 268) all interrupt on their own schedule - fine by day, but a night owl
   // does not want the app starting a video or freezing one at 2 am. One row under the alarm
@@ -64203,22 +64203,22 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         : "This link would not play here - the site may not allow playing on other pages. Try the Downloader below instead.");
     });
     document.addEventListener("vp-local-closed", function () { watching = false; expected347 = ""; message(""); });
-    if (window.__vpWnew283) window.__vpWnew283("Play a direct link", "#lpLinkRow303");
+    if (window.__vpWnew283) window.__vpWnew283("Play link", "#lpLinkRow303");
   })();
 
   TR_MSG["Direct-link status follows the language"] = ["सीधे लिंक की स्थिति चुनी भाषा में", "સીધી લિંકની સ્થિતિ પસંદ કરેલી ભાષામાં"];
   TR_MSG["That is a YouTube page, not a video. Open the video itself and copy its link."] = ["यह YouTube का पेज है, वीडियो नहीं। वीडियो खोलकर उसका लिंक कॉपी करें।", "આ YouTubeનું પેજ છે, વીડિયો નથી. વીડિયો ખોલીને તેની લિંક કૉપી કરો."];
-  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Direct-link status follows the language", "#lpLinkRow303"); }, 1200); });
+  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Play link status follows the language", "#lpLinkRow303"); }, 1200); });
 
   TR_MSG["Close files clears the picked-file name"] = ["फ़ाइलें बंद करने पर चुना नाम भी हटता है", "ફાઇલો બંધ કરતાં પસંદ કરેલું નામ પણ દૂર થાય છે"];
   window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Close files clears the picked-file name", "#lpClose"); }, 1210); });
 
-  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Frame steps pause immediately with Soft pause", "#lpFrameNext"); }, 1220); });
+  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Step forward pauses immediately with Soft pause", "#lpFrameNext"); }, 1220); });
 
   TR_MSG["Help search leaves your storage tools visible"] = ["मदद की खोज स्टोरेज टूल नहीं छिपाती", "સહાયની શોધ સ્ટોરેજ સાધનો છુપાવતી નથી"];
-  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Help search leaves your storage tools visible", "#faqSearch"); }, 1260); });
+  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("Search help questions leaves your storage tools visible", "#faqSearch"); }, 1260); });
 
-  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("PIN setup clears after save or cancel", "#lockRow288"); }, 1270); });
+  window.addEventListener("load", function () { setTimeout(function () { window.__vpWnew283("App lock: Set a PIN clears after save or cancel", "#lockRow288"); }, 1270); });
 
   // Mini player size (round 304 new 1): the floating mini player is one fixed small
   // rectangle - right for a glance while you scroll, cramped for a match or lecture you
@@ -71079,7 +71079,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   // so the card can put them where they belong instead of wherever the timer happened to land.
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Subtitles not showing", "#vpSubWhy9416", 9416); }, 6700); });
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Captions too small", "#vpSizeWhy9424", 9424); }, 6800); });
-  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Playback ended alert", "#qEndAlertBtn355"); }, 1390); });
+  window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Alert at the end", "#qEndAlertBtn355"); }, 1390); });
   // Round 357 new 1: Remember the zoom per video. Rotation (279), picture look (279),
   // speed (299) and EQ per video all have memory chips, but Picture zoom kept one
   // device-wide setting - reopening a vertical phone clip or a cropped lecture meant
@@ -73366,7 +73366,15 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   (function(){
     var host=$("lp"), playerInput=$("lpFile");if(!host||!playerInput)return;
     Object.assign(TR_MSG,{
-      "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
+            "Alert at the end": ["अंत पर सूचना", "અંતે સૂચના"],
+      "Try again": ["फिर कोशिश करें", "ફરી પ્રયાસ કરો"],
+      "Offline file shelf: download a saved copy": ["ऑफ़लाइन फ़ाइल शेल्फ़: सेव कॉपी डाउनलोड करें", "ઑફલાઇન ફાઇલ શેલ્ફ: સેવ કરેલી નકલ ડાઉનલોડ કરો"],
+      "Saved offline sessions: repair a session": ["सेव ऑफ़लाइन सत्र: सत्र ठीक करें", "સેવ કરેલા ઑફલાઇન સત્ર: સત્ર સુધારો"],
+      "Search help questions leaves your storage tools visible": ["मदद के सवाल खोजें - आपका स्टोरेज वैसा ही रहता है", "મદદના સવાલ શોધો - તમારું સ્ટોરેજ અકબંધ રહે છે"],
+      "Step forward pauses immediately with Soft pause": ["एक कदम आगे - सॉफ़्ट स्टेप्स के साथ तुरंत रुकता है", "એક પગલું આગળ - સોફ્ટ સ્ટેપ્સ સાથે તરત થંભે છે"],
+      "Play link status follows the language": ["लिंक चलाएं की स्थिति भाषा के साथ बदलती है", "લિંક ચલાવોની સ્થિતિ ભાષા સાથે બદલાય છે"],
+      "App lock: Set a PIN clears after save or cancel": ["ऐप लॉक: सेव या रद्द के बाद पिन हट जाता है", "એપ લૉક: સેવ કે રદ પછી પિન દૂર થાય છે"],
+"Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
       "This saved copy could not be downloaded. It may be missing or storage may be unavailable.": ["यह सेव कॉपी डाउनलोड नहीं हो सकी. यह गायब हो सकती है या स्टोरेज अनुपलब्ध है.", "આ સેવ કરેલી નકલ ડાઉનલોડ થઈ શકી નહીં. તે ગાયબ હોઈ શકે અથવા સ્ટોરેજ ઉપલબ્ધ નથી."],
@@ -73830,8 +73838,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   })();
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Offline session builder","#offlineSession435");},4120);});
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Saved offline sessions","#offlineSaved435");},4220);});
-  window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Download saved device copy","#offlineShelf432");},4320);});
-  window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Repair saved session","#offlineSaved435");},4420);});
+  window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Offline file shelf: download a saved copy","#offlineShelf432");},4320);});
+  window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Saved offline sessions: repair a session","#offlineSaved435");},4420);});
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Offline file bundle","#offlineBundle437");},4520);});
   window.addEventListener("load",function(){setTimeout(function(){if(window.__vpWnew283)window.__vpWnew283("Restore offline file bundle","#offlineBundle437");},4620);});
   // Round 431: a single switch can scan real playback actions without needing a mouse,
