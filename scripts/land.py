@@ -4257,7 +4257,7 @@ def stale_break_due(root, age, since_last_try, dead_after=LOCK_DEAD_AFTER, beat=
     return False
 
 
-def heartbeat_once(tok, lane, tree, previous=None):
+def heartbeat_once(tok, lane, tree, previous=None, root=None):
     """Re-point the lock ref at a fresh commit, so the stamp on it is now. Returns the new sha, 'gone', or None.
 
     Round 8590 built this; 8597 read the API's answer for the 422; 8598, from main's evidence in the wild, makes a failed beat loud.
@@ -4272,8 +4272,12 @@ def heartbeat_once(tok, lane, tree, previous=None):
     # Round 8600: the request is carried beside the step name, so a failure prints both. The beat is two calls and they fail for
     # different reasons - a commit that cannot be created is a tree or a permission, a ref that cannot be re-pointed is the lock - so
     # the step alone does not say which call drew the body.
+    # Round 16037 (w13), from w17's log: this called beat_lock_message(root, ...) inside a function with no `root`, so every beat raised
+    # NameError, the loop skipped it, and the stamp stopped moving. The tree comes from the caller now, and falls back to the worktree this
+    # process is running in.
+    _root = root or os.environ.get('VP_REPO_DIR') or os.getcwd()
     sent = {'method': 'POST', 'path': '/repos/%s/git/commits' % REPO,
-            'body': {'message': beat_lock_message(root, stamp, lane), 'tree': tree, 'parents': []}}
+            'body': {'message': beat_lock_message(_root, stamp, lane), 'tree': tree, 'parents': []}}
     fresh = None
     try:
         fresh = api(sent['method'], sent['path'], sent['body'], tok=tok)['sha']
@@ -4377,7 +4381,7 @@ def beat_lost():
     return _BEAT_LOST.is_set()
 
 
-def start_heartbeat(tok, lane, tree):
+def start_heartbeat(tok, lane, tree, root=None):
     """Beat while this process holds the lock, until release_lock stops it."""
     global _BEAT_STOP
     stop = threading.Event()
@@ -4390,11 +4394,18 @@ def start_heartbeat(tok, lane, tree):
             # later and both landings aborted (w10 saw one broken at 41 s with its holder in the gate). Only 'gone' stops the
             # beat, because that is the one answer that says the ref is no longer this process's.
             try:
-                _beat = heartbeat_once(tok, lane, tree)
+                _beat = heartbeat_once(tok, lane, tree, root=root)
             except Exception as _why:
-                print('land: the lock heartbeat could not be written this beat (%s: %s), so it is skipped - the lock is still '
-                      'this landing\'s and the next beat tries again' % (type(_why).__name__, _why), flush=True)
-                continue
+                # Round 16037 (w13): one beat that fails is not a reason to wait a whole beat before trying again - a stamp that stops moving
+                # is what lets another lane call this live lock dead. It is retried at once, and only a second failure is reported.
+                print('land: the lock heartbeat could not be written this beat (%s: %s), so it is retried at once - the lock is still '
+                      'this landing\'s' % (type(_why).__name__, _why), flush=True)
+                try:
+                    _beat = heartbeat_once(tok, lane, tree, root=root)
+                except Exception as _again:
+                    print('land: the retried beat failed too (%s: %s), so the next beat tries again'
+                          % (type(_again).__name__, _again), flush=True)
+                    continue
             if _beat == 'gone':
                 break
 
@@ -4485,7 +4496,7 @@ def claim_is_gone(number, tok):
                   % (number, e.code))
         return e.code == 404
 
-def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_merged=False):
+def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_merged=False, holder_pid=None):
     """Whether a held lock is abandoned: its holder has stopped beating for two beats, or its round has merged.
 
     Round 12793 (w16): this used to fire after ONE missed beat when the holder's branch was absent, on the reading that an
@@ -4510,6 +4521,11 @@ def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_mer
     # lock, so for that whole window every waiting lane computed merged=True and broke a live holder's lock. w13 held
     # 21:27:32 to 21:29:28 tonight and w17's merge at 21:29:26 was inside it. The beat decides liveness; a merged round
     # may shorten the wait to one beat, and not below it, because a beat that has not stopped is a holder that is alive.
+    # Round 16037 (w13), from w17's log: a beat that cannot be written leaves a live holder's stamp old, and this rule then called that
+    # holder dead - with 16034's fast-path ask, another lane could break a live landing's lock. A pid that is alive on this box is a live
+    # landing whatever its stamp says, so nothing may break it.
+    if holder_pid is not None and lock_pid_alive(holder_pid):
+        return False
     return bool(holder) and (age >= LOCK_DEAD_AFTER or (round_merged and age >= LOCK_BEAT))
 
 
@@ -4596,7 +4612,8 @@ def break_if_abandoned(root, tok):
     holder = parse_lock_message(info['message'])['lane']
     number = holder_round(holder)
     merged = bool(number) and round_on_main(number, root) and claim_is_gone(number, tok)
-    if not lock_abandoned(age, holder, branch_ref_present(root, holder), round_merged=merged):
+    if not lock_abandoned(age, holder, branch_ref_present(root, holder), round_merged=merged,
+                          holder_pid=parse_lock_message(info['message']).get('pid')):
         return False
     # Round 13372 (w12), from main: clearing a dead lock is a compare-and-swap. Two waiters can decide the same holder is dead
     # at the same moment; without the re-read the second deletes a lock a third lane has just legitimately taken, which is the
