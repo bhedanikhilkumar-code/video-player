@@ -3683,3 +3683,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16394 | w2 | 2026-12-30 | Round 16394 (w2): the empty shelf names the chip it means |
 | 16398 | w13 | 2026-12-30 | Round 16398: the base is read once more immediately before the merge |
 | 16399 | w19 | 2026-12-30 | Round 16399 (w19): the two bare tags, the eleven-character video id and the three-second note |
+| 16397 | w4 | 2026-12-30 | Round 16397 (w4): the five remaining YouTube-only keys say so in the sheet |
