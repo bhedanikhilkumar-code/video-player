@@ -2171,6 +2171,39 @@ def carries_app_code(files):
         for f in (files or ()))
 
 
+def a_claimed_version_carries_its_file(claimed, files, tooling=False):
+    """Whether this round's files can carry the version it holds - or it holds none.
+
+    Round 16261 (w13), from w16's 16211: a round named a version the tree already carried, the write declined to touch package.json, the file
+    list never gained it, and the merge introduced nothing while the round's work landed under another merge's version. A version the commit
+    does not carry is not a version this round publishes, and it is knowable before the gate. The rule lives in
+    tests/fixtures/a-claimed-version-carries-its-file.py.
+    """
+    if tooling or not claimed:
+        return True
+    if claimed_version_file_rule() is False:
+        return True
+    return any(str(f).strip() == 'package.json' for f in (files or ()))
+
+
+def claimed_version_file_rule():
+    """Whether a carried version must be carried by the file list. Round 16261 (w13): tests/fixtures/a-claimed-version-carries-its-file.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'a-claimed-version-carries-its-file.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'a-claimed-version-carries-its-file.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('claimed_version_file', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.a_claimed_version_carries_its_file())
+    except Exception as _exc:
+        print('land: the claimed-version-file rule in %s could not be applied (%s), so the file list is not asked' % (_path, _exc))
+        return True
+
+
 def allocate_version_if_needed(tok, root, number, lane, files, claimed):
     """(version, how) for this round: the one a ref names, one the landing allocates, or none at all.
 
@@ -15127,6 +15160,14 @@ def main():
     # so it is cleared here - before the gate reads the tree, and saying what it cleared.
     if not args.from_gate:
         clear_stray_bundles(root)
+    # Round 16261 (w13), from w16's 16211: the version this round carries is in the file list, or the commit cannot introduce it - and a merge
+    # that introduces no version is one no check on the tree can save, because e36159eb carries 215.1.0 and its parent carries 215.1.0. Asked
+    # here, before the gate, while the version and the list both exist and nothing has been spent.
+    if not a_claimed_version_carries_its_file(globals().get('_CLAIMED_VERSION'), args.files, tooling=_TOOLING):
+        stop(7, 'this round carries %s and package.json is not in its files list (%s), so the commit cannot introduce that version and the '
+                'merge would carry the base version - a version another merge already published. Nothing has been committed: put package.json in '
+                '--files, or drop the version and land as a round that publishes nothing.'
+             % (globals().get('_CLAIMED_VERSION'), ', '.join(args.files or []) or 'no files'))
     if not args.from_gate or gate_report_void:
         gate, gate_seconds = gate_tree(root, args.base, flags, gate_patches(args), env, 'the prepared tree', ref=args.base, timeout=share,
                                      module_files=args.files)
