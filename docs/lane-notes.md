@@ -138,3 +138,16 @@ read. `--declarations-only` writes the base hash and no copy, and the landing wr
 The same holds for a fixture guard that builds a module: if it puts `package.json` in the mkpatch file list, it has to pass
 `--declarations-only package.json` too, or it is staging a shape no round may use (round 12708's stack was red on main for
 exactly that).
+
+## A mutation lands in the file the sentence comes from, or it measures nothing
+
+Round 16138, w12. A guard that pins a user-facing sentence can be fed that sentence from three places: the page's own inline
+script in `index.html`, an app bundle's translation table, or the service worker. Mutating the wrong one leaves the guard
+green and the green says nothing about the guard. Two verdicts were drawn wrong this way in one sitting before the
+instrumented run settled it.
+
+So: grep the sentence across `index.html`, `sw.js` and `app-*.js` and mutate the copy the app actually reads (for English
+the document's inline script wins over the bundle's table), print the mutation's occurrence count, and - when the colour
+is surprising - print what the page fetched for its own script src after boot (`hasMut` true, `hasOrig` false) plus
+`navigator.serviceWorker.controller` and `caches.keys()`. A green with the mutation in the right file is the finding; a
+green with the mutation anywhere else is a measurement of nothing.
