@@ -23892,7 +23892,11 @@ var repl124149 = vpAddedSincePEND(snap415);
   VP_RAW_KEYS["vp-lpspeeds.v1"] = /^\{[\s\S]{0,4000}\}$/;
   VP_RAW_KEYS["vp-lpvols.v1"] = /^\{[\s\S]{0,4000}\}$/;
   VP_RAW_KEYS["vp-lpeqs.v1"] = /^\{[\s\S]{0,4000}\}$/;
-  VP_RAW_KEYS["vp-lphist.v1"] = /^\{[\s\S]{0,8000}\}$/;
+  /* Round 16266 (w3-storage): the recent-files store keeps up to __vpRecentMax12836 rows, and this shape allowed 8000
+     characters for it. Forty rows with ordinary long file names came to 8501, so the store failed the test that decides
+     what rides a backup - and a failed test here is not an error, so it left the file with nothing said. The shape now
+     has room for a full list; the cleaner and the export loop below keep it bounded. */
+  VP_RAW_KEYS["vp-lphist.v1"] = /^\{[\s\S]{0,24000}\}$/;
   // Round 7459: vp-lploops.v1 rode no backup - the export list and the import list both missed it, so a restore on a new
   // phone could not carry it. The same cleaner is used on the way out and on the way in.
   // Round 10072: the rest of that comment was not true of this code, and is corrected rather than repeated. Measured with a
@@ -24161,7 +24165,15 @@ var repl124149 = vpAddedSincePEND(snap415);
        It goes in with the loops, through the cleaner the import also runs. */
     try { var hotExp13090 = localStorage.getItem("vp-hot288.v1"); if (hotExp13090 !== null) data.settings["vp-hot288.v1"] = window.__vpCleanHeat13090(JSON.parse(hotExp13090)); } catch (e) {}
     data.settings.rawKeys = {};
-    Object.keys(VP_RAW_KEYS).forEach(function (k) { try { var v = localStorage.getItem(k); if (v !== null && VP_RAW_KEYS[k].test(v)) data.settings.rawKeys[k] = v; } catch (e) { expUnreadableNEXT++; expUnreadableNamesNEXT.push(k); } });
+    Object.keys(VP_RAW_KEYS).forEach(function (k) { try { var v = localStorage.getItem(k);
+      /* Round 16266 (w3-storage): the recent-files store went out through the raw loop, so a store over the shape above was
+         dropped from the backup in silence - measured 2026-12-29: 40 rows of long names, the copy button wrote a file whose
+         rawKeys carried no vp-lphist.v1, and a second device imported it with 0 recent files. It goes through the same
+         cleaner the import runs, and a store that still cannot ride is named in the unreadable line instead of vanishing. */
+      if (k === "vp-lphist.v1" && v !== null) { try { v = JSON.stringify(cleanLpHist505(JSON.parse(v))); window.__vpHistDrop505 = cleanLpHist505.lastDropped || 0; } catch (eH16266) {} }
+      if (v !== null && VP_RAW_KEYS[k].test(v)) data.settings.rawKeys[k] = v;
+      else if (v !== null && k === "vp-lphist.v1") { expUnreadableNEXT++; expUnreadableNamesNEXT.push(k); }
+      } catch (e) { expUnreadableNEXT++; expUnreadableNamesNEXT.push(k); } });
     /* Round 14010 (w9-notes): the notes, moments and lyrics stores are read by their own loaders, not by the loop
        above, so a refused read of one of them left it out of the file while the line still said "Backup saved ..." and
        counted nothing unreadable - measured with vp-notes.v1 refusing: "Backup saved (0 queued, 0 favourites, 0
