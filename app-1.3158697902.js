@@ -4673,7 +4673,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
         // name they gave it, in the same page, while the note used another. Every other place that names a video asks
         // customName480 first (the info card, the queue strip, the Continue card, the announcements); this one now does too.
         var nmH9409 = customName480(droppedH9409.id) || droppedH9409.title || titleFor(droppedH9409.id) || droppedH9409.id;
-        toast(T("History is full at {n} videos - forgot {name}.").replace("{n}", histCapMax395()).replace("{name}", nmH9409));
+        toast(T("History is full at {n} videos - forgot {name}.").replace("{n}", histCapMax395()).replace("{name}", isoName(nmH9409)));
       } catch (eH9409) {}
     }
   }
@@ -7331,7 +7331,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     var first = nameOf(items[0]);
     var rest = items.length - 1;
     if (!rest) return first + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.");
-    return T("{name} and {n} more left out - the queue holds " + QUEUE_CAP + " videos.").replace("{name}", first).replace("{n}", String(rest));
+    return T("{name} and {n} more left out - the queue holds " + QUEUE_CAP + " videos.").replace("{name}", isoName(first)).replace("{n}", String(rest));
   }
 var favQueueUnwBtn = $("favQueueUnwBtn");
   if (favQueueUnwBtn) favQueueUnwBtn.addEventListener("click", function () {
@@ -10224,7 +10224,7 @@ var repl124144 = vpAddedSincePEND(snap415);
             if (window.__vpAmb270.startAs(driftN, 30)) {
               window.__vpDriftTimer9018 = Date.now();
               var dNameN = driftN === "rain" ? T("Rain") : driftN === "ocean" ? T("Ocean") : T("White noise");
-              toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", dNameN));
+              toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", isoName(dNameN)));
             }
           }
         } catch (eDriftN) {}
@@ -10481,8 +10481,8 @@ var repl124144 = vpAddedSincePEND(snap415);
           // nothing, so saying it forgot would be the same lie as a memory that kept settings the device dropped.
           try {
             notice9344 = gone7643.length > 1
-              ? T("Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.").replace("{name}", nm7643).replace("{n}", gone7643.length - 1)
-              : T("Per-video memory is full at 60 videos - forgot the settings for {name}.").replace("{name}", nm7643);
+              ? T("Per-video memory is full at 60 videos - forgot the settings for {name} and {n} more.").replace("{name}", isoName(nm7643)).replace("{n}", gone7643.length - 1)
+              : T("Per-video memory is full at 60 videos - forgot the settings for {name}.").replace("{name}", isoName(nm7643));
           } catch (eTo7643) {}
         }
       }
@@ -13395,7 +13395,7 @@ var repl124144 = vpAddedSincePEND(snap415);
         // Round 9018: recorded so the sleep card's own chips know this sound is theirs to change.
         window.__vpDriftTimer9018 = Date.now();
         var dName300 = drift300 === "rain" ? T("Rain") : drift300 === "ocean" ? T("Ocean") : T("White noise");
-        toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", dName300));
+        toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", isoName(dName300)));
       }
     } else if (window.__vpAmb270 && window.__vpAmb270.playing()) window.__vpAmb270.stop(false);
     sleepFadeRestore();
@@ -18132,10 +18132,10 @@ var repl124144 = vpAddedSincePEND(snap415);
         plStatus.textContent = added
           ? (added === 1
               ? (nm11224
-                  ? T('Added 1 video from "{name}" to the queue.').replace("{name}", nm11224)
+                  ? T('Added 1 video from "{name}" to the queue.').replace("{name}", isoName(nm11224))
                   : T("Added 1 video to the queue."))
               : (nm11224
-                  ? T('Added {n} videos from "{name}" to the queue.').replace("{n}", String(added)).replace("{name}", nm11224)
+                  ? T('Added {n} videos from "{name}" to the queue.').replace("{n}", String(added)).replace("{name}", isoName(nm11224))
                   : T("Added {n} videos to the queue.").replace("{n}", String(added))))
             + (dup ? (dup === 1 ? T(" 1 was already in the queue.") : T(" {n} were already in the queue.").replace("{n}", String(dup))) : "")
             + (d.partial ? T(" YouTube's free listing shows only the 15 newest.") : "")
@@ -21873,9 +21873,9 @@ qPos = sp; saveLib(); renderLib();
   var plCutSaid13376 = "";
   function plCutLine13376(cut) {
     var names = cut.map(function (p) { return String((p && p.name) || ""); });
-    if (cut.length === 1) return T("The playlist list keeps 30 at most - {name} was left out of the list.").replace("{name}", names[0]);
+    if (cut.length === 1) return T("The playlist list keeps 30 at most - {name} was left out of the list.").replace("{name}", isoName(names[0]));
     return T("The playlist list keeps 30 at most - {name} and {n} more were left out of the list.")
-      .replace("{name}", names[0]).replace("{n}", String(cut.length - 1));
+      .replace("{name}", isoName(names[0])).replace("{n}", String(cut.length - 1));
   }
   function plSayCut13376(cut) {
     if (!cut || !cut.length) return;
@@ -25737,8 +25737,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           var base = f.name.replace(/\.json$/i, "");
           work.then(function (out) {
             busy(false);
-            if (mode === "lock") { saveText(out, base + ".locked.json"); say(T("Locked backup saved ({name}). Keep the passphrase safe - there is no way back without it.").replace("{name}", base + ".locked.json")); }
-            else { saveText(out, base + ".unlocked.json"); say(T("Backup unlocked and saved ({name}). You can now import it above.").replace("{name}", base + ".unlocked.json")); }
+            if (mode === "lock") { saveText(out, base + ".locked.json"); say(T("Locked backup saved ({name}). Keep the passphrase safe - there is no way back without it.").replace("{name}", isoName(base + ".locked.json"))); }
+            else { saveText(out, base + ".unlocked.json"); say(T("Backup unlocked and saved ({name}). You can now import it above.").replace("{name}", isoName(base + ".unlocked.json"))); }
           }, function (err) {
             busy(false);
             var m = err && err.message;
@@ -29966,7 +29966,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       var okLookRm12424 = savePrefs(); looksPaint301();
       // Round 12424 (w17): a refused write rolls the look back, so the name it would print is not gone.
       if (okLookRm12424 === false) return;
-      toast(T("Look removed: {name}").replace("{name}", lk.name));
+      toast(T("Look removed: {name}").replace("{name}", isoName(lk.name)));
     }
     function looksPaint301() {
       looksLab301.textContent = T("My looks");
@@ -30000,7 +30000,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
             return;
           }
           applyAccent(); applyTheme();
-          toast(T("Look on: {name}").replace("{name}", lk.name));
+          toast(T("Look on: {name}").replace("{name}", isoName(lk.name)));
         });
         c.addEventListener("contextmenu", function (e) { e.preventDefault(); looksRemove301(lk); });
         looksBox301.appendChild(c);
@@ -30025,7 +30025,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           return;
         }
         looksPaint301();
-        toast(T("Look saved: {name}").replace("{name}", nm));
+        toast(T("Look saved: {name}").replace("{name}", isoName(nm)));
       });
     });
     (window.__vpPrefsPaint480 = window.__vpPrefsPaint480 || []).push(looksPaint301);
@@ -32047,7 +32047,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
         if (window.__vpAmb270.startAs(driftL, 30)) {
           window.__vpDriftTimer9018 = Date.now();
           var dNameL = driftL === "rain" ? T("Rain") : driftL === "ocean" ? T("Ocean") : T("White noise");
-          toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", dNameL));
+          toast(T("Drift-off sound: {name} for 30 minutes.").replace("{name}", isoName(dNameL)));
         }
       }
     } catch (eDriftL) {}
@@ -50262,7 +50262,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var at = -1; for (var i = 0; i < pl.items.length; i++) if (pl.items[i].id === r.id) { at = i; break; }
       if (at < 1 || at >= pl.items.length - 1) return null;
       return { index: at, label: T("\u25B6 Continue at video {n} of {m}").replace("{n}", at + 1).replace("{m}", pl.items.length),
-        msg: T("Continuing \"{name}\" at video {n} of {m}.").replace("{name}", pl.name).replace("{n}", at + 1).replace("{m}", pl.items.length) };
+        msg: T("Continuing \"{name}\" at video {n} of {m}.").replace("{name}", isoName(pl.name)).replace("{n}", at + 1).replace("{m}", pl.items.length) };
     };
     /* Round 9450: this store is keyed by the playlist's name, and nothing took an entry away when the playlist
        itself went - so a deleted list left its remembered video behind for good, and a list given that name later
@@ -53049,7 +53049,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       clearTimeout(stopT); stopAt = 0; var a = amb();
       if (a.m > 0 && src) { stopAt = Date.now() + a.m * 60000; stopT = setTimeout(function () { stop(true); }, a.m * 60000); }
     }
-    go.addEventListener("click", function () { if (src) stop(true); else if (start()) toast(T("Playing {name}.").replace("{name}", T(NAMES[amb().k]))); paint(); });
+    go.addEventListener("click", function () { if (src) stop(true); else if (start()) toast(T("Playing {name}.").replace("{name}", isoName(T(NAMES[amb().k])))); paint(); });
     vr.addEventListener("input", function () { var a = amb(); a.v = +vr.value; putAmb(a); if (src) gain.gain.setTargetAtTime(level(), ctx.currentTime, 0.1); });
     dc.addEventListener("change", function () { var a = amb(); a.duck = dc.checked ? 1 : 0; putAmb(a); if (src) gain.gain.setTargetAtTime(level(), ctx.currentTime, 0.4); });
     var lastPlaying = null;
@@ -53062,7 +53062,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       tl.textContent = T("Stop ambient sound after");
       [0, 15, 30, 60].forEach(function (m) { tb[m].textContent = m ? T("{n} min").replace("{n}", m) : T("No timer"); tb[m].classList.toggle("active", a.m === m); tb[m].setAttribute("aria-pressed", a.m === m ? "true" : "false"); });
       go.textContent = src ? T("Stop ambient sound") : T("Play ambient sound"); go.classList.toggle("active", !!src);
-      if (src) { var left = stopAt ? Math.max(1, Math.ceil((stopAt - Date.now()) / 60000)) : 0; st.textContent = left ? T("Playing {name}, stops in {n} min.").replace("{name}", T(NAMES[a.k])).replace("{n}", left) : T("Playing {name}.").replace("{name}", T(NAMES[a.k])); }
+      if (src) { var left = stopAt ? Math.max(1, Math.ceil((stopAt - Date.now()) / 60000)) : 0; st.textContent = left ? T("Playing {name}, stops in {n} min.").replace("{name}", isoName(T(NAMES[a.k]))).replace("{n}", left) : T("Playing {name}.").replace("{name}", isoName(T(NAMES[a.k]))); }
       else st.textContent = "";
     }
     (window.__relang = window.__relang || []).push(paint); paint();
@@ -53125,7 +53125,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       /* Round 14616 (w11): savePrefs() rolls prefs back when the device refuses the write and says so itself, so a
          note claiming the block ran first over a list that never took it. The note waits for the answer. */
       if (put(b) === false) { paint(); return; }
-      toast(T("{name} blocked.").replace("{name}", c)); paint();
+      toast(T("{name} blocked.").replace("{name}", isoName(c))); paint();
     });
     rm.addEventListener("click", function () {
       var b = get(), snap = lib.queue.slice(), sp = qPos, drop = queued();
@@ -53146,13 +53146,13 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     function paint() {
       var b = get(), c = curChan();
       hint.textContent = T("Videos from these channels are skipped when the queue moves on. A video you pick yourself always plays.");
-      addB.textContent = c ? T(isBlocked271(c, b) ? "{name} blocked." : "Block {name}").replace("{name}", c) : T("Channel not known yet");
+      addB.textContent = c ? T(isBlocked271(c, b) ? "{name} blocked." : "Block {name}").replace("{name}", isoName(c)) : T("Channel not known yet");
       addB.disabled = !c || isBlocked271(c, b);
       list.textContent = "";
       b.forEach(function (n) {
         var x = document.createElement("button"); x.type = "button"; x.className = "chip active"; x.textContent = n + " \u2715";
-        x.setAttribute("aria-label", T("{name} unblocked.").replace("{name}", n));
-        x.addEventListener("click", function () { put(get().filter(function (y) { return y !== n; })); toast(T("{name} unblocked.").replace("{name}", n)); paint(); });
+        x.setAttribute("aria-label", T("{name} unblocked.").replace("{name}", isoName(n)));
+        x.addEventListener("click", function () { put(get().filter(function (y) { return y !== n; })); toast(T("{name} unblocked.").replace("{name}", isoName(n))); paint(); });
         list.appendChild(x);
       });
       sub.textContent = b.length ? T("Tap a name to unblock it.") : T("Nothing blocked yet.");
@@ -56237,7 +56237,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
         }
         var ok = window.__vpApplyRow13190 ? window.__vpApplyRow13190(data) : false;
         var nm = (typeof data.title === "string" && data.title.trim()) ? data.title : nameFor(data.id);
-        if (ok) toast(T("Brought the memory for {name}.").replace("{name}", nm));
+        if (ok) toast(T("Brought the memory for {name}.").replace("{name}", isoName(nm)));
         else { window.toastFail9064(T("The memory came in, but this device would not store all of it.")); }
       };
       fr.readAsText(f);
@@ -56503,7 +56503,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           });
           if (names.length === 1) {
             window.toastFail9064(T(ok === 1 ? "Brought 1 video memory, but the memory for {name} would not store here - carry that one by hand." : "Brought {n} video memories, but the memory for {name} would not store here - carry that one by hand.")
-              .replace("{n}", String(ok)).replace("{name}", names[0]));
+              .replace("{n}", String(ok)).replace("{name}", isoName(names[0])));
           } else {
             var shown = names.slice(0, 3).join(", ") + (names.length > 3 ? " …" : "");
             window.toastFail9064(T(ok === 1 ? "Brought 1 video memory, but {m} would not store here: {names} - carry those by hand." : "Brought {n} video memories, but {m} would not store here: {names} - carry those by hand.")
@@ -57506,7 +57506,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var m = list[idx];
       manualSeek(Math.max(0, m.t), curTime);
       segEnd = m.t + 8;
-      toast(T("Tour {i} of {n}: {name}").replace("{i}", idx + 1).replace("{n}", list.length).replace("{name}", m.name || fmt(m.t)));
+      toast(T("Tour {i} of {n}: {name}").replace("{i}", idx + 1).replace("{n}", list.length).replace("{name}", isoName(m.name || fmt(m.t))));
     }
     btn.addEventListener("click", function () {
       if (touring) { stop(T("Tour stopped.")); return; }
@@ -59730,7 +59730,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     if (!btn.parentNode) anchorBtn.parentNode.insertBefore(btn, sel.nextSibling);
     function lists() {
       var out = [{ k: "favs", label: T("Favourites") }, { k: "later", label: T("Watch later") }, { k: "queue", label: T("The queue") }];
-      playlists.forEach(function (p, i) { out.push({ k: "pl" + i, label: T("Playlist: {name}").replace("{name}", p.name) }); });
+      playlists.forEach(function (p, i) { out.push({ k: "pl" + i, label: T("Playlist: {name}").replace("{name}", isoName(p.name)) }); });
       return out;
     }
     function paint() {
@@ -59852,7 +59852,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       var c = curChan(); if (!c) return; var o = get();
       if (isBlocked271(c, o.allow)) return;
       if (o.allow.length >= 30) { window.toastFail9064(T("Allowed list is full (30).")); return; }
-      o.allow.push(c); put(o); toast(T("{name} allowed.").replace("{name}", c)); paint();
+      o.allow.push(c); put(o); toast(T("{name} allowed.").replace("{name}", isoName(c))); paint();
     });
     rm.addEventListener("click", function () {
       var o = get(); if (!o.allow.length) return;
@@ -59879,14 +59879,14 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
       tog.textContent = T(o.on ? "Only these channels: on" : "Only these channels: off");
       tog.setAttribute("aria-pressed", o.on ? "true" : "false");
       tog.classList.toggle("active", o.on);
-      addB.textContent = c ? T(isBlocked271(c, o.allow) ? "{name} allowed." : "Allow {name}").replace("{name}", c) : T("Channel not known yet");
+      addB.textContent = c ? T(isBlocked271(c, o.allow) ? "{name} allowed." : "Allow {name}").replace("{name}", isoName(c)) : T("Channel not known yet");
       addB.disabled = !c || isBlocked271(c, o.allow);
       addB.title = T("Add the playing video's channel with one tap, or turn the rule off to watch anything again.");
       list.textContent = "";
       o.allow.forEach(function (n) {
         var x = document.createElement("button"); x.type = "button"; x.className = "chip active"; x.textContent = n + " \u2715";
-        x.setAttribute("aria-label", T("{name} removed.").replace("{name}", n));
-        x.addEventListener("click", function () { var oo = get(); oo.allow = oo.allow.filter(function (y) { return y !== n; }); put(oo); toast(T("{name} removed.").replace("{name}", n)); paint(); });
+        x.setAttribute("aria-label", T("{name} removed.").replace("{name}", isoName(n)));
+        x.addEventListener("click", function () { var oo = get(); oo.allow = oo.allow.filter(function (y) { return y !== n; }); put(oo); toast(T("{name} removed.").replace("{name}", isoName(n))); paint(); });
         list.appendChild(x);
       });
       sub.textContent = o.allow.length ? T("Tap a name to remove it.") : T("Nothing allowed yet.");
@@ -63106,8 +63106,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var nm9345 = String(gone9345[0] || "").split("|")[0] || gone9345[0];
           try {
             toast(gone9345.length > 1
-              ? T("Local-file speed memory is full at {cap} files - forgot the speed for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
-              : T("Local-file speed memory is full at {cap} files - forgot the speed for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345));
+              ? T("Local-file speed memory is full at {cap} files - forgot the speed for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", isoName(nm9345)).replace("{n}", gone9345.length - 1)
+              : T("Local-file speed memory is full at {cap} files - forgot the speed for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", isoName(nm9345)));
           } catch (eTo9345) {}
         }
         return true;
@@ -63236,8 +63236,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var nm9345 = String(gone9345[0] || "").split("|")[0] || gone9345[0];
           try {
             toast(gone9345.length > 1
-              ? T("Local-file volume memory is full at {cap} files - forgot the volume for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
-              : T("Local-file volume memory is full at {cap} files - forgot the volume for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345));
+              ? T("Local-file volume memory is full at {cap} files - forgot the volume for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", isoName(nm9345)).replace("{n}", gone9345.length - 1)
+              : T("Local-file volume memory is full at {cap} files - forgot the volume for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", isoName(nm9345)));
           } catch (eTo9345) {}
         }
         return true;
@@ -63343,8 +63343,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var nm9345 = String(gone9345[0] || "").split("|")[0] || gone9345[0];
           try {
             toast(gone9345.length > 1
-              ? T("Local-file EQ memory is full at {cap} files - forgot the EQ for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345).replace("{n}", gone9345.length - 1)
-              : T("Local-file EQ memory is full at {cap} files - forgot the EQ for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", nm9345));
+              ? T("Local-file EQ memory is full at {cap} files - forgot the EQ for {name} and {n} more.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", isoName(nm9345)).replace("{n}", gone9345.length - 1)
+              : T("Local-file EQ memory is full at {cap} files - forgot the EQ for {name}.").replace("{cap}", String(window.__vpRecentMax12836)).replace("{name}", isoName(nm9345)));
           } catch (eTo9345) {}
         }
         return true;
@@ -70092,7 +70092,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     // while the row's own label is "{number}. {host}" - so two links from one host were two rows the
     // countdown could not tell apart. It names the row the way the list does now, so "which one opens next"
     // has an answer that matches what the person can see.
-    var nextLabel8606=next?(queue.indexOf(next)+1)+". "+next.name:"";$("mediaQueueRecoveryMsg349").textContent=next?(outNow5817?T("Next media link now: {name}").replace("{name}",nextLabel8606):T("Next media link in {n}s: {name}").replace("{n}",Math.max(1,Math.ceil((skipDue-Date.now())/1000))).replace("{name}",nextLabel8606)):T(recoveryState||"Recovery waits for both options and a failed queued link.");}
+    var nextLabel8606=next?(queue.indexOf(next)+1)+". "+next.name:"";$("mediaQueueRecoveryMsg349").textContent=next?(outNow5817?T("Next media link now: {name}").replace("{name}",isoName(nextLabel8606)):T("Next media link in {n}s: {name}").replace("{n}",Math.max(1,Math.ceil((skipDue-Date.now())/1000))).replace("{name}",isoName(nextLabel8606))):T(recoveryState||"Recovery waits for both options and a failed queued link.");}
     function cancelRecovery349(message){clearInterval(skipTimer);skipTimer=null;skipItem=null;skipDue=0;skipSource="";outNow5817=false;recoveryState=message||"";recoveryPaint349();
       // Round 5808: a cancelled, fired or replaced countdown must not leave "Skipping ... in N sec."
       // sitting in the box. Put the box's own line back.
@@ -73402,7 +73402,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       if(busy||!session435.length)return;var chosen=session435.slice();busy=true;status('Opening offline session...');paint();
       try{var files=[];for(var i=0;i<chosen.length;i++){var copy=await checkedCopy437(chosen[i].id);files.push(new File([copy.blob],copy.meta.name,{type:copy.meta.type,lastModified:copy.meta.modified}));}
         if(!window.vpOpenFiles||!window.vpOpenFiles(files))throw Error('open');status('Offline session opened. Use Previous and Next in the local player. Press Play when ready.');
-      }catch(e){/* Round 15088 (w19): the session refused with "A saved copy may be missing" while the app knew which copy it was - measured with two files in the session and one blob deleted: the card listed both, the open refused, and the person was left to find the broken one. The refusal names it now, and the session line counts it. */var missName435=null;try{for(var k435=0;k435<chosen.length;k435++){try{await checkedCopy437(chosen[k435].id);}catch(eChk435){missName435=chosen[k435].name;break;}}}catch(eL435){}if(missName435){status(T('The session could not open because {name} has no saved copy. Remove it from the session or save it again.').replace('{name}',missName435));}else{status('The session could not open. A saved copy may be missing or storage may be unavailable. Your current local queue was not replaced.');}}finally{busy=false;paint();}
+      }catch(e){/* Round 15088 (w19): the session refused with "A saved copy may be missing" while the app knew which copy it was - measured with two files in the session and one blob deleted: the card listed both, the open refused, and the person was left to find the broken one. The refusal names it now, and the session line counts it. */var missName435=null;try{for(var k435=0;k435<chosen.length;k435++){try{await checkedCopy437(chosen[k435].id);}catch(eChk435){missName435=chosen[k435].name;break;}}}catch(eL435){}if(missName435){status(T('The session could not open because {name} has no saved copy. Remove it from the session or save it again.').replace('{name}',isoName(missName435)));}else{status('The session could not open. A saved copy may be missing or storage may be unavailable. Your current local queue was not replaced.');}}finally{busy=false;paint();}
     });
 
     function status(key,args){statusKey=key;statusArgs=args||null;statusExtra='';paintStatus();}
@@ -79335,7 +79335,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
         }
         prefs.palette534 = pd[0]; prefs.theme = pd[2]; prefs.accent = "custom"; prefs.accentCustom = pd[3];
         savePrefs(); applyAccent(); applyTheme(); applyPalette534();
-        toast(T("Theme on: {name}").replace("{name}", T(pd[1])));
+        toast(T("Theme on: {name}").replace("{name}", isoName(T(pd[1]))));
       });
       row534.appendChild(b);
     });
@@ -85589,8 +85589,8 @@ var repl1241414 = vpAddedSincePEND(snap478);
       digest.value=result?result.hash:'';
       var raw=expected.value.trim(),valid=!raw||/^[a-f0-9]{64}$/i.test(raw);expected.setAttribute('aria-invalid',String(!valid));
       $('fiExpectedStatus551').textContent=!raw?'':!valid?T('Enter exactly 64 hexadecimal characters (0-9, a-f).'):!result?T('Calculate the fingerprint to check the expected SHA-256.'):T(result.hash===raw.toLowerCase()?'Expected SHA-256 matches.':'Expected SHA-256 does not match.');
-      $('fiCompareStatus551').textContent=other?T(result&&other.hash===result.hash?'Matching SHA-256: {name}. Filename and date do not affect this comparison.':'Different SHA-256: {name}. These files contain different bytes.').replace('{name}',other.name):'';
-      $('fiStatus551').textContent=T(pending&&!busy?'Cancelled. Waiting for the current read or hash to finish before another check.':copied||message||(result?'SHA-256 ready for {name} ({n} bytes).':ready()?'Ready to calculate the original file fingerprint.':'Choose a device file above to check its fingerprint.')).replace('{name}',result?result.name:'').replace('{n}',result?result.size:0);
+      $('fiCompareStatus551').textContent=other?T(result&&other.hash===result.hash?'Matching SHA-256: {name}. Filename and date do not affect this comparison.':'Different SHA-256: {name}. These files contain different bytes.').replace('{name}',isoName(other.name)):'';
+      $('fiStatus551').textContent=T(pending&&!busy?'Cancelled. Waiting for the current read or hash to finish before another check.':copied||message||(result?'SHA-256 ready for {name} ({n} bytes).':ready()?'Ready to calculate the original file fingerprint.':'Choose a device file above to check its fingerprint.')).replace('{name}',isoName(result?result.name:'')).replace('{n}',result?result.size:0);
     }
     function reset(){epoch++;busy=false;result=other=null;message=copied='';expected.value='';pick.value='';paint();}
     async function hash(chosen,isOther){
@@ -86500,7 +86500,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
         /* Round 13109 (w3-storage): the same rule when the cap forgets a file, one name at a time. */
         gone505.forEach(function (nmF13109) { try { window.__vpForgetObserved13109(histName505(nmF13109)); } catch (eF13109) {} });
       }
-      if (ok505 && gone505.length) { try { var msg505 = document.getElementById("lpRecsMsg505"); if (msg505) msg505.textContent = (gone505.length > 1 ? T("Recommended holds 40 files - {name} and {n} more dropped off it.").replace("{name}", histName505(gone505[0])).replace("{n}", gone505.length - 1) : T("Recommended holds 40 files - {name} dropped off it.").replace("{name}", histName505(gone505[0]))); } catch (eM505) {} }
+      if (ok505 && gone505.length) { try { var msg505 = document.getElementById("lpRecsMsg505"); if (msg505) msg505.textContent = (gone505.length > 1 ? T("Recommended holds 40 files - {name} and {n} more dropped off it.").replace("{name}", isoName(histName505(gone505[0]))).replace("{n}", gone505.length - 1) : T("Recommended holds 40 files - {name} dropped off it.").replace("{name}", isoName(histName505(gone505[0])))); } catch (eM505) {} }
     };
     // Round 8881: the note above runs when the metadata arrives, and on a file whose length only the app knows there is
     // no length yet - its own guard then stores the open with d left at 0, and the Recommended shelf had no length for
