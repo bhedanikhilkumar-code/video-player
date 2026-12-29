@@ -1918,3 +1918,20 @@ partial one and an empty queue behave exactly as before.
 Guard: `tests/round16411-an-already-lined-up-playlist-says-so.browser.cjs` - already lined up (says so, no Undo, store
 untouched), behind another row (lines up, counts three, Undo offered, order checked), and an empty queue. Red on
 the base at case A, green with the fix.
+
+## Round 16424 (lane w27): removing a waiting download still says what is waiting
+
+The download queue row own x removed the row and then rebuilt the card line from the finished and failed
+counts alone (`queueResult9061`), which with nothing finished answers with the card opening sentence about
+YouTube links. Measured on the base: two rows restored, the card read "2 queued downloads came back and are
+waiting. Tap Start downloads."; one row removed and one still waiting, and the line read "YouTube links cannot
+be downloaded - play them in the player above...". The queue below still showed a waiting row, so the card was
+answering a question nobody asked while its own queue waited.
+
+The chip keeps the restored count in step (`qCameBack922`) and re-says the same sentence with the new number
+when the queue still holds a waiting row; with nothing left it goes back to the empty sentence as before. No new
+words: the two rows this sentence already had are the ones it uses.
+
+Guard: `tests/round16424-a-removed-waiting-row-still-says-what-waits.browser.cjs` - one of two waiting rows removed (the card names the one still waiting and does not fall
+back to the opening line, one row left on screen and in the store), then the last row removed (the empty
+sentence comes back, nothing left anywhere). Red on the base at the first case, green with the fix.
