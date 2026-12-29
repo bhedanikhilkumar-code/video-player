@@ -5498,7 +5498,7 @@
   // Round 7574: Play once was armed for a loop and stayed armed when that loop was cleared, so the next
   // loop played one pass and stopped as if Play once had been pressed for it. Every path that drops the
   // loop drops the armed pass with it.
-  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;lpDone14692=0;lpRerun7579=null;if(typeof lpOnceStop7567==="function")lpOnceStop7567();loopText();}
+  function resetLocalLoop(){clearChLoopNote411();loopA=null;loopB=null;lpLoopCount=0;lpDone14692=0;lpLoopLimit=0;if(typeof lpLoopPaint==="function")lpLoopPaint();lpRerun7579=null;if(typeof lpOnceStop7567==="function")lpOnceStop7567();loopText();}
   // Round 7547: the practice loop was forgotten the moment the file closed, so a passage you were
   // drilling had to be found again every time. "Remember this loop" keeps it per file - keyed by the
   // name, the byte size and the last-modified time like the other per-file memories - up to as many files as the
