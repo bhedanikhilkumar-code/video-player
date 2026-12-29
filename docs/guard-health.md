@@ -1,0 +1,1442 @@
+# Guard health: which guards were measured, and what they caught
+
+A green guard proves nothing until something it names is broken and the guard goes red. This file is the register of that
+measurement: one line per guard that was actually tried, so the next lane does not have to guess which guards carry weight.
+
+Method, the same for every row: run the guard green, break its subject in the bundle (`app-1.*.js`) or in `index.html`,
+run it again, put the bytes back and check the sha. A guard that stays green under a mutation of the thing it names does
+not test that thing.
+
+Verdicts:
+
+- **live** - the mutation turned it red. It catches the shape it names.
+- **blind** - the mutation left it green. It does not catch that shape; the row says what closed the gap, if anything.
+- **dead** - it cannot reach its own subject at all (it throws before asserting, or its premise never holds).
+
+Measured on 2026-12-26 against the bundle main served that day (`app-1.6deaf75708.js`, later `app-1.37d7b1563f.js`), one
+lane, one mutation at a time.
+
+The five rows at the end of the table are the second pass, measured on 2026-12-27 against `app-1.44e87c9791.js` and
+`scripts/land.py` at `0fe7f498f`. Two of them break the lander rather than the app, because those guards read the lander.
+
+| guard | verdict | mutation | what happened |
+| --- | --- | --- | --- |
+| `round14534-a-save-does-not-move-the-other-tabs-place.browser.cjs` | live | `var qcurAdopt14534 = qcurNow14534 === null \|\| ...` -> `= false` | red at the queue-place assertion (`+ 'aaaaaaaaaaa' - 'bbbbbbbbbbb'`) |
+| `round10408-the-import-undo-keeps-a-note-saved-after-it.browser.cjs` | blind (the pair's second half) | `post: post` -> `post: snap` in the undo record | stayed green: with one note in one video the note typed after the import overwrites the imported one, so the record reads the same either way. Closed by round 14618 |
+| `round10413-a-refused-restore-does-not-count-the-rows.browser.cjs` | live; blind to the rollback target | rollback removed -> red (line 52). `marks = mnSnap10013` -> `marks = {}` -> green | the count shape is caught; a refused import that wipes the rows already on the device was caught by nothing. Closed by round 14604 |
+| `round10111-a-reimport-says-the-library-already-held-it.browser.cjs` | live; guard-local gap | `carriedLists10111(d)` -> `(carriedLists10111(d) \|\| true)` | green here, red in `round8904-an-empty-point-is-not-nothing-new`, so the suite covers that shape and this guard does not |
+| `round10153-an-import-merges-the-shelf-instead-of-replacing-it.browser.cjs` | live | the merge loop `archPrev10153.forEach(... push ...)` -> `void 0` | red at line 59: the file replaced the shelf and the device's parked rows were gone |
+| `round14011-a-damaged-library-store-is-copied-before-a-save-replaces-it.test.cjs` | live | `localStorage.setItem("vp-corrupt-vp-library.v1", raw14011)` dropped | red: "the damaged bytes are copied before anything writes over them" |
+| `round14108-a-damaged-last-restore-record-is-copied-before-the-next-restore-replaces-it.test.cjs` | live | the `vp-corrupt-vp-lastrestore.v1` copy dropped | red, same assertion |
+| `round14124-a-damaged-archive-shelf-is-copied-before-its-next-save-replaces-it.test.cjs` | live | the `vp-corrupt-vp-archive388.v1` copy dropped | red, same assertion |
+| `round14162-a-refused-restore-does-not-say-restored.browser.cjs` | live | `if (!okLib14162) { say(refused); return; }` -> `if (false) { }` | red: "it says the save was refused" |
+| `round14209-a-backup-import-keeps-the-shelf-links-the-device-had.browser.cjs` | live | `mergeShelf14209(cleanMediaShelf346(...))` -> `cleanMediaShelf346(...)` | red (exit 1): the import replaced the shelf instead of merging the device's links |
+| `round9195-every-store-the-reset-clears-has-a-name.test.cjs` | live | `"vp-zzunnamed777.v1"` added to the reset list (`var KEYS = [...]` in `index.html`) | red: "missing: vp-zzunnamed777.v1" |
+| `round9196-every-store-name-on-the-storage-check-has-a-translation.browser.cjs` | live | `"vp-chanmap.v1": "Channel names"` -> `"Channel names zz"` | red: "missing: Channel names zz" |
+| `round9202-every-store-the-code-touches-has-a-name.browser.cjs` | live | one `localStorage.getItem("vp-chanmap.v1")` -> `getItem("vp-zzunnamed777.v1")` | red: "vp-zzunnamed777.v1" |
+| `round14484-the-restore-names-the-saved-searches.browser.cjs` | was red on main; cause found | none needed - the guard failed its own premise | the boot cleaner deleted `vp-saved-searches.v1` at every load (round 14510's object-only rule against a store whose reader parses an array), so the two saved searches were never on the device to back up. Green since round 14597 |
+| `round14604-a-refused-import-keeps-the-rows-already-on-the-device.browser.cjs` | live (written to be) | all four rollbacks (`mnSnap10013`, `nnSnap10013`, `nlSnap10013`, `nSynSnap10013`) -> `{}` | red: "the list still shows the two moments the device holds: No moments saved for this video yet." |
+| `round14618-the-import-undo-tells-the-pair-halves-apart.browser.cjs` | live (written to be) | `post: post` -> `post: snap` | red: "the imported moment nobody touched since is undone" |
+
+| `round14603-a-wrong-shaped-focus-flip-and-key-map-store-is-copied-and-reported.browser.cjs` | live | `vp-focus.v1` removed from the object-only rule in the boot scan | red: "the unreadable bytes of vp-focus.v1 are kept under vp-corrupt-vp-focus.v1, got null" |
+| `round14611-a-repeat-rewrite-does-not-land-on-the-note-that-followed.test.cjs` | live | `toastMsg9263 === String(msg)` dropped from the delayed rewrite | red: "the repeat wrote [Queue sorted] after it, so the line reads Queue sorted" |
+| `round14615-the-restore-age-is-rounded-down-and-a-future-stamp-is-not-just-now.test.cjs` | live | `Math.floor` -> `Math.round` in `restoreWhen13740` | red: "half a minute is not a minute: the chip said 1 minute ago 30 seconds after the action" |
+| `round14268-the-player-keys-and-voice-search-wait-for-what-they-need.browser.cjs` | live, and it caught a real defect | none needed: with a fixture in place it failed on the app | seven page errors, "clock9886 is not defined" - round 14239 wrote the function on the same line as its comment, so the definition sat inside the line comment and the bar called a name that did not exist (round 14641) |
+| `round14622-a-parked-row-says-yesterday-when-it-was-parked-yesterday.test.cjs` | live | `Math.round((n0 - d0) / 86400000)` -> `Math.round((n - d) / 86400000)` in `vpDayDiff8777` (a 24-hour difference instead of a calendar day) | red: "a video parked at 23:00 yesterday was called \" \u00b7 today\" at 00:30 today" |
+| `round14624-an-app-bundle-is-not-a-guard-match-key.test.cjs` | live | `and not APP_BUNDLE_RE.match(...)` dropped from `guard_match_keys()` in `scripts/land.py` | red: "the bundle is not a match key ([\"app-1.8383a81f6a.js\",\"index.html\"])" |
+| `round14630-the-guard-sample-is-a-rotating-slice.test.cjs` | live | `k = offset % len(items)` -> `k = 0` in `guard_slice()` | red: "two round numbers take different slices". Breaking `guard_slice_offset()` instead left it green: the guard drives `guard_slice()`, so the mutation has to name the function the guard calls. |
+| `round14640-a-an-import-keeps-the-devices-continue-watching-positions.browser.cjs` | live | the device half of the merge dropped (`out[k] = e` -> `return`) in `mergeLpPos14640` | red: "the device's positions survive and the file's is added: [\"bbbbbbbbbbb\"]" - all three of the device's positions gone |
+| `round14652-a-chapters-store-damaged-in-session-is-copied-before-an-import.browser.cjs` | live | the `vp-corrupt-vp-chapters.v1` copy dropped from `__vpChapRead14652` | red: "the damaged bytes were copied to vp-corrupt-vp-chapters.v1 before the import wrote over them: null" |
+| `round14634-the-last-word-after-a-refused-save-is-not-success.browser.cjs` | live | the refused-save suffix dropped (`note += " \u00b7 " + T("not saved: browser storage is full or blocked")`) | red: "the last line on screen says the save failed ([\"Could not save: browser storage is full or blocked...\",\"Added 1 video \u00b7 1 file replaced\"])" |
+| `round14637-a-bin-row-says-yesterday-for-a-removal-at-2300-yesterday.browser.cjs` | live | `vpDayDiff8777(Number(b.at))` -> `Math.floor((Date.now() - Number(b.at)) / 86400000)` (elapsed blocks again) | red: "a removal at 23:00 yesterday read \"\u00b7 today\" at 00:30, while every other surface for that moment says yesterday" |
+| `round14649-a-retry-chip-does-not-stand-over-the-new-attempt.browser.cjs` | live | `showPlayerRetry(false)` dropped from the new-attempt path | red: "the Try again chip of the failed attempt is gone the moment the new attempt starts, not standing over the loading skeleton: {\"line\":\"\",\"chip\":true}" |
+| `round14653-the-empty-search-names-what-the-library-holds.browser.cjs` | live | the empty-search branch `libAnySaved5633()` -> `true` (a library holding no row gets the saved-library line) | red: "and it names what the library does hold (\"Nothing matches. Try another word.\")" |
+| `round14655-a-retry-asks-for-the-clip-that-failed.browser.cjs` | live | `window.__vpClipEnd14655 = ... ? endSec : null` -> `= null` | red: "the retry keeps the end second that failed, so the clip does not play past its end" |
+
+Green on main but not mutated yet, so not in the register: `round9195-the-loop-box-buttons-do-what-the-panel-says`,
+`round9196-every-whats-new-entry-points-at-something`, `round9202-a-pinned-row-survives-a-language-switch`.
+
+Two shapes worth knowing while reading a green guard:
+
+- A guard can be live for the half it was written for and blind to the other half of the same promise. 10413 counts, 14028
+  speaks, 14604 keeps the rows - three guards, one promise, and only after all three does the promise have a test.
+- A guard can pass because its scenario cannot tell two states apart, not because the code is right. 10408's one note made
+  the import record's two halves identical; the mutation that broke the second half was invisible until a second store the
+  import fills, and that nobody writes to afterwards, was added to the scenario.
+
+
+## Dead for want of a fixture
+
+Nine guards name a file under /tmp that nothing in the repo wrote: `/tmp/fixture60.mp4`, `/tmp/fixture30.mp4`,
+`/tmp/fixture-30s.mp4`, `/tmp/fixture-one-audio.mp4`. On a clean box every one of them died with
+"ENOENT: no such file or directory" before reaching a single assertion - nine guards counted by the suite that could not fail
+for the reason they name. They were found by emptying /tmp and running each one alone; nothing else shows it, because on a
+machine where some other run happened to leave the file behind they pass.
+
+| guard | fixture it names | state |
+| --- | --- | --- |
+| round14539-local-loop, round14566-device-file-mute, round14574-volume-slider-local, round14605-ab-loop-local | /tmp/fixture60.mp4, /tmp/fixture30.mp4 | live again since round 14633 (tests/local-fixture.cjs writes the tone files) |
+| round13997, round14122, round14200, round14268 | /tmp/fixture-30s.mp4, /tmp/fixture-one-audio.mp4 | wired to the same helper in round 14641 |
+| round14205 | /tmp/fixture-30s.mp4 | wired in round 14647, and its fixture needed a picture (below) |
+| round11614, round11814, round12410, round12478, round12508, round12523, round12526, round12557 | /tmp/clip.webm, /tmp/clip2.webm | live again since round 14658 (the clip is written from tests/fixtures/clip-webm.b64.js) |
+| round14328 | /tmp/probe.mp4 | live again since round 14658 |
+
+## The guard was right and the fixture was wrong
+
+14205 presses `q` with a device file open and expects picture in picture. Once it had a fixture it still failed, and the first
+reading was that the app had dropped the key: the main key handler maps `q` to `qFindPlaying()`. That was the wrong reading -
+`qFindPlaying` is the link-open case. The app's own shortcut list says it plainly (`index.html`, `<li id="sc68">Q with a file
+open: picture in picture (with a link open, Q finds the playing video in the queue)</li>`), and the file-player handler clicks
+`#lpPip`. The fixture was the thing that was wrong: a tone in a WAV container has no video track, and a file with no picture
+has nothing to float, so the app hid the PiP button by design (round 9805) and the key fell through.
+
+With a 30 s 160x120 file carrying a picture the button is visible, `q` enters PiP and the guard passes (round 14647). The
+lesson is the cheap one: read what the app says about itself - its help panel, its own comments - before concluding a guard
+and the app disagree.
+
+
+## Not judged on a loaded box
+
+Two guards are not dead and not broken; this box could not judge them, and neither should be "fixed" on the strength of a run
+here.
+
+- **round9650** (offscreen pickers do not tax the page) reaches its own assertion once /tmp/big.vtt exists and then fails a
+  timing threshold: a keystroke measured 315/314/254/272/189 ms against a fraction of a 303-417 ms baseline. On a one-core box
+  with a couple of hundred zombie browsers that is the box talking. It needs a quiet machine.
+- **round12552** (a note in fullscreen can be pressed) failed to launch a browser at all: "Target page, context or browser has
+  been closed". Nothing about its subject was exercised.
+
+## Needs the box to be prepared, not dead
+
+- **round14636** (a trim of a sound-only file keeps the cut) is a python guard: it runs the server's own test file with
+  `VP_PYTHON` when the desk sets one and `python3` otherwise, and the server's requirements include flask. On a bare box it
+  stops at `ModuleNotFoundError: No module named 'flask'` before it reaches an assertion - that is the box, not the guard.
+  Round 13442 keeps the node job installing the server's requirements, so it runs where that job runs. Not dead, and not
+  judged here.
+
+## A guard that failed on its own base was flaky, not red
+
+`round8796-the-tip-card-advances-and-stays-away.browser.cjs` failed on w4's base run with `{"shown":false}` on a first
+visit, and passed on a quiet run of the same tree minutes later. It slept 1800 ms after `__vpMainOk325` and then required
+the tip card to be up; on a loaded box the card is painted after that sleep, so the guard was measuring the box. It waits
+for the card now (`waitForFunction` on `#tipCard` not hidden, 20 s) and the reload path waits for the tips paint to have
+run rather than for a fixed sleep. Same guard, same three promises, no fixed 1.8 s in the way.
+
+### How many guards sleep before they ask
+
+The 8796 shape is a guard that waits a fixed time and then requires something to be on screen. Counted on 2026-12-27 over
+the 6785 browser guards:
+
+| what | count |
+| --- | --- |
+| guards that call `waitForTimeout` at all | 4910 |
+| guards with a fixed sleep of 1000 ms or more | 1976 |
+| ... whose longest sleep is 1000-1999 ms | 1139 |
+| ... 2000-2999 ms | 549 |
+| ... 3000-4999 ms | 169 |
+| ... 5000 ms or more | 119 |
+| guards that sleep 2000-2999 ms and assert within the next 400 characters | 411 |
+| guards that sleep 1000-2999 ms and then assert something is shown, visible or hidden | 103 |
+
+The whole suite spends **201 minutes** in `waitForTimeout` calls, **117 minutes** of it in sleeps of a second or more. A
+guard that waits for the state it needs costs a fraction of that and cannot fail because the box was busy.
+
+Which of them are actually flaky is a different question, and the first sample says most are not: seven guards run twice
+each on a loaded box (186-244 zombie processes at the time) - round10005, round10013, round10500, round10007, round10102,
+round-resume and round-clipnote - passed both times, 8-24 s each. 8796 is the one that failed on a quiet-looking tree and
+passed on the next run, and it is fixed. So the sleep is a cost and a risk, not a verdict: the 103 are the ones worth
+converting first, and only a second run can say which of them lie.
+
+### Three of the sleeping guards now wait for what they assert
+
+The census above says which guards sleep. These three were converted, each run twice before and twice after on the same
+box, and each one's own assertion is unchanged:
+
+| guard | before | after |
+| --- | --- | --- |
+| `round10005-the-queue-progress-bar-follows-the-queue.browser.cjs` | 12 s, 12 s | 10 s, 11 s |
+| `round10013-a-full-queue-says-so-where-it-can-be-heard.browser.cjs` | 24 s, 24 s | 22 s, 22 s |
+| `round10500-the-player-error-slot-is-readable-and-announced.browser.cjs` | 24 s, 23 s | 18 s, 18 s |
+
+The wait is on the state the assertion is about, never on the assertion itself: 10005 waits for the bar to say a count,
+10013 for the app to have answered at all, 10500 for the error slot to be shown. A guard that waits for its own conclusion
+proves nothing, so each one still asserts the sentence, the role and the covering element it always did.
+
+## A pass that dies on a closed handle is not a verdict
+
+From main and w4's round 14758: a guard that keeps a page from one pass and uses it in the next dies with "Target page,
+context or browser has been closed" after the first pass has finished every assertion. The run read as HARNESS-FAIL, so a
+sound guard looked broken and the gate paid for it.
+
+The harness now says so in its own words - `SKIP <guard> :: not judged (harness teardown)` and a line counting those apart
+from pass and fail - and only when both hold: an earlier pass finished, and the error is the closed-target one. A close
+inside the guard body, or a failure in the first pass, stays a HARNESS-FAIL; the guard written with this change pins both
+halves.
+
+Census of the shape on 2026-12-27: 5726 of 6785 browser guards use this harness, 10 of them close a page, context or
+browser themselves, and 5 of those measure at a phone width, which is what starts a second pass. The only one of the five
+that actually takes a coarse pass - round12661 - passes both, because its extra page is created inside the pass. The class
+is real but rare, and this change makes the rare case say what it is instead of reading as a failure.
+
+## A guard must prove its control is reachable before it drives it
+
+Round 14769 (w6) pressed a chip that a person never sees - the element was there and 0x0 - and every assertion passed. The
+round changed nothing a user could reach and the guard said it was green: worse than a dead guard, because a dead one
+cannot pass.
+
+Counted on 2026-12-27 over the 6802 browser guards: 31 click inside `page.evaluate`, which skips the actionability check
+Playwright would otherwise make, and 29 of those never ask whether the control is visible at all - no `isVisible`,
+`getBoundingClientRect`, `offsetParent`, `getClientRects`, no size. Those 29 are the population this class lives in; the
+first twelve, in path order, are round14405, round14453, round14534, round453-passport-delete, round453-passport-undo and
+round5598 to round5604.
+
+The rule that follows: a guard that drives a control it cannot see proves nothing about the app. Before it clicks, it asks
+for the rectangle and refuses a 0x0 one, or it clicks through the locator and lets Playwright refuse the hidden element for
+it. A click inside `evaluate` is a deliberate bypass and has to say why it is safe.
+
+## Three browser guards at a time, no more
+
+w8 measured it on this box: six browser guards at once took a guard that runs in 16 s alone to 127 s in the pool, and three
+of the six had not finished at 129-151 s. The guard was not slow; the pool was oversubscribed on one CPU. So a box runs at
+most three browser guards at the same time, whatever runs them - a sample, a queue, a sweep. A sweep that needs more than
+that waits for a slot rather than starting a fourth.
+
+## A red found three at a time is not a verdict
+
+Measured on 2026-12-27 over the browser guards: 1,514 `*.browser.cjs` files were touched in the repo since 24 December, 480
+of them carry a fixed sleep of a second or more and an assertion, and 24 of those were hash-picked to run alone. The first
+nine are in, on a clean box (no live chrome, load 0.36), and two of the three reds are not the guard's fault:
+
+| guard | beside another guard | alone |
+| --- | --- | --- |
+| round14672 (the unwatched badge counts the list) | red in 14-17 s, `page.goto: Timeout 10000ms exceeded` | PASS in 20 s |
+| round3341 (the gesture pad answers real touch) | red in 44 s | PASS in 21 s |
+| round7647 (the import line names the stores) | red | red, line 22 |
+
+The two that pass alone were reproduced twice as a pair (round14672 with round14689, then with round14652), so the shape is
+the box, not the guard: both sit on a hard ten-second budget for the first paint, and three browsers at once push that paint
+past it. The third is a real red and stays red, though not for the reason it names: the export does not carry `vp-scratch.v1`
+because the pad is already gone by then (w22 measured it - see the section below on a red naming the wrong cause).
+
+So the three-at-a-time cap protects the box and still manufactures reds. A red from a concurrent sweep is a lead, not a
+verdict: run it alone before it reaches a list, and write "alone" or "not alone" beside every red.
+
+One more thing this sweep taught, at my own expense: the clone I swept from was 370 commits behind `origin/main`, and two
+guards "failed" with `MODULE_NOT_FOUND` only because their files did not exist in that tree. A sweep is only worth its
+numbers if the tree is at `origin/main` first - check `git rev-list --count HEAD..origin/main` is 0 before the first guard
+runs.
+
+## Fourth pass at a021d3b3f: twenty-one green, thirty-one red, nothing broke
+
+All 53 re-run alone at 08:26 on 2026-12-27 on `origin/main` a021d3b3f, on a quiet tree with no landing in it: **21 pass, 32
+fail**. Thirty-one of the failures are the guards' own; round13733 printed PASS and then had not exited at 55 s, the harness
+exit hole that belongs to w13. Nothing that passed at db73a3834 fails here.
+
+One went green on its own account: round14103 (the lock wait budget), whose guard file changed in this window. The other four
+- round13082, round13124, round13138, round13782, the guards that reset a fixture inside this repository - pass on a quiet
+tree, and the retry round14982 put in tests/fixture-repo.cjs is why a background pack no longer turns them red.
+
+The 31 that remain are the lander's own family, with the same failure lines as the last three passes: the sample guards ("the
+sample still runs its guards on a tree that names one file"), the version guards ("the landing overwrote a version the round
+wrote itself"), the whole-file gate ("the gate did not name the unauthored removal") and round13959 ("a round that set its own
+number gets the landing's").
+
+## A toast names the press, not the state - and the Hindi surface is complete
+
+Two measurements taken while the jump toasts were being fixed, both worth having before a guard reads a toast as if it were
+the state.
+
+The first: on a Hindi phone, at 390 wide with every section opened, the only text nodes still in English are the app title
+(`HD Video Player`) and the four storage keys the storage card prints on purpose (`vp-prefs.v1`, `vp-lp.v1`, `vp-tips.v1`,
+`vp-tour.v1`). The translation surface is complete - there is no untranslated sentence left on the main page or in the panels,
+so a guard that finds one has found a regression, not a gap.
+
+The second: press Restart file and then Jump to the middle thirty milliseconds later. The playhead goes to the middle at once
+(1.0 of 2.0), and the toast keeps saying "वापस शुरुआत पर" for about 600 ms before the middle chip's sentence arrives. In the
+other order - middle, then restart - the playhead is back at 0 at once and the restart sentence arrives about 360 ms late.
+So a toast is a sentence about the press that raised it, queued behind the one before, and it can be describing a position the
+playhead has already left.
+
+What that means for guards: read a toast to check the sentence a chip says, and read the playhead, the store or the DOM to
+check the state. A guard that treats the toast as the state will be wrong for a few hundred milliseconds in either direction,
+which is exactly how round3291 was red for two days.
+
+## A toast that queues behind another is not a red
+
+round3291 was red on the base, on w8's two shas and on its own tree, always at the same line: it pressed Restart file and
+expected "वापस शुरुआत पर", and read "बीच में जाएँ" - the middle chip's sentence. Measured at a9281b036 on 2026-12-27 with the
+toast and the playhead sampled every 60 ms: restart sets the playhead to 0 at once, and its sentence arrives about 360 ms after
+the click, because it queues behind the middle chip's toast. The guard slept 200 ms and read the queue.
+
+So neither the label nor the action was wrong, and the two days of red were the guard's own timing. It now waits for the
+sentence it expects, with a six second bound and the last text in the failure message, and it pins the facts rather than the
+moment: the 20 percent chip lands near a fifth of the file, the middle chip near half, restart puts the playhead back at the
+start, and a sound reset unmutes and returns the volume to full - each with the sentence the chip says in Hindi.
+
+The rule this adds to the others: a fixed sleep before reading a sentence assumes nothing else is speaking. When the app
+queues its own messages, the guard waits for the sentence it wants, not for a number of milliseconds.
+
+## Every undo note names the key, favourites included - and a code read is not a measurement
+
+The w30 kit that made the undo note name its key recorded the favourites removal as "unmeasured rather than assumed". This is
+that measurement, and it also caught me reading code as if it were behaviour.
+
+Reading the live bundle at ac57d719c by hand, the favourites removal looked unfixed: three call sites read
+`toastUndo(T("Removed from favourites"), ...)` while the queue and history sentences name the key. I built the repair for those
+three sites and, before landing it, ran a guard for the favourites path on the base - and it PASSED, with the note reading
+"Removed from favourites - press Alt+Z to undo.Undo (Alt+Z)". The call sites were never the place the sentence is finished:
+`vpUndoKeySaid(msg)` appends the key sentence to any undo note that does not already name it, so every path through
+`toastUndo` carries it, favourites included.
+
+Two things follow. The w30 gap is closed everywhere, not only on the two paths that were measured - the favourites row, the
+bulk remove and the pin path all name the key. And the repair I had written would have doubled the sentence on all three
+sites; it is not landed, and the guard I wrote for the favourites path is the thing that stopped it. A guard written to
+disprove a claim is worth as much as one written to prove a fix.
+
+## Fifth pass at cf6c5baf0: fifteen green, and the four partial-clone guards pass now
+
+All 53 re-run alone at 01:33 on 2026-12-28 on `origin/main` cf6c5baf0, on a quiet tree: **15 pass, 37 fail**. Two things moved
+in this window and both are worth naming.
+
+The four guards the partial-clone section below is about - round13082, round13124, round13138 and round13782 - pass here, on
+the same partial clone. Nothing about them changed; the blobs they needed have been materialised since, which is exactly what
+that section says the failure is: not the guard, not the app, but whether the clone has the bytes at the moment it asks.
+
+Two went the other way, both in the lock family and both from `land.py` changing under them this window: round13739 ("a lock
+held by another lane did not end in the refusal that says so") and round14103 ("the wait stopped with 0 rather than a lock
+refusal (5)"). They are real reds against the lander's current behaviour and belong to whoever owns that family.
+
+round13733 was killed on its re-run (exit 137, out of memory on a 2 GB box with the fleet busy), so it is still the harness
+exit hole and still w13's.
+
+## A partial clone cannot serve the fixture, and that is what those four reds were
+
+Twice in this register I blamed the wrong thing for the same four guards. The first said the detached head was the cause; the
+second said a busy tree. Both were wrong, and the third measurement found it: this clone is a partial clone.
+
+`git config remote.origin.partialclonefilter` reads `blob:none` and `remote.origin.promisor` reads `true`. `tests/fixture-repo.cjs`
+builds a repository with an alternates line into this clone's objects and resets it to `main`; a reset inside that fixture
+cannot lazily fetch, because the promisor remote belongs to the outer clone and not to the fixture. Any blob the clone has not
+materialised yet stops it, and the tree at 216ab2108 had 19,835 missing blobs
+(`git rev-list --objects <tip> --missing=print | grep -c '^?'`). The failure is unmistakable once it is read in full:
+
+    error: unable to read sha1 file of tests/round15087-storageunit.browser.cjs (305f827f...)
+    fatal: Could not reset index file to revision 'main'
+
+So round13082, round13124, round13138 and round13782 are red on a partial clone, and green on a full one. The lesson is not
+about those four: it is that a sweep box has to be a full clone, or the fixture has to fetch what it needs, and that a red
+whose line is a reset can be about the clone's completeness before it is about anything else. I tried materialising the
+missing objects inside the fixture (`rev-list --objects --missing=print`, then `cat-file -e` on each) and it did not pull them
+here, so that is not the fix yet - it is a note for whoever owns the fixture.
+
+## A red about `git reset -q --hard main` is a red about a busy tree, not a detached head
+
+The section below, written an hour earlier, blamed the detached head for four guards that stopped at
+`Error: Command failed: git reset -q --hard main`. That was wrong, and measured wrong the same day: at 07:23, at the same sha
+535b46819, on a **detached** head, all four pass - round13124 in 4 s, round13082 in 13 s, round13782 in 2 s, round13138 in
+36.7 s.
+
+What actually happened at 07:11: the tree was busy. My own landing had just run, and git packs a repository in the background
+after a fetch or a commit (`Auto packing the repository in background for optimum performance`, in the lander's own output),
+and the guards that build a fixture against this repository reset inside it while that pack held the tree. A guard that
+resets a repository someone else is using is not a guard that found anything.
+
+Round 14982 put the retry where the trip happens: tests/fixture-repo.cjs now retries its own reset while
+the refusal says the tree is busy, and raises any other refusal at once. The 32 guards that build that
+fixture no longer report a background pack as a finding.
+
+Round 14982 put the retry where the trip happens: tests/fixture-repo.cjs now retries its own reset while
+the refusal says the tree is busy, and raises any other refusal at once. The 32 guards that build that
+fixture no longer report a background pack as a finding.
+
+So the rule is narrower and it costs one line to follow: a red whose line is `git reset -q --hard main` is a red about the
+tree being busy - re-run it when nothing else has the repository, and never sweep the tree a landing is landing in. The
+branch rule below still stands on its own (a sweep from a branch named `main` is cheaper to reason about), but it did not fix
+this, and the count in that section, 20 green and 33 red, stands: those four are green either way, only the reason differs.
+
+## Sweep from a branch called main, not from a detached head
+
+The third pass over the 53, at 07:09 on 2026-12-27 on `origin/main` db73a3834, reported 16 green and 37 red - and five of the
+37 were the box again. round13082, round13124, round13138, round13782 and round13959 all stopped at
+`Error: Command failed: git reset -q --hard main`. They clone the tree they run in and reset the clone to `main`; my working
+tree was a detached head at `origin/main`, so the clone they made had no `main` branch to reset to.
+
+Checked the other way round: with the same tree checked out on a local `main` at the same sha, round13082, round13124,
+round13138 and round13782 all pass (19 s, 3 s, 41 s, 3 s) and round13959 still fails on its own claim ("a round that set its
+own number gets the landing's"). So the pass at db73a3834 is **20 green and 33 red**, not 16 and 37.
+
+Two rules come out of it, both cheap: a sweep runs from a branch named `main` at the sha being measured, and a red whose
+failure line is `git reset -q --hard main` is a red about the box until it is re-run on a branch.
+
+The six that went green since cb63e6db2 are the lock and wait family - round11613, round12456, round12933, round13739,
+round13741, round13753 - which is the cluster w13 and w24 have been working through.
+
+## A first paint gets its own budget
+
+round14672 went red three times in 14-17 s with `page.goto: Timeout 10000ms exceeded` when it shared the box with one other
+browser guard, and passed in 20 s alone. Its harness set one blanket ten-second default, so the first paint of the page and
+the click on a chip waited exactly as long. Two fixes were measured: giving `boot` its own budget moved the failure to the
+guard's own reload, and giving navigation its own budget - `goto` and `reload`, sixty seconds, `domcontentloaded` - made the
+same guard pass in 63 s beside two others. Actions keep the ten-second default, so a missing element still fails fast.
+
+The guard round14964 pins it for both harnesses: round445's navigation budgets on `goto` and `reload`, round538's boot budgets on
+the first paint and on the app saying it is ready, and the finite action default that keeps a missing element a fast failure.
+
+## Second pass at cb63e6db2: fifteen green, thirty-eight red, and none broke
+
+All 53 were re-run alone at 06:27 on 2026-12-27 on `origin/main` cb63e6db2, the sha this pass ran at: **15 pass, 38 fail**.
+Thirty-seven of the failures are the guards' own; round13733 printed PASS and then had not exited at 50 s, the harness exit
+hole again. Nothing that passed at d62c68780 failed here.
+
+Six that were red in the 05:28 pass are green now:
+
+| guard | why it went green | sha it was last run at |
+| --- | --- | --- |
+| round13940 (captions travel with the file) | w29's round 14902 gives the fake site real bytes | cb63e6db2 |
+| round13951 (a trim is measured after the cut) | w29's round 14909 gives the fake ffmpeg what the app asks for | cb63e6db2 |
+| round13953, round13964, round13990, round14017 | flask, installed at 05:30 | cb63e6db2 |
+
+Both fixture fixes were made where the defect was - in the fake, not in the guard - which is what the stderr section above
+asked for. The 37 that remain are the lander's own family and their failure lines have not moved since 05:28: the lock and
+wait guards ("the landing did not take the lock", "the wait is not wired between the push and the merge"), the sample guards
+("the sample still runs its guards on a tree that names one file"), the version guards ("the landing overwrote a version the
+round wrote itself") and the whole-file gate ("the gate did not name the unauthored removal").
+
+## Flask on the box: four of the six go green, and two are a fixture that never learned about stderr
+
+The six download guards above were called the box, and that was right for four of them. Flask 3.1.3 was installed on this box
+at 05:30 on 2026-12-27 and the six were re-run alone on `origin/main` d62c68780:
+
+| guard | before flask | with flask |
+| --- | --- | --- |
+| round13953 (a fourth download waits its turn) | ModuleNotFoundError | OK, 2 tests, 2.0 s |
+| round13964 (a video format is made and reported) | ModuleNotFoundError | OK, 8 tests, 0.2 s |
+| round13990 (the same request is the same task) | ModuleNotFoundError | OK, 7 tests, 0.0 s |
+| round14017 (a cancelled download stops and says so) | ModuleNotFoundError | OK, 7 tests, 0.3 s |
+| round13940 (captions travel with the file) | ModuleNotFoundError | FAILED (errors=7) |
+| round13951 (a trim is measured after the cut) | ModuleNotFoundError | 1 pass, 4 errors |
+
+The two that stay red fail the same way, and it is not the download's fault:
+`AttributeError: 'types.SimpleNamespace' object has no attribute 'stderr'`. The fake result these guards hand the downloader
+has no `stderr`, and the downloader reads it now. That is a fixture that never learned about a call the app already makes -
+the guard's claim about caps and captions is untested, not disproved.
+
+So a missing dependency can hide a real fixture defect behind a red: with flask absent, all six looked like one kind of
+trouble, and only four of them were. Every guard in this register now carries the sha it was last run at, so the next pass
+re-runs the guards whose batch changed instead of all 53.
+
+## The fifty-three, re-run on a tree that has moved
+
+The 53 red guards from the 03:32 list were all re-run alone at 05:28 on `origin/main` d62c68780, on the same box with no live
+chrome: **9 pass, 44 still fail**. The count moved because the tree moved, not because the guards did.
+
+Of the 44, six fail for a reason that belongs to the box rather than the guard: round13940, round13951, round13953,
+round13964, round13990 and round14017 all stop at `ModuleNotFoundError: No module named 'flask'`, and 13953 says it in words -
+"flask is not loadable on this box (No module named 'flask')". Until flask is installed on the box that runs them, the
+download queue has no guard here at all, only six guards that look red. One more, round13733, printed PASS and then had not
+exited at 50 s - the harness exit hole again, on the node side this time.
+
+The 9 that pass are the part worth keeping: two had their guard fixed since the list (round10809 by round 14818 at 04:07,
+round13959 by round 14830 at 04:19), and seven were green without their own file being touched - they read
+`rounds/NUMBERS.md`, `docs/lane-notes.md` or `scripts/land.py`, and those landed all night. round11321 counts the rows in the
+ledger; round13124 counts the sections in a lane note and reads `land.py`; round13782 reads the version check.
+
+So a red in this family is a verdict about the tree at that minute, not about the guard. Quote the sha beside the count, or
+the number is stale before anyone reads it - which is what happened to my own 53 between 03:32 and 05:28.
+
+## The sample, in full: twenty-four recent browser guards
+
+The 24 hash-picked guards from the 480 that carry a fixed sleep of a second or more and an assertion are now all measured,
+each alone on a tree at `origin/main` (behind 0), with no live chrome and a load under 0.2. The result is not what the
+sweep's own reports would have said:
+
+| outcome | count | guards |
+| --- | --- | --- |
+| pass alone | 21 | the rest of the sample |
+| red alone | 1 | round7647 - the boot clears the scratch pad; an app defect, w22's round, not a guard to widen |
+| red beside another guard, green alone | 2 | round14672 (10 s first-paint budget), round3341 (44 s in a wave, 21 s alone) |
+| pass whose process never exits | 2 | round14609 (asserts passed, then `SKIP ... not judged (harness teardown)`), round13270-remembered |
+
+So in this slice there is no guard that passes while blind. The one red is a real app defect, and the other four blemishes -
+two false reds and two hangs - belong to the box and the harness: a sweep run the way sweeps run would have reported three
+reds and two timeouts per 24 recent browser guards, and every one of those five would have been wrong. The lie in this part of the suite is the sweep, not the guards.
+
+The two hangs are the harness's remaining hole: the run is over, the verdict is printed, and something it opened is still
+alive, so a sweep with a timeout records a timeout instead of a pass. Those two are round14609 and
+round13270-the-tail-starts-on-a-whole-character-remembered, and the list is with the harness owner - the teardown verdict
+is fixed (14776), the exit is not.
+
+## A red may name the wrong cause
+
+round7647 reds with "the file carries the three stores" and reads like an export bug. w22 measured the app instead: the
+scratch pad is deleted at boot - the writer stores a JSON string and the boot reader treats that string as damage and clears
+it - so the pad is gone before the export runs, and the export has nothing to carry. The guard is right that something is
+broken; its message named the wrong half of the path.
+
+The rule this buys: a red is evidence that the guard saw a difference, not evidence about which step made it. Before blaming
+the step the message names, watch what the app does at boot with the same fixture, and write down which step actually lost
+the value. A red that names the wrong cause is a guard that will be "fixed" in the wrong file.
+
+_Correction, round 14815: round 14811 landed this section under a stale title copied from 14808; the diff is the section
+above and the message is wrong._
+
+## The lander's own net is red, and its changes land through it
+
+Measured on 2026-12-27 on a full clone (18,974 commits, `is-shallow-repository` false), every guard re-run alone with no live
+chrome on the box, over the first 800 node guards: **53 are red**. Forty-two of them are `scripts/land.py`'s own guards, and
+their files were last touched between 18 and 24 December - so they have been red for days while `land.py` kept changing.
+
+By what they protect:
+
+| family | count | examples |
+| --- | --- | --- |
+| version | 6 | round12919, round13068, round13729, round13782, round13812, round13959 |
+| claim | 4 | round12887, round12933, round13131, round13704 |
+| lock | 7 | round11613, round12456, round13025, round13739, round13741, round13753, round14103 |
+| sample and gate | 9 | round10809, round13097, round13123, round13136, round13733, round13821, round13823, round13825, round13882 |
+| ledger and lane notes | 5 | round11311, round11321, round13063, round13124, round13138 |
+| lander misc | 11 | round11315, round12576, round12830, round12923, round13082, round13102, round13761, round13763, round13797, round13863, round13877 |
+| app and download | 11 | round12309, round13078, round13119, round13940, round13951, round13953, round13964, round13990, round14017, round14108 |
+
+Two shapes in the failure messages are worth naming. Several stop at `Command failed: git reset -q --hard main` - a guard that
+resets a clone and cannot, because the tree it runs in is not the one it expects. And round13761-wholefile fails with "the
+gate did not name the unauthored removal: prepush-check: ok", which is a guard watching the exact check this file's own
+section on hollow landings is about.
+
+What this means: a change to `land.py` lands through a gate whose own regression net is red, and the sample never picks those
+guards up, because they name `land.py` and the sample prices them out. The rule that follows is plain - before a change to
+`land.py`, run its own guards; a red one is a hole in the net, not noise to route around.
+
+## A declared budget is a ceiling, not a measurement
+
+The landing trims its sample by each guard's declared `GUARD-BUDGET`, so a budget far above the real cost makes a cheap
+guard look expensive. Measured on 2026-12-27 on a fresh main, one guard at a time, against what each one declares:
+
+| guard | declared | measured alone | verdict |
+| --- | --- | --- | --- |
+| `round13044-the-stack-guard-reads-the-code-that-is-there.test.cjs` | 240 s | 1 s | pass |
+| `round14228-reapply-declares-its-own-version.test.cjs` | 240 s | 92 s | red (its own assertion; not this round's subject) |
+| `round8304-focus-ring-audit.browser.cjs` | 240 s | over 101 s, still running at the cut | not finished |
+| `round13678-a-refused-write-is-not-a-success.browser.cjs` | 240 s | over 95 s, still running at the cut | not finished |
+| `round13697-a-refused-write-is-not-a-success.browser.cjs` | 240 s | over 95 s, still running at the cut | not finished |
+| `round14118-every-code-reaches-the-card.test.cjs` | 300 s | 97.4 s (its own header, 2026-12-25) | pass |
+
+The spread is the point: two guards that declare 240 s finish in 1 s and 92 s, and the browser guards that do run long are
+still under a third of what they declare. A sample trimmed by these numbers is not trimmed by cost.
+
+Two guards of the lander's own family were red on main while this was measured - `round13465` ("a browser guard that
+declares nothing gets 60 s", actual 120) and `round13209` ("the mentions are bounded by the room: 0"). Both are the
+lander's to fix, and they are named here so the register does not read as if every guard in it were sound.
+
+`docs/guard-costs.json` carries measured costs and the ratchet guard reads it; the landing's trim does not, and that is the
+gap this table makes visible. Until it does, the declared number is the only one a landing sees.
+
+## A patch can name a file and carry no bytes
+
+Round 14654 added three fixture files and said it had wired ten guards to them. The merge carried the fixtures and none of the
+wiring: tests/local-fixture.cjs and all ten guards went in unchanged, so the guards stayed dead and the round read as done.
+Round 14659 then repeated it for a docs file, because its prep only checked that the file was there while the lander re-prepped
+on the base copy.
+
+Two habits catch it, and both are cheap. The prep writes the change itself, so a re-prep on a fresh base reproduces it; and the
+prep refuses to finish when a file it names is not carried in the patch (a body via io.open, or a HUNKS_ diff). After landing,
+read the merged tree - `git show origin/main:<path>` for the files the round claims, and run one of them on a fresh checkout.
+Round 14658 is the same guard work done again with both checks, and 12410 runs green on the merged tree.
+
+Costs are in `docs/guard-costs.json`; the rules a new guard has to pass are in `docs/guard-discipline.md`. The three
+`.test.cjs` guards above run in under a second each, so the copy-before-overwrite family is cheap to re-measure; the
+browser guards cost 20-50 s each on a one-core box.
+
+## A guard that cannot find playwright is not a red guard
+
+After the sandbox restarts, /tmp/np is gone, and every browser guard fails in a fraction of a second with
+`Error: Cannot find module 'playwright'` (MODULE_NOT_FOUND from tests/round538-harness.cjs). That is an environment red, not a
+regression, and it is cheap to tell apart: a browser guard that fails in under a second has not loaded a page at all.
+
+The modules live in /tmp/pw/node_modules, so a browser sweep runs with:
+
+    export NODE_PATH=/tmp/pw/node_modules
+
+With that set, the same guards pass. A sweep that records MODULE_NOT_FOUND as a guard failure poisons docs/sweeps/<date>.json for
+every reader of it, so the run is repeated with NODE_PATH before anything is recorded.
+
+## The changed-guards pass since 15147: forty-five test files moved, ten measured, and the lander's own pipe guard is real
+
+Forty-five files under tests/ changed between 15147 (e73bfde60) and 9c2514cc4. None of them is on the fifty-three, so no red
+changed hands - the reds are where they were. Ten of the changed guards were run alone on a clean tree at 9c2514cc4, with
+NODE_PATH unset and no landing in the tree:
+
+    round15250-the-guard-phase-does-not-wait-on-a-pipe      rc=0   0 s
+    round15270-a-round-with-no-version-refuses-a-published-one  rc=0  35 s
+    round15203-a-new-patch-module-does-not-go-in-the-tree   rc=0   1 s
+    round15155-a-page-that-will-not-load-is-not-a-conflict  rc=0   6 s
+    round12708-two-bundle-rounds-stack-without-lying        rc=0   1 s
+    round10809-over-budget-is-a-failure                     rc=0   0 s
+    round11608-a-free-round-never-waits-for-the-lock        rc=0   8 s
+    round12602-a-corpse-lock-is-broken-from-the-wait        rc=0  12 s
+    round9203-every-store-is-cleared-or-kept-on-purpose     rc=0   0 s
+    round15195-a-guard-leaves-no-browser-behind             rc=0   0 s
+
+Green says nothing until the subject is broken, and the one worth breaking is 15250: it is the guard over the lander's own
+guard phase, the thing that stopped every lane whose gate samples browser guards. Its subject was mutated, not its guard:
+`run_guard` in scripts/land.py was put back to `stdout=subprocess.PIPE, stderr=subprocess.PIPE` with `proc.communicate()` -
+the shape w4 measured hanging for 11 minutes - and the guard went red at its own 60 s probe timeout, with "the probe has to
+run through land.py's own run_guard" and no probe output at all, because the probe never came back. Restored from git, the
+tree clean, the same guard green again in 0 s.
+
+That 0 s is the guard working as intended, not a guard that does nothing: the child it launches exits at once and the
+grandchild it leaves holding stdout is what the file-backed output refuses to wait for. The mutation is what proves the
+0 s is a measurement of the lander rather than of nothing.
+
+The five browser guards among the forty-five were not measured this pass; they cost 20-50 s each and none of them is on the
+fifty-three either. They are the next pass.
+
+## My own count was wrong: thirty-four browser guards, not five
+
+The section above ends "The five browser guards among the forty-five were not measured this pass". That count is wrong, and
+it is wrong in the direction that makes the next pass look done before it starts. The changed set is 45 files: 34
+`.browser.cjs`, 6 `.test.cjs`, and 5 others (`corpse-landing-stub.py`, round15155, round15195, round15250, round15270). The
+ten I measured are every non-browser file in it except the stub fixture; the browser count is 34, not five.
+
+The browser sweep started at 03:42 with NODE_PATH set, three at a time, and came back like this before it was stopped:
+
+    round-restore-line-names-the-settings            FAIL 62 s  page.evaluate: Execution context was destroyed
+    round10059-the-history-list-says-what-it-keeps   rc=124 at 70 s  harness: box - 1 CPU(s), cpu pressure some
+    round13743-the-history-cap-note-names-the-rows   rc=124 at 70 s  same
+
+A 70 s ceiling on a one-core box measures the box, not the guard - the harness prints the CPU count itself. So the sweep was
+stopped rather than recorded, and it needs its own window with no landing beside it and a per-guard budget above 70 s. A
+timeout written down as a red would have put three guards on a repair list for being slow.
+
+## Nine guards read the page's inline script instead of its text
+
+Fleet rule from main, 2026-12-28, caught by w2 in its own round 15253: `document.body.textContent` carries the source of the
+page's inline `<script>` elements, so a bundle's own string satisfies a guard on a build where the chip never speaks. Read
+`innerText` instead, poll it, and join the `innerText` of the candidate note or toast elements rather than reading the body.
+
+Nine guards in tests/ read `body.textContent` today, with the round that wrote each:
+
+    round10056-a-damaged-store-is-announced-wherever-it-lives   moments/notes/lyrics
+    round11809-the-search-box-finds-what-it-says-it-searches    w11
+    round12468-a-wifi-login-page-does-not-become-the-app        w14
+    round12469-an-update-that-meets-a-login-page-keeps-the-app  w14
+    round12529-a-check-that-checked-nothing-does-not-say-all-is-well
+    round13253-one-sentence-for-the-local-file-panel            w8
+    round15253-clear-upcoming-names-an-unstarted-queue          w2 - the round that found the rule
+    round6134-panel-text-translated                             w6 (from 13948)
+    round9712-three-error-sentences-driven
+
+None of the nine is on the fifty-three, so no red of ours is explained by it, and none of the nine is this lane's. Fixing them
+is a pass of its own: each has to be rewritten to read `innerText` and then broken, or the green has only moved from a false
+subject to an unmeasured one.
+
+## Sixteen guards required their harness by an absolute path, so sixteen guards never ran
+
+The changed-guards sweep of 2026-12-28 measured every `.browser.cjs` file that moved since 15147. Two of them came back in
+0 s with `Error: Cannot find module '/home/sandbox/work/video-player/tests/round538-harness.cjs'` - an absolute path into one
+box's clone. Grepping for it found sixteen, every one of them committed and counted as a guard, in three families: ten into
+`/home/sandbox/work/video-player`, four into `/tmp/vp`, two into `/downloads/vp`:
+
+    round14966-sleep-five-minute-chip      round15094-lyrics-mixed-paste
+    round15025-lyrics-timing-past-the-end  round15133-lyrics-mixed-paste-one-line
+    round15037-lyrics-two-lines-one-time   round15149-lyrics-mixed-paste-reason
+    round15050-lyrics-timed-line-count     round15169-lyrics-timed-paste-cut
+    round15064-lyrics-timed-paste          round15185-lyrics-cut-paste-one-line
+    round14121-the-link-box-says-it-is-invalid  round14133-a-download-button-that-cannot-work-says-why
+    round14153-the-strip-says-where-you-are     round14167-a-jump-chip-that-cannot-move-says-why
+    round7426-import-settings-refused-no-reload  round7427-moment-save-refused-toast
+
+None of the sixteen is on the fifty-three, which is how they stayed invisible: a guard that dies before it loads anything is
+not red in a sweep that reads reds, and it is not green either. It is a file that has never measured the app on any checkout
+but the one whose path it names, and `/home/sandbox/work/video-player` does not exist on this box at all.
+
+The fix is the path beside the file, `require('./round538-harness.cjs')`, and a guard over the tests directory that refuses an
+absolute harness require - so the shape cannot come back through a prep that pastes in the path it happened to run from.
+
+### The words said ten while the round fixed sixteen
+
+That heading, the commit subject of the round that fixed them, and this section's own list were written from a grep that
+found ten. The guard I wrote to keep the shape from coming back found the other six on its first run - four requiring
+`/tmp/vp/tests/round538-harness.cjs` (14121, 14133, 14153, 14167) and two requiring `/downloads/vp/...` (7426, 7427) - and
+the round fixed all sixteen while saying ten. The fix is right and the record was wrong, which is the failure this register
+exists to catch, so it is corrected here rather than in a passing sentence: the guard is the measurement, the grep is the
+guess, and a count written before the guard ran is a guess.
+
+## A dead guard hid a wording change from its two neighbours
+
+Reviving the sixteen absolute-path guards turned four reds. Two of them - round15133 and round15094, both about the mixed-paste
+toast - are the same cause, and it is the dead family's fault rather than the app's.
+
+Round 15149 changed the app's sentence on purpose: the toast now says "times ignored because 1 line could not be timed",
+because the app does not know whether a line had no time or a time it could not read, and the old "had none" claimed a reason
+it did not have. Its own guard pins the new sentence and passes. The two sibling guards kept asserting "had none" - and all
+three were in the sixteen that required the harness by an absolute path, so none of them ran. The app's change could not be
+seen by the guards that disagree with it, because those guards were dead. A dead guard does not only fail to catch the app; it
+lets its neighbours drift out of date without a red anywhere.
+
+Measured on the tip before the change: round15133 fails with the toast reading "Timed lyrics pasted - 3 lines kept, times
+ignored because 1 line could not be timed." and round15094 with the same sentence at a count of two. Both now pin the sentence
+the app actually says, and both go green - the red was the evidence, not the assumption.
+
+## The row was below the fold, not missing
+
+The search guard that w22 rewrote still failed on the tip, on "and the row itself is on the page for Playlist Only". The
+tempting read is an app defect: the search says "Showing 1 of 2 - Playlists 1" and the title is nowhere in
+`document.body.innerText`. Measured, that read is wrong, and the way it is wrong is the trap w22 named the same day.
+
+At 390x844, after searching "Playlist Only", the span that carries the title has a real box - 104x14 - and an empty
+`innerText`. The lists run `content-visibility: auto`, so an off-screen row is laid out and not drawn, and `innerText` reports
+what is drawn. `scrollIntoView` on that same span, then one read: `innerText` is "Playlist Only Video" and the title appears in
+`document.body.innerText` at index 11600. The app was drawing the row the whole time; the guard was reading a page whose fold
+it never crossed.
+
+So the guard now finds the row by its text, scrolls it into view, and asserts the box it lands in and the text it carries. A
+body-wide `innerText` read is the wrong instrument for a list that draws lazily - and the same is true of `textContent`, which
+is why the rule is not "read textContent instead": it is "read the row, and prove it was drawn".
+
+## A sweep three at a time on one CPU is a sweep of the box
+
+The re-sweep of the sixteen revived guards ran three at a time and reported four reds. Run one at a time on the same tree,
+two of those four pass in seconds:
+
+    round14966-sleep-five-minute-chip        rc=1 in the parallel sweep  ->  rc=0 in 22 s alone
+    round14167-a-jump-chip-that-cannot-move  rc=1 in the parallel sweep  ->  rc=0 in 38 s alone
+
+The two that survive are round15133 and round15094, and they failed on a sentence, not on a boot: the assertion compared the
+toast text and printed what it read. That is the shape of a red worth keeping - a guard that dies while loading the page tells
+you about the box, and the harness says so itself ("box - 1 CPU(s), cpu pressure some"). w9 measured the same thing from the
+other side: three browser guards at once all failed at boot in 41 s, and the same three passed alone in 21, 31 and 36 s.
+
+The third false red is the one that cost the most time: round15124 and round15157 printed PASS and then came back rc=124 at the
+100 s ceiling, and I read that as "the guard prints PASS and never exits". Alone on the same tree they exit: 15124 rc=0 in
+62 s, 15157 rc=0 in 75 s, both with the harness's own "0 live chrome" line. A guard that prints PASS and is then killed at the
+ceiling is a guard that was still finishing, and the ceiling is the thing to raise, not the guard.
+
+So the sweep rule for this box is one guard at a time, or two at most, and a red that is a boot timeout, a `page.evaluate`
+timeout or a PASS followed by rc=124 is not written down as a red. The table in the changed-guards section above was taken
+three at a time and is superseded by this: the two reds that were real are fixed, and the rest were the box.
+
+## The seventeenth one landed after the guard that refuses the shape
+
+Round 15310 fixed sixteen guards that required `tests/round538-harness.cjs` by an absolute path into one clone, and added
+`tests/round15310-no-guard-requires-the-harness-by-an-absolute-path.test.cjs` so the shape could not come back. It came back
+the same night: round15277, landed after that guard was on main, requires
+`/home/sandbox/work/video-player/tests/round538-harness.cjs`, and dies in 0 s with MODULE_NOT_FOUND on this box like the other
+sixteen did.
+
+The guard was right and it was not run. The gate samples guards rather than running every one on every landing, so a rule that
+lives only in a guard is a rule that is checked when the sample happens to include it. That is the same lesson as the family
+itself: the file was there, the check existed, and the shape walked past both.
+
+Round 15277's own guard is the one that pins the current sentence - "the first line was cut at the 4000-character limit, so the
+times were left out" - which is why the older round15185 fails today: it still expects "the box holds only the first line" for
+the same single-line cut. Two dead guards and one stale one, all on one sentence, and only the stale one was red.
+
+## The fifty-three, one at a time: twenty-one green, thirty-two red
+
+The table earlier in this register was taken three guards at a time on a one-core box, which this register now says is a
+measurement of the box. Run again on the same tree one at a time, the same fifty-three come back 21 green and 32 red - six
+more green than the parallel run, and every one of the six was a guard that had been reported red for being slow.
+
+The thirty-two that are red on their own are red for their own reasons, and they are the work left in this register:
+
+    round11311-a-prepped-round-keeps-its-own-ledger-row.test.cjs
+    round11321-every-round-that-landed-has-a-row.test.cjs
+    round12576-the-pr-number-is-printed-when-it-exists.test.cjs
+    round12830-the-helper-is-outside-main-so-main-finishes.test.cjs
+    round12887-the-claim-release-reads-one-ref.test.cjs
+    round12919-the-version-rides-on-the-round-claim.test.cjs
+    round12923-the-pages-watch-says-what-it-waits-for.test.cjs
+    round12933-the-six-lock-guards-ask-where-the-release-is.test.cjs
+    round13025-the-lock-names-the-process-that-holds-it.test.cjs
+    round13063-every-lane-notes-row-counts-its-file.test.cjs
+    round13068-the-version-the-tool-claims-is-in-the-commit.test.cjs
+    round13078-the-subtitle-slice-runs-outside-a-browser.test.cjs
+    round13119-the-playhead-is-the-fakes-clock.test.cjs
+    round13123-the-sample-sees-the-browser-guards-that-name-a-touched-file.test.cjs
+    round13131-the-claim-read-is-paid-once.test.cjs
+    round13136-the-sample-knows-what-it-is-about-to-run.test.cjs
+    round13704-a-leaked-claim-is-reported-not-deleted.test.cjs
+    round13729-version-under-the-lock.test.cjs
+    round13733-a-sample-is-refused-for-a-tree-it-did-not-run-on.test.cjs
+    round13761-wholefile.test.cjs
+    round13763-the-fast-merge-verdict-prints-before-the-post-merge-work.test.cjs
+    round13797-refusal-raw.test.cjs
+    round13809-deploy-wait.test.cjs
+    round13812-version-race.test.cjs
+    round13821-guard-jobs.test.cjs
+    round13823-guard-retried.test.cjs
+    round13825-the-cap-guards-run-the-page.test.cjs
+    round13863-base-failure-message.test.cjs
+    round13877-every-waitforfunction-passes-its-options-third.test.cjs
+    round13882-a-sampled-guard-does-not-inherit-the-gate-command.test.cjs
+    round13959-version-floor.test.cjs
+    round14108-a-damaged-last-restore-record-is-copied-before-the-next-restore-replaces-it.test.cjs
+
+Two of them print PASS and still exit 1 (round13812, round13821), which is a measurement to check rather than a verdict: a
+guard whose last line is PASS and whose status is 1 is either asserting something after that line or leaving a rejection
+behind it. They are on the list with the rest, unnamed as causes until measured.
+
+Nothing in this pass was fixed. What it buys is the list itself: a red that survives being run alone is a red worth a round,
+and one that does not is the box.
+
+## Five lander-seam guards are red at every version I sampled
+
+After the fifty-three were run alone, five of the thirty-two reds sat in the lander's own seam, and the tempting reading was
+"today's land.py changes made them stale" - a dozen rounds touched `scripts/land.py` tonight. Measured, that reading is wrong.
+
+The method is cheap and exact: put an older `scripts/land.py` in the tree (`git show <commit>:scripts/land.py > scripts/land.py`),
+run the guard, put the tip's copy back. Every one of the five is red at 15203 (da8f8e6da), at 15299 (5ed38380e) and at the tip:
+
+    round13809-deploy-wait        red at all three
+    round13812-version-race       red at all three, and also at 15256, 15270, 15290, 15314, 15326, 15367
+    round13821-guard-jobs         red at all three
+    round13823-guard-retried      red at all three
+    round13959-version-floor      red at all three, and also at 15256, 15270, 15290, 15314, 15326, 15367
+
+So none of them is tonight's. They pin behaviour that `land.py` does not have in any version this register has sampled, which
+makes them a different kind of red from a stale guard: a stale guard used to pass and stopped, and these have not passed inside
+the window. What each one is owed is the same treatment in reverse - find the commit where it last passed, and read what
+changed there - and that is a pass of its own, not a guess made from the round subjects.
+
+One correction this pass also carries: two of the thirty-two (round13812, round13821) were written into the alone-run section as
+"print PASS and still exit 1". They do not. Both are multi-check guards that print a PASS line per check and a final "FAILED n
+check(s)"; my first-line extraction read the first PASS. A guard's exit status is its verdict, not its first line.
+
+## The reverse search names the commit: round13959 stopped passing at 14951
+
+The five lander-seam reds have not passed inside the window this register sampled, so the next question is not "what changed
+tonight" but "where did each of them last pass". The method is the same bisect over `scripts/land.py` commits, walked backwards:
+
+    004f5803d (14800)  round13959 green
+    4ac836860 (14846)  green
+    83ebcb954 (14872)  green
+    e091eb8b2 (14946)  green
+    adf0812fe (14951)  RED, 4 checks
+    9cc1921a9 (14954)  RED, 4 checks
+    tip                RED, 4 checks
+
+Round 14951 (w13), "the write bumps past the claims", is the commit where round13959 stopped passing. That is a measurement
+of where the guard and the lander parted company, and it is the first thing a repair needs: the guard pins the write rule as
+it was before the claims were bumped past, so the round that fixes it reads 14951 rather than guessing from the subject list.
+
+round13812 is red at 14800 as well, so its break is older than this sample and its own bisect has to go further back. The
+register will carry each of the five the same way, one measured commit at a time, rather than a shared story about tonight.
+
+## round13812 stopped passing at 14580, where the version became the landing's to write
+
+The same backwards bisect over `scripts/land.py`, one commit at a time, on the second of the five:
+
+    8eff2abbb (14200)  round13812 green
+    83b0252c4 (14400)  green
+    0b8d7c3c3 (14397)  green
+    4f7bb6de0 (14463)  green
+    ea6aa30c3 (14485)  green
+    753c3827e (14508)  green
+    a92fa4eac (14543)  green
+    84527d283 (14570)  green
+    093e76df8 (14580)  RED, 2 checks
+
+Round 14580 (w13), "the version is the landing's to write", is where this guard and the lander parted. That round made the
+landing write its own version, so a tree that carries a version the landing never allocated is now overwritten rather than
+refused - which is precisely the two checks round13812 still asserts. It is a stale guard with a named cause, and the repair
+is to pin the new rule (the landing writes it, and the log says which number it took) rather than the old refusal.
+
+Two of the five now have their commit. The other three - 13809, 13821, 13823 - still need the same walk, and the register will
+carry them the same way: a commit, not a story.
+
+## The other three: 13809 stopped at 14442, 13821 and 13823 at 14408
+
+The same walk, on the remaining three lander-seam reds. All three are green at 14400 (83b0252c4) and red at 14800, so each
+bisect started inside that window:
+
+    round13809-deploy-wait      green at 14400, 14408 (6b638b104), 14422 (60e33ae75)
+                                RED   at 14442 (6df7249f5), "the four guards that are red on clean main speak for themselves"
+    round13821-guard-jobs       green at 14400, RED at 14408 (6b638b104),
+                                "a comment or a docs file does not put a guard in the sample"
+    round13823-guard-retried    green at 14400, RED at 14408, the same commit
+
+That is five of five with a named commit:
+
+    13809 -> 14442      13812 -> 14580      13821 -> 14408      13823 -> 14408      13959 -> 14951
+
+Every one of them is a rule the lander changed on purpose, and every guard still asserts the rule from before the change. That is
+what a stale guard looks like when nobody runs it: the lander moved five times, the guards stayed where they were, and the only
+trace was a red nobody had run alone. The repair for all five is the same shape - pin the rule the lander has now, and keep the
+one sentence the old guard was really protecting (that the landing says which number it took, that a sample is about the files
+it names) rather than the mechanism that used to carry it.
+
+## The first repair: round13812 pins the rule 14580 made
+
+Of the five lander-seam reds, round13812 is the one whose cause was a single rule, so it is the first repair. Its two failing
+checks asked for a refusal that round 14580 replaced: a tree carrying a version the landing never allocated used to be refused,
+and since 14580 the landing writes its own number over it. Measured on the tip before the change, the guard drives
+`check_version_step` and gets code 0 with the log saying "The landing writes that number itself: a prep does not have to carry
+it" - the behaviour is the new rule, not a regression.
+
+The repair keeps what the guard was really protecting: that the landing decides the number and says so in its log. It drops the
+refusal that used to carry that promise, because the refusal is gone. Red first (two checks, measured), green after (five of
+five), and the two cases that still have to refuse - a version whose tag is already on origin - still refuse and still name the
+tag.
+
+One thing the repair also records: `check_version_step` asks origin for the published versions, so this guard makes a network
+call and returns a number from it (169.9.0 on this box). The check asserts the sentence, not the number, because the number is
+the repository's and not the guard's.
+
+## The second repair: round13959 needed a stub, not a new rule
+
+The five lander-seam reds are not one kind of red, and the second repair shows the difference. round13812 asserted a rule the
+lander had replaced, so its repair rewrote the assertions. round13959 asserts things that are still true - the landing writes
+its own number, a declared number is kept only when it is not behind the allocation - and it failed because its fixture never
+learned about a question the lander started asking.
+
+Round 14951 made `put_version_in_tree` read the claimed versions as well as the tags (`versions_claimed(token())`), so the
+guard's driver, which stubbed `tags_on_origin` and nothing else, went to the real origin, read the repository's own claims, and
+bumped past the fixture's 71.5 to 170.5.0. All four checks then failed on a number the guard never chose - the same shape as the
+stub that returned a list where the real function returns a set (round 14830), which this guard's own comment already records.
+
+The repair is one stub with the shape the function has: `land.versions_claimed = lambda tok: set()`. With it the guard is six
+of six, and every assertion it makes is the assertion it made before. A fixture that answers only the questions it was written
+for measures the fixture, not the lander.
+
+## The third repair: two fixtures named the file only in a comment
+
+round13821 and round13823 both stopped passing at 14408 - "a comment or a docs file does not put a guard in the sample" - and
+they are the same failure twice. Each builds a fake tree whose guard is one line, `// names thing.html`, and then asks
+`guards_naming` to run the guards that name `thing.html`. Since 14408 the match reads the source with its comments removed, so
+the fixture's guard names nothing, the fake runner is never called, and both guards report that their own fixture proved
+nothing:
+
+    round13821: "the fake runner saw no guard at all"
+    round13823: "the fixture retried nothing, so the case proves nothing"
+
+Neither guard was wrong about the lander: they were asking whether a guard that names a touched file runs, and whether a guard
+that fails once and passes alone is counted as retried. The fixtures just named the file in the one place the lander now
+ignores. One line each - `const page = 'thing.html';` - and both are green again with every check they had.
+
+That is the third kind of lander-seam red in this register: a rule replaced (13812), a question added (13959), and now a place
+the lander stopped reading (13821, 13823). The fixture is part of the measurement, and a fixture that answers in a comment is
+answering a lander that no longer reads comments.
+
+## The fifth repair: 13809 pins the wait that became opt-in
+
+The last of the five lander-seam reds, and the largest change of the five. round13809 was written when a landing waited up to 90
+seconds for the Cloudflare Pages preview before asking for the merge, and it pinned that wait in four places: no read for a
+landing with no app code, one read for a settled check, a real wait for a check still running, and `main()` calling the decision
+with the landing's own flags. Round w13p2 removed the wait entirely, for a measured reason in its own docstring: the Pages check
+takes about 90 s, the fleet moves main every ten to thirty, and the pull request's base went stale inside that window - w24 lost
+two merges to a 405 after a wait that bought nothing. The deploy happens after the merge and cannot gate it.
+
+So on the tip every one of the four cases returns 0.0 s and reads the check runs zero times, including app code with the check
+in progress, and the log says why in one sentence. The wait is now opt-in through `--pages-watch`.
+
+The repair keeps every question the guard was asking and moves each to the door that still answers it: a landing that does not
+wait says so (all four cases), and a landing that asks for the wait still waits, still polls, and its give-up line still names
+the check - the two cases that ask are driven with the flag. The call-site check reads the new argument list, `pages_watch`
+included, so a decision nobody calls is still caught. Six checks, six passing, and the two that need the wait are the two that
+ask for it.
+
+## Two scanner flags that were false positives, proved by mutation
+
+The fleet hygiene scanner (w4, `guard-hygiene-scan.py`) names guards that set their own state and then assert it. Run over
+this lane it flagged two, and both were tried by mutation before anything was repaired - a flag is a lead, not a finding.
+
+**round10769-a-snooze-that-woke-while-the-app-was-closed-says-so.browser.cjs - live.** The flag is `lib.later`: the guard
+writes a row whose snooze ran out into `vp-library.v1` while the app is open, then boots again, then asserts the row's
+`until` is 0 and the toast says "A snoozed video is back in Watch later". The seed is the setup, not the claim: the claim is
+that the boot wakes the row. Broken subject: the boot wake loop in `app-1.*.js`, `it.snoozeUntil > 0 && it.snoozeUntil <= now`
+changed to `< 0`, so no row ever wakes. The guard went red: `the row comes back by itself: [{"id":"laterrow001","until":1798423883620}]`.
+Live - it catches the shape it names.
+
+**round14169-the-pad-says-where-brightness-is.browser.cjs - live.** The scanner's second hit is on the sibling
+`.test.cjs`, not the browser guard, and it reported line 0: that file asserts source text (`app.includes('prefs.padBright ? T(...)')`)
+and writes nothing at all - the phrase is a string it looks for, not a store it seeds. The browser guard was broken anyway:
+the pad painter's `prefs.padBright ? T("Swipe up or down: volume (left third: brightness)")` became `false ? ...`. The guard
+went red: `with the switch on the pad names the left third as brightness: "Swipe up or down: volumeSwipe left or right: 30s"`.
+Live.
+
+**round14328-the-local-file-quality-note-speaks-the-page-language.browser.cjs** was not flagged. Read: it seeds `prefs.lang`,
+reloads, then asserts the note's text - the seed-before-boot shape, which the rule allows.
+
+Two shapes the heuristic cannot tell apart, for the next lane: a source-text guard that names a prefs field is not a guard
+that writes it, and a `:0` line means the scanner did not localize the hit - do not read it as "the guard writes here".
+
+Re-run with the corrected scanner (w4's `guard-hygiene-scan-d511bf5f.py`, which no longer reads a guard's own
+`const lib = JSON.parse(localStorage...)` as the app's global): this lane now reports one candidate, the `.test.cjs` above, and
+`round10769` is no longer flagged. Neither verdict changes - both were tried by mutation before this section was written, and
+both went red.
+
+## A run stopped by a signal now closes its browser
+
+A sweep that times out a slow guard kills it with SIGTERM, and this suite answered that with a lie and a pile. Measured on
+this box before the fix: `timeout -s TERM 18` on a guard still booting left 8 more zombies than it found, every one
+reparented to PID 1, which never reaps - and the stopped run printed `HARNESS-FAIL ... page.evaluate: Target page, context
+or browser has been closed`, which reads like the app failed to boot when nothing had failed at all.
+
+Three places had to change, because the signal never reached the run that owns the browser:
+
+- `scripts/run-under-subreaper.py` sat between the sweep and the run and died on the default action, leaving its child under
+  PID 1. It forwards SIGTERM and SIGINT to the child now.
+- the harness's subreaper block used `spawnSync`, so the process that received the signal was blocked and could not forward
+  anything. The child is spawned instead, the signal is forwarded to it, and its code and signal are still what this process
+  exits with.
+- the harness closes its browser on SIGTERM/SIGINT, prints one line saying so, and exits 143/130. A run stopped that way is
+  not judged: the closed-target error that follows is the close, not the app, so it is not reported as HARNESS-FAIL.
+
+After: the same 18 s kill adds 0 zombies and prints "stopping the run and closing its browser" and "not judged - the run was
+stopped by a signal". The guard `tests/round15453-harness-closes-on-sigterm.test.cjs` measures all three - the two lines, no
+HARNESS-FAIL, and a zombie count that does not grow - and it fails on the tree without the fix (measured: rc=1, 8 added).
+Three guards ran green with the change in place: round13744 (6), round10059 (1), round13809 (6).
+
+A SIGKILL cannot be caught and is not covered: `timeout -s KILL` still leaves its children to PID 1. That is the sweep's
+choice of signal, not this file's.
+
+## Four reds from the sweep, run alone on the tip: all four green
+
+Four guards that came back red in the loaded sweeps were run one at a time on the tip (8aca3d205) with nothing else on the
+box. All four exited 0 and printed the line they print when they pass:
+
+- `round14966-sleep-five-minute-chip.browser.cjs` - "round 14966 ok: 5 min chip present, arms five minutes, Off clears it"
+- `round14167-a-jump-chip-that-cannot-move-says-why.browser.cjs` - "PASS every jump chip answers a press with a sentence -
+  13 silent ones now say why, the 2 that answered keep their own words, en and hi"
+- `round15133-lyrics-mixed-paste-one-line.browser.cjs` - "round 15133 ok: the mixed-paste toast counts one line without a
+  time in the singular"
+- `round15094-lyrics-mixed-paste.browser.cjs` - "round 15094 ok: a mixed paste keeps every line and says the times were left
+  out"
+
+None of them is an app defect and none goes on a repair list. This is the same lesson as the earlier alone-run table, and it
+keeps being worth writing down: a red from a sweep that ran several browsers at once is a claim about the box until the guard
+has been run alone on the tip. The four guards here did not even need a second pass - one clean run each was enough.
+
+## The sleep-timer guard was racing its own eight seconds
+
+`round10773-the-timers-end-is-said-on-screen.browser.cjs` came back red twice on the tip (8aca3d205), both times on "the timer
+ends and the video pauses". It was the guard, not the app: the end was written before the boot as `now + 8 s`, and the boot
+and the file pick can take longer than that on this box. Measured with a probe: the end is still set and the pill is showing
+after the boot, and by the time the video is playing the end is gone and the note says "Sleep timer finished." - the timer had
+already fired with nothing playing, so the video the guard then played had no timer waiting for it.
+
+Arming it from inside the page is not a door either: the app's storage listener adopts an end from another tab on purpose and
+never fires it (the tab that armed it does that), which the probe showed by arming one and watching the pill sit there.
+
+So the guard keeps the only door there is - the saved end read at boot - and widens the window past its own setup: 35 s for
+the half with a video playing, polled for rather than slept through, and 14 s for the half with nothing playing, also polled.
+Measured after: green, 57 s, both sentences as the app writes them - "Sleep timer finished - paused. Press Play to continue."
+with a video playing, and "Sleep timer finished." with nothing playing.
+
+The lesson is the one this lane keeps meeting: a guard that writes a deadline before it does its own setup is measuring how
+fast the box booted.
+
+## A second page in the same run was still on eight seconds
+
+`round8920-a-pack-link-says-which-failure-it-was.browser.cjs` came back red while a landing ran, with "page.goto: Timeout 8000ms
+exceeded". That timeout is playwright's default, and it is the one reload stopped using in round9625, when a reload was given 60
+seconds because a page boot on this box takes about eight. `page.goto` was left behind: a guard that opens one page per case it
+tries - round8920 opens one per pack link - dies on its second page whenever the box is busy, and the red names the app.
+
+The harness gives goto the same 60 seconds reload has, and a guard that passes its own timeout keeps it. The guard
+`round15517-a-second-page-gets-the-same-room.browser.cjs` measures both halves with a page the harness itself holds for twelve
+seconds: the goto returns after 13.6 s instead of throwing at eight, and a goto that asks for 1500 ms still fails at 1500 ms.
+Measured red-first: on the tree without the fix the same guard dies with the same "page.goto: Timeout 8000ms exceeded".
+
+What this does not cover: round8920's own red is not only this. Run alone with the fix in place, its pack link still never
+raises a toast - the app's import block returns before saying anything, for a pack that would not decode and for one that
+decodes to nothing alike. That is a real red on the app, not a false one, and it is not this round's subject.
+
+## A run killed with SIGKILL kept its browser running
+
+The pile of zombies the fleet keeps counting is not made by runs that forget to close a browser. It is made by runs that are
+killed and carry on. Measured on this box: `kill -9` on a guard's node process killed the process watching the run and nothing
+else - 20 chrome processes, 4 crashpad handlers and the subreaper wrapper were still alive 72 seconds later, still driving a
+browser nobody was reading. When that tree finally exits its children land on PID 1, which never reaps them, and the next
+sweep pays for it.
+
+The wrapper sits between the sweep and the run, so it is the one place that can notice: it asks the kernel to tell it when its
+parent dies (`PR_SET_PDEATHSIG`), and the SIGTERM handler it already has (round15457) forwards that to the run, which closes its
+browser and exits 143. Measured after: the same `kill -9` leaves no chrome at all eight seconds later, and the box's zombie
+count does not grow.
+
+The guard `round15530-a-killed-run-leaves-no-browser.test.cjs` starts a real guard, waits for its browser to be up and stay up
+three seconds, kills the node process outright and watches `/proc` until no chrome is left. Red-first: on the tree without the
+fix the same guard fails - the browser stays up for the whole 25 seconds it watches.
+
+What is still not coverable: a zombie whose parent is PID 1 cannot be reaped by anything in this repo. Prevention is the only
+lever, which is what this round is.
+
+## The two-timers guard was racing its own nine seconds
+
+`round10714-the-countdown-and-the-sleep-timer-in-order.browser.cjs` came back red on the tip (8aca3d205) on "the sleep timer is
+counting before anything ends", with the sleep label already reading "Sleep timer finished - paused. Press Play to continue."
+The app was right and the guard was early: the sleep end was written as `now + 9 s` before the reload, and the reload, the fake
+player, the load and the wait for the first command take longer than that on this box, so the timer fired on an empty page
+before the guard had anything playing.
+
+The end is 30 s out now and the guard polls for the sentence instead of sleeping eight seconds, so the setup fits inside the
+window on a slow box. The countdown still comes due first - three seconds after the state change, well inside the window - so
+the order this guard exists to pin is unchanged. Measured after: green in 45 s, the second video plays and the sleep timer then
+pauses it and says so.
+
+Same shape as round10773 one round earlier, and worth saying plainly: two guards in this family wrote their deadline before
+their own setup and measured the box's boot instead of the app.
+
+## The offline-shell guard was holding a fixed port
+
+`round9156-the-offline-shell-carries-the-app-script.browser.cjs` served the repo on port 8461 and died in setup with
+`EADDRINUSE` whenever anything else held that port - a sweep and the gate, two lanes, or one earlier run that had not let go.
+The red said nothing about the app, and it was the guard's own server: measured on this box, with 8461 held by another
+process, the guard failed before it ever opened a browser.
+
+The port is the operating system's to pick now (`listen(0)`), and the route and both page loads read the port it actually got.
+Measured the same way: with 8461 still held by another process, the guard passes in 14 s and the worker installs, saves every
+script the page names and serves them offline.
+
+This is the port half of the same family as the fixed paths and the eight-second goto: a guard that hard-codes something the box
+owns is measuring the box.
+
+## The dock-mini wait was 9 s on a box that needs 7.6
+
+Fourteen guards scroll the page and wait for the dock to become mini, most of them on nine seconds and round15201 on ten. On this
+box, alone, that step takes 7.6 seconds - 76 per cent of the budget before anything else is running. Measured with one probe on
+one sha, three cases:
+
+- alone: the player's iframe is up 856 ms after the click starts, the click settles at 3.9 s, and the dock-mini step takes
+  7654 ms.
+- three guards at once: the iframe takes 4.0-4.3 s, the click does not settle inside its 8 s in 3 of 3 runs, and the dock-mini
+  step times out in 3 of 3.
+- six guards at once: five of the six never boot ("the page did not boot: readyState=loading").
+
+So the wait was not a promise, it was a budget, and it was already nearly spent on an idle box. The fourteen guards ask for 30
+seconds now; the click's own 8 s is not touched here (that is w8's round 16018).
+
+The assertion still bites: with the app's own `playerDock.classList.toggle("is-mini", on)` changed to `false` in both places it
+appears, `round3557w4-mini-single-slider.browser.cjs` goes red on its own mini wait, and with the bundle put back it passes.
+Measured green alone (16.5 s) and in three at once (3 of 3 PASS).
+
+## Two guards pinned a sentence the app stopped painting
+
+Found while asking the service-worker question, on the tip: `round12812-the-note-names-why-the-reload-did-not-work` and
+`round12657-the-note-comes-back-when-the-reload-could-not` both came back red on a clean tree, and neither was an app
+regression. The note that says a reload did not deliver the build now reads "This page is still on the old version - the new
+one did not load. Try Reload now again in a minute." - the app's own translation table carries that sentence with its Hindi
+and Gujarati - and 12812 still demanded the old "Could not reach the server." concatenated with its chip.
+
+The app also clips the note's text at about ninety characters - the note element reads "...Try Reload now again in " and the
+action sits in its own chip - so a guard that demands one concatenated string cannot pass however the sentence is worded.
+12812 reads the reason from the note (a prefix match) and the action from the chip; 12657 reads the sentence from the note.
+Both were red before this round and are green after, measured one at a time.
+
+Worth naming as a defect for whoever owns the note: a person meets a sentence that stops mid-word ("...again in "), which
+reads as a broken note rather than a clipped one.
+
+## The sentence's source file decides whether a mutation measures anything
+
+Measured on the tip while asking which of the service-worker guards are blind. Mutating the read-back sentence inside
+`app-1` left `round12657-the-note-comes-back-when-the-reload-could-not` green, which reads as a blind guard. It is not one.
+In English that sentence never comes from a bundle: `index.html`'s own inline read-back passes it -
+`tellNewer12528("This page is still on the old version - the new one did not load. Try Reload now again in a minute.")` -
+and the copy in `app-1` is the translation table's key, used for the Hindi and Gujarati lines. An instrumented copy of the
+guard printed what the page actually loaded after its reload: the bundle it fetched carried the mutation (the mutated
+sentence present, the original absent, 10,260,517 bytes), the page had no service worker controlling it, and the shell
+cache was `vp-shell-v36`. So the mutation did reach the page; the guard stayed green because the sentence it reads is
+passed by the document.
+
+The same mistake made four other guards look blind. Measured one at a time, with the occurrence count printed first:
+
+| guard | mutated file | count | colour |
+| --- | --- | --- | --- |
+| round12657 the note comes back | index.html | 1 | red |
+| round12799 the note waits for the connection | index.html | 1 | red (its wait for the sentence times out) |
+| round12557 the reload does not claim the device file came back | index.html | 1 | red (same wait) |
+| round12787 the note comes back when the person returns | index.html | 1 | red (same wait) |
+| round12962 one sentence one action | index.html | 1 | red (the note's text is no longer the sentence it expects) |
+| round12870 the page's own check tries again | index.html | 1 | red (the same sentence) |
+| round12812 the note names why the reload did not work | app-1 | 1 | red |
+| round14377 | app-1 | 6 | red |
+| round14963 the readiness line names the file that is missing | app-1 | 4 | red |
+
+Every guard in that table notices the sentence it reads. None of them is blind to the bundle, and the earlier green
+verdicts were measurements of the wrong file. The rule for the next audit: print the mutation's occurrence count, and
+confirm the mutated file is the one the app reads that sentence from - for the update note that means `index.html` for the
+English sentence and `app-1` for the table that translates it - before reading the guard's colour. A guard that stays
+green under a mutation in the file the sentence is read from is a finding; one that stays green under a mutation somewhere
+else is a measurement of nothing.
+
+## A guard that could not run, and what it read when it finally did
+
+`round14772-a-reload-that-came-back-on-the-old-build-says-so` had never measured anything. Its tree came from
+`process.env.VP_ROOT || '/downloads/vp-13303'`, a copy that existed only on the box the round was written on, so every run
+without `VP_ROOT` in the environment failed on ENOENT - and a sweep that cannot start a guard reports nothing about it.
+Measured with the default pointed at the tree the guard lives in, it came back red on a clean tip, and the reason was
+three separate faults in the guard, none of them the app's:
+
+1. The page's first-boot offline-save toast took the toast slot. The guard's init script set the tour, the preferences and
+   the library, but not `vp-offline-told.v1`, so at boot the app said "Saved for offline use. The app opens without
+   internet; videos still need a connection." into the one element the note is raised in. The sentence the guard asserted
+   was nowhere in the document - a text walk found it once, inside the inline script's own source.
+2. The guard never closed the server, so the press reloaded from a live site and nothing made the reload come back on the
+   old build - the case in its own name. It closes the server before the press now, the way round12657 does, and waits
+   700 ms for the shell to take over.
+3. It waited for `waitForLoadState('load')` after the press, which the page that pressed had already reached. It waits for
+   the document that comes back to be complete, then 1.6 s for the read-back, which speaks 1.2 s after the load event -
+   round 13148's lesson, written down in round12657 and not carried here.
+
+Green on a clean tip after the repair, and red under a mutation of the sentence it reads: with `index.html`'s "still on the
+old version" changed to "still on an older build" (one occurrence) the guard fails on "the card says the page is still on
+the old build", and the card it prints carries the mutated sentence. Nothing a person using the player can see changes:
+the app was right all along, and the guard had never said so.
+
+## The service-worker family is not blind: eight guards, eight mutations
+
+Asked of the guards that register a service worker and name a bundle: which of them would stay green if the app stopped
+keeping its promise? Each was measured alone, on the tip, with the mutation's occurrence count printed before the colour
+was read - the rule the section above this one paid for.
+
+| guard | sentence it reads | mutated file | count | colour |
+| --- | --- | --- | --- | --- |
+| round11604 an update that did not touch the worker is still an update | "You have the latest version." | app-1 | 7 | red |
+| round12528 an open page is told a new build is ready | "A new version is ready" | index.html | 1 | red (the note never appeared) |
+| round12986 the repair control is where the sentence names it | "Offline copy ready" | app-1 | 4 | red |
+| round12970 the offline copy is ready only when it is | "Offline copy ready" | app-1 | 4 | red |
+| round13014 one action one name | "Offline copy ready" | app-1 | 4 | red |
+| round13053 a slow repair is not a broken one | "Offline repair finished" | app-1 | 2 | red |
+| round14772 a reload that came back on the old build says so | "still on the old version" | index.html | 1 | red |
+| round10102 a saved offline copy plays without the network | "saved offline copies can play without internet" | app-1 | 1 | red |
+
+Eight guards, eight reds, so this family has no guard that passes while blind - the question the audit was opened with.
+Two of them took a second measurement to answer honestly. round12528 stayed green under the app-1 mutation because the
+sentence it waits for is passed by the document, not by a bundle. round10102 stayed green twice because the first two
+mutations tagged the phrase instead of breaking it: `MUTBAN saved offline copies can play without internet` still matches
+`/saved offline copies can play without internet/`, and a mutation that leaves the matched text intact measures nothing.
+round14772 could not run at all until its tree default was repaired (round 16154), and round13053 needs about 105 s alone
+(round 16157 gave it a budget line).
+
+What this does not cover: the guards in the same family whose subject is a cache or a file count rather than a sentence -
+round10101, 11304, 11604's sibling checks, 11795, 12410, 12445, 13147, 13169, 9180 - were not mutated here. A guard that
+counts what the shell holds needs its own instrument, and the next pass starts from that list.
+
+## The cache guards, measured by breaking the worker
+
+The guards whose subject is a cache or a file count rather than a sentence need a different instrument from the one the
+service-worker family used: there is no sentence to change, so the worker itself is broken and the guard is asked whether
+it notices. Each mutation's occurrence count was printed first, and the tree was restored between runs.
+
+| guard | mutation in `sw.js` | count | colour |
+| --- | --- | --- | --- |
+| round11304 the shell keeps only the scripts it names | the prune of app scripts the page no longer names is disabled (`if (APP_SCRIPT.test(p) && namedScripts.indexOf(p) < 0)` gains a `false &&`) | 1 | red (the old bundle stayed in the shell) |
+| round12445 three updates leave one bundle in the shell | the same prune, disabled | 1 | red (the shell listed the old bundle as well) |
+| round13169 the offline copy is the last whole build | the same prune, disabled | 1 | red (6 !== 5) |
+| round10101 the reload swaps the bundle and drops the old cache | the delete of the previous `vp-shell-*` cache is disabled | 1 | red (the old cache was still there) |
+
+Four guards, four reds. One is open: **round9180 the offline shell serves the language pack** stayed green under two
+mutations that should have stopped the pack from being saved - first removing `LANG_PACK` from the shell decision in the
+fetch handler, then returning early for a language pack before anything is cached - and its own log kept reporting the
+pack "saved in the shell cache". So the cache entry it reads is not written by the path those mutations broke; the next
+pass has to find where the pack is actually stored (the page's own code, or a worker path neither mutation reached) before
+this guard gets a verdict. A guard left green by two mutations in the file it names is either blind or measuring a second
+writer, and the row stays open until the two are told apart.
+
+## The open row closed: round9180 has two write-through paths
+
+The row left open above said round9180 stayed green under two mutations in the file it names, and that the guard was
+either blind or reading a second writer. It was reading a second writer, and the worker has two of them: the branch that
+serves an app script or a language pack (`if (APP_SCRIPT.test(url.pathname) || LANG_PACK.test(url.pathname))`) writes the
+pack through, and the generic shell branch below it (`if (!shell) return;` ... `await c.put(key, copy)`) writes the same
+request through as well. A mutation in either one leaves the other doing the work.
+
+Measured on the tip, one at a time, occurrence counts printed first:
+
+| mutation in `sw.js` | count | colour |
+| --- | --- | --- |
+| `LANG_PACK` removed from the script-or-pack branch only | 1 | green - the generic shell branch cached the pack |
+| an early return for a language pack in the generic shell branch only | 1 | green - the script-or-pack branch cached it |
+| the generic shell branch disabled entirely (`return;` before it) | 1 | red |
+| the whole fetch handler disabled (`return;` at its top) | 1 | red |
+| both write-through paths broken at once | 1 each | red, and the guard printed an empty cache list: "the pack that was fetched is saved by the shell" |
+
+So round9180 is live, and the two greens before it were measurements of the worker's redundancy rather than of the guard.
+The rule this row adds to the register: when two paths write the same cache, a mutation in one of them measures the other
+path. Break every path that can do the writing - or the whole handler - before calling a guard blind, and say in the row
+which paths were broken.
+
+## A guard that needed a file nobody writes
+
+`round8751-the-dock-stays-while-the-player-is-away` read its device file from `process.env.VP_VIDEO || '/tmp/fix8737.mp4'`.
+That path was left behind by an earlier round on one box, and nothing on main writes it, so on a clean tip the guard died
+before it measured anything:
+
+```
+round 8751: harness error ENOENT: no such file or directory, stat '/tmp/fix8737.mp4'
+```
+
+A fixture a guard needs and does not create is a guard that runs only where somebody happened to leave the file. It carries
+its own now: a one-second 32x32 video, base64 in the file, written to `os.tmpdir()` at the start and unlinked at the end,
+with `VP_VIDEO` still overriding it for a run that wants another file. Measured after the repair: green on a clean tip, and
+red when the dock is broken (`lpMini447` renamed in `app-1`, four occurrences) - so the fixture made the guard run, it did
+not make it pass.
+
+Two things worth keeping. A missing fixture now says so in its own words instead of a bare ENOENT: run with
+`TMPDIR=/nonexistent-dir-xyz` and the guard prints "the guard could not write its own video fixture at ... The dock cannot
+be measured without a device file, so this is a missing fixture and not a red about the app." A red that reads as an app
+defect when it is a missing file costs the next person an investigation; the sentence is the cheapest part of the fix.
+
+## Three more guards, each asked with the app broken under it
+
+The rows left after the cache pass, closed the same way: break the thing the guard is about, print the mutation's
+occurrence count, and read the colour.
+
+| guard | mutation | count | colour |
+| --- | --- | --- | --- |
+| round11795 a stable bundle name still updates | in `sw.js`, the fallback to the saved copy fires at once instead of after 4000 ms, so a script request is answered from the cache before the network can answer | 1 | red - "the answer is the bundle the network has now, not the saved copy the cache held" |
+| round12410 a saved copy survives an update | in `app-1`, `indexedDB.deleteDatabase("vp-offline-media432.v1")` runs at boot, so the shelf cannot keep what it saved | 1 | red - the guard waits for the saved copy's open button and times out, because nothing was saved |
+| round13147 a build that renamed only app-4 is an update | in `index.html`, `appScripts13147` keeps only the first name (`names.slice(0, 1)`), so the build is decided by app-1 alone | 1 | red - the chip said "You have the latest version." where the guard expects "A new version is ready - reload the page to use it." |
+
+All three notice the app broken under them, so none of them can pass while lying. round11795's mutation is the exact
+promise its round wrote down - network first, the saved copy only as a fallback - and round13147's is the whole point of
+its round: a build that renames only app-4 is still a build.
+
+One row of housekeeping, not a defect: round12410 needs a real webm clip at `/tmp/clip.webm`, and it says so in its own
+words ("this guard needs a real webm clip at /tmp/clip.webm, and nothing in this repository creates one. Make it with: sh
+scripts/make-clip.sh") instead of dying on ENOENT. A sweep on a fresh box still has to run that script first; the message
+is the honest half, and round 16222 is what the other half looks like when a guard makes its own fixture.
+
+## Two guards red on a clean main, and only one of them was the guard
+
+Both came in as inherited reds - a landing's gate saw them fail on the base, so neither was that landing's fault. Measured
+alone on a clean tip they fail for different reasons, and the difference decides who owns each one.
+
+**round12970-the-offline-copy-is-ready-only-when-it-is was the guard's.** Its broken-copy assertion demanded the sentence
+end right after "use Repair offline app." (`...app\.$/`), and round 14963 appended the file that is missing:
+
+```
+Offline copy incomplete: 10 of 11 app files saved - use Repair offline app. Missing from the copy: app-1.00a6e25316.js.
+```
+
+The guard reads the app's sentence, so it reads the whole of it now: the clause 14963 added is allowed for and still
+required to be the only thing after the sentence. Green after the repair, and still red when the sentence it reads is
+broken - the same mutation the cache pass used on it ("Offline copy ready" rewritten in `app-1`, four occurrences).
+
+**round9229-a-line-dropped-at-load-is-named is the app's.** Its last check switches the page to Hindi and asks that the
+subtitle line be rebuilt in Hindi; it fails with the English line still on screen:
+
+```
+a language switch rebuilds the line in Hindi ("Subtitles loaded: bad.vtt (1 line) 1 line ends before it starts. 1 line has no text.")
+```
+
+Not a timing artefact: a copy of the guard that waits for `document.documentElement.lang === 'hi'` and then 1.2 s fails
+the same way, and the Hindi pack does carry the row ("1 line has no text." -> "1 लाइन में कोई टेक्स्ट नहीं है."). So the
+translation exists and the message is not being rebuilt through it. That is the app's to fix, and this round does not
+touch it - the row stays open with the measurement above, for whoever owns the subtitle line.
+
+## The row I got wrong: round9229 was the guard's, not the app's
+
+The section above this one said round9229's Hindi failure was the app's. It was mine, and the correction matters more than
+the fix: the guard switched language and waited a flat 700 ms, and the measurement behind "not a timing artefact" was a
+copy that waited for `document.documentElement.lang === 'hi'` and then 1.2 s - not long enough either.
+
+Measured again, printing the page's own state after the switch: at 1500 ms the line is Hindi -
+
+```
+{"lang":"hi","packs":0,"text":"सबटाइटल लोड हुई: bad.vtt (1 लाइन) 1 लाइन खत्म होने से पहले ही शुरू होती है. 1 लाइन में कोई टेक्स्ट नहीं है."}
+```
+
+- and `packs: 0` says the Hindi rows that rebuild it come from the bundle, not from a language pack the guard's server
+cannot serve. The app rebuilds the line on a language switch; the guard gave it 700 ms to do it.
+
+It waits for the rebuild now (language is `hi` and the line carries Devanagari, up to six seconds) and passes twice in a
+row. The guard is still toothless-checked: with `dropNote9229`'s "1 line ends before it starts." hard-coded to English in
+`app-5` (one occurrence), the rebuilt line keeps the English fragment and the guard fails on it -
+
+```
+a language switch rebuilds the line in Hindi ("सबटाइटल लोड हुई: bad.vtt (1 लाइन) 1 line ends before it starts. 1 लाइन में ...")
+```
+
+So the fix made the guard measure the app rather than the box, and it did not make it pass.
+
+The lesson is the one this register keeps paying for: a fixed wait in a guard measures the box it ran on, and a red that
+comes from a fixed wait is a claim about the box until the guard is run with the wait replaced by the signal. I read it as
+an app defect and wrote that down; the next person should not inherit that.
+
+## A click that waits for a navigation nothing schedules
+
+`round13233-the-paused-clock-waits-three-minutes` came back red on a quiet box with a shape none of the earlier click rows
+had: the click landed - `locator resolved to <button id=playBtn> Pause`, `click action done` - and then the guard died on
+`waiting for scheduled navigations to finish` after eight seconds. Not a dead control, and not the click's own timeout.
+
+Measured on this box: the click took **7509 ms** while logging no navigation request and no frame navigation at all. The
+button is `<button type="button" id="playBtn">`, it submits no form, and the app navigates nowhere when it is pressed - so
+Playwright was waiting for a navigation that nothing schedules, and the 8 s ceiling is simply how long that wait lasts on a
+box slower than this one.
+
+Both presses take the wait off now (`click({ noWaitAfter: true })`): the first click drops to 4117 ms and the guard passes.
+The guard still measures what it was written for - with the app's three-minute gate changed to fire at once
+(`if (Date.now() - pclkSince >= 180000)` -> `>= 0`, one occurrence) it fails on "the clock is on screen nine seconds into a
+pause, where the chip promises three minutes".
+
+This is a different family from round 16018's click wait: that one is the click's own actionability and timeout, and this
+one is the post-click navigation wait. A guard that presses a button which navigates nowhere does not need it, and a box
+that is slow enough makes it fatal.
+
+## Changed-guards pass: the newest nine, each run alone
+
+Two hundred and eighty-two `.browser.cjs` files have changed since round 15147's pass, so this is a pass in batches,
+newest first, each guard run alone on the tip. Nine green:
+
+`round12840-a-control-stays-inside-its-container`, `round10768-the-answer-to-the-tap-takes-the-line`,
+`round16177-the-lock-screen-keeps-the-song-after-a-resume`, `round16223-the-harness-can-boot-a-real-first-boot`,
+`round16219-the-pinned-row-is-named-not-called-unwatched`, `round16220-the-queue-hint-names-the-file-limit-in-every-language`,
+`round16215-the-save-link-sentence-names-the-file-limit`, `round12663-each-half-of-the-gesture-pad-sits-on-the-side-it-names`,
+`round16195-the-clear-note-does-not-call-a-queue-with-a-running-row-cleared`.
+
+Two that a single call cannot judge, and what they say about themselves:
+
+- `round16199-the-queue-share-names-the-queue` carries `// GUARD-BUDGET: 150 s - two boots (English then Hindi), one width
+  each at 320 px`. Its budget is honest and longer than one call here allows; the next pass runs it in a detached window
+  rather than calling it red.
+- `round12731-lane13-the-not-media-line-does-not-invent-a-replaced-file` carries **no** budget line and did not finish in
+  110 s. That is the row round 13053 already paid for: a guard with no budget line is one the sweep cannot schedule and the
+  next person cannot judge. It needs a measured budget before it is run again.
+
+Nothing here is a verdict on those two: a call that was stopped by its own timeout says nothing about the guard.
+
+## Guards that are green in the afternoon and red after midnight
+
+`round16271-todays-list-ticks-off-a-held-row` and `round16278-todays-list-ticks-off-a-held-row` both seed today's list with `new Date().toISOString().slice(0, 10)` - the UTC
+date - and the app builds the day it compares with `getFullYear`, `getMonth` and `getDate`, the local clock. At 01:30 in
+Asia/Kolkata those are different days: the app starts a fresh list, the card reads "Nothing on today's list yet.", and the
+guard fails on its own premise -
+
+```
+(390) the list shows its three videos: {"prog":"Nothing on today's list yet.","rows":0,"doneRows":0,"playRows":0}
+```
+
+The same guards passed the same afternoon, when UTC and local were both the 29th. Both seed the local day now, and 16278
+passes at 01:34 - the run went on to its second pointer pass and was stopped by the call's own timeout, not by an assertion.
+
+This is the shape the register cares about most: the guard was not red because the app was wrong, and it was not green
+because the app was right - it was reporting the clock of the machine it ran on. A day-precise seed has to come from the
+same clock the app reads, or the guard is only true for part of the day.
+
+Two more from the same batch, for the next pass: `round16284-a-held-history-match-is-counted` did not finish in 55 s (no
+verdict), and `round16285`, `round16286` and `round16283` are green on the tip.
+
+## Changed-guards pass, second batch: eight green and four windows
+
+The pass continues down the recency list, each guard alone on the tip. Eight more green:
+`round16285-clear-history-clears-what-the-list-never-drew`, `round16286-two-surfaces-the-card-points-at-have-a-name`,
+`round16283-whats-new-rows-name-the-control-they-open`, `round16280-the-restore-toast-names-the-four-lists`,
+`round16277-a-note-time-past-the-end-says-so`, `round16275-a-saved-search-listed-twice-is-counted-once`,
+`round16268-every-control-has-a-name-and-readable-contrast`, `round16266-a-full-recent-list-rides-the-backup`.
+
+Two in this batch were red and are repaired in round 16348: `round16271` and `round16278`, the today's-list guards that
+seeded the UTC day where the app reads the local one. That row is its own section above.
+
+Four carry no verdict here, and the reason is the window rather than the guard:
+
+- `round16284-a-held-history-match-is-counted` did not finish in 55 s.
+- `round13020-the-queue-clear-watched-names-the-lock` did not finish in 55 s.
+- `round16199-the-queue-share-names-the-queue` declares `GUARD-BUDGET: 150 s`.
+- `round12731-lane13-the-not-media-line-does-not-invent-a-replaced-file` declares no budget and did not finish in 110 s.
+
+The last one is the row round 13053 paid for: a guard with no budget line cannot be scheduled by a sweep and cannot be
+judged by the next person. It needs a measured budget before it is run again, and until then its colour is unknown rather
+than green.
