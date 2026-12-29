@@ -4646,6 +4646,20 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
     [lib.hist, lib.favs, lib.queue, lib.later].forEach(function (list) { var i = findIn(list, id); if (i >= 0) list[i].title = title; });
     saveLib(); renderLib();
   }
+  /* Round 16253 (w13): measured on main, 15 of the app's 21 fetch sites carry no abort signal and no timer, and three of those are the
+     oEmbed calls a person is sitting in front of - the info card's title, the library check's counter, and the second check loop. On a
+     slow network, or one that dies mid-request, the promise never settles: the counter stops moving and the card waits for ever with no
+     word. This is the one door those requests go through, and it gives up. */
+  window.vpFetchDeadline = function (url, opts, ms) {
+    var o = opts ? Object.assign({}, opts) : null;
+    if (typeof AbortController !== "function") return fetch(url, o || undefined);
+    var ctl = new AbortController();
+    if (!o) o = {};
+    if (!o.signal) o.signal = ctl.signal;
+    var timer = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, ms || 12000);
+    return fetch(url, o).then(function (r) { clearTimeout(timer); return r; },
+                              function (e) { clearTimeout(timer); throw e; });
+  };
   /* One shared title request per video: loadVideo used to fire two oembed calls for a
      new video (one from addHistory, one from showInfo). Now everyone joins one request. */
   var metaInflight = {};
@@ -4653,7 +4667,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
     if (!window.fetch) return;
     if (metaInflight[id]) { if (onDone) metaInflight[id].push(onDone); return; }
     metaInflight[id] = onDone ? [onDone] : [];
-    fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id))
+    window.vpFetchDeadline("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), null, 12000)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         var cbs = metaInflight[id] || []; delete metaInflight[id];
@@ -52399,7 +52413,7 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     function next() {
       if (i >= ids.length) { if (active === 0) { chk268.running = false; paintFn(); } return; }
       var id = ids[i++]; active++;
-      fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id))
+      window.vpFetchDeadline("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), null, 12000)
         .then(function (r) { return oembedVerdict268(r.status); }, function () { return "unknown"; })
         .then(function (v) { if (v === "gone" || v === "blocked") chk268.bad.push({ id: id, why: v }); else if (v === "unknown") chk268.unknown++; chk268.done++; active--; paintFn(); next(); });
     }
@@ -67714,7 +67728,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           msg328.textContent = T("Checking") + " " + (i + 1) + "/" + ids.length + "\u2026";
           var id = ids[i], st = "unk";
           try {
-            var r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+            var r = await window.vpFetchDeadline("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), null, 12000);
             st = r.ok ? "ok" : "dead";
           } catch (e) { st = "unk"; }
           if (st === "ok") fine++;
