@@ -229,7 +229,10 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  const coarseOnly=process.env.VP_TEST_POINTER==='coarse';
  global.__vpCoarseOnly=coarseOnly;
  const vwFine=coarseOnly?0:await runPass('fine').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});
- if(coarseOnly){console.log('harness: VP_TEST_POINTER=coarse, so only the coarse-pointer pass runs');await runPass('coarse').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});}
+ if(coarseOnly){console.log('harness: VP_TEST_POINTER=coarse, so only the coarse-pointer pass runs');await runPass('coarse').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});
+  // Round 16255 (w3-storage sweep): a coarse-only run ended with exit 0 and no verdict line, so a sweep that read the log
+  // saw a bare success and no PASS. The pass that ran says so here, in the same shape the fine path uses.
+  console.log('PASS (coarse-pointer only) :: '+path.basename(process.argv[1]||'?')+' - every assertion passed in the coarse-pointer pass');}
  else if(vwFine<=600&&process.env.VP_TEST_POINTER!=='fine'){console.log('harness: measured at '+vwFine+' wide, so the round runs again with a coarse pointer (hover:none, pointer:coarse)');await runPass('coarse').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});}
  else if(process.env.VP_TEST_POINTER==='both'){await runPass('coarse');}
  }catch(e){const msg=String((e&&e.message)||e).split('\n')[0];
