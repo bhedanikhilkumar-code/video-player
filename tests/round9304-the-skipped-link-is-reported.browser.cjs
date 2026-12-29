@@ -12,7 +12,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     const req = route.request(), u = new URL(req.url()).pathname;
     let body = null; try { body = req.postDataJSON(); } catch (e) {}
     if (u === '/tasks') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: (body && body.type === 'info' ? 'i' : 'd') + (++n) }) });
-    if (u.startsWith('/tasks/')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'running', progress: 10 }) });
+    if (u.startsWith('/tasks/')) { const id = u.split('/').pop(); return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', progress: 100, result: { title: 'Track ' + id, formats: [{ kind: 'video', url: '/files/' + id, label: 'video' }], items: [] }, file: '/files/' + id, name: 'track-' + id + '.mp3' }) }); }
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
   });
   await boot();
