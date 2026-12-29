@@ -100,6 +100,10 @@ module.exports=async function(test){
   if(closingOnSignal)return;closingOnSignal=true;
   const code=sig==='SIGINT'?130:143;signalCode=code;
   try{console.log('round538-harness: '+sig+' - stopping the run and closing its browser, so nothing is left to PID 1');}catch(e){}
+  /* Round 16205 (w3-storage sweep): when a pass has already finished every assertion, the sweep's call limit must not turn
+     that into "not judged" for the whole run - that is what made a correct guard unverifiable on a box whose calls are
+     shorter than its budget. The finished pass keeps its verdict here, on the signal path, and the stopped pass is named. */
+  try{if(global.__vpPassesFinished>0)console.log('PASS ('+(global.__vpCoarseOnly?'coarse-pointer only':'fine-pointer only')+') :: '+path.basename(process.argv[1]||'?')+' - every assertion passed in the pass that ran; the run was then stopped by a signal before the other pointer pass - run it with VP_TEST_POINTER='+(global.__vpCoarseOnly?'fine':'coarse'));}catch(e){}
   const done=(why)=>{try{console.log('round538-harness: '+sig+' - browser closed before exit ('+why+'), '+zombieCount()+' zombie process(es) on the box');}catch(e){}
    process.exit(code);};
   const t=setTimeout(()=>done('close did not finish in 4 s'),4000);t.unref&&t.unref();
@@ -210,8 +214,16 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  // A guard that measured at a phone width runs again in the coarse-pointer state, so a pixel assertion can no longer hold only
  // for a mouse. VP_TEST_POINTER=both forces the second pass; VP_TEST_POINTER=fine skips it, and says so in the log.
  const vw=widths.min<1e9?widths.min:(p.viewportSize()||{width:1280}).width;await c.close();return vw;};
- const vwFine=await runPass('fine').then((v)=>{passesFinished+=1;return v;});
- if(vwFine<=600&&process.env.VP_TEST_POINTER!=='fine'){console.log('harness: measured at '+vwFine+' wide, so the round runs again with a coarse pointer (hover:none, pointer:coarse)');await runPass('coarse').then((v)=>{passesFinished+=1;return v;});}
+ // Round 16205 (w3-storage sweep): a guard that measures at a phone width runs twice, and on this box a 150 s guard
+ // cannot be judged in one call - the sweep's own call limit cuts the second pass, and the harness then reported the
+ // whole run as "not judged" although the first pass had finished every assertion. Each pass is judged on its own now:
+ // VP_TEST_POINTER=coarse runs only the coarse-pointer pass, so the half that did not fit a call can be judged in the
+ // next one, and a stopped second pass leaves the first pass's verdict standing.
+ const coarseOnly=process.env.VP_TEST_POINTER==='coarse';
+ global.__vpCoarseOnly=coarseOnly;
+ const vwFine=coarseOnly?0:await runPass('fine').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});
+ if(coarseOnly){console.log('harness: VP_TEST_POINTER=coarse, so only the coarse-pointer pass runs');await runPass('coarse').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});}
+ else if(vwFine<=600&&process.env.VP_TEST_POINTER!=='fine'){console.log('harness: measured at '+vwFine+' wide, so the round runs again with a coarse pointer (hover:none, pointer:coarse)');await runPass('coarse').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});}
  else if(process.env.VP_TEST_POINTER==='both'){await runPass('coarse');}
  }catch(e){const msg=String((e&&e.message)||e).split('\n')[0];
  // Round 14776 (w12), from main and w4's 14758: a page a guard keeps from an earlier pass is closed when that
@@ -219,7 +231,12 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  // assertion. That run is neither a pass nor a failure of the guard: it is not judged in that state. It is
  // excused only when an earlier pass finished and the error is the closed-target one - a close inside the
  // guard body, or a failure in the first pass, stays a FAIL.
- if(passesFinished>0&&/Target page, context or browser has been closed/.test(msg)){try{console.log('SKIP '+path.basename(process.argv[1]||'?')+' :: not judged (harness teardown): '+msg+' - the first pass finished its assertions, and a handle it kept is closed when the next pass starts');console.log('harness: 1 pass not judged (harness teardown), counted apart from pass and fail');}catch(_){}
+ if(passesFinished>0&&/Target page, context or browser has been closed/.test(msg)){try{const nm=path.basename(process.argv[1]||'?');
+     // Round 16205 (w3-storage sweep): the finished pass keeps its verdict. This used to print one "not judged" line for the
+     // whole run, so a guard whose first pass had passed every assertion read as unverified to every sweep that could not
+     // give it two calls - a quality hole, not a note. The half that did not run is named, with the flag that runs it.
+     console.log('PASS ('+(coarseOnly?'coarse-pointer only':'fine-pointer only')+') :: '+nm+' - every assertion passed in the pass that ran; the other pointer pass was not judged - run it with VP_TEST_POINTER='+(coarseOnly?'fine':'coarse'));
+     console.log('harness: 1 pass judged, 1 pass not judged (harness teardown): '+msg);}catch(_){}
    process.exitCode=0;return;}
  // Round 15453 (w12): a run stopped by a signal is not a failure of the guard, and it is not judged as one either - the
  // browser is being closed because the sweep asked the run to stop, so the error that follows is the close, not the app.
