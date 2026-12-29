@@ -4129,7 +4129,11 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
   var libBaseAt7472 = 0;
   var libClearedAt7472 = {}, libClearedIds7472 = {};
   function validItem(x) {
-    if (!(x && typeof x.id === "string" && /^[a-zA-Z0-9_-]{11}$/.test(x.id))) return false;
+    /* Round 16174 (w3-storage): a file watched from this device is keyed "file:<name>|<size>|<mtime>", and this check
+       only accepted an 11-character id, so the row it had just filed was refused at the next open - missing from
+       Recently watched, counted as a bad row, and dropped by the next save. The app's own file key is accepted in the
+       shape the app writes it; every other row still has to be the 11-character id. */
+    if (!(x && typeof x.id === "string" && (/^[a-zA-Z0-9_-]{11}$/.test(x.id) || /^file:[^\n]{1,400}\|\d{1,20}\|\d{1,20}$/.test(x.id)))) return false;
     // A saved or imported item whose title is not text (hand-edited or damaged backup) used to
     // break every list that cuts the title short; it now shows as untitled instead.
     if (x.title != null && typeof x.title !== "string") x.title = "";
