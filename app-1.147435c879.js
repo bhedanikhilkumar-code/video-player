@@ -33485,7 +33485,10 @@ $("plPasteAdd").addEventListener("click", function () {
       if (noteTimer) clearTimeout(noteTimer);
       noteTimer = setTimeout(noteFlush, 500);
     });
-    b.addEventListener("blur", noteFlush);
+    /* Round 16194 (w15): round 16160 kept a draft safe by a flag that only renderNotes cleared, so a tab that had typed once
+       never followed another tab again - the 14453 guard's control case (A edits, B follows) caught it. The flag now clears
+       where the person leaves the box, which is when the draft stops being a draft. */
+    b.addEventListener("blur", function () { noteDirty1017 = false; noteFlush(); });
     window.addEventListener("pagehide", noteFlush);
     document.addEventListener("visibilitychange", function () { if (document.hidden) noteFlush(); });
     $("noteCopyBtn").addEventListener("click", function () {
