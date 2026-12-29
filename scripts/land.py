@@ -10197,7 +10197,8 @@ def resume(pr_number):
     mc = api('GET', '/repos/%s/commits/%s' % (REPO, merge['sha']), tok=tok)
     parents = [p.get('sha', 'unknown') for p in mc.get('parents', [])] or ['merge has no parents listed']
     if sha not in parents:
-        stop(6, 'SHA_FINAL is NOT proved - %s is not a parent of %s (parents %s)' % (sha, merge['sha'], parents))
+        stop(6, 'SHA_FINAL is NOT proved - %s is not a parent of %s (parents %s)'
+             % (the_commit_the_merge_carries(sha), merge['sha'], parents))
     # Round 13776 (w12), from 13770: the merge is recorded where it is proved, not only where it was first made. 13770 merged
     # through the conflict-retry path, printed LANDED with a sha that is on main, and then exited 9 with "reached the end of
     # main() without a commit and a merge" - a false ABORT that reads as a lost round and invites a duplicate landing.
@@ -12017,6 +12018,8 @@ def rebuild_head_on_branch(tok, branch, message, path, text):
         stop(4, 'the branch head could not be rebuilt with %s, so nothing was merged: %s'
              % (path, commit_refusal_detail(res)))
     made = res['data']['createCommitOnBranch']['commit']['oid']
+    # Round 16328 (w13), from 16324 and 16327: the merge carries this commit, so the proof and the report follow it, not the sha from before.
+    globals()['_REBUILT_HEAD'] = made
     print('land: the branch head is rebuilt as %s with %s through createCommitOnBranch, so GitHub signs the commit' % (made[:8], path),
           flush=True)
     return made
@@ -12101,6 +12104,16 @@ def merge_train(tok, tip, already=(), limit=3):
         print('land: the merge train merged %s - each of those rounds keeps its own tag, release and row'
               % ', '.join('#' + n for n in merged), flush=True)
     return merged
+
+
+def the_commit_the_merge_carries(sha):
+    """The commit the merge will carry: the rebuilt head when one was made, and the landing own commit otherwise.
+
+    Round 16328 (w13), from 16324 and 16327: the ledger refresh and the version rebuild both replace the branch head seconds before the merge, and
+    the proof compared the sha from before that. Both rounds merged and both aborted with "SHA_FINAL is NOT proved", so the merge was real and the
+    landing died before its tag.
+    """
+    return globals().get('_REBUILT_HEAD') or sha
 
 
 def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, pauses=(3, 8)):
@@ -16639,7 +16652,7 @@ def main():
         # process does is the thing nobody sees, so the proof is printed the moment the merge returns: before the lock goes back,
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
-        print(merge_line(args.base, sha, merge['sha'], pr.get('number'), stack_shas))
+        print(merge_line(args.base, the_commit_the_merge_carries(sha), merge['sha'], pr.get('number'), stack_shas))
         print_fast_merge_line()
         _PHASE['merged'] = True
         _PHASE['last'] = 'merged'
