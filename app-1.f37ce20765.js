@@ -25749,6 +25749,22 @@ function dataSizePaint() {
     var size = bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
     el.textContent = T("App data on this device: {size}").replace("{size}", size);
     el.setAttribute("aria-label", T("How much storage this app uses on this device"));
+    // Round 16329 (w14): the shelf and the gallery publish their own byte totals and need nothing from the browser, so the
+    // line can name them whether or not the estimate answers. Measured with estimate() refusing: this line read "App data
+    // on this device: 4.1 KB" while the shelf card beside it read "Offline files: 1 \u00b7 2.0 MB of 250 MB" - the one
+    // number a person checks before clearing something, seven thousand times low, with nothing to say why. A browser that
+    // will not report the rest now says so instead of the line reading as the whole total.
+    function dataSizeOwn16000() {
+      var own16000 = (Number(window.__vpShelfBytes432) || 0) + (Number(window.__vpFramesBytes285) || 0);
+      if (own16000 > 0) el.textContent = T("App data on this device: {size}").replace("{size}", size) + " \u00b7 " + T("saved files and frames: {size}").replace("{size}", fmt8127(own16000));
+      el.textContent += " \u00b7 " + T("The browser would not report the rest of its storage.");
+    }
+    if (window.vpTrAdd) window.vpTrAdd({ "The browser would not report the rest of its storage.": ["\u092c\u094d\u0930\u093e\u0909\u091c\u093c\u0930 \u0928\u0947 \u092c\u093e\u0915\u0940 \u0938\u094d\u091f\u094b\u0930\u0947\u091c \u0915\u0940 \u091c\u093e\u0928\u0915\u093e\u0930\u0940 \u0928\u0939\u0940\u0902 \u0926\u0940.", "\u0aac\u0acd\u0ab0\u0abe\u0a89\u0a9d\u0ab0\u0ac7 \u0aac\u0abe\u0a95\u0ac0\u0aa8\u0ac0 \u0ab8\u0acd\u0a9f\u0acb\u0ab0\u0ac7\u0a9c\u0aa8\u0ac0 \u0aae\u0abe\u0ab9\u0abf\u0aa4\u0ac0 \u0a86\u0aaa\u0ac0 \u0aa8\u0aa5\u0ac0."] });
+    // One extra read, only to answer the case where the browser refuses: the main read below is a long callback and does
+    // not need to be restructured for this, and estimate() is a cheap read.
+    if (navigator.storage && navigator.storage.estimate) {
+      try { navigator.storage.estimate().then(function () {}, function () { dataSizeOwn16000(); }); } catch (e) { dataSizeOwn16000(); }
+    } else { dataSizeOwn16000(); }
     // Round 460 fix: the line counted only localStorage and read "24 KB" while the offline
     // app shell and saved library pictures quietly held 44 MB in the Cache API (measured
     // live) - exactly the number someone checks before trusting this device with no backup.
