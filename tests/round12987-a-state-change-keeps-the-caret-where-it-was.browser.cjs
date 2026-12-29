@@ -29,8 +29,12 @@ const root=path.resolve(__dirname,'..'), API='https://vp-downloader.onrender.com
     if(pp.startsWith('/files/')) return route.fulfill({status:204,body:''});
     const m=/^\/tasks\/(t\d+)$/.exec(pp);
     if(m){ const id=m[1]; polls[id]=(polls[id]||0)+1; const n=polls[id]; let body;
-      if(id==='t1') body = n<=2?{status:'running',progress:n*20} : {status:'done',progress:100,file:'/files/t1',name:'one.mp3'};
-      else body = {status:'running',progress:5};
+      /* Round 16367 (w15): the bulk path reads the lookup's own answer - result.formats decides whether a link can be a
+         video at all (round 14977) - and this stub answered the older shape with no result, so every link counted as "no
+         picture to save" and no row was queued: the guard measured an empty queue, not the caret. The answer carries a
+         video format and a title now, the way the server's own answer does. */
+      const ans = { title: 'Track ' + id, formats: [{ kind: 'video', url: '/files/' + id, label: 'video' }], items: [] };
+      body = {status:'done',progress:100,result:ans,file:'/files/'+id,name:'track-'+id+'.mp3'};
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
     }
     return route.fulfill({status:404,body:'{}'});
@@ -42,7 +46,7 @@ const root=path.resolve(__dirname,'..'), API='https://vp-downloader.onrender.com
   await p.waitForTimeout(800);
   await p.locator('#dlUrl').fill('https://soundcloud.com/one\nhttps://soundcloud.com/two\nhttps://soundcloud.com/three');
   await p.locator('#dlQAllBtn').click();
-  await p.waitForTimeout(2500);
+  await p.waitForTimeout(6000);
   const before = await p.evaluate(()=>{
     const lis=[...document.querySelectorAll('#dlQ li')];
     const x=lis[2] && lis[2].querySelector('button[aria-label*="Remove"]');
