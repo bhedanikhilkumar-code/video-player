@@ -15035,7 +15035,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // file itself now - the same thing O does, and the same thing the file repeat chip does - so the key,
       // the chip and the video agree. The queue's Repeat keeps its own button.
       else if (k === "r" || k === "R") { var lpRf7602 = $("lpLoopFileBtn"); if (lpRf7602) lpRf7602.click(); else lpH = false; }
-      else if (k === "s" || k === "S") { var lpS47 = $("lpShuffleBtn"); if (lpS47 && !lpS47.disabled) lpS47.click(); else lpH = false; }
+      else if (k === "s" || k === "S") { if (window.__vpSourceLocal === false) { toast(T("Saving a moment needs a YouTube video.")); e.preventDefault(); return; } var lpS47 = $("lpShuffleBtn"); if (lpS47 && !lpS47.disabled) lpS47.click(); else lpH = false; }
       // Round 48: C shows or hides the loaded subtitle track under the file player, as it does for YouTube captions.
       // Round 5955 fix (w2): with a file open C flipped the subtitle track silently, so between two
       // cues there was nothing on screen to say whether captions were on - every neighbouring key
@@ -15056,7 +15056,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // Round 50: O repeats the open file when it ends (or stops repeating), with a short toast.
       else if (k === "o" || k === "O") { lpv319.loop = !lpv319.loop; toast(lpv319.loop ? T("Repeat file: on") : T("Repeat file: off"), 1500); }
       // Round 51: T shows the current time and total length in a short toast, handy in fullscreen.
-      else if (k === "t" || k === "T") { if (lpLen8849) { toast(lpT8802(lpv319.currentTime) + " / " + lpT8802(lpLen8849), 1800, { kind: "help" }); } else lpH = false; }
+      else if (k === "t" || k === "T") { if (window.__vpSourceLocal === false) { toast(T("Cinema mode needs a YouTube video.")); e.preventDefault(); return; } if (lpLen8849) { toast(lpT8802(lpv319.currentTime) + " / " + lpT8802(lpLen8849), 1800, { kind: "help" }); } else lpH = false; }
       // Round 52: I shows the picture size (or Audio) and current speed of the open file in a short toast.
       else if (k === "i" || k === "I") { toast((lpv319.videoWidth > 0 ? lpv319.videoWidth + "x" + lpv319.videoHeight : T("Audio")) + ", " + (Math.round(lpv319.playbackRate * 100) / 100) + "x", 1800, { kind: "help" }); }
       // Round 53: H shows a short reminder of the file player keys.
@@ -31546,8 +31546,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     ["#sc8", "<b>?</b>: show or hide this list (with no video open)", "<b>?</b>: यह सूची दिखाएं / छिपाएं"],
     ["#sc9", "<b>A</b> / <b>B</b>: set loop points A and B, <b>X</b>: clear the A-B loop", "<b>A</b> / <b>B</b>: लूप पॉइंट A और B लगाएं, <b>X</b>: A-B लूप हटाएं"],
     ["#sc7616", "<b>Next end</b>: jumps between the loop's two ends, pausing on each. It is a button in the loop box and has no key of its own.", "<b>अगला सिरा</b>: लूप के दोनों सिरों के बीच जाएं, हर बार वीडियो रुकता है. यह लूप बॉक्स में एक बटन है और इसकी अपनी कोई कुंजी नहीं है."],
-    ["#sc10", "<b>T</b> with a link open: cinema mode on / off", "<b>T</b> लिंक खुला होने पर: सिनेमा मोड चालू / बंद"],
-    ["#sc11", "<b>S</b> with a link open: save this moment", "<b>S</b> लिंक खुला होने पर: यह पल सेव करें"],
+    ["#sc10", "<b>T</b> with a YouTube link open: cinema mode on / off", "<b>T</b> YouTube लिंक खुला होने पर: सिनेमा मोड चालू / बंद"],
+    ["#sc11", "<b>S</b> with a YouTube link open: save this moment", "<b>S</b> YouTube लिंक खुला होने पर: यह पल सेव करें"],
     ["#sc12", "<b>,</b> / <b>.</b> with a link open: previous / next saved moment", "<b>,</b> / <b>.</b> लिंक खुला होने पर: पिछला / अगला सेव पल"],
     ["#sc13", "<b>Ctrl+V</b>: paste a YouTube link anywhere on the page", "<b>Ctrl+V</b>: पेज पर कहीं भी YouTube लिंक पेस्ट करें"],
     ["#sc9434", "<b>Ctrl + K</b>: open the search box that jumps to any feature (on a Mac, Cmd + K)", "<b>Ctrl + K</b>: कोई भी सुविधा ढूंढने वाला बॉक्स खोलें (मैक पर Cmd + K)"],
@@ -31674,8 +31674,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
  "#sc8": "<b>?</b>: આ યાદી બતાવો / છુપાવો",
  "#sc9": "<b>A</b> / <b>B</b>: લૂપ પોઈન્ટ A અને B લગાવો, <b>X</b>: A-B લૂપ હટાવો",
  "#sc7616": "<b>આગળનો છેડો</b>: લૂપના બંને છેડા વચ્ચે જાઓ, દરેક વખતે વિડિયો થોભે છે. આ લૂપ બોક્સમાં એક બટન છે અને તેની પોતાની કોઈ કી નથી.",
- "#sc10": "<b>T</b> લિંક ખુલ્લી હોય ત્યારે: સિનેમા મોડ ચાલુ / બંધ",
- "#sc11": "<b>S</b> લિંક ખુલ્લી હોય ત્યારે: આ ક્ષણ સેવ કરો",
+ "#sc10": "<b>T</b> YouTube લિંક ખુલ્લી હોય ત્યારે: સિનેમા મોડ ચાલુ / બંધ",
+ "#sc11": "<b>S</b> YouTube લિંક ખુલ્લી હોય ત્યારે: આ ક્ષણ સેવ કરો",
  "#faq7a": "સરળ પગલાં અને સ્ક્રીન બંધ રાખવાની મર્યાદા માટે પ્લેયર નીચે <a href=\"#backgroundHelp\">સાંભળવાની મદદ</a> કાર્ડ જુઓ."
   };
   var LANGS = ["en", "hi", "gu"];
@@ -73513,6 +73513,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "Favourites keeps YouTube videos.": ["पसंदीदा में YouTube वीडियो ही जाते हैं।", "પસંદીદામાં YouTube વિડિયો જ જાય છે."],
       "Voice search needs a YouTube video.": ["आवाज़ से खोज के लिए YouTube वीडियो चाहिए।", "અવાજથી શોધ માટે YouTube વિડિયો જોઈએ."],
       "The queue keeps YouTube videos.": ["क्यू में YouTube वीडियो ही जाते हैं।", "ક્યૂમાં YouTube વિડિયો જ જાય છે."],
+      "Cinema mode needs a YouTube video.": ["सिनेमा मोड के लिए YouTube वीडियो चाहिए।", "સિનેમા મોડ માટે YouTube વિડિયો જોઈએ."],
+      "Saving a moment needs a YouTube video.": ["पल सेव करने के लिए YouTube वीडियो चाहिए।", "ક્ષણ સેવ કરવા માટે YouTube વિડિયો જોઈએ."],
 "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
