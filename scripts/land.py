@@ -6382,6 +6382,45 @@ def budget_failure_sentence(rel, budget):
 
 
 
+def reuse_the_verdict():
+    """Whether a re-apply may reuse the gate's test verdict when the move touched none of this round's files.
+
+    Round 16051 (w13), from w2's 16180: the rule lives in tests/fixtures/reuse-the-verdict.py, a committed module, so the guard can drive it.
+    """
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'reuse-the-verdict.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'reuse-the-verdict.py')
+    if _path is None:
+        return False
+    try:
+        _spec = importlib.util.spec_from_file_location('reuse_the_verdict', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.reuse_when_the_move_is_elsewhere())
+    except Exception as _exc:
+        print('land: the reuse-the-verdict rule in %s could not be applied (%s), so the tests run again as before' % (_path, _exc))
+        return False
+
+
+def base_move_touches_round(root, old_base, new_base, files):
+    """Whether anything this round names changed between the two bases.
+
+    Round 16051 (w13): a re-apply that ran because the tip moved in files the round does not name has not changed the round's own bytes, so the
+    verdict the gate proved still stands. The comparison is one git diff between the two commits, limited to the round's paths.
+    """
+    if not old_base or not new_base or not files:
+        return True
+    try:
+        out = subprocess.run(['git', 'diff', '--name-only', old_base, new_base, '--'] + list(files),
+                             cwd=root, capture_output=True, text=True)
+    except Exception:
+        return True
+    if out.returncode != 0:
+        return True
+    return bool((out.stdout or '').strip())
+
+
 def guard_existed_at_base(root, base, rel):
     """Whether the base carries this guard at all.
 
@@ -14046,6 +14085,7 @@ def main():
                 stop(2, 'the base moved in files this round does not touch and the round re-applied, but %s failed on the new '
                         'tree - so this is a real conflict between the round and what landed: %s' % (_t, _said))
             print('land: %s passed again on the tree this landing will commit' % _t)
+        globals()['_BASE_BEFORE_MOVE'] = args.base
         args.base = _stale[0]
         reapplied_for_gate = bool(args.from_gate)
         _stale = stale_base(root, args.base)
@@ -15045,11 +15085,25 @@ def main():
                         'tree it commits on keeps changing before the commit: the round is not wrong, the moment is. Nothing was '
                         'committed and the claim is released - re-run the landing, and if this repeats the train is the answer '
                         'rather than a faster lane.' % _CHURN['cycles'])
-            _CHURN['retested'] = True
-            verdict, failed, test_seconds, out = run_tests_inside_lock(args.test, _run_one)
-            if verdict != 'passed':
-                stop(5, test_failed_sentence(failed, 1, where='on the re-prepped tree'),
-                     out.strip().splitlines()[-12:])
+            # Round 16051 (w13), from w2's 16180: a long guard never wins a merge. Re-running it on every re-apply inside the lock makes an attempt
+            # 15-24 minutes while main moves every ~30 s, and the guard is only evidence about the change - which is the same change when the move
+            # touched nothing this round names. Then the gate's verdict is reused and the log says so; when the move did touch one of this round's
+            # files, the tests run again as before.
+            _before = globals().get('_BASE_BEFORE_MOVE') or args.base
+            _reuse = bool(reuse_the_verdict() and args.test and _before != args.base
+                          and not base_move_touches_round(root, _before, args.base,
+                                                          list(args.files or []) + list(args.delete or [])))
+            if _reuse:
+                print('land: the move that forced this re-apply touched none of the files this round names, so the %d test file(s) the gate proved '
+                      'are not run again inside the lock - their verdict is reused, and it is the gate\'s verdict, not a fresh one'
+                      % len(args.test), flush=True)
+                _CHURN['retested'] = False
+            else:
+                _CHURN['retested'] = True
+                verdict, failed, test_seconds, out = run_tests_inside_lock(args.test, _run_one)
+                if verdict != 'passed':
+                    stop(5, test_failed_sentence(failed, 1, where='on the re-prepped tree'),
+                         out.strip().splitlines()[-12:])
             # Round 14643 (w13), from main and w3's four aborts: the re-apply is deterministic - the commits that
             # arrived belong to other rounds, and if one of them touched a file this round names, the round's own test
             # on this fresh tree is what catches it. Running the whole gate again here cost 100-140 s inside the lock,
