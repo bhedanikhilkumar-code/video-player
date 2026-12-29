@@ -112,7 +112,15 @@ const read = () => {
     await page.evaluate(() => document.getElementById('offlineCheckMsg').scrollIntoView({ block: 'center' }));
     await page.waitForTimeout(200);
     const broken = await page.evaluate(read);
-    assert.ok(/^Offline copy incomplete: \d+ of \d+ app files saved - use Repair offline app\.$/.test(broken.text), 'a missing bundle must read as an incomplete copy: ' + broken.text);
+    // Round 16257 (w14): round 14963 (w19) gave this line a second sentence - "Missing from the copy: <name>." - so the
+    // count sentence no longer ends the element's text and this anchored assertion read as red on main. The count
+    // sentence and the control it names are still required; the appended sentence is required too, and it has to name
+    // the bundle this case dropped, so 14963's work is pinned rather than the check loosened.
+    const brokenCount = /^Offline copy incomplete: \d+ of \d+ app files saved - use Repair offline app\./.exec(broken.text);
+    assert.ok(brokenCount, 'a missing bundle must read as an incomplete copy: ' + broken.text);
+    const brokenTail = broken.text.slice(brokenCount ? brokenCount[0].length : 0).trim();
+    assert.ok(new RegExp('^Missing from the copy: ' + running.split('/').pop().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\.$').test(brokenTail),
+      'and the sentence it adds must name the file the copy is missing: ' + JSON.stringify({ text: broken.text, tail: brokenTail, running: running }));
     assert.ok(broken.fix && broken.fix.shown, 'the control the sentence names must be offered beside it: ' + JSON.stringify(broken.fix));
     assert.equal(broken.fix.text, broken.cardBtn, 'and it must carry the app\'s own words for that control: ' + JSON.stringify([broken.fix.text, broken.cardBtn]));
     assert.ok(Math.abs(broken.fix.dy) <= 80, 'the control must sit with the sentence it belongs to, not screens away: ' + broken.fix.dy + ' px');
