@@ -3641,3 +3641,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16336 | w4 | 2026-12-30 | Round 16336 (w4): T and S are YouTube keys, so the file player lets go of them |
 | 16339 | w13 | 2026-12-30 | Round 16339: a dropped line in a big file is declared |
 | 16341 | w16 | 2026-12-30 | Round 16341 (w16): the pick chip says which way it went |
+| 16340 | w13 | 2026-12-30 | Round 16340: a retired bundle accounts for its script tag |

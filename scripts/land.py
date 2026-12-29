@@ -9027,6 +9027,10 @@ def wholefile_removals_unaccounted(root, base, patch_paths):
         except Exception:
             continue
     out = []
+    # Round 16341 (w13), from main and w2's 16316, w24's 16331 and w5's 16335: a relink removes the script tag that names the bundle it also
+    # deletes, and the audit refused all three - w5 even carried the line in the module REMOVED block. The bundle is declared absent in the
+    # module own pairs, so a dropped line that names it is accounted for by that declaration: the tag and the file go together.
+    _absent_names = {os.path.basename(p) for p, (_b, _r) in declared.items() if _b != 'absent' and _r == 'absent'}
     for path, (base_sha, result_sha) in sorted(declared.items()):
         if base_sha == 'absent' or result_sha == 'absent':
             continue
@@ -9044,8 +9048,11 @@ def wholefile_removals_unaccounted(root, base, patch_paths):
             continue
         now = set(open(disk, encoding='utf-8', errors='replace').read().splitlines())
         for line in blob.decode('utf-8', 'replace').splitlines():
-            if line and line not in now and line not in have:
-                out.append((path, line))
+            if not line or line in now or line in have:
+                continue
+            if any(_name and _name in line for _name in _absent_names):
+                continue
+            out.append((path, line))
     return out
 
 
