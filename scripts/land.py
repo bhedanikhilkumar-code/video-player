@@ -12450,6 +12450,37 @@ def full_commit(root, sha):
     return _mod.full_commit(root, sha)
 
 
+def gate_env(env):
+    """The environment the gate runs in: no bytecode cache, because a check that imports a fixture must not write a file the commit cannot carry.
+
+    Round 16052 (w13), from w3's two refused landings: prepush-check imports tests/fixtures/sha-normalize.py, the import leaves a .pyc in the
+    worktree after the commit is built, and the gate then refuses the landing for a change the commit does not contain. The rule lives in
+    tests/fixtures/gate-env.py, a committed module, so the guard can drive it.
+    """
+    out = dict(env or {})
+    if gate_env_rule():
+        out['PYTHONDONTWRITEBYTECODE'] = '1'
+    return out
+
+
+def gate_env_rule():
+    """Whether the gate is run without a bytecode cache. Round 16052 (w13): the rule lives in tests/fixtures/gate-env.py."""
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'gate-env.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'gate-env.py')
+    if _path is None:
+        return True
+    try:
+        _spec = importlib.util.spec_from_file_location('gate_env', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.no_bytecode_in_the_gate())
+    except Exception as _exc:
+        print('land: the gate-env rule in %s could not be applied (%s), so the gate keeps its environment as it was' % (_path, _exc))
+        return False
+
+
 def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeout=None, declare_version_fix=False,
               deletes=(), module_files=None):
     """Run the pre-push gate on the tree at `root`, against `base`, and say which tree met which base.
@@ -12569,6 +12600,7 @@ def gate_tree(root, base, flags, patches, env, where='the tree', ref=None, timeo
                 'honoured only for a fake landing, because a real landing that named one would be skipping the gate. '
                 'Nothing was committed.' % stub_gate)
     started = time.time()
+    env = gate_env(env)
     # Round w13: the gate is asked about the commit this landing will make. Without it the absent-pair decision reads the
     # worktree, which still holds a file the commit retires, and the retired file's every line is "unauthored removal".
     gate_commit = local_tree_commit(root, list(deletes or []) + module_absent_paths(patches))
