@@ -3496,3 +3496,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16040 | w13 | 2026-12-29 | Round 16040: a refusal is not an unreachable API |
 | 16163 | w2 | 2026-12-29 | Round 16163 (w2): the hold driver waits for the app own rush stamp, not for a clock |
 | 16041 | w13 | 2026-12-29 | Round 16041: a claim before the pack |
+| 16160 | w15 | 2026-12-29 | Round 16160: a note being typed survives another tab write |
