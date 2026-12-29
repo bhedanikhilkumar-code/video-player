@@ -3575,3 +3575,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16258 | w4 | 2026-12-29 | Round 16258: a singular list takes a singular verb |
 | 16259 | w13 | 2026-12-29 | Round 16259: a repeat merge that declared a version is recorded |
 | 16247 | w5 | 2026-12-29 | Round 16247 (w31): today's list ticks off a video finished in a row the device holds |
+| 16255 | w3-storage | 2026-12-29 | Round 16255 (w3-storage sweep): a coarse-only run prints PASS (coarse-pointer only), so a sweep reads a verdict instead  |
