@@ -203,7 +203,14 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
    return parts.join('; ');
  };
  const boot=async()=>{const t0=Date.now();try{await p.goto(origin+'/?cb=538-tests',{waitUntil:'domcontentloaded',timeout:60000});await p.waitForFunction(()=>window.__vpMainOk325,null,{timeout:120000});}catch(e){const why=await bootDiagnosis();throw new Error('the page did not boot: '+why+' ['+String(e.message||e).split('\n')[0]+']');}await p.addStyleTag({content:'html{scroll-behavior:auto!important}'});const ms=Date.now()-t0;if(process.env.VP_BOOT_REPORT)console.log('BOOT '+ms+'ms');return ms;};
- await boot();await p.evaluate(()=>{localStorage.clear();localStorage.setItem('vp-tour.v1','1');localStorage.setItem('vp-prefs.v1',JSON.stringify({lang:'en',langPick360:true,lowFxHinted:true}));});await boot();
+ // Round 16223 (w30): every run was seeded with the low-end-mode hint already behind it (lowFxHinted: true), so no
+ // guard could measure a genuine first boot - the one state where that hint fires on its own. Measured at 390 wide: with
+ // the flag the app offers the hint within a second of the boot and records lowFxHinted itself; seeded as before, it never
+ // offers it. VP_FIRST_BOOT=1 leaves the hint unseeded, and every run without the flag is seeded exactly as it was.
+ const firstBootSeed = process.env.VP_FIRST_BOOT === '1';
+ const seedPrefs = {lang:'en',langPick360:true};
+ if (!firstBootSeed) seedPrefs.lowFxHinted = true;
+ await boot();await p.evaluate((s)=>{localStorage.clear();localStorage.setItem('vp-tour.v1','1');localStorage.setItem('vp-prefs.v1',JSON.stringify(s));}, seedPrefs);await boot();
  const open=async()=>{if(await p.locator('#help').evaluate(e=>e.classList.contains('sec-collapsed')))await p.locator('#help .sec-toggle').click();if(!await p.locator('#themeLab538').evaluate(e=>e.open))await p.locator('#themeLab538 > summary').click();};
  const pref=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('vp-prefs.v1')));
  // Round 8434: open a source the way a person does, so a walk of the page can run again with a video loaded. A page
