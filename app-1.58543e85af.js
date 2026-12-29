@@ -71899,7 +71899,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     "The archive holds 200 videos at most, so one parked row was left out.": ["संग्रह में अधिकतम 200 वीडियो रहते हैं, इसलिए एक पार्क की गई पंक्ति छोड़ दी गई.", "સંગ્રહમાં વધુમાં વધુ 200 વિડિયો રહે છે, તેથી એક પાર્ક કરેલી પંક્તિ છોડી દેવાઈ."],
     "The archive is full at 200 videos - left in Watch later: ": ["संग्रह 200 वीडियो पर भरा है - बाद में देखें में बचे: ", "સંગ્રહ 200 \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb પર ભરાઈ ગયો છે - પછી જુઓ માં બચ્યા: "],
     "Archive entry restored": ["संग्रह की प्रविष्टि वापस आई", "સંગ્રહ ની એન્ટ્રી પાછી આવી"],
-    "Nothing archived yet. Tap 📥 on a Watch later row to park a video here.": ["अभी कुछ संग्रहीत नहीं. किसी बाद में देखें पंक्ति पर 📥 दबाकर वीडियो यहां रखें.", "હજી કંઈ સંગ્રહિત નથી. પછી જુઓ પંક્તિ પર 📥 દબાવી વીડિયો અહીં મૂકો."],
+    "Nothing archived yet. Tap Archive on a Watch later row to park a video here.": ["अभी कुछ संग्रहीत नहीं. किसी बाद में देखें पंक्ति पर संग्रहित करें दबाकर वीडियो यहां रखें.", "હજી કંઈ સંગ્રહિત નથી. પછી જુઓ પંક્તિ પર સંગ્રહિત કરો દબાવી વીડિયો અહીં મૂકો."],
     "Show or hide the archived shelf": ["संग्रहीत शेल्फ दिखाएं या छिपाएं", "સંગ્રહિત શેલ્ફ બતાવો કે છુપાવો"]
   });
     /* Round 14124 (w3-storage): the archive shelf lives in one store, and every place that read it parsed it inside its own try - a store it could not parse left the shelf holding nothing, and the next save wrote that empty list straight over the bytes, so the rows a person archived were gone with no copy and no word. This returns the list those places share, and the one thing it adds is the copy and the notice, said once. */
@@ -71959,7 +71959,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     var ul = $("archList388"), h = $("lhArch388"); if (!ul || !h) return;
     h.hidden = !archOpen388; ul.hidden = !archOpen388;
     if (!archOpen388) return;
-    fillList(ul, archData388, T("Nothing archived yet. Tap 📥 on a Watch later row to park a video here."), T("Unarchive"), function (item) {
+    fillList(ul, archData388, T("Nothing archived yet. Tap Archive on a Watch later row to park a video here."), T("Unarchive"), function (item) {
       var i = archIdx388(item.id); if (i < 0) return;
       if (findIn(lib.later, item.id) < 0 && lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos). Remove one first.")); return; }
       /* Round 11261: the archive store was written first and Watch later second, so a refused Watch later write left the row
