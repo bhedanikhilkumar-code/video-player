@@ -21,11 +21,21 @@ const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
 
 // the widths measured on the base at the browser's default 16px, so a global rule cannot quietly change the normal case
+// Round 16178 (w19): the select's box is 210x50 now, not 210x44, and the six pixels are round 15520's tap target
+// (lane w17): that round forces `select { box-sizing: content-box !important; padding: 2px 0 !important }`, so the
+// min-height:40px it pairs with measures the content box - 40 content plus 4 padding plus 2 border is a 50 border box,
+// and 44 was the border-box reading before that rule existed. Measured on the base tree with the guard's own state
+// (390x844, default 16px, #controls shown, library expanded): rect 210x50, padding 2px/2px, border 1px/1px,
+// content-box, min-height 44px on the content box. Both selects in this list read 50 (alarmSrcSel292 and xkAct280);
+// the inputs are untouched by 15520 (border-box, min-height 44px on the border box) and still read 44.
 const BASE_16 = {
-  alarmSrcSel292: [210, 44], tnoteFindIn383: [215, 44], findAllIn388: [215, 44], xkAct280: [218, 44],
+  alarmSrcSel292: [210, 50], tnoteFindIn383: [215, 44], findAllIn388: [215, 44], xkAct280: [218, 50],
   gpRight: [60, 62], playBtn: [290, 52], sortLenQueueBtn: [112, 44], scCopyBtn: [111, 48],
 };
-const BASE_CHIPS = [60, 44, 112, 107, 44, 58];
+// Round 16178 (w19): the fourth and sixth chips are 110 and 63 wide now, not 107 and 58 - the same round 15520 gave
+// every chip a tap-target box, and these two grew by 3 and 5 pixels of padding. Measured on the base tree with this
+// guard's own state; the other four chips are unchanged.
+const BASE_CHIPS = [60, 44, 112, 110, 44, 63];
 const FOUR = ['alarmSrcSel292', 'tnoteFindIn383', 'findAllIn388', 'xkAct280'];
 
 (async () => {
