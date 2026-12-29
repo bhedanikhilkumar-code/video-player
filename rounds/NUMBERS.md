@@ -3607,3 +3607,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16290 | w12 | 2026-12-29 | Round 16290 (w12): changed-guards pass, the newest nine |
 | 16294 | w2 | 2026-12-29 | Round 16294 (w2): one app-1 bundle on the tree, and the clear fix back in the one the page names |
 | 16202 | w29 | 2026-12-29 | Round 16202 (w29): the Storage check names an unknown store instead of showing its raw key |
+| 16295 | w16 | 2026-12-29 | Round 16295 (w16): going offline is said out loud |
