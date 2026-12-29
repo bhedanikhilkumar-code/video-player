@@ -33255,6 +33255,10 @@ $("plPasteAdd").addEventListener("click", function () {
   // again now that the Note pills can show.
   if (typeof renderLib === "function") renderLib();
   var noteTimer = null, noteShown = null, notePainted14453 = "";
+  /* Round 16160 (w15): the save sets notePainted14453 to the box's own text, so half a second after a keystroke a draft looked
+     exactly like text this tab had painted - and the storage handler below then treated another tab's write as newer than an
+     untouched box and replaced what the person was typing. A draft says so here. */
+  var noteDirty1017 = false;
   var notesBaseline239 = Object.assign({}, notes);
   function notesSave() {
     try {
@@ -33290,7 +33294,7 @@ $("plPasteAdd").addEventListener("click", function () {
          Read the store rather than a queued event's payload, which can already be older than a later save. */
       var nb1017 = $("noteBox");
       var incoming14453 = noteShown && typeof notes[noteShown] === "string" ? notes[noteShown] : "";
-      if (nb1017 && nb1017.value === notePainted14453 && nb1017.value !== incoming14453) renderNotes();
+      if (nb1017 && !noteDirty1017 && nb1017.value === notePainted14453 && nb1017.value !== incoming14453) renderNotes();
       renderLib();
     } catch (err) {}
   });
@@ -33356,6 +33360,7 @@ $("plPasteAdd").addEventListener("click", function () {
     b.placeholder = key ? T("Write a note for this video...") : T("Load a video first, then write a note.");
     b.value = (key && typeof notes[key] === "string") ? notes[key] : "";
     notePainted14453 = b.value;
+    noteDirty1017 = false;
     var has = !!b.value.trim();
     if ($("noteCopyBtn")) $("noteCopyBtn").disabled = !has;
     if ($("noteClearBtn")) $("noteClearBtn").disabled = !has;
@@ -33381,6 +33386,7 @@ $("plPasteAdd").addEventListener("click", function () {
       b.dispatchEvent(new Event("input"));
     });
     b.addEventListener("input", function () {
+      noteDirty1017 = true;
       /* Round 13671 (w9-notes): the first edit of a note longer than the limit is where it is cut - with a sentence
          naming the cut, instead of a save line over a store that lost characters the person never chose to lose. */
       if (b.value.length > 600) { var cutN13671 = b.value.length; b.value = b.value.slice(0, 600); try { b.setSelectionRange(600, 600); } catch (xCut13671) {} window.__vpNoteCut13671 = cutN13671; }
