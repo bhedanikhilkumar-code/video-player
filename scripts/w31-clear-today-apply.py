@@ -21,31 +21,35 @@ import os
 import re
 import sys
 
-ALREADY_MARKER = 'libStoreKeepsOutside7472'
+ALREADY_MARKER = 'keepAside395'
 NUM = os.environ.get('VP_NUM') or (sys.argv[1] if len(sys.argv) > 1 else 'NUM')
 GUARD = 'tests/round%s-clear-today-keeps-the-rows-the-size-set-aside.browser.cjs' % NUM
 TEMPLATE = 'scripts/w31-clear-today-guard.tpl.cjs'
 GUARD2 = 'tests/round%s-todays-list-ticks-off-a-held-row.browser.cjs' % NUM
 TEMPLATE2 = 'scripts/w31-today-order-guard.tpl.cjs'
 
-A_CLEAR = ('        ["queue", "favs", "later", "hist"].forEach(function (k) {\n'
-           '          var was = Array.isArray(libBase7472[k]) ? libBase7472[k].length : 0;\n'
-           '          var now = Array.isArray(lib[k]) ? lib[k].length : 0;\n'
-           '          if (was > 0 && now === 0) {')
-N_CLEAR = ('        /* Round %s (w31): a list this tab emptied is a clear only when the store holds nothing else in it. The\n'
-           '           history keeps a size, so the store holds rows the list never drew: clearing today\'s rows emptied the list\n'
-           '           and this save wrote an empty history over five rows it had never shown (measured at 390x844, size 20, 20\n'
-           '           rows today and 5 older: "20 videos removed", store 25 -> 0, and nothing came back at size 200). Rows the\n'
-           '           store holds outside this tab\'s own baseline are not this tab\'s to clear - the merge below keeps them. */\n'
-           '        function libStoreKeepsOutside7472(k) {\n'
-           '          var baseIdsK = {};\n'
-           '          (Array.isArray(libBase7472[k]) ? libBase7472[k] : []).forEach(function (x) { if (x && x.id) baseIdsK[x.id] = 1; });\n'
-           '          return (Array.isArray(stored7472[k]) ? stored7472[k] : []).some(function (x) { return x && x.id && !baseIdsK[x.id]; });\n'
-           '        }\n'
+A_CLEAR = '/* Round 16271 (w31): a list this tab emptied is a clear only when the store holds nothing else in it. The\n           history keeps a size, so the store holds rows the list never drew: clearing today\'s rows emptied the list\n           and this save wrote an empty history over five rows it had never shown (measured at 390x844, size 20, 20\n           rows today and 5 older: "20 videos removed", store 25 -> 0, and nothing came back at size 200). Rows the\n           store holds outside this tab\'s own baseline are not this tab\'s to clear - the merge below keeps them. */\n        function libStoreKeepsOutside7472(k) {\n          var baseIdsK = {};\n          (Array.isArray(libBase7472[k]) ? libBase7472[k] : []).forEach(function (x) { if (x && x.id) baseIdsK[x.id] = 1; });\n          return (Array.isArray(stored7472[k]) ? stored7472[k] : []).some(function (x) { return x && x.id && !baseIdsK[x.id]; });\n        }\n        ["queue", "favs", "later", "hist"].forEach(function (k) {\n          var was = Array.isArray(libBase7472[k]) ? libBase7472[k].length : 0;\n          var now = Array.isArray(lib[k]) ? lib[k].length : 0;\n          if (was > 0 && now === 0 && !libStoreKeepsOutside7472(k)) {'
+N_CLEAR = ('        /* Round %s (w31): Clear today removes today\'s rows and leaves the rows the history size set aside where\n'
+           '           they are - but an emptied list is this save\'s own signal for "the whole list was cleared", so the store\n'
+           '           was written empty over rows it had never drawn (measured at 390x844, size 20, 20 rows today and 5 older:\n'
+           '           "20 videos removed", store 25 -> 0, and nothing came back at size 200). Clear today says so here, for the\n'
+           '           length of its own save; Clear everything says nothing, and still empties the store. Round 16271 tried this\n'
+           '           with "the store holds nothing outside this tab\'s baseline", which also stopped Clear everything from\n'
+           '           clearing the rows it had set aside (measured: "History cleared - 20 videos", store kept 5 older rows and\n'
+           '           one written by another tab, and the next open drew them again). */\n'
            '        ["queue", "favs", "later", "hist"].forEach(function (k) {\n'
            '          var was = Array.isArray(libBase7472[k]) ? libBase7472[k].length : 0;\n'
            '          var now = Array.isArray(lib[k]) ? lib[k].length : 0;\n'
-           '          if (was > 0 && now === 0 && !libStoreKeepsOutside7472(k)) {') % NUM
+           '          if (was > 0 && now === 0 && !(k === "hist" && window.__vpKeepSetAside395 === true)) {') % NUM
+
+
+A_SAVE = ('      var okLib7433_5 = saveLib(); renderLib();')
+N_SAVE = ('      var keepAside395 = false;\n'
+          '      if (!lib.hist.length && typeof histHeldNow395 === "function") keepAside395 = histHeldNow395().length > 0;\n'
+          '      if (keepAside395) window.__vpKeepSetAside395 = true;\n'
+          '      var okLib7433_5 = saveLib();\n'
+          '      window.__vpKeepSetAside395 = false;\n'
+          '      renderLib();')
 
 
 def read(p):
@@ -71,9 +75,10 @@ def patch_bundle():
     if ALREADY_MARKER in s:
         print('round %s: %s already carries this round - nothing to do' % (NUM, old))
         return old, old
-    if s.count(A_CLEAR) != 1:
-        raise SystemExit('round %s: the clear-signal anchor appears %d times' % (NUM, s.count(A_CLEAR)))
-    s = s.replace(A_CLEAR, N_CLEAR, 1)
+    for anchor, replacement, what in ((A_CLEAR, N_CLEAR, 'clear-signal'), (A_SAVE, N_SAVE, 'Clear today save')):
+        if s.count(anchor) != 1:
+            raise SystemExit('round %s: the %s anchor appears %d times' % (NUM, what, s.count(anchor)))
+        s = s.replace(anchor, replacement, 1)
     data = s.encode('utf-8')
     name = 'app-1.' + hashlib.sha1(data).hexdigest()[:10] + '.js'
     open(name, 'wb').write(data)
