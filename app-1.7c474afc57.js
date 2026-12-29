@@ -4375,10 +4375,20 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
            that still holds those rows reads a clear instead of repairing them back. */
         var clearAt7472 = Date.now(), clearedNow7472 = null;
         libClearedAt7472 = {}; libClearedIds7472 = {};
+        /* Round 16271 (w31): a list this tab emptied is a clear only when the store holds nothing else in it. The
+           history keeps a size, so the store holds rows the list never drew: clearing today's rows emptied the list
+           and this save wrote an empty history over five rows it had never shown (measured at 390x844, size 20, 20
+           rows today and 5 older: "20 videos removed", store 25 -> 0, and nothing came back at size 200). Rows the
+           store holds outside this tab's own baseline are not this tab's to clear - the merge below keeps them. */
+        function libStoreKeepsOutside7472(k) {
+          var baseIdsK = {};
+          (Array.isArray(libBase7472[k]) ? libBase7472[k] : []).forEach(function (x) { if (x && x.id) baseIdsK[x.id] = 1; });
+          return (Array.isArray(stored7472[k]) ? stored7472[k] : []).some(function (x) { return x && x.id && !baseIdsK[x.id]; });
+        }
         ["queue", "favs", "later", "hist"].forEach(function (k) {
           var was = Array.isArray(libBase7472[k]) ? libBase7472[k].length : 0;
           var now = Array.isArray(lib[k]) ? lib[k].length : 0;
-          if (was > 0 && now === 0) {
+          if (was > 0 && now === 0 && !libStoreKeepsOutside7472(k)) {
             if (!clearedNow7472) clearedNow7472 = {};
             clearedNow7472[k] = clearAt7472;
             libClearedAt7472[k] = clearAt7472;
