@@ -53513,6 +53513,27 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
           var ltitle273 = vpName13207(lname273) || lname273;
           var lkey273 = "local|" + lname273;
           var lnow273 = navigator.mediaSession.metadata;
+          /* Round 16177 (w19): a tagged song lost its card on every pause and resume. The tag reader in the page builds
+             the card a tagged file deserves - its title, its artist, its album and its cover - and this paint, which runs
+             again on every play event, knew nothing about it: it built the file-name card from the source fact alone and
+             put "Local file" and no picture over the song. The tags are read after this paint can first run, so the paint
+             asks for them: when they name the file that is playing, the card is theirs and this paint says the same card
+             again instead of a different one. Keyed on the tags' own source so the dedupe holds and a resume repaints
+             nothing. Measured before this: after the tag read the card named Kesariya, and one pause plus one resume put
+             the file's name back. */
+          var ltag16177 = window.__vpMsTag16177;
+          if (ltag16177 && ltag16177.title && ltag16177.src &&
+              ltag16177.src === ((lv273 && (lv273.currentSrc || lv273.getAttribute("src"))) || "")) {
+            msSet273("tag|" + ltag16177.src, {
+              title: ltag16177.title,
+              artist: ltag16177.artist || "",
+              // The album keeps what the session already says, the way round 13200 decided for this branch: the player
+              // writes the position in a queue into it, and this paint is the name of the file, not where it sits.
+              album: (lnow273 && lnow273.album) || ltag16177.album || "HD Video Player",
+              artwork: ltag16177.artwork || []
+            });
+            if (lname273) { msActions273(false); return; }
+          }
           msSet273(lkey273, {
               title: ltitle273,
               artist: (typeof T === "function" ? T("Local file") : "Local file"),
