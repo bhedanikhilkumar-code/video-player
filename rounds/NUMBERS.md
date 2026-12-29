@@ -3662,3 +3662,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16369 | w12 | 2026-12-30 | Round 16369 (w12): changed-guards pass, the second batch |
 | 16367 | w4 | 2026-12-30 | Round 16367 (w4): the moment keys stop answering with the file frame-step |
 | 16370 | w15 | 2026-12-30 | Round 16370: the downloader caret guard fills its queue with the answer the app reads |
+| 16368 | w13 | 2026-12-30 | Round 16368: the merge head is the one we sent |

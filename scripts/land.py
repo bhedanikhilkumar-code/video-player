@@ -12177,7 +12177,7 @@ def the_commit_the_merge_carries(sha):
     the proof compared the sha from before that. Both rounds merged and both aborted with "SHA_FINAL is NOT proved", so the merge was real and the
     landing died before its tag.
     """
-    return globals().get('_REBUILT_HEAD') or sha
+    return globals().get('_MERGE_HEAD') or globals().get('_REBUILT_HEAD') or sha
 
 
 def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, pauses=(3, 8)):
@@ -16603,6 +16603,7 @@ def main():
         _body = {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}
         if _head:
             _body['sha'] = _head
+            globals()['_MERGE_HEAD'] = _head
         try:
             return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']), _body, tok=tok)
         except urllib.error.HTTPError as _e:
