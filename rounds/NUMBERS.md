@@ -3564,3 +3564,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16249 | w13 | 2026-12-29 | Round 16249: only the merge that introduces a version is tagged |
 | 16250 | w13 | 2026-12-29 | Round 16250: an open pull request on this branch is reused |
 | 16235 | w14 | 2026-12-29 | Round 16235: the update chip says what it is doing, and offers the reload it asks for |
+| 16251 | w13 | 2026-12-29 | Round 16251: a dirty verdict names its conflicting files |
