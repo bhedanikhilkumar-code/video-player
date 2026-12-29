@@ -2553,6 +2553,10 @@ qRun = false; qRender();
   });
   $("dlQAllBtn").addEventListener("click", function () {
     showErr(""); var ls = linkCandidates9309(urlIn.value), kind = bulkKind13262, added = 0, skipped = 0, dup14613 = 0, noPic686 = 0;
+    /* Round 16372 (downloader): a pasted item that is not a link was dropped without a word - the status line then said
+       "Downloading 1 / 2", which itself says there are two things, so the person believed both went in. Measured on this
+       tree with "https://vimeo.com/1 notalink https://vimeo.com/2": two rows, no note at all. */
+    var notLink16372 = (String(urlIn.value).match(/\S+/g) || []).filter(function (t) { return !/^https?:\/\//i.test(t); }).length;
     // Round 9308: one sentence answered two faults. An empty box and a box full of text with no link in it
     // both got "Paste one or more links first", which tells the second person to do what they already did.
     // The empty box keeps that sentence; text that holds no link is told what a link has to look like.
@@ -2587,6 +2591,9 @@ qRun = false; qRender();
       /* Round 14977 (downloader): the skip the batch already knew about. A link whose answer holds no picture cannot
          make a video, so it is counted here rather than queued as a row that must fail. */
       if (noPic686) toast(T("Skipped {n} link(s) with no picture to save.").replace("{n}", noPic686));
+      /* Round 16372 (downloader): the same note for the items that were never links - named, with a count, so a paste
+         of three things cannot look like three downloads. */
+      if (notLink16372) toast(T(notLink16372 === 1 ? "1 pasted item was skipped - it is not a link." : "{n} pasted items were skipped - they are not links.").replace("{n}", notLink16372));
       if (!added && skipped) toast(T(skipped === 1 ? "Nothing was added. Skipped 1 YouTube link (not downloadable)." : "Nothing was added. Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
       else if (skipped && added) toast(T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped));
       if (!qRun && added) statusEl.textContent = T("Added {n} to the queue.").replace("{n}", added) + (skipped ? " " + T("Skipped {n} YouTube link(s) (not downloadable).").replace("{n}", skipped) : "");

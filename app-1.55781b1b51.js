@@ -947,6 +947,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Download queue cleared": ["डाउनलोड कतार साफ़ हुई", "ડાઉનલોડ કતાર સાફ થઈ"],
    "Cleared {n} downloads. {m} still downloading.": ["{n} \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u091f\u093e\u090f. {m} \u0905\u092d\u0940 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u0947 \u0939\u0948\u0902.", "{n} \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0ab9\u0a9f\u0abe\u0ab5\u0acd\u0aaf\u0abe. {m} \u0ab9\u0a9c\u0ac0 \u0aa1\u0abe\u0a89\u0aa8\u0ab2\u0acb\u0aa1 \u0aa5\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0abe \u0a9b\u0ac7."],
    "Retrying 1 failed download.": ["1 असफल डाउनलोड फिर से आज़माया जा रहा है.", "1 નિષ્ફળ ડાઉનલોડ ફરી પ્રયત્ન થઈ રહ્યું છે."],
+   "1 pasted item was skipped - it is not a link.": ["1 चिपकाई गई चीज़ छोड़ दी गई - वह लिंक नहीं है.", "1 પેસ્ટ કરેલી વસ્તુ છોડી દીધી - એ લિંક નથી."],
+   "{n} pasted items were skipped - they are not links.": ["{n} चिपकाई गई चीज़ें छोड़ दी गईं - वे लिंक नहीं हैं.", "{n} પેસ્ટ કરેલી વસ્તુઓ છોડી દીધી - એ લિંક નથી."],
    "Oldest download dropped: {t}.": ["सबसे पुराना डाउनलोड हट गया: {t}.", "સૌથી જૂનું ડાઉનલોડ નીકળી ગયું: {t}."],
    "Download queue restored": ["डाउनलोड कतार वापस आई", "ડાઉનલોડ કતાર પાછી આવી"],
    "Recent downloads cleared": ["हाल के डाउनलोड साफ़ हुए", "તાજેતરના ડાઉનલોડ સાફ થયા"],
