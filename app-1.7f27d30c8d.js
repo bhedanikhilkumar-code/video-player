@@ -62054,7 +62054,14 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           sh406.setAttribute("aria-label", T("Copy a link to this loop"));
           sh406.addEventListener("click", function () {
             var link406 = location.origin + location.pathname + "?v=" + id + "&loop=" + lp.a + "-" + lp.b;
-            vpCopySafe(link406, function (ok) { if (ok) toast(T("Loop link copied - it opens this video with the same A-B loop.")); });
+            vpCopySafe(link406, function (ok) {
+              /* Round 16334 (w19): a copy the browser refused said nothing at all - the chip kept the link in the
+                 clipboard alone, so a tap that copied nothing looked exactly like a tap that worked. The same
+                 refusal sentence the other copy chips use, and round 8420's rule that the advice has to point at
+                 text that is on screen: the link is shown in the read-only dialog the chapter chip uses. */
+              toast(ok ? T("Loop link copied - it opens this video with the same A-B loop.") : T("Could not copy - select the text and copy it by hand."));
+              if (!ok && typeof window.vpAsk === "function") window.vpAsk(T("Copy this link"), link406, { readonly: true, okLabel: T("Done") });
+            });
           });
           r.appendChild(sh406);
           // Round 407 new 1: manage saved loops right from the library. The rows could
@@ -63384,7 +63391,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       if (!curId) { toastFail9064(T("Load a video first, then copy the moments link.")); return; }
       var arr = marks[curId]; if (!arr || !arr.length) { toast(T("Save a moment first, then copy the link.")); return; }
       var link = location.origin + location.pathname + "?v=" + curId + "&marks=" + arr.map(function (m) { return m.t; }).join(",");
-      vpCopySafe(link, function (ok) { if (ok) toast(T("Moments link copied - it opens this video with these moments marked.")); });
+      vpCopySafe(link, function (ok) {
+      /* Round 16334 (w19): same shape as the loop link chip - a refused copy was silent. */
+      toast(ok ? T("Moments link copied - it opens this video with these moments marked.") : T("Could not copy - select the text and copy it by hand."));
+      if (!ok && typeof window.vpAsk === "function") window.vpAsk(T("Copy this link"), link, { readonly: true, okLabel: T("Done") });
+    });
     });
     renderMarks = (function (orig) { return function () { var r = orig.apply(this, arguments); paint299m(); return r; }; })(renderMarks);
     (window.__relang = window.__relang || []).push(paint299m); paint299m();
