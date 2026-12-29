@@ -119,6 +119,15 @@ def api(method, path, body=None, tok=None):
     if '/git/ref/' in path and method == 'GET':
         if path.endswith('/heads/main'):
             return {'object': {'sha': main_sha()}}
+        # Round w13, from the 12708 guard going red at 16299 and nowhere before it: the landing creates refs/versions/<v> and reads
+        # it back, and this stand-in answered 404 for every ref that is not a branch head - so "the merge carries the version it
+        # holds" saw no claim, took the rebuild path, and the 404 escaped the merge block as "the merge call failed (http 404)".
+        # A ref this run created is a ref that exists: the call log is the memory, because each API call is its own process.
+        _name = path.split('/git/ref/', 1)[1]
+        for _c in CALLS:
+            if (_c.get('method') or '') == 'POST' and (_c.get('path') or '').endswith('/git/refs'):
+                if ((_c.get('body') or {}).get('ref') or '') == 'refs/' + _name:
+                    return {'object': {'sha': 'e' * 40}, 'ref': 'refs/' + _name}
         # Round w13: the lock, held when the guard says so - otherwise nobody holds it and the landing takes it.
         if path.endswith('/git/ref/locks/land') and (os.environ.get('VP_LAND_API_STUB_LOCK') or ''):
             return {'object': {'sha': 'e' * 40}, 'ref': 'refs/locks/land'}
@@ -214,7 +223,9 @@ def api(method, path, body=None, tok=None):
         # landing refused it as a duplicate of a version main already carries. The base version is the
         # guard's to state; with none stated the stand-in answers what it always did.
         carried = (os.environ.get('VP_LAND_API_STUB_BASE_VERSION') or STATE.get('base_version') or '44.4.0') if not os.environ.get('VP_LAND_API_STUB_SAME_VERSION') else released
-        version = carried if ref == STATE['main'] else released
+        # Round w13: the version the MERGE carries is the guard's to state - a stack whose rounds bump to 36.3.0 must not be
+        # answered 44.5.0 on its own merge, or 16299's check reads a landing that cannot make its merge carry its version.
+        version = carried if ref == STATE['main'] else (os.environ.get('VP_LAND_API_STUB_MERGE_VERSION') or released)
         return {'content': base64.b64encode(json.dumps({'name': 'video-player', 'version': version}).encode()).decode()}
     if '/git/ref/tags/' in path and method == 'GET':
         name = path.rsplit('/', 1)[-1]

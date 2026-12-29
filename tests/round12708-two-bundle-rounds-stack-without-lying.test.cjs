@@ -138,7 +138,7 @@ function runStack(s, extra) {
       VP_LAND_API_STUB: STUB, VP_LAND_API_STUB_MAIN: s.base, VP_LAND_API_STUB_LOG: s.log,
       // Round 16181 (w14): this fixture's package.json is 36.2.0, so the stand-in answers 36.2.0 for origin/main too.
       // Without it the landing compared its 36.3.0 against the stand-in's hardcoded 44.4.0 and refused the stack.
-      VP_LAND_API_STUB_BASE_VERSION: '36.2.0' },
+      VP_LAND_API_STUB_BASE_VERSION: '36.2.0', VP_LAND_API_STUB_MERGE_VERSION: '36.3.0' },
   });
 }
 
