@@ -31,6 +31,18 @@ require('./round538-harness.cjs')(async ({ p, c, boot, origin }) => {
   assert.deepEqual(await queue(p), ['aaaaaaaaaa1', 'bbbbbbbbbbb'], 'the queue starts with two rows');
   const cleared = await p.evaluate(() => { const b = document.querySelector('#clearQueueBtn'); if (!b) return 'no chip'; b.click(); return 'clicked'; });
   assert.equal(cleared, 'clicked', 'the queue card offers Clear: ' + cleared);
+  /* Round 16103 (w15): Clear asks before it clears (.vp-ask-card, "Clear the queue? N videos will be removed."), which
+     the guard was written before - it clicked Clear and expected an empty queue with nothing answering the question. */
+  await p.waitForTimeout(400);
+  const answered = await p.evaluate(() => {
+    const card = Array.from(document.querySelectorAll('.vp-ask-card')).find((e) => e.offsetParent);
+    if (!card) return 'no question';
+    const yes = Array.from(card.querySelectorAll('button')).find((b) => /^Clear$/.test((b.innerText || '').trim()));
+    if (!yes) return 'no Clear in the question';
+    yes.click();
+    return 'clicked';
+  });
+  assert.equal(answered, 'clicked', 'the question Clear asks is answered: ' + answered);
   await p.waitForTimeout(800);
   assert.deepEqual(await queue(p), [], 'Clear empties the queue (note: "' + (await note(p)) + '")');
 
