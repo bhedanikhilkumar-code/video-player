@@ -5664,7 +5664,8 @@ function paintQueue12471() {
   // five times. It is drawn inside fillList so every repaint, from any wrapper, carries it.
   Object.assign(TR_MSG, {
     "History holds the last {n} videos - older ones are dropped.": ["इतिहास में आखिरी {n} वीडियो ही रहते हैं - उससे पुराने हट जाते हैं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ રહે છે - તેનાથી જૂના નીકળી જાય છે."],
-      "{k} older entries match this word": ["इस शब्द से {k} पुरानी प्रविष्टियाँ मिलती हैं", "આ શબ્દ સાથે {k} જૂની એન્ટ્રીઓ મળે છે"],
+      "1 older entry matches this word": ["\u0907\u0938 \u0936\u092c\u094d\u0926 \u0938\u0947 1 \u092a\u0941\u0930\u093e\u0928\u0940 \u092a\u094d\u0930\u0935\u093f\u0937\u094d\u091f\u093f \u092e\u093f\u0932\u0924\u0940 \u0939\u0948", "\u0a86 \u0ab6\u0aac\u0acd\u0aa6 \u0ab8\u0abe\u0aa5\u0ac7 1 \u0a9c\u0ac2\u0aa8\u0ac0 \u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aae\u0ab3\u0ac7 \u0a9b\u0ac7"],
+   "{k} older entries match this word": ["इस शब्द से {k} पुरानी प्रविष्टियाँ मिलती हैं", "આ શબ્દ સાથે {k} જૂની એન્ટ્રીઓ મળે છે"],
    "Show them": ["दिखाएं", "બતાવો"],
    "Draw the older entries this word matches": ["इस शब्द से मिलने वाली पुरानी प्रविष्टियाँ दिखाएं", "આ શબ્દ સાથે મળતી જૂની એન્ટ્રીઓ બતાવો"],
    "History holds the last {n} videos - {m} older entries stay on this device and are not shown.": ["इतिहास में आखिरी {n} वीडियो ही दिखते हैं - {m} पुरानी प्रविष्टियाँ इस डिवाइस पर रहती हैं और नहीं दिखतीं.", "ઇતિહાસમાં છેલ્લા {n} વિડિયો જ દેખાય છે - {m} જૂની એન્ટ્રીઓ આ ડિવાઇસ પર રહે છે અને દેખાતી નથી."],
@@ -5727,10 +5728,12 @@ function paintQueue12471() {
     var qO395 = String(($("libSearch") || {}).value || "").trim().toLowerCase();
     if (!qO395 || qO395 === histHeldDrawn395) return;
     var heldO395 = histHeldNow395().filter(function (x) { return libSearchHit202(x, qO395); });
+    window.__vpHeldOfferCount16284 = heldO395.length;
     if (!heldO395.length) return;
     var liO395 = document.createElement("li"); liO395.className = "hist-held-note"; liO395.style.cssText = "list-style:none;margin:8px 2px 2px";
     var pO395 = document.createElement("p"); pO395.className = "hint";
-    pO395.textContent = T("{k} older entries match this word").replace("{k}", heldO395.length);
+    /* Round 16284 (w15): this line said "1 older entries match this word" for a single one. */
+    pO395.textContent = heldO395.length === 1 ? T("1 older entry matches this word") : T("{k} older entries match this word").replace("{k}", heldO395.length);
     var bO395 = document.createElement("button"); bO395.type = "button"; bO395.className = "chip hist-held-show"; bO395.textContent = T("Show them");
     bO395.setAttribute("aria-label", T("Draw the older entries this word matches"));
     bO395.addEventListener("click", function () {
@@ -5745,7 +5748,7 @@ function paintQueue12471() {
     try {
       var msgW27 = document.getElementById("libSearchMsg");
       if (msgW27 && /^Nothing matches\./.test((msgW27.textContent || "").trim())) {
-        msgW27.textContent = T("{k} older entries match this word").replace("{k}", heldO395.length);
+        msgW27.textContent = heldO395.length === 1 ? T("1 older entry matches this word") : T("{k} older entries match this word").replace("{k}", heldO395.length);
       }
     } catch (eW27b) {}
   }
@@ -20898,6 +20901,19 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
              return " (" + T("the favourites list shows {n} at a time").replace("{n}", FAV_MATCH_CAP10014) + ")";
            }
            return " (" + T("a video can be in more than one list") + ")"; })() : (libAnySaved5633() ? T((libUnknownOp27436(q) ? (libUnknownOp27436(q) + " " + T("is not a filter. The filters are is:fav, is:later, is:queued, is:new, is:played, is:short, is:long, has:note, has:moment, is:rated, is:snoozed, is:pinned, has:reason, has:loop, has:lyrics, has:photo, has:voice, has:timed, is:archived, channel:name, tag:name, has:tag, is:finished, is:unfinished.")) : libDanglingOp8764(q) ? "A filter needs a word after the colon - try channel:name." : (deadEnd5556 || qfElsewhere5673 || plHidElse5674) ? ((filterCardSpeaks8994() || plCardSpeaks9003 || qCardSpeaks9007) ? "" : "Nothing matches while these filters are on.") : (noteOff5639 ? "Nothing matches. Include notes is off, so your notes were not searched." : (deadEnd5551 ? "Nothing in this list. Use Search all lists to find the matches." : (libScopeEmpty8443() ? "Nothing in this list yet. Clear the search to see how to fill it." : (wordless5636 ? "Nothing matches these rules." : (tagMiss8974 || "Nothing matches. Try another word."))))))) : T("Nothing saved yet to search. Save a video link to your library - local files stay on this device."))) : (libScopeEmpty8443() ? T("Nothing in {list} yet.").replace("{list}", libScopeName8443()) : "");
+    /* Round 16284 (w15): round 15549 corrected this summary from the offer note, but the note is drawn once when the box
+       crosses empty-to-word and the summary is repainted by everything after it - so typing the word first and then
+       picking the History scope left the line saying "Nothing matches. Try another word." over a Show them chip that
+       offered the very match. The line is corrected here, after it is written, from the count the note on screen holds,
+       so the two surfaces always name the same rows. */
+    try {
+      var msgN16284 = document.getElementById("libSearchMsg");
+      var noteN16284 = document.querySelector(".hist-held-note");
+      var heldN16284 = window.__vpHeldOfferCount16284;
+      if (msgN16284 && noteN16284 && heldN16284 && /^Nothing matches\./.test(String(msgN16284.textContent || "").trim())) {
+        msgN16284.textContent = heldN16284 === 1 ? T("1 older entry matches this word") : T("{k} older entries match this word").replace("{k}", heldN16284);
+      }
+    } catch (eN16284) {}
     qfHid5634Last = qfHid5634;
     qfHidAny5673Last = qfHidAny5673;
     if (typeof window.__qfFilterRefresh297 === "function") window.__qfFilterRefresh297();
