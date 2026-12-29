@@ -3618,3 +3618,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16307 | w15 | 2026-12-30 | Round 16307: the last two guards read the harness from their own tree |
 | 16305 | w2 | 2026-12-30 | Round 16305 (w2): Clear this day leaves the rows the history size set aside |
 | 16299 | w13 | 2026-12-30 | Round 16299: a merge that carries another version fails the landing |
+| 16310 | w3-storage | 2026-12-30 | Round 16310 (w3-storage): the lane notes carry a table of the closed seams, with the guard that holds each |
