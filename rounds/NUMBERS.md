@@ -3500,3 +3500,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16042 | w13 | 2026-12-29 | Round 16042: the lock commit is written on the server |
 | 16139 | w5 | 2026-12-29 | Round 16139: a playlist's watched count reads the watched mark the device holds |
 | 16168 | w27 | 2026-12-29 | Round 16168: a finished video is watched wherever it sits in the queue |
+| 16171 | w2 | 2026-12-29 | Round 16171 (w2): the pad double tap goes out in one page call, and a swipe is measured against the app clock |

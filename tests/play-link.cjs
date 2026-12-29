@@ -171,15 +171,18 @@ async function padTap(p, half) {
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
   }, sel);
   if (!at) throw new Error('padTap: no ' + sel);
-  for (let i = 0; i < 2; i++) {
-    await p.evaluate(([s, at]) => {
-      const el = document.querySelector(s);
-      const mk = (t, b) => new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 11, pointerType: 'touch', isPrimary: true, buttons: b, clientX: at.x, clientY: at.y });
-      el.dispatchEvent(mk('pointerdown', 1));
-      el.dispatchEvent(mk('pointerup', 0));
-    }, [sel, at]);
-    await p.waitForTimeout(90);
-  }
+  // Both taps go out inside one page call, with no timer between them. The app's double-tap window is 350 ms of its own
+  // clock, and a gap scheduled from out here - a Node round trip, or even a setTimeout on the page - is at the mercy of a
+  // busy main thread: a 90 ms in-page timer was measured at 2243 ms right after a load, and the pad read the pair as two
+  // single taps and said nothing at all. Same class as the fixed wait after a file pick.
+  const tapped = await p.evaluate(([s, at]) => {
+    const el = document.querySelector(s);
+    if (!el) return false;
+    const mk = (t, b) => new PointerEvent(t, { bubbles: true, cancelable: true, composed: true, pointerId: 11, pointerType: 'touch', isPrimary: true, buttons: b, clientX: at.x, clientY: at.y });
+    for (let i = 0; i < 2; i++) { el.dispatchEvent(mk('pointerdown', 1)); el.dispatchEvent(mk('pointerup', 0)); }
+    return true;
+  }, [sel, at]);
+  if (!tapped) throw new Error('padTap: no ' + sel);
   await p.waitForTimeout(400);
 }
 
