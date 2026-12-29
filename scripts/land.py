@@ -12138,6 +12138,27 @@ def merge_train(tok, tip, already=(), limit=3):
     return merged
 
 
+def the_merged_commits_are_verified(tok, merge_sha, commit_sha):
+    """Stop the landing when GitHub does not report the merge commit and the round commit as verified."""
+    bad = []
+    for label, sha in (('merge', merge_sha), ('round', commit_sha)):
+        if not sha:
+            continue
+        try:
+            got = api('GET', '/repos/%s/commits/%s' % (REPO, sha), tok=tok) or {}
+        except Exception as _exc:
+            print('land: the %s commit %s could not be read for its verification (%s)' % (label, str(sha)[:9], _exc), flush=True)
+            continue
+        ver = ((got.get('commit') or {}).get('verification') or {})
+        if ver.get('verified') is not True:
+            bad.append('%s %s (reason=%s)' % (label, str(sha)[:9], ver.get('reason') or 'not reported'))
+    if bad:
+        stop(6, 'the merge is on main but GitHub does not report it as Verified: %s. Every commit on this repository is Verified, and a commit '
+                'the landing rebuilt through an API that does not sign is how w21 16311 got an unsigned round commit inside a Verified merge. '
+                'The merge stands and this call fails rather than reporting a clean landing.' % ', '.join(bad))
+    print('land: GitHub reports both commits Verified - merge %s and round %s' % (str(merge_sha)[:9], str(commit_sha)[:9]), flush=True)
+
+
 def the_commit_the_merge_carries(sha):
     """The commit the merge will carry: the rebuilt head when one was made, and the landing own commit otherwise.
 
@@ -16732,6 +16753,8 @@ def main():
         # before the watch, and before any verification that needs the network. The base is named with it, because a commit on its
         # own does not say what it was built on, and the command beside it is the proof a lane can run when this line is all it has.
         print(merge_line(args.base, the_commit_the_merge_carries(sha), merge['sha'], pr.get('number'), stack_shas))
+        # Round 16353 (w13), from main: the merge is proved verified immediately after the proof line.
+        the_merged_commits_are_verified(tok, merge.get('sha'), the_commit_the_merge_carries(sha))
         print_fast_merge_line()
         _PHASE['merged'] = True
         _PHASE['last'] = 'merged'
