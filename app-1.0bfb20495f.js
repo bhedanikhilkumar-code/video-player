@@ -44481,13 +44481,26 @@ var sel=document.createElement('select');sel.className='chip';sel.id='histKeepSe
 var b=document.createElement('button');b.type='button';b.className='chip';b.id='histKeepBtn';
 row.appendChild(lab);row.appendChild(sel);row.appendChild(b);
 function paint(){lab.textContent=T('Remove older than:');sel.setAttribute('aria-label',T('Remove older than:'));[].forEach.call(sel.options,function(o){o.textContent=o.value+' '+T('days');});b.textContent=T('Remove older');}
-b.addEventListener('click',function(){var d=parseInt(sel.value,10)||30,cut=Date.now()-d*864e5,snap=lib.hist.slice();
+b.addEventListener('click',function(){var d=parseInt(sel.value,10)||30,cut=Date.now()-d*864e5;
+/* Round 16360 (w31): the chip walked the rows the list draws, and the rows the size sets aside are in the device's
+   history too - and they are the oldest ones, so a history with a size set almost always has them. Measured at
+   390x844, size 20, 20 recent rows drawn and 5 rows 40 days old set aside: "Nothing that old in history." and
+   nothing removed, store 25. They go into the list first and that list is written down, so the filter below takes
+   them with the rest and the store drops them. */
+var oldHeldIds7493=[];
+if (typeof histHeldNow395 === "function") { var oldHeld7493=histHeldNow395().filter(function(x){return x && typeof x.ts==="number" && x.ts<cut;}); if (oldHeld7493.length) { oldHeldIds7493=oldHeld7493.map(function(x){return x.id;}); lib.hist=lib.hist.concat(oldHeld7493); saveLib(); } }
+var snap=lib.hist.slice();
 // Round 7390 fix: this removed a pinned (kept) history row too, while Clear this day, the history cap and Remove
 // quick opens all leave one alone. Pinned rows stay, and the toast says how many were kept.
 var old7390=function(x){return typeof x.ts==='number'&&x.ts<cut;};
 var keep=snap.filter(function(x){return x.keep320===true||!old7390(x);}),gone=snap.length-keep.length;
 if(!gone){toast(snap.some(function(x){return x.keep320===true&&old7390(x);})?T('Every old row is pinned - unpin one first.'):T('Nothing that old in history.'));return;}
-lib.hist=keep;var okLib7440_3 = saveLib();renderLib();
+lib.hist=keep;
+/* Round 16360 (w31): the set-aside rows this chip wrote down a moment ago are removed on purpose now - without this the
+   save keeps a row this tab wrote in the same breath and the five old rows stayed in the store after the note said
+   they were gone. */
+if (oldHeldIds7493.length && typeof libWroteDrop7472 === "function") libWroteDrop7472(oldHeldIds7493);
+var okLib7440_3 = saveLib();renderLib();
 var pinKept7390=snap.filter(function(x){return x.keep320===true&&old7390(x);}).length;
 if (okLib7440_3 !== false) toastUndo(T('Removed older history:')+' '+gone+(pinKept7390?' \u00b7 '+pinKept7390+' '+(pinKept7390===1?T('pinned video was kept'):T('pinned videos were kept')):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
