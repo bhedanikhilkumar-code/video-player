@@ -3695,3 +3695,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16413 | w13 | 2026-12-30 | Round 16413: the batch plan is written down |
 | 16412 | w4 | 2026-12-30 | Round 16412 (w4): the first-open language card takes the mouse, like it already takes the keys |
 | 16414 | w13 | 2026-12-30 | Round 16414: the sweep sweeps merges, not every commit |
+| 16416 | w11 | 2026-12-30 | Round 16416 (w11): the lane note says how to claim a round number |
+| 16411 | w27 | 2026-12-30 | Round 16411: a playlist already lined up next says so |
+| 16388 | w5 | 2026-12-30 | Round 16388 (w26): Copy this day copies the rows the size set aside |
