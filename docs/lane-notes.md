@@ -151,3 +151,14 @@ the document's inline script wins over the bundle's table), print the mutation's
 is surprising - print what the page fetched for its own script src after boot (`hasMut` true, `hasOrig` false) plus
 `navigator.serviceWorker.controller` and `caches.keys()`. A green with the mutation in the right file is the finding; a
 green with the mutation anywhere else is a measurement of nothing.
+
+Break the sentence the guard reads; do not tag it. Measured twice in one sitting on round10102, on the offline banner's
+promise: mutating "saved offline copies can play without internet" to "MUTBAN saved offline copies can play without
+internet" leaves the guard's own `/saved offline copies can play without internet/` matching, so the guard came back green
+and read as blind - twice, once against `index.html` and once against `app-1`. Replacing the phrase itself with "copies can
+play without internet" turned the same guard red on its next run, and it was the app's table in `app-1` that painted the
+banner, not the markup in `index.html`.
+
+So a mutation has to remove the words the assertion looks for: rewrite the sentence, or cut the fragment a regex matches,
+rather than putting a tag in front of it. A guard whose regex only matches part of a sentence needs that part changed, and
+a mutation that leaves the matched text intact measures nothing at all - the same nothing as mutating the wrong file.
