@@ -258,6 +258,15 @@ _API_LOG_SAID = False
 _API_LOG_TOTAL = 0
 
 
+def calls_so_far():
+    """How many API calls this landing has made - printed on the LANDED line.
+
+    Round w13, from main's cost question: the tally was printed at the end of the run, so a lane reporting a landing had to read it off
+    the tail and every report quoted a number nobody could check. On the LANDED line it travels with the merge it describes.
+    """
+    return _API_LOG_TOTAL
+
+
 def _api_log_call(method, path):
     # Round w13: the count carries the phase the call was made in, so the tally answers "where did the budget go" and
     # not only "to which endpoint". _PHASE is defined further down and exists only once the finish has begun, so it is
@@ -10236,7 +10245,8 @@ def resume(pr_number):
         pages_on = merge_sha or sha
         print('land: PR #%s was already merged as %s - the call that merged it died before it could finish, so this one '
               'does the two things it left: delete the branch and read the Pages check' % (pr_number, merge_sha[:8] or '?'))
-        print('LANDED commit=%s merge=%s version=%s' % (the_landed_commit(sha), merge_sha, landed_version_line(tok, merge_sha)))
+        print('LANDED commit=%s merge=%s version=%s, %d API call(s) so far'
+              % (the_landed_commit(sha), merge_sha, landed_version_line(tok, merge_sha), calls_so_far()))
         print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
         print('  proof: GitHub says this pull request is merged; the merge commit is its merge_commit_sha')
         # Round 11236: the claim goes with the round on this path too, not only on the merge path.
@@ -10299,8 +10309,9 @@ def resume(pr_number):
     _PHASE['merged'] = True
     _PHASE['last'] = 'merged'
     print_fast_merge_line()
-    print('LANDED commit=%s merge=%s version=%s, %s'
-          % (the_landed_commit(sha, parents), merge['sha'], landed_version_line(tok, merge['sha']), churn_note()))
+    print('LANDED commit=%s merge=%s version=%s, %s, %d API call(s) so far'
+          % (the_landed_commit(sha, parents), merge['sha'], landed_version_line(tok, merge['sha']), churn_note(),
+             calls_so_far()))
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
@@ -17213,8 +17224,9 @@ def main():
     # path merged, printed LANDED and exited 9 because it set the flag nowhere.
     _PHASE['merged'] = True
     _PHASE['last'] = 'merged'
-    print('LANDED commit=%s merge=%s version=%s, %s'
-          % (the_landed_commit(sha, parents), merge['sha'], landed_version_line(tok, merge['sha']), churn_note()))
+    print('LANDED commit=%s merge=%s version=%s, %s, %d API call(s) so far'
+          % (the_landed_commit(sha, parents), merge['sha'], landed_version_line(tok, merge['sha']), churn_note(),
+             calls_so_far()))
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
