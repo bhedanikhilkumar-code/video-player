@@ -78066,7 +78066,13 @@ var repl1241414 = vpAddedSincePEND(snap478);
          the storage card counted them. The cleaned map is written back once, and the next render finds nothing to
          delete, so this cannot write in a loop. */
       var junk505 = 0;
-      Object.keys(hist).forEach(function (k) { if (!hist[k] || typeof hist[k] !== "object") { delete hist[k]; junk505++; } });
+      Object.keys(hist).forEach(function (k) { var p505 = String(k).split("|"); if (!hist[k] || typeof hist[k] !== "object" || p505.length < 3 || String(k).indexOf("file:") !== 0) { delete hist[k]; junk505++; } });
+      /* Round 16288 (w11): the shelf is a list of files, and this reader took every key in the store - a key that is
+         not "file:<name>|<size>|<modified>" painted a row of its own. Measured on the base with two real files and one
+         stray key "garbage": three rows, the third reading "garbage - Opened once" with a Play button for a file the
+         app never had, and the stray key counted against the 40-file cap. The de-dupe loop below already refused these
+         keys; the row list and the cap do too now, and the cleaned map is written back once like the junk filter. */
+      var p505hist16288 = 1;
       if (junk505) { try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (eJ505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
       /* Round 12882 (w3-storage): the same hole round 12854 closed for the history map, one store over. A position row this loop cannot
          read - a string, a null, a row whose time is zero - was skipped and left in the store for good, where nothing
