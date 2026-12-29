@@ -4257,6 +4257,26 @@ def stale_break_due(root, age, since_last_try, dead_after=LOCK_DEAD_AFTER, beat=
     return False
 
 
+def break_skips_the_poll(root):
+    """Whether a wait that just cleared the lock goes straight to the create instead of through the git poll.
+
+    Round 16038 (w13), measured on the real lock: after the wait broke a dead holder's ref, the cached git answer still said the ref was there, so
+    the loop slept and asked again for 29 s while the fleet waited behind a lock nobody held. The rule lives in tests/fixtures/break-retry.py, a
+    committed module, so the guard can drive it. A tree without it keeps the older behaviour.
+    """
+    import importlib.util
+    _path = _rule_fixture(root, 'break-retry.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('break_retry', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return bool(_mod.skip_poll_after_break())
+        except Exception as _exc:
+            print('land: the break-retry rule in %s could not be applied (%s), so the poll is asked as before' % (_path, _exc))
+    return False
+
+
 def heartbeat_once(tok, lane, tree, previous=None, root=None):
     """Re-point the lock ref at a fresh commit, so the stamp on it is now. Returns the new sha, 'gone', or None.
 
@@ -5074,6 +5094,11 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                     api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
                 except urllib.error.HTTPError:
                     pass
+                # Round 16038 (w13), measured on the real lock: the ref is gone by this call's own hand, so the git answer cached for it is
+                # stale by definition. Clearing it sends the loop straight to the create instead of through a poll that sleeps until git
+                # catches up - 29 s on the probe, with the fleet behind a lock nobody held.
+                if break_skips_the_poll(root):
+                    git_polled[0] = None
                 continue
             if corpse_reclaimable(holder, lane, age) and not reclaimed and _state != 'mine-alive':
                 print('land: the landing lock is held by this lane\'s own branch (%s), so it is a killed caller and '
@@ -5083,6 +5108,8 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                     api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
                 except urllib.error.HTTPError:
                     pass
+                if break_skips_the_poll(root):
+                    git_polled[0] = None
                 continue
             if lock_stale(held_at) and not broke:
                 print('land: the landing lock is stale (%d s old), breaking it and taking it' % age)
@@ -5091,6 +5118,8 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                     api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
                 except urllib.error.HTTPError:
                     pass
+                if break_skips_the_poll(root):
+                    git_polled[0] = None
                 continue
             # The deadline is set once, from the call's own remaining budget, and does not move while the wait runs: a
             # budget that shrank as the wait itself spent the call would cut the wait short and report the shortening as
