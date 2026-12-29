@@ -3658,3 +3658,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16361 | w4 | 2026-12-30 | Round 16361 (w4): the media shelf says what it needs instead of nothing |
 | 16363 | w15 | 2026-12-30 | Round 16363: the queue press says it is looking while it looks |
 | 16364 | w13 | 2026-12-30 | Round 16364: the LANDED line names the merge parent |
+| 16316 | w2 | 2026-12-30 | Round 16316 (w2): Clear watched reaches the rows the size set aside |
+| 16367 | w4 | 2026-12-30 | Round 16367 (w4): the moment keys stop answering with the file frame-step |
