@@ -108,7 +108,10 @@ def main(argv):
         # already declaration-only for size, so its diff is never read here - that is the point of the pair.
         removed_here = []
         diff = ""
-        if not declaration_only and base_bytes is not None:
+        # Round 16339 (w13), from main and w24 reading this file: a big file is declaration-only, and that skipped the diff - so a line index.html
+        # dropped was in no REMOVED block, and every bundle round that retired a name was refused by the audit. The diff is read for every file that
+        # has a base and is not a bundle; a bundle is a whole-file replacement whose name is its hash.
+        if base_bytes is not None and not name.startswith(BUNDLE):
             diff = subprocess.run(["git", "diff", base, "--", f], capture_output=True, text=True).stdout
             removed_here = [line[1:].rstrip("\n") for line in diff.split("\n")
                             if line.startswith("-") and not line.startswith("---")]
@@ -155,6 +158,11 @@ def main(argv):
                     bodies.append("io.open(%r, 'w', encoding='utf-8', newline='\\n').write(F%d)" % (f, i))
             else:
                 bodies.append("if os.path.exists(%r): os.remove(%r)" % (f, f))
+            removed_all.extend(removed_here)
+        elif removed_here:
+            # Round 16339 (w13), from main and w24 reading this file: a declaration-only file never recorded its dropped lines, because this
+            # extend sat inside the not-declaration-only branch - so the line index.html dropped was in no REMOVED block and every bundle round
+            # that retired a name was refused by the audit.
             removed_all.extend(removed_here)
     removed = sorted({l for l in removed_all if l})
     # Round 13947 (w4), from w14 and w21: every round writes a row in the ledger, and the landing refuses a module that does not
