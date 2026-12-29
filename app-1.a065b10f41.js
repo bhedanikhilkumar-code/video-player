@@ -8578,7 +8578,16 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     // Round 7391 fix: this wiped a pinned (kept) history row too, while Clear this day, Remove older and Remove
     // quick opens all leave one alone. Pinned rows stay and the toast says how many were kept.
     var kept7391 = snap.filter(function (x) { return x && x.keep320 === true; });
-    if (snap.length && kept7391.length === snap.length) { window.toastFail9064(T("Every row in history is pinned - unpin one first.")); return; }
+    /* Round 16338 (w2): the pin-only answer read the rows the list draws, and the rows the size sets aside are in the
+       device's history too - so a history whose drawn rows are all pinned refused the clear with "Every row in history
+       is pinned - unpin one first." while five unpinned rows sat in the store (measured at 390x844, size 20, 20 drawn
+       rows pinned and 5 set aside unpinned: nothing removed, store 25). The unpinned rows the size set aside are counted
+       here, so the clear takes them and the note says how many. */
+    var storeUnpinTODAY = 0;
+    if (snap.length && kept7391.length === snap.length) {
+      try { var rawPinTODAY = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawPinTODAY && Array.isArray(rawPinTODAY.hist)) { storeUnpinTODAY = rawPinTODAY.hist.filter(function (x) { return x && x.id && x.keep320 !== true && !snap.some(function (y) { return y && y.id === x.id; }); }).length; } } catch (ePinTODAY) { storeUnpinTODAY = 0; }
+      if (!storeUnpinTODAY) { window.toastFail9064(T("Every row in history is pinned - unpin one first.")); return; }
+    }
     var drop9378h = restoreWrite9378("hist", snap, null);
     lib.hist = kept7391.slice(); /* Round NEXT: the removal was wrapped in a catch that said nothing, so a refused removal left the record in the
    store while the toast said "History cleared" and the Continue card was hidden - and the card came back on the next
@@ -8605,7 +8614,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
         }
       }
     } catch (eClr7472) {}
-    if (snap.length) if (okLib7433_4 !== false) toastUndo((resKeptNEXT ? T("History cleared, but the Continue card could not be removed and may come back.") : T("History cleared")) + restoreNote9378(drop9378h, snap.length) + (function(){var CLEARED = snap.length - kept7391.length; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (kept7391.length ? " \u00b7 " + kept7391.length + " " + (kept7391.length === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
+    if (snap.length) if (okLib7433_4 !== false) toastUndo((resKeptNEXT ? T("History cleared, but the Continue card could not be removed and may come back.") : T("History cleared")) + restoreNote9378(drop9378h, snap.length) + (function(){var CLEARED = snap.length - kept7391.length + storeUnpinTODAY; return CLEARED ? " \u00b7 " + (CLEARED === 1 ? T("1 video") : T("{n} videos").replace("{n}", String(CLEARED))) : ""; })() + (kept7391.length ? " \u00b7 " + kept7391.length + " " + (kept7391.length === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : ""), function () {
       var ok13105 = true;
       lib.hist = snap; saveLib();
       try { if (res != null) localStorage.setItem("vp-resume.v1", res); } catch (e) { ok13105 = false; }
