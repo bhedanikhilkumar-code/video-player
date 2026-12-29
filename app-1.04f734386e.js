@@ -598,6 +598,24 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
     }
   }
   var TR_MSG = {
+    "1 folder did not fit - you can keep ": ["1 फ़ोल्डर में जगह नहीं बची - आप रख सकते हैं ", "1 ફોલ્ડર બાકી રહ્યું - તમે રાખી શકો છો "],
+    "A playlist holds up to ": ["प्लेलिस्ट में अधिकतम ", "પ્લેલિસ્ટમાં વધુમાં વધુ "],
+    "Already in the queue, or the queue is full at ": ["पहले से क़तार में है, या क़तार भर गई है ", "પહેલેથી કતારમાં છે, અથવા કતાર ભરાઈ ગઈ છે "],
+    "Balance": ["संतुलन", "સંતુલન"],
+    "Copied 1 picked video": ["1 चुना वीडियो कॉपी किया", "1 પસંદ કરેલો વીડિયો કૉપી કર્યો"],
+    "Copied {n} picked videos": ["{n} चुने वीडियो कॉपी किए", "{n} પસંદ કરેલા વીડિયો કૉપી કર્યા"],
+    "Could not restore it: the playlist list is full at ": ["इसे बहाल नहीं कर सके: प्लेलिस्ट सूची भर गई है ", "એને પાછું લાવી શક્યા નહીં: પ્લેલિસ્ટ યાદી ભરાઈ ગઈ છે "],
+    "Cue value": ["क्यू का मान", "ક્યૂનું મૂલ્ય"],
+    "Kept the picked videos and removed 1": ["चुने वीडियो रखे और 1 हटाया", "પસંદ કરેલા વીડિયો રાખ્યા અને 1 કાઢ્યો"],
+    "Kept the picked videos and removed {n}": ["चुने वीडियो रखे और {n} हटाए", "પસંદ કરેલા વીડિયો રાખ્યા અને {n} કાઢ્યા"],
+    "Moment list is full (": ["मोमेंट सूची भर गई है (", "મોમેન્ટ યાદી ભરાઈ ગઈ છે ("],
+    "Moved 1 video to the end of the queue.": ["1 वीडियो क़तार के अंत में भेजा।", "1 વીડિયો કતારના અંતે મોકલ્યો."],
+    "Moved {n} videos to the end of the queue.": ["{n} वीडियो क़तार के अंत में भेजे।", "{n} વીડિયો કતારના અંતે મોકલ્યા."],
+    "Normal speed": ["सामान्य गति", "સામાન્ય ગતિ"],
+    "Nothing playing from the queue - moved 1 video to the top.": ["क़तार से कुछ नहीं चल रहा था - 1 वीडियो सबसे ऊपर भेजा।", "કતારમાંથી કંઈ ચાલતું ન હતું - 1 વીડિયો સૌથી ઉપર મોકલ્યો."],
+    "Nothing playing from the queue - moved {n} videos to the top.": ["क़तार से कुछ नहीं चल रहा था - {n} वीडियो सबसे ऊपर भेजे।", "કતારમાંથી કંઈ ચાલતું ન હતું - {n} વીડિયો સૌથી ઉપર મોકલ્યા."],
+    "Picked 1 video plays next.": ["चुना 1 वीडियो अगला चलेगा।", "પસંદ કરેલો 1 વીડિયો આગળ ચાલશે."],
+    "Picked {n} videos play next.": ["चुने {n} वीडियो अगले चलेंगे।", "પસંદ કરેલા {n} વીડિયો આગળ ચાલશે."],
     // Round 13019 (w2): these two sentences used to carry their rows inside the one function that says each of them,
     // assigned on the way to the T() call, so the dictionary held neither until that path ran - a cold lookup, which is
     // what the page-wide translation sweep makes, read the English key back. They live with the dictionary now.

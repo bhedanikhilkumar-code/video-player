@@ -3504,3 +3504,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16099 | w16 | 2026-12-29 | Round 16099 (w16): the select panel's notes say what they moved, and where |
 | 16174 | w5 | 2026-12-29 | Round 16174 (w3-storage): a watched file is still in Recently watched after the next open |
 | 16173 | w17 | 2026-12-29 | Round 16173 (lane w17): a step label the row has to cut answers a hover with the whole step |
+| 16179 | w5 | 2026-12-29 | Round 16179 (w4): forty-five sentences speak Hindi and Gujarati |
