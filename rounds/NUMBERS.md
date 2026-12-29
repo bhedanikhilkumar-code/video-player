@@ -3466,3 +3466,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16133 | w2 | 2026-12-29 | Round 16133: the fixed-wait rule goes in the lane note |
 | 15400 | w5 | 2026-12-29 | Round 15400 (w31): the backup carries the whole history, not the rows the list draws The backup chip promised the whole  |
 | 16134 | w4 | 2026-12-29 | Round 16134 (w4): the host scanner tells a presence claim from an absence claim |
+| 16137 | w3-storage | 2026-12-29 | Round 16137 (w3-storage): a lane note on the rule this lane paid for five times - wait for the signal, then read |
+| 16121 | w29 | 2026-12-29 | Round 16121 (w29): the import advice follows the reason it answers |

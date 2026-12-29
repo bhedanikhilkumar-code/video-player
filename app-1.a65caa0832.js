@@ -25121,7 +25121,11 @@ var repl124149 = vpAddedSincePEND(snap415);
            app's own rule: a full list has to lose a row before an import can bring another in, and the same file can be
            imported again. One line, once, and only when a cap actually dropped something. The unreadable rows get no
            route, because there is none to give - they are named and left alone. */
-        if (capAll8228 || hcapN3319 || dcapN3321 || pcapN3320 || ncapN3323 || binDrop7332 || ccapN3324 || lcapN3325 || mcapN3325 || pnLoopsDrop3327 || hotDrop13090) libBackupMsg.textContent += " " + T("Remove a row from that list and import the file again to bring the rest in.");
+        /* Round 16121 (w29): this advice was appended here, where the cap clauses are collected, and the queue and
+   Watch later clauses are appended further down the same summary - so the person read "Remove a row from
+   that list" before the line that names the list and counts what did not fit. Held back now, and appended
+   after every "Not added because ..." clause, so the reason comes before the route. */
+        var adviceCap14735 = (capAll8228 || hcapN3319 || dcapN3321 || pcapN3320 || ncapN3323 || binDrop7332 || ccapN3324 || lcapN3325 || mcapN3325 || pnLoopsDrop3327 || hotDrop13090) ? " " + T("Remove a row from that list and import the file again to bring the rest in.") : "";
         // Round 526 fix 1: Watch later items always imported (ln counted them, and the
         // preview dialog named them), but the done message never said so - a backup that
         // only added Watch later entries read "Imported 0 queued, 0 favourites and 0
@@ -25374,6 +25378,7 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
         /* Round 15999 (w6): say which sections could not be read at all, before the line is composed. */
         if (skipped15999.length) add7650(T("Could not be read and was skipped: ") + skipped15999.join(", ") + ".", true);
         if (binOld15999) add7650(T("Not restored - the bin keeps 30 days: ") + binOld15999 + ".", true);
+        if (adviceCap14735) libBackupMsg.textContent += adviceCap14735;
         var line7548 = (libBackupMsg && typeof libBackupMsg.textContent === "string") ? libBackupMsg.textContent : "";
         if (!line7548 && baseLine10112) line7548 = baseLine10112;
         if (line7548 && f && f.name) line7548 = line7548 + " (" + f.name + ")";
