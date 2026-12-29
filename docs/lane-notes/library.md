@@ -1902,3 +1902,19 @@ names the rest for their own round.
 Guard: `tests/round16318-a-playlist-queued-next-keeps-its-order.browser.cjs` - the playlist queued next on an empty
 queue, with one queued row and with two, each compared as a whole order, then a two-tab case where another row
 arrives and the playlist still keeps its places. Red on the base at case B, green with the fix.
+
+## Round 16411 (lane w27): a playlist already lined up next says so
+
+plQueueNext202 counts every row it puts in the queue - including the rows that were already there, already in
+that order - and then offers Undo for the write. Measured on the base: a queue that already held
+[p1, p2, p3, q9] with the playlist "Mix" (p1, p2, p3) answered "Playlist lined up next: Mix (3) - press Alt+Z to
+undo" and the queue did not change at all. The app says "already" in every other place it has nothing to do
+("This playlist is already first.", "Files are already in A to Z order.").
+
+The chip compares the queue it built with the queue it found, and when they are the same order it says so in
+the playlist card line and writes nothing - no save, no undo offered for a write nobody made. A real reorder, a
+partial one and an empty queue behave exactly as before.
+
+Guard: `tests/round16411-an-already-lined-up-playlist-says-so.browser.cjs` - already lined up (says so, no Undo, store
+untouched), behind another row (lines up, counts three, Undo offered, order checked), and an empty queue. Red on
+the base at case A, green with the fix.

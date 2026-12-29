@@ -22469,6 +22469,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     });
     if (!add.length) { plSay(full13865 ? T("The queue is full at " + QUEUE_CAP + " videos.") + " " + queueLeftOut9414(full13865) : T("Already before or at the current video, or queue full:") + " " + skipped); return; }
     lib.queue = prefix.concat(add, tail.filter(function (x) { return !picked[x.id]; }));
+    /* Round ' + N + ' (lane w27): this chip counted the rows that were already in the queue, in that order, and
+       then offered Undo for a write that changed nothing - measured on the base, a queue already holding
+       [p1, p2, p3, q9] with the playlist Mix (p1, p2, p3) answered "Playlist lined up next: Mix (3) - press Alt+Z
+       to undo" and the queue was the same before and after. When the order it built is the order it found, the
+       card line says so and nothing is written, the way every other chip here says "already". */
+    var linedUpSame = lib.queue.length === snap.length && lib.queue.every(function (x, i) { return x.id === snap[i].id; });
+    if (linedUpSame) { lib.queue = snap; plSay(T("{name} is already lined up next.").replace("{name}", pl.name)); return; }
     resetShuffle(); saveLib(); renderLib();
     var message = T("Playlist lined up next:") + " " + pl.name + " (" + add.length + ")";
     if (skipped) message += " · " + T("Already before or at the current video, or queue full:") + " " + skipped; if (full13865) message += " · " + queueLeftOut9414(full13865);
@@ -22476,6 +22483,9 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
       // Round 12425 (worker 19): an add, so it takes back exactly what it added (round 12309's shape).
       vpUndoAddPEND(replA1); resetShuffle(); saveLib(); renderLib(); }, T("Queue restored"));
   }
+  Object.assign(TR_MSG, {
+    "{name} is already lined up next.": ["\u092f\u0939 \u092a\u094d\u0932\u0947\u0932\u093f\u0938\u094d\u091f {name} \u092a\u0939\u0932\u0947 \u0938\u0947 \u0939\u0940 \u0906\u0917\u0947 \u0932\u0917\u0940 \u0939\u0948.", "\u0a86 \u0aaa\u0acd\u0ab2\u0ac7\u0ab2\u0abf\u0ab8\u0acd\u0a9f {name} \u0aaa\u0ab9\u0ac7\u0ab2\u0ac7\u0aa5\u0ac0 \u0a9c \u0a86\u0a97\u0ab3 \u0a97\u0acb\u0aa0\u0ab5\u0ac7\u0ab2\u0ac0 \u0a9b\u0ac7."]
+  });
   // Compare without editing: membership uses unique video IDs, never titles or row indexes.
   Object.assign(TR_MSG, {
     "Compare": ["तुलना करें", "સરખાવો"],
