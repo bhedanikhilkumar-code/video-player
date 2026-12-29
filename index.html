@@ -5100,6 +5100,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       <p class="hint" id="dataWhere8128" hidden></p>
       <p class="hint" id="dataUnread8136" hidden></p>
       <details class="faq" id="storageCard298"><summary id="storageSum298">Manage app storage</summary><p class="hint" id="storageHint298"></p><div id="storageRows298"></div></details>
+      <p class="hint" id="vpOldCopyRow16097" role="status" hidden></p>
+      <div class="row" id="vpOldCopyChips16097" style="flex-wrap:wrap;gap:8px" hidden><button class="chip" id="vpOldCopyCheck16097" type="button">Check for updates</button> <button class="chip" id="vpOldCopyDismiss16097" type="button">Dismiss</button></div>
       <details class="faq" id="lockCard322"><summary id="lockSum322">Lock a backup</summary><p class="hint" id="lockDesc322">Lock a backup file with a passphrase, so only someone who knows it can open the file. Everything happens on this device - the file and the passphrase never leave it. If you forget the passphrase, nobody can open the locked file, not even you.</p><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><input id="lockPass322" type="password" autocomplete="off" placeholder="Passphrase" aria-label="Passphrase for locking a backup" style="min-width:170px"><button class="chip" id="lockGo322" type="button">Lock a backup file</button><button class="chip" id="unlockGo322" type="button">Unlock a locked file</button><input id="lockFile322" type="file" accept="application/json,.json" hidden><input id="unlockFile322" type="file" accept="application/json,.json" hidden></div><p class="hint" id="lockMsg322" role="status"></p></details>
       <div class="tip-card backup-remind" id="backupRemind" hidden>
         <div class="tip-main"><p id="backupRemindTx"></p></div>
@@ -6726,8 +6728,13 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     }
     function sayNewer13358(el, chip) {
       askNewer13358().then(function (newer) {
-        if (newer !== true || !el) return;
+        if (newer !== true) return;
         if (staleDismissed13266()) return;
+        // Round 16178 (w14): the old-copy signal now also sits beside the offline controls, on the page and outside the
+        // collapsed Help section - a person who never opens Help was never told their copy was old. When that row is
+        // on screen the line inside Help does not repeat the same sentence.
+        if (oldCopyRow16097(true)) return;
+        if (!el) return;
         if ((el.textContent || "").trim()) return;   // the press found something else to say; that answer stands
         el.textContent = (window.T || function (x) { return x; })("This copy is old. Check for updates.");
         if (chip) chip.hidden = false;
@@ -6746,6 +6753,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       // The card's own line (#updatedLine13185) sits one line below this one and already says how old the copy is, so the
       // offer carries no age of its own: on the page a person reads one age, then the action that age calls for. Two ages
       // a few centimetres apart, the second one followed by an instruction, is the duplicate-sentence problem.
+      if (oldCopyRow16097(true)) return;
       el.textContent = Tr("This copy is old. Check for updates.");
       if (chip) chip.hidden = false;
     }
@@ -6758,6 +6766,57 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var el = document.getElementById("offlineWhy13206");
       if (el) el.textContent = "";
     });
+
+    // Round 16178 (w14): the old-copy signal was only ever painted into #offlineWhy13206, which lives in the Help section,
+    // and Help is collapsed by default - so the one place that knew the copy was old was the one place a person does
+    // not look. The same sentence now also paints beside the offline controls on the page (the row this round adds),
+    // asked once per load through the same bounded question the Help line asks, and silent when it cannot answer.
+    // No new words: the sentence and both chips already carry their Hindi and Gujarati rows.
+    function oldCopyRow16097(show) {
+      var row = document.getElementById("vpOldCopyRow16097"), chips = document.getElementById("vpOldCopyChips16097");
+      if (!row || !chips) return false;
+      if (!show) { row.hidden = true; chips.hidden = true; return false; }
+      if (staleDismissed13266()) return false;
+      var Tr = window.T || function (x) { return x; };
+      row.textContent = Tr("This copy is old. Check for updates.");
+      var c1 = document.getElementById("vpOldCopyCheck16097"), c2 = document.getElementById("vpOldCopyDismiss16097");
+      if (c1) c1.textContent = Tr("Check for updates");
+      if (c2) c2.textContent = Tr("Dismiss");
+      row.hidden = false; chips.hidden = false;
+      return true;
+    }
+    window.__vpOldCopyRow16097 = oldCopyRow16097;
+    var oldCopyCheck16097 = document.getElementById("vpOldCopyCheck16097");
+    if (oldCopyCheck16097) oldCopyCheck16097.addEventListener("click", function () {
+      // The app keeps the check in one place; this row opens that place and presses the control there, so the answer
+      // is on screen beside the control that asked rather than in a sentence with no check behind it.
+      try { if (window.vpExpandSection) window.vpExpandSection("help"); } catch (e) {}
+      var b = document.getElementById("updateCheckBtn");
+      if (!b) return;
+      try { b.scrollIntoView({ block: "center" }); } catch (e) {}
+      b.click();
+    });
+    var oldCopyDismiss16097 = document.getElementById("vpOldCopyDismiss16097");
+    if (oldCopyDismiss16097) oldCopyDismiss16097.addEventListener("click", function () {
+      try { var b = staleBuild13266(); if (b) localStorage.setItem(STALE_KEY13266, b); } catch (e) {}
+      oldCopyRow16097(false);
+      var el = document.getElementById("offlineWhy13206");
+      if (el) el.textContent = "";
+    });
+    oldCopyRow16097(false);
+    function askOldCopyWhenReady16097() {
+      var sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+      if (!sw) {
+        if (navigator.serviceWorker && navigator.serviceWorker.addEventListener) {
+          navigator.serviceWorker.addEventListener("controllerchange", function () {
+            setTimeout(function () { sayNewer13358(null, null); }, 800);
+          }, { once: true });
+        }
+        return;
+      }
+      setTimeout(function () { sayNewer13358(null, null); }, 1500);
+    }
+    askOldCopyWhenReady16097();
     // Round 13176 (worker 14): the app never told a person which build their own device is running, so a note that a
     // new version was ready left them no way to see what they ended up on. This is one short id they can compare after
     // an update. It is worked out from the app script set - every bundle, so a sixth one is covered the day it appears -
