@@ -3042,6 +3042,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
        cleared around it below, so the note still holds one region, its chips and its close button. */
     if (text3391.parentNode !== toastEl) toastEl.appendChild(text3391);
     text3391.textContent = shown11202;
+    if (window.__vpQuietW16) { window.__vpQuietW16.el = text3391; window.__vpQuietW16.text = shown11202; }
     if (repeat11100) {
       // Round 14528 (w2): the region is the words now, not the whole note (round 14030), so the cleared frame holds an
       // empty region and nothing else. A repeat is said by the region changing twice, not by an invisible character.
@@ -31647,6 +31648,10 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
      back afterwards, so nothing that was polite stops being polite after the switch. */
   var LANG_SAID8728 = { en: "English", hi: "\u0939\u093f\u0928\u094d\u0926\u0940", gu: "\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0" };
   function quietRepaint8728(lg, paint) {
+    /* Round W16: the repaint is silent for about 1.5 s, and a note fired in that window was written into a region whose
+       aria-live was off, so a reader never heard it - measured: a theme change 2 s after a language switch said only
+       "Language: Hindi". The window remembers the last user note it swallowed and says it once the regions are back. */
+    window.__vpQuietW16 = { el: null, text: "" };
     var all = document.querySelectorAll('[aria-live], [role="status"], [role="alert"]');
     var held = [];
     for (var i = 0; i < all.length; i++) {
@@ -31664,6 +31669,16 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
       if (said) {
         said.textContent = "";
         setTimeout(function () { said.textContent = T("Language") + ": " + (LANG_SAID8728[lg] || lg); }, 80);
+      }
+      var heldW16 = window.__vpQuietW16 || null;
+      window.__vpQuietW16 = null;
+      if (heldW16 && heldW16.text && heldW16.el && heldW16.el.isConnected) {
+        setTimeout(function () {
+          try {
+            heldW16.el.textContent = "";
+            setTimeout(function () { try { heldW16.el.textContent = heldW16.text; } catch (e) {} }, 80);
+          } catch (e) {}
+        }, 200);
       }
     }
     // The repaint is deferred, and how long it takes depends on the box: a fixed wait held on an idle machine and lost on a
