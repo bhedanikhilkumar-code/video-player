@@ -116,6 +116,8 @@
     });
   });
   var HK = "vp-dl-hist", histEl = $("dlHist"), histWrap = $("dlHistWrap");
+  /* Round 16215 (downloader): how many downloads the free server keeps - server/app.py MAX_RETAINED = 8, and the oldest finished task's file goes the moment a ninth download is created. */
+  var DL_KEEP_N16215 = 8;
   // Round 8210: five readers of vp-dl-hist each decided for themselves what a usable download row was,
   // and the Recent downloads card decided nothing at all - a row with no url still drew a chip, and
   // clicking it typed "undefined" into the downloader box and started a fetch for it. One cleaner now
@@ -1714,7 +1716,7 @@ function render() {
          "Save link is no longer available. Download again from this row." and "The server keeps each file for 15 minutes, so save
          it before then." The file is known gone, so the retention sentence is advice about something that is not there: the age
          line says nothing and the row's own state sentence is the only claim it makes. */
-      it._saveAge8878.textContent = it.saveState8878 === "gone" ? "" : left <= 0 && (!it.saveState8878 || it.saveState8878 === "retry") ? " " + T("Save link may have expired. Open it to see.") : " " + T("The server keeps each file for 15 minutes, so save it before then.");
+      it._saveAge8878.textContent = it.saveState8878 === "gone" ? "" : left <= 0 && (!it.saveState8878 || it.saveState8878 === "retry") ? " " + T("Save link may have expired. Open it to see.") : " " + T("The server keeps the last {n} files for 15 minutes, so save each one before then.").replace("{n}", String(DL_KEEP_N16215));
       if (left > 0) next = Math.min(next, left);
     });
     if (isFinite(next)) saveAgeTimer8878 = setTimeout(saveAgePaint8878, next);
@@ -1878,7 +1880,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
           // already leaving. The check and the hidden iframe below are the whole save; the default action is the hole
           // the iframe exists to close.
           a.addEventListener("click", function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); saveQueued8878(it); }); st.appendChild(a);
-          var age = document.createElement("span"); it._saveAge8878 = age; age.textContent = " " + T("The server keeps each file for 15 minutes, so save it before then."); st.appendChild(age);
+          var age = document.createElement("span"); it._saveAge8878 = age; /* Round 16215 (downloader): the sentence promised every finished file a 15-minute Save link. The free server keeps the last 8 downloads and drops the oldest file as soon as a ninth arrives (server/app.py MAX_RETAINED), so in a batch of nine the first link is gone in minutes. The sentence names the limit it really has. */ age.textContent = " " + T("The server keeps the last {n} files for 15 minutes, so save each one before then.").replace("{n}", String(DL_KEEP_N16215)); st.appendChild(age);
           if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")));
         }
       }
