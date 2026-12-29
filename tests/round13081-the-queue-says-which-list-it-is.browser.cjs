@@ -29,7 +29,7 @@ const root = path.resolve(__dirname, '..');
       const p2 = new URL(u).pathname;
       if (!u.startsWith(origin)) {
         if (p2 === '/tasks' && route.request().method() === 'POST') { seq++; return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 't' + seq }) }); }
-        if (/^\/tasks\/t\d+$/.test(p2)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'running', progress: 0 }) });
+        if (/^\/tasks\/t\d+$/.test(p2)) { const id = p2.split('/').pop(); return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', progress: 100, result: { title: 'Track ' + id, formats: [{ kind: 'video', url: '/files/' + id, label: 'video' }], items: [] }, file: '/files/' + id, name: 'track-' + id + '.mp3' }) }); }
         return route.fulfill({ status: 404, body: '{}' });
       }
       return route.continue();
