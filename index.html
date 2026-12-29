@@ -11555,8 +11555,11 @@ html.low-fx main.main.lang-swap { animation: none; }
       // chip read "Language: Hindi" over the sentence about their sound not moving, and a press that is meant to say
       // nothing at all was followed by this note. The app has already changed language in front of them; the
       // confirmation is worth a line only when the line is free, and a queued one is worth nothing at all.
-      var line10130 = document.getElementById("vpToast");
-      if (window.toast && !(line10130 && line10130.classList.contains("show"))) window.toast(T0("Language") + ": " + (document.documentElement.lang === "hi" ? "हिंदी" : document.documentElement.lang === "gu" ? "ગુજરાતી" : "English"));
+      /* Round W16: this note was the language change's second announcement. Round 14078 already says the change once,
+         through the language region, in the language it moved to - and this one said the same thing under a different
+         spelling, so a reader heard the language twice and could not tell whether two things had happened. The page
+         changing in front of the person is the confirmation; the region is the one line. Round 10130's rule stays with
+         it: a press that says nothing new adds nothing to the line. */
     }, 60);
   });
 })();
