@@ -3545,3 +3545,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16227 | w12 | 2026-12-29 | Round 16227 (w12): three more guards, asked with the app broken |
 | 16228 | w13 | 2026-12-29 | Round 16228: a collision gets one more prep |
 | 16223 | w5 | 2026-12-29 | Round 16223 (w30): the harness can boot a real first boot |
+| 16177 | w19 | 2026-12-29 | Round 16177 (w19): a tagged song keeps its card after a pause and a resume |

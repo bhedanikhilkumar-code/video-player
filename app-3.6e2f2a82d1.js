@@ -1502,7 +1502,15 @@
       // second of three files said "HD Video Player". This is the one place that knows the position, so it says it here;
       // a single file keeps the name it had, because a position in a queue of one is noise.
       var pos13200 = (localIndex >= 0 && localFiles.length > 1) ? ((localIndex + 1) + " of " + localFiles.length) : "HD Video Player";
-      if (window.MediaMetadata && session.metadata && session.metadata.album !== pos13200) {
+      /* Round 16177 (w19): with one file there is no position to say and this fallback is the app's own name, so a
+         tagged song's album was replaced by "HD Video Player" on the first play. When the tags name the file that is
+         playing and there is no position to say, the card keeps the album the tags gave it. */
+      var tagm16177 = window.__vpMsTag16177, curm16177 = vid.getAttribute("src") || vid.currentSrc || "";
+      if (tagm16177 && tagm16177.title && tagm16177.src && tagm16177.src === curm16177 && localFiles.length <= 1) {
+        if (window.MediaMetadata && session.metadata && !session.metadata.album) {
+          session.metadata = new MediaMetadata({ title: session.metadata.title, artist: session.metadata.artist, album: tagm16177.album || "HD Video Player", artwork: session.metadata.artwork });
+        }
+      } else if (window.MediaMetadata && session.metadata && session.metadata.album !== pos13200) {
         var pm13200 = session.metadata;
         session.metadata = new MediaMetadata({ title: pm13200.title, artist: pm13200.artist, album: pos13200, artwork: pm13200.artwork });
       }
@@ -1566,7 +1574,13 @@
   function claimLocalSession() {
     // A queued play event may arrive after Pause or a source switch.
     if (!session || vid.paused || vid.hidden || !vid.getAttribute("src")) return;
-    if (window.MediaMetadata) session.metadata = new MediaMetadata({title: localIndex >= 0 && localFiles[localIndex] ? localFiles[localIndex].name : "Local media", artist:"HD Video Player"});
+    /* Round 16177 (w19): this runs on every play event, so one pause and one resume put the raw file name and
+       "HD Video Player" over a tagged song's card. The tags are read after this writer first runs, and nothing told it
+       they exist, so the card the reader had built was replaced by the file name. When the tags name the file that is
+       playing, the card is theirs and this writer leaves it alone. */
+    var tag16177 = window.__vpMsTag16177, cur16177 = vid.getAttribute("src") || vid.currentSrc || "";
+    var tagged16177 = !!(tag16177 && tag16177.title && tag16177.src && tag16177.src === cur16177);
+    if (window.MediaMetadata && !tagged16177) session.metadata = new MediaMetadata({title: localIndex >= 0 && localFiles[localIndex] ? localFiles[localIndex].name : "Local media", artist:"HD Video Player"});
     mediaAction("play",localPlay); mediaAction("pause",function(){vid.pause();});
     localSessionOwned443 = true; syncLocalTrackActions443();
     mediaAction("seekbackward",function(d){vid.currentTime=Math.max(0,vid.currentTime-(d.seekOffset||10));});
