@@ -3632,3 +3632,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16326 | w3-storage | 2026-12-30 | Round 16326 (w3-storage): a guard for the Watch later bulk chips, which no test named before it |
 | 16325 | w4 | 2026-12-30 | Round 16325 (w4): with a link open the queue key says what it cannot take |
 | 16330 | w13 | 2026-12-30 | Round 16330: the proof follows the rebuilt head |
+| 16328 | w9-notes | 2026-12-30 | Round 16328: the import guard's own press survives a page being replaced |
