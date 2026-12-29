@@ -7848,6 +7848,20 @@ def close_command(pr_number):
             'https://api.github.com/repos/%s/pulls/%s -d %s' % (REPO, pr_number, shell_quote('{"state": "closed"}')))
 
 
+def keeps_its_pull_request(pr_state, has_prep):
+    """Whether a refused merge leaves the pull request open, so the next landing reuses it.
+
+    Round w13, from main and the fleet's PR trail: of the last forty pull requests, thirty-two were re-opens of a round that
+    already had one - five rounds opened four each - and every re-open costs a create, a gate and a merge attempt. A round that
+    carries a prep is re-applied onto the new base by the same landing, on the same branch: closing the pull request makes the
+    next attempt open another one, and a round that needs two attempts leaves two corpses behind. A round with no prep cannot be
+    re-applied, so its pull request is closed as before, and a round whose branch cannot be committed to at all is unmovable.
+    """
+    if not has_prep:
+        return False
+    return closes_a_pull_request(pr_state) and str(pr_state.get('mergeable_state') or '') != 'unmovable'
+
+
 def close_pull(pr_number, reason, tok=None):
     """Close a pull request this landing is leaving behind, with the reason in its body."""
     tok = tok or token()
@@ -17002,15 +17016,22 @@ def main():
                 moved = ''
             if moved:
                 print('land: ' + moved)
-            if closes_a_pull_request(state):
+            if closes_a_pull_request(state) and not keeps_its_pull_request(state, bool(args.prep)):
                 close_pull(pr['number'], close_reason('superseded'), tok=tok)
             else:
                 print('land: PR #%s is not conflicted (%s), so it is left open - finish it with: python3 scripts/land.py '
                       '--resume %s' % (pr['number'], why, pr['number']))
-            stop(5, 'the merge call failed (http %s): %s. This round was given no --prep, so a base that moved after the gate '
-                    'cannot be re-applied: pass --prep <command>, which this script runs once onto the new base and retries, or '
-                    're-apply the round by hand and land again. PR #%s and branch %s are left in place.'
-                 % (e.code, why, pr['number'], args.branch))
+            # Round w13: this sentence said "This round was given no --prep" whether or not one was given, and 16395 died on it
+            # with a prep passed and logged - the lane was sent to add a flag it already had. It says which of the two happened.
+            stop(5, 'the merge call failed (http %s): %s. %s PR #%s and branch %s are left in place.'
+                 % (e.code, why,
+                    ('This round was given no --prep, so a base that moved after the gate cannot be re-applied: pass --prep '
+                     '<command>, which this script runs once onto the new base and retries, or re-apply the round by hand and '
+                     'land again.' if not args.prep else
+                     'This round was given a --prep and its re-apply budget is spent, so the base it is built on is too old to '
+                     'land as it stands: land it again (the round is unchanged), and the open pull request is reused rather '
+                     'than replaced.'),
+                    pr['number'], args.branch))
         # Only a conflict re-applies the round. A wait either merged it or stopped with the check named, and
         # falling into this block after a successful wait ran the prep with nothing to run.
         if verdict == 'retry':
