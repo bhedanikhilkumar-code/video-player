@@ -4220,6 +4220,43 @@ def lock_names_lane(tok, lane):
     return (' by %s' % lane) in ((commit or {}).get('message') or '')
 
 
+def beat_lock_message(root, stamp, lane):
+    """The message a heartbeat writes: the same identity the take wrote, so a hold never stops saying who holds it.
+
+    Round 16030 (w13), measured on the real lock: the beat wrote `land lock <stamp> by <lane>` and dropped the pid, so after one beat
+    `lock_holder_state` could only answer "mine-unknown" and no box could tell a dead holder from a live one. The rule lives in
+    tests/fixtures/stale-lock.py, a committed module, so the guard can drive it. A tree without it keeps the older message.
+    """
+    import importlib.util
+    ident = globals().get('_LOCK_IDENTITY') or {'units': 'all', 'pid': os.getpid(), 'run': RUN_ID}
+    _path = _rule_fixture(root, 'stale-lock.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('stale_lock', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return _mod.beat_message(stamp, lane, ident.get('units'), ident.get('pid'), ident.get('run'))
+        except Exception as _exc:
+            print('land: the stale-lock rule in %s could not be applied (%s), so the beat writes the older message' % (_path, _exc))
+    return 'land lock %s by %s unit %s pid %d run %s' % (stamp, lane, ident.get('units'), int(ident.get('pid') or os.getpid()),
+                                                         ident.get('run') or RUN_ID)
+
+
+def stale_break_due(root, age, since_last_try, dead_after=LOCK_DEAD_AFTER, beat=LOCK_BEAT):
+    """Whether the wait should ask the abandonment rule about a lock that has not moved - old enough, and not asked inside one beat."""
+    import importlib.util
+    _path = _rule_fixture(root, 'stale-lock.py')
+    if _path is not None:
+        try:
+            _spec = importlib.util.spec_from_file_location('stale_lock', _path)
+            _mod = importlib.util.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return bool(_mod.break_due(age, dead_after, since_last_try, beat))
+        except Exception as _exc:
+            print('land: the stale-lock rule in %s could not be applied (%s), so the wait does not ask' % (_path, _exc))
+    return False
+
+
 def heartbeat_once(tok, lane, tree, previous=None):
     """Re-point the lock ref at a fresh commit, so the stamp on it is now. Returns the new sha, 'gone', or None.
 
@@ -4236,7 +4273,7 @@ def heartbeat_once(tok, lane, tree, previous=None):
     # different reasons - a commit that cannot be created is a tree or a permission, a ref that cannot be re-pointed is the lock - so
     # the step alone does not say which call drew the body.
     sent = {'method': 'POST', 'path': '/repos/%s/git/commits' % REPO,
-            'body': {'message': 'land lock %s by %s' % (stamp, lane), 'tree': tree, 'parents': []}}
+            'body': {'message': beat_lock_message(root, stamp, lane), 'tree': tree, 'parents': []}}
     fresh = None
     try:
         fresh = api(sent['method'], sent['path'], sent['body'], tok=tok)['sha']
@@ -4755,6 +4792,10 @@ def lock_commit_here(root, lane, units):
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     message = ('land lock %s by %s unit %s pid %d run %s'
                % (stamp, lane, ','.join(sorted(units or ())) or 'all', os.getpid(), RUN_ID))
+    # Round 16030 (w13): the beat re-points this ref every LOCK_BEAT seconds, and it used to write a message without the pid - so a hold older
+    # than one beat stopped saying who held it, and a dead holder could not be told from a live one. The identity is kept here, where the take
+    # writes it, and the beat reads it.
+    globals()['_LOCK_IDENTITY'] = {'units': ','.join(sorted(units or ())) or 'all', 'pid': os.getpid(), 'run': RUN_ID}
     made = subprocess.run(['git', 'commit-tree', tree, '-m', message], cwd=root, capture_output=True, text=True)
     sha = (made.stdout or '').strip()
     if made.returncode != 0 or not sha:
@@ -4882,6 +4923,16 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                     offset = lane_offset(lane)
                     if offset:
                         time.sleep(min(offset, max(0.0, wait_deadline - now)))
+                # Round 16030 (w13), measured on the real lock: a dead holder's ref never moves, so every poll took this fast path and the
+                # abandonment rule - which sits on the REST path - was never asked. A lock older than LOCK_DEAD_AFTER is asked about here,
+                # once per LOCK_BEAT, and broken when the rule says its holder is dead.
+                _age = _lock_age(stamp[0]) if stamp[0] is not None else 0
+                _last_try = globals().get('_STALE_ASKED_AT') or 0
+                if stale_break_due(root, _age, time.time() - _last_try):
+                    globals()['_STALE_ASKED_AT'] = time.time()
+                    if break_if_abandoned(root, tok):
+                        git_polled[0] = None
+                        continue
                 time.sleep(max(0.5, min(LOCK_POLL, wait_deadline - time.monotonic())))
                 continue
             if state == 'gone':
