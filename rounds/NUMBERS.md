@@ -3499,3 +3499,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16160 | w15 | 2026-12-29 | Round 16160: a note being typed survives another tab write |
 | 16042 | w13 | 2026-12-29 | Round 16042: the lock commit is written on the server |
 | 16139 | w5 | 2026-12-29 | Round 16139: a playlist's watched count reads the watched mark the device holds |
+| 16168 | w27 | 2026-12-29 | Round 16168: a finished video is watched wherever it sits in the queue |

@@ -1794,3 +1794,19 @@ Guard: `tests/round15510-a-shuffle-that-cannot-change-says-so.browser.cjs` pins 
 two different rows and checks the order really changed and the same two rows are still there, then presses it on a
 playlist of two identical rows and checks the order is untouched and the new sentence is the one that speaks. Red
 on the base at the first check, green with the fix.
+
+## Round 16168 (lane w27): a finished video is watched wherever it sits in the queue
+
+"Clear watched" counted only the rows above the playing row. A queue holding two videos the history already had as
+done, with nothing playing, answered "No watched videos before the current one." and removed nothing - measured on
+the base: five queued, two of them finished, chip pressed, queue still five, that sentence in #libError. With
+nothing playing the chip could not remove anything at all, whatever the history said.
+
+Watched now means either thing: a row above the playing row, or a row whose video the history holds as finished,
+wherever it sits. The chip removes both kinds, the playing row and pinned rows stay, and the count it names is the
+rows it actually took ("2 watched videos removed", "1 watched video removed" - the app's own two sentences, no new
+words). It says "No watched videos before the current one." only when there is genuinely nothing watched.
+
+Guard: `tests/round16168-a-finished-video-is-watched-wherever-it-sits.browser.cjs` drives four cases - two finished rows and nothing playing, two rows above a real playing row,
+nothing watched, and Clear upcoming with nothing playing - and checks the queue contents and the sentence each time.
+Red on the base at the first case, green with the fix.
