@@ -67748,6 +67748,11 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       box328.hidden = false; cancel328.hidden = false; clear328.hidden = true; list328.textContent = "";
       run = { stop: false };
       var fine = 0, dead = [], unk = 0;
+      /* Round 16270 (w13): only a 404 or a 400 means the video is gone. 401 and 403 are a private or blocked video, and everything else - a
+         rate limit, a server error, a redirect - is an answer this check could not read. */
+      function oembedVerdict328(status) {
+        return status === 404 || status === 400 ? "dead" : status === 401 || status === 403 ? "blocked" : status === 200 ? "ok" : "unk";
+      }
       try {
         for (var i = 0; i < ids.length; i++) {
           if (run.stop) break;
@@ -67755,7 +67760,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           var id = ids[i], st = "unk";
           try {
             var r = await window.vpFetchDeadline("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id), null, 12000);
-            st = r.ok ? "ok" : "dead";
+            /* Round 16270 (w13): this line read "st = r.ok ? 'ok' : 'dead'", so a 429 from YouTube's rate limit, a 500 from the backend, or a
+               403 on a private video was counted as a dead video and offered for removal - while the app's other check, chkRun268, has asked
+               the same question properly since round 268. One rule, and a video this check could not read is counted as one it could not read. */
+            st = oembedVerdict328(r.status);
           } catch (e) { st = "unk"; }
           if (st === "ok") fine++;
           else if (st === "dead") dead.push(id);
