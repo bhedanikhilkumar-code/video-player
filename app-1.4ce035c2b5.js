@@ -15060,7 +15060,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // Round 52: I shows the picture size (or Audio) and current speed of the open file in a short toast.
       else if (k === "i" || k === "I") { toast((lpv319.videoWidth > 0 ? lpv319.videoWidth + "x" + lpv319.videoHeight : T("Audio")) + ", " + (Math.round(lpv319.playbackRate * 100) / 100) + "x", 1800, { kind: "help" }); }
       // Round 53: H shows a short reminder of the file player keys.
-      else if (k === "h" || k === "H") { var kk6106 = window.__vpKeyShow || null; toast(T("Keys: {back}/{fwd} 10s, O repeat, U undo jump, T time, I info").replace("{back}", kk6106 ? kk6106("back") : "J").replace("{fwd}", kk6106 ? kk6106("fwd") : "L"), 4000, { kind: "help" }); }
+      else if (k === "h" || k === "H") { if (window.__vpSourceLocal === false) { toast(T("Favourites keeps YouTube videos.")); e.preventDefault(); return; } var kk6106 = window.__vpKeyShow || null; toast(T("Keys: {back}/{fwd} 10s, O repeat, U undo jump, T time, I info").replace("{back}", kk6106 ? kk6106("back") : "J").replace("{fwd}", kk6106 ? kk6106("fwd") : "L"), 4000, { kind: "help" }); }
       // Round 54: E shows how much time is left in the open file, adjusted for the current speed.
       else if (k === "e" || k === "E") { if (lpLen8849) { var lpLeft54 = Math.max(0, Math.ceil((lpLen8849 - lpv319.currentTime) / (lpv319.playbackRate || 1))); toast(T("Left: ") + lpT8802(lpLeft54), 1800, { kind: "help" }); } else lpH = false; }
       // Round 55: Z cycles the picture mode Fit, Fill, Stretch through the same chips as the Picture panel.
@@ -15068,7 +15068,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // Round 56: Q opens or closes picture in picture through the PiP button, only where the browser offers it.
       else if (k === "q" || k === "Q") { var lpPip56 = $("lpPip"); if (lpPip56 && !lpPip56.hidden && !lpPip56.disabled) lpPip56.click(); else lpH = false; }
       // Round 57: W switches night sound on or off through its button, so quiet scenes stay audible and loud ones calm.
-      else if (k === "w" || k === "W") { var lpNight57 = $("lpNightBtn"); if (lpNight57 && !lpNight57.hidden && !lpNight57.disabled) { lpNight57.click(); toast(lpNight57.textContent, 1500); } else lpH = false; }
+      else if (k === "w" || k === "W") { if (window.__vpSourceLocal === false) { toast(T("Watch later keeps YouTube videos.")); e.preventDefault(); return; } var lpNight57 = $("lpNightBtn"); if (lpNight57 && !lpNight57.hidden && !lpNight57.disabled) { lpNight57.click(); toast(lpNight57.textContent, 1500); } else lpH = false; }
       // Round 58: Y turns the loaded subtitles off through the Subtitles off button, only while subtitles are on.
       // Round 9325 (w2): the sheet lists Y as "subtitles on / off" with a file open, but with the app's own subtitle
       // file loaded - the overlay this player draws itself - Y did nothing: it only knew the <track> off button,
@@ -15076,7 +15076,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // Y presses the own-subtitle chip when it is there, and the key toggles the way the sheet says.
       else if (k === "y" || k === "Y") { var ownY9325 = document.getElementById("subOff314"); if (ownY9325 && !ownY9325.hidden) ownY9325.click(); else { var lpSubOff58 = $("lpSubOff"); if (lpSubOff58 && !lpSubOff58.hidden && !lpSubOff58.disabled) lpSubOff58.click(); else lpH = false; } }
       // Round 59: V switches mono sound on or off through its button, for one-speaker rooms and single-ear listening.
-      else if (k === "v" || k === "V") { var lpMono59 = $("lpMonoBtn"); if (lpMono59 && !lpMono59.hidden && !lpMono59.disabled) { lpMono59.click(); toast(lpMono59.textContent, 1500); } else lpH = false; }
+      else if (k === "v" || k === "V") { if (window.__vpSourceLocal === false) { toast(T("Voice search needs a YouTube video.")); e.preventDefault(); return; } var lpMono59 = $("lpMonoBtn"); if (lpMono59 && !lpMono59.hidden && !lpMono59.disabled) { lpMono59.click(); toast(lpMono59.textContent, 1500); } else lpH = false; }
       // Round 60: the semicolon switches skip silence and the apostrophe switches loudness match, through their own buttons.
       else if (k === ";" || k === "'") { var lpFx60 = $(k === ";" ? "lpSilBtn" : "lpLoudBtn"); if (lpFx60 && !lpFx60.hidden && !lpFx60.disabled) { lpFx60.click(); toast(lpFx60.textContent, 1500); } else lpH = false; }
       // Round 62: the exclamation mark switches the music visualizer through its own button.
@@ -15190,8 +15190,11 @@ var repl124144 = vpAddedSincePEND(snap415);
     else if (/^[0-9]$/.test(k) && duration > 0) { var t = duration * Number(k) / 10; manualSeek(t); }
     else if (k === "<" || k === ">") speedKeyStep(k === ">" ? 1 : -1);
     else if (k === "y" || k === "Y") yCopyLink();
-    else if (k === "w" || k === "W") { var wlB = $("laterBtn"); if (wlB && curId) wlB.click(); else handled = false; }
-    else if (k === "h" || k === "H") { var fvB = $("favBtn"); if (fvB && curId) fvB.click(); else handled = false; }
+    else if (k === "w" || k === "W") { var wlB = $("laterBtn"); if (wlB && curId) wlB.click();
+        // Round 16321 (w4): a link that is not a YouTube video cannot go in the list; it says the true thing.
+        else { toast(T("Watch later keeps YouTube videos.")); handled = true; } }
+    else if (k === "h" || k === "H") { var fvB = $("favBtn"); if (fvB && curId) fvB.click();
+        else { toast(T("Favourites keeps YouTube videos.")); handled = true; } }
     else if (k === "g" || k === "G") { var gjI = $("jumpInput"); if (gjI && curId) { try { gjI.scrollIntoView({block: "center"}); } catch (err) {} gjI.focus(); gjI.select(); toast(T("Type a time like 1:23, then press Enter")); } else handled = false; }
     else if (k === "u" || k === "U") usUndoSeek();
     else if (k === "q" || k === "Q") qFindPlaying();
@@ -73490,6 +73493,9 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "Play link status follows the language": ["लिंक चलाएं की स्थिति भाषा के साथ बदलती है", "લિંક ચલાવોની સ્થિતિ ભાષા સાથે બદલાય છે"],
       "App lock: Set a PIN clears after save or cancel": ["ऐप लॉक: सेव या रद्द के बाद पिन हट जाता है", "એપ લૉક: સેવ કે રદ પછી પિન દૂર થાય છે"],
       "Seek position, with the chapter name": ["सीक स्थिति, अध्याय के नाम के साथ", "સીક સ્થિતિ, પ્રકરણના નામ સાથે"],
+      "Watch later keeps YouTube videos.": ["बाद में देखने में YouTube वीडियो ही जाते हैं।", "પછી જોવામાં YouTube વિડિયો જ જાય છે."],
+      "Favourites keeps YouTube videos.": ["पसंदीदा में YouTube वीडियो ही जाते हैं।", "પસંદીદામાં YouTube વિડિયો જ જાય છે."],
+      "Voice search needs a YouTube video.": ["आवाज़ से खोज के लिए YouTube वीडियो चाहिए।", "અવાજથી શોધ માટે YouTube વિડિયો જોઈએ."],
 "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
