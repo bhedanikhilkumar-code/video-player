@@ -10825,6 +10825,19 @@ def a_version_another_merge_carries(tok, root, carried):
     return _key(carried) in _taken or _key(carried) == _key(_tip)
 
 
+def a_read_found_nothing(err):
+    """Whether this HTTPError is a 404 on a READ - a ref or a file - rather than a refused merge.
+
+    Round w13, from the 12708 guard: the landing created refs/versions/v36.3, read it back, and the stand-in answered 404 because it did not
+    remember the ref. That 404 was raised inside the merge block and reported as "the merge call failed (http 404)" - a merge failure for a
+    read, which sends a lane looking at the merge when the thing that failed was a GET.
+    """
+    if getattr(err, 'code', None) != 404:
+        return False
+    url = (getattr(err, 'url', '') or '')
+    return ('/git/ref/' in url or '/contents/' in url or '/commits/' in url or '/matching-refs/' in url)
+
+
 def the_merge_carries_the_version_it_holds(tok, root, sha, claimed, branch=None, message=''):
     """Make the commit about to be merged carry the version this landing holds - by rebuilding it when it does not - and stop if that fails.
 
@@ -16954,6 +16967,13 @@ def main():
         watch_pages(merge['sha'], tok, once=args.no_watch)
     except urllib.error.HTTPError as e:
         if e.code not in (405, 409, 422):
+            # Round w13, from the 12708 guard: a GET inside this block answered 404 - a version ref the landing had just created, which the
+            # stand-in did not know about - and the lane was told "the merge call failed (http 404)". No merge was ever asked for. A 404 on a
+            # READ says what was read and that it found nothing; only the merge call itself can be reported as a failed merge.
+            if a_read_found_nothing(e):
+                stop(5, 'a read this landing needed before the merge found nothing (http 404): %s. The merge itself was not asked for, so this '
+                        'is not a refusal of the round - PR #%s and branch %s are left in place.'
+                     % ((getattr(e, 'url', '') or 'the read')[:160], pr['number'], args.branch))
             stop(5, 'the merge call failed (http %s). GitHub said: %s. PR #%s and branch %s are left in place; check '
                     'whether a PR exists before retrying, and report the merge and its parents rather than a number'
                     % (e.code, http_detail(e), pr['number'], args.branch))
