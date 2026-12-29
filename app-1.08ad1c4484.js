@@ -46738,9 +46738,13 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var a=ids(),A=$('ytAct'),I=$('ytInfo');A.textContent='';
     if(!a.length){I.textContent=T('This list has no videos to send.');return;}
     I.textContent=Math.min(50,a.length)+' '+T(Math.min(50,a.length)===1?'video':'videos')+(a.length>50?' · '+T('Only the first 50 videos go in.'):'');
+     /* Round 16331 (w29): the line above is what this card sends, and the Copy link handler below used to
+        overwrite it with "Link copied." - so the count, and the first-50 note, vanished at the moment the copy
+        happened. Kept here and written beside the confirmation instead. */
+     var saySend14740=I.textContent;
     var o=document.createElement('a');o.className='chip';o.href=link(a);o.target='_blank';o.rel='noopener noreferrer';o.textContent=T('Open on YouTube');A.appendChild(o);
     var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=T('Copy link');A.appendChild(c);
-    c.addEventListener('click',function(){vpCopySafe(link(ids()),function(ok){I.textContent=ok?T('Link copied.'):T('Could not copy - open it instead.');});});}
+    c.addEventListener('click',function(){vpCopySafe(link(ids()),function(ok){I.textContent=saySend14740+' · '+T(ok?'Link copied.':'Could not copy - open it instead.');});});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL5=renderLib;renderLib=function(){oldRL5();if(card.open&&!(document.activeElement&&document.activeElement.closest('#ytTakeCard')))paint();};
   var oldRP4=renderPlaylists;renderPlaylists=function(){oldRP4.apply(this,arguments);if(card.open&&!(document.activeElement&&document.activeElement.closest('#ytTakeCard')))paint();};
