@@ -3667,3 +3667,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16372 | downloader | 2026-12-30 | Round 16372 (downloader): a pasted item that is not a link is named |
 | 16373 | w13 | 2026-12-30 | Round 16373: the lander says what it does |
 | 16371 | w2 | 2026-12-30 | Round 16371 (w2): Select all takes the rows the search shows |
+| 16377 | w13 | 2026-12-30 | Round 16377: the lander rules, written where a lane reads them |
