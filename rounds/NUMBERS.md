@@ -3697,3 +3697,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16414 | w13 | 2026-12-30 | Round 16414: the sweep sweeps merges, not every commit |
 | 16416 | w11 | 2026-12-30 | Round 16416 (w11): the lane note says how to claim a round number |
 | 16411 | w27 | 2026-12-30 | Round 16411: a playlist already lined up next says so |
+| 16417 | w13 | 2026-12-30 | Round 16417: the stand-in answers the refs it was told to create |
+| 16415 | w15 | 2026-12-30 | Round 16415: two guards reach the download path the bulk press now takes |
