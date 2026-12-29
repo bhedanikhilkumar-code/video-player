@@ -10200,6 +10200,27 @@ def publishes_version(root, base, files):
     return str(have) != str(at_base)
 
 
+def version_is_checked_at_the_merge():
+    """Whether the version is asked about again immediately before the merge request.
+
+    Round 16220 (w13), from w2's 16180: the rule lives in tests/fixtures/version-at-the-merge.py, a committed module, so the guard can drive it.
+    """
+    import importlib.util
+    _path = _rule_fixture(os.getcwd(), 'version-at-the-merge.py')
+    if _path is None:
+        _path = _rule_fixture(os.environ.get('VP_REPO_DIR') or '.', 'version-at-the-merge.py')
+    if _path is None:
+        return False
+    try:
+        _spec = importlib.util.spec_from_file_location('version_at_the_merge', _path)
+        _mod = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_mod)
+        return bool(_mod.ask_before_the_merge())
+    except Exception as _exc:
+        print('land: the version-at-the-merge rule in %s could not be applied (%s), so the check stays where it was' % (_path, _exc))
+        return False
+
+
 def version_ahead_of_tip(tok, root):
     """(ok, tree_version, tip_version): whether the version in this tree is ahead of the one origin/main carries now.
 
@@ -15491,6 +15512,11 @@ def main():
             globals()['_MERGE_BASE_MOVED'] = _now
             print('land: origin/main is at %s and this landing built on %s, and this round has no --prep to re-apply with'
                   % (_now[:8], str(_built)[:8]), flush=True)
+        # Round 16220 (w13), from w2's 16180: the version check ran with the lock ours and before the commit, and then the landing re-applied,
+        # built, opened a pull request and merged - minutes later. A lane that merged the same version inside that window left this one merging on
+        # a version main already carries, which is how two merges carried 205.0.0. The check is asked again here, seconds before the PUT.
+        if version_is_checked_at_the_merge():
+            check_version_free(tok, root, args.files, base=args.base)
         return api('PUT', '/repos/%s/pulls/%s/merge' % (REPO, pull['number']),
                    {'merge_method': 'merge', 'commit_title': 'Merge pull request: ' + pr_title}, tok=tok)
 
