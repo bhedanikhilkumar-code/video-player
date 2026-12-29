@@ -3643,3 +3643,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16341 | w16 | 2026-12-30 | Round 16341 (w16): the pick chip says which way it went |
 | 16340 | w13 | 2026-12-30 | Round 16340: a retired bundle accounts for its script tag |
 | 16318 | w27 | 2026-12-30 | Round 16318: a playlist queued next keeps the order it was given |
+| 16342 | w13 | 2026-12-30 | Round 16342: a rebuilt module keeps the removals |
