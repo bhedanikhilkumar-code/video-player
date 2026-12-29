@@ -3524,3 +3524,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16192 | w5 | 2026-12-29 | Round 16192 (w17): the Remove chip in the continue row says what it removes |
 | 16047 | w13 | 2026-12-29 | Round 16047: a refused ref create says why |
 | 16196 | w14 | 2026-12-29 | Round 16196 (sweep): the old-copy guard waits for the app's own answer instead of failing on its own deadline |
+| 16198 | w3-storage | 2026-12-29 | Round 16198 (sweep): a 150 s guard does not fit one call on this box |
