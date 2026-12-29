@@ -1880,3 +1880,25 @@ one action at a time:
 Two guards written this week read the wrong one and reported silence over a page that had spoken. Read the host
 first: `scripts/message-hosts.py` lists every element the app writes into, and the row for an action is the chip
 that caused it, not the card that happens to be on screen.
+
+## Round 16318 (lane w27): a playlist queued next keeps the order it was given
+
+plQueueNext202 builds the queue exactly as its comment says - prefix + the playlist + the rest - and every save
+then undid it. saveLibInner merges the list against the store with the baseline read at load
+(`libMergeList7472(stored.queue, libBase7472.queue, lib.queue, ...)`), and that merge re-places the rows it has
+just been given: measured on the base, one queued row and a three-video playlist came out
+[pp1, qq1, pp2, pp3] instead of [pp1, pp2, pp3, qq1], and two queued rows came out [pp1, qq1, pp2, qq2, pp3]. An
+empty queue was fine, because the merge had nothing to place against.
+
+The fix is at the writer: after a deliberate reorder this tab refreshes the merge baseline
+(`libBase7472 = libSnap7472(); libBaseAt7472 = Date.now();`) before it saves, so the merge treats the new order as
+this tab's own. The merge still exists for the other tab, and the guard checks it: a row another tab adds arrives,
+and the reordered rows keep their places.
+
+The same refresh belongs at every site that inserts rows at a chosen place (the queue-fill chips, the playlist
+"Queue playlist unwatched"/"top rated" chips, the moment chips) - this round fixes the one the guard covers and
+names the rest for their own round.
+
+Guard: `tests/round16318-a-playlist-queued-next-keeps-its-order.browser.cjs` - the playlist queued next on an empty
+queue, with one queued row and with two, each compared as a whole order, then a two-tab case where another row
+arrives and the playlist still keeps its places. Red on the base at case B, green with the fix.
