@@ -15062,7 +15062,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // Round 53: H shows a short reminder of the file player keys.
       else if (k === "h" || k === "H") { if (window.__vpSourceLocal === false) { toast(T("Favourites keeps YouTube videos.")); e.preventDefault(); return; } var kk6106 = window.__vpKeyShow || null; toast(T("Keys: {back}/{fwd} 10s, O repeat, U undo jump, T time, I info").replace("{back}", kk6106 ? kk6106("back") : "J").replace("{fwd}", kk6106 ? kk6106("fwd") : "L"), 4000, { kind: "help" }); }
       // Round 54: E shows how much time is left in the open file, adjusted for the current speed.
-      else if (k === "e" || k === "E") { if (lpLen8849) { var lpLeft54 = Math.max(0, Math.ceil((lpLen8849 - lpv319.currentTime) / (lpv319.playbackRate || 1))); toast(T("Left: ") + lpT8802(lpLeft54), 1800, { kind: "help" }); } else lpH = false; }
+      else if (k === "e" || k === "E") { if (window.__vpSourceLocal === false) { toast(T("The queue keeps YouTube videos.")); e.preventDefault(); return; } if (lpLen8849) { var lpLeft54 = Math.max(0, Math.ceil((lpLen8849 - lpv319.currentTime) / (lpv319.playbackRate || 1))); toast(T("Left: ") + lpT8802(lpLeft54), 1800, { kind: "help" }); } else lpH = false; }
       // Round 55: Z cycles the picture mode Fit, Fill, Stretch through the same chips as the Picture panel.
       else if (k === "z" || k === "Z") { var lpChips55 = document.querySelectorAll("#lpViewModes .chip[data-value]"), lpAt55 = -1, lpJ55; for (lpJ55 = 0; lpJ55 < lpChips55.length; lpJ55++) if (lpChips55[lpJ55].classList.contains("active")) lpAt55 = lpJ55; if (lpChips55.length) { var lpNext55 = lpChips55[(lpAt55 + 1) % lpChips55.length]; lpNext55.click(); toast(lpNext55.textContent, 1500); } else lpH = false; }
       // Round 56: Q opens or closes picture in picture through the PiP button, only where the browser offers it.
@@ -73496,6 +73496,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "Watch later keeps YouTube videos.": ["बाद में देखने में YouTube वीडियो ही जाते हैं।", "પછી જોવામાં YouTube વિડિયો જ જાય છે."],
       "Favourites keeps YouTube videos.": ["पसंदीदा में YouTube वीडियो ही जाते हैं।", "પસંદીદામાં YouTube વિડિયો જ જાય છે."],
       "Voice search needs a YouTube video.": ["आवाज़ से खोज के लिए YouTube वीडियो चाहिए।", "અવાજથી શોધ માટે YouTube વિડિયો જોઈએ."],
+      "The queue keeps YouTube videos.": ["क्यू में YouTube वीडियो ही जाते हैं।", "ક્યૂમાં YouTube વિડિયો જ જાય છે."],
 "Offline file shelf": ["ऑफ़लाइन फ़ाइल शेल्फ़", "ઑફલાઇન ફાઇલ શેલ્ફ"],
       "Download saved device copy": ["सेव डिवाइस कॉपी डाउनलोड करें", "સેવ કરેલી ડિવાઇસ નકલ ડાઉનલોડ કરો"],
       "Download requested. Check your browser downloads. The shelf copy was kept.": ["डाउनलोड का अनुरोध भेजा. ब्राउज़र के डाउनलोड देखें. शेल्फ़ कॉपी रखी गई है.", "ડાઉનલોડની વિનંતી મોકલી. બ્રાઉઝરના ડાઉનલોડ જુઓ. શેલ્ફની નકલ રાખી છે."],
