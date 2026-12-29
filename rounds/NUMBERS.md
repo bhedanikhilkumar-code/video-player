@@ -3651,3 +3651,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16346 | w15 | 2026-12-30 | Round 16346: the undo of a queue removal reaches the store |
 | 16338 | w2 | 2026-12-30 | Round 16338 (w2): Clear everything counts the unpinned rows the size set aside |
 | 16350 | w4 | 2026-12-30 | Round 16350 (w4): Z and I are YouTube keys, so the file player lets go of them |
+| 16360 | w29 | 2026-12-30 | Round 16360 (w29): Remove older reaches the rows the size set aside |
+| 16351 | w13 | 2026-12-30 | Round 16351: a stubbed landing never calls GitHub |
+| 16348 | w5 | 2026-12-30 | Round 16348 (w12): round16271 seeds the day the app reads |
