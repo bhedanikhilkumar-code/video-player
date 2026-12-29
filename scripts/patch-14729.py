@@ -1,0 +1,88 @@
+# Written by scripts/mkpatch.py - declarations for land.py; a file that removes a line carries the hash pair that authorises the removal.
+import base64, io, os
+WHOLEFILE_0 = "app-1.2d63614b77.js absent de8532b075c44777cd20b60bb2b1d4cb75867f860aa5142545827ad083db1b32"
+WHOLEFILE_1 = "app-1.79f08f892e.js 0634427e4473fe10c9a379a34e5f256ee0a8f5194a4d854abd1a9fbea72310a3 absent"
+WHOLEFILE_2 = "index.html 7bf6dfe67ff412c2f130995ac31fb1470325789b5e4bc3ffc35c63f337ee1f78 7f621fb19170bf2d26dabd3b583b6107bf0cf93084cf23d4499419035fb864a5"
+HUNKS_2 = "index.html 1 679"
+WHOLEFILE_3 = "scripts/bundles.manifest 8b81a4d62f1721df259f172823f358d4990f5fae764f01e6040ae33aaa83d0ad 8d2bf4a4edff5fedc7f2de1feb0efe25938207616632875405ffa44c3f20e366"
+WHOLEFILE_4 = "sw.js d40f6c6d66d31530540fce4cd2e4dac37d8fc352ac6c9916842d573d67e884eb ddbe5d9da98f0a2d7d5429d27aafd07e5e07a989a7dd4835a01ceb208a30d47e"
+HUNKS_4 = "sw.js 1 604"
+WHOLEFILE_5 = "tests/round14729-the-reload-undo-restores-the-store-it-was-offered-for.browser.cjs absent 7fe598e193f71f4c47f34ab8bcaff611b379e58cc96a4895db01bddc523bdfe2"
+BASEFILE_6 = "docs/lane-notes/queue.md 534bdec01ac1f277fcc36a2f59082086353cbf614bec85e6a6be27823f307ff3"
+HUNKS_6 = "docs/lane-notes/queue.md 1 2250"
+WHOLEFILE_7 = "docs/lane-notes.md ee3fbe638b8d1f9427fca8f0139acd0cda05be89d800c3c7a969dcfa567ac9a3 2c462898dd4b23d89c7e37a434684244be3be15995936d18ac40d942ff841296"
+HUNKS_7 = "docs/lane-notes.md 1 1965"
+BASEFILE_8 = "rounds/NUMBERS.md 0cb6cced49c6db0eb2d40395b4c677bf5db6d7f20fb81048f02ef91a1cbd21e3"
+HUNK_2 = r"""
+diff --git a/index.html b/index.html
+index fb5322abcc..b6719a1165 100644
+--- a/index.html
++++ b/index.html
+@@ -5276,7 +5276,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
+    own label width, as the backup row does since round 3367. */
+ #rampCard .chip { flex: 0 1 auto; }
+ </style>
+-<script src="app-1.79f08f892e.js"></script>
++<script src="app-1.2d63614b77.js"></script>
+ <script id="round8322-attr-guard">
+ /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
+    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
+"""
+HUNK_4 = r"""
+diff --git a/sw.js b/sw.js
+index a373c9887b..32c633be3a 100644
+--- a/sw.js
++++ b/sw.js
+@@ -1,5 +1,5 @@
+ // Offline app shell is saved during install, before the first lost connection.
+-var CACHE = "vp-shell-v31";
++var CACHE = "vp-shell-v32";
+ // Round 13185 (worker 14): when this device took the copy it is running. The moment lives in the shell cache itself, beside
+ // the copy, so it survives the worker being restarted by the browser; only a NEW build rewrites it, and every navigation
+ // hands the current value to the open pages so a page that was loaded before the record existed learns it too.
+"""
+HUNK_6 = r"""
+diff --git a/docs/lane-notes/queue.md b/docs/lane-notes/queue.md
+index 7cf31b0ce0..c327920e1e 100644
+--- a/docs/lane-notes/queue.md
++++ b/docs/lane-notes/queue.md
+@@ -622,3 +622,11 @@ Measured on the tip (2026-12-27, app-1.07cd0e0d4f.js): four half-watched rows in
+ The fix keeps the id in the snapshot and writes the place into the library row with that id before saving and repainting, so the sentence and the store say the same thing. The guard reads the card and the store: after the clear the rows are zero and the card empty, after the undo the same four rows are back with t=12, and they survive a reload.
+ 
+ Also measured while here, and honest: the queue's own "Clear" asks first with the true count ("Clear the queue? 3 videos will be removed."), Cancel and Escape and an outside click all cancel with the data and the toast untouched, and a second click while the ask is open leaves exactly one ask card.
++
++## round14729 - the undo a reload finishes restored a store that had already lost the change
++
++Measured on the tip (2026-12-27, app-1.335972c26a.js): one half-watched row at 0:12. "Start over" zeroed the place, saved, and then loadVideo() saved again. The note's undo record is written from the last pair saveLib left, so its "before" already held the place at zero - read straight from sessionStorage, vp-undo-keep.v1 carried preT [0]. The note still said "Still undoable after the reload", and pressing that reloaded Undo wrote that zeroed store back: no write with the place ever happened and "Position restored" never appeared. The in-page Undo looked fine only because it sets the row's place directly.
++
++The fix is in saveLib, not in one handler: the pair a note carries is now "the store before the first write since the last note, and after the latest one" - the before is kept until a note consumes it, the after is always the latest write. That covers every handler whose mutation is followed by another save, which is the shape that produced this.
++
++The guard takes two notes through a real reload - Start over (the case with a second save behind it) and Clear all - and after each reloaded Undo the places are back with "Position restored", and a further reload offers no chip because there is nothing left to undo.
+"""
+HUNK_7 = r"""
+diff --git a/docs/lane-notes.md b/docs/lane-notes.md
+index 7498c097fc..9f9b1a1ed2 100644
+--- a/docs/lane-notes.md
++++ b/docs/lane-notes.md
+@@ -37,7 +37,7 @@ got it wrong first, with that round named beside it so the sentence can be check
+ | [w14.md](lane-notes/w14.md) | 119 | Offline and update: the service worker, the cache, the update prompt, what a person sees with no network, and the round that found the update check claiming the latest version with the network down. |
+ | [w15.md](lane-notes/w15.md) | 109 | Performance and long sessions: big stores, 200+ rows, scroll and render cost, memory over an hour of use, and the clear that a no-op guard turned into nothing. |
+ | [w18.md](lane-notes/w18.md) | 30 | Multi-tab and data integrity: two tabs writing the same store, stale state in one tab, the backup round trip, and the storage card that did not follow another tab. |
+-| [queue.md](lane-notes/queue.md) | 28 | The queue and the up-next strip: the reorder controls the queue-only painter dropped after a removal and its undo, what the strip promises, what this lane ruled out, and two rules it paid for. |
++| [queue.md](lane-notes/queue.md) | 29 | The queue and the up-next strip: the reorder controls the queue-only painter dropped after a removal and its undo, what the strip promises, what this lane ruled out, and two rules it paid for. |
+ | [moments-notes-lyrics.md](lane-notes/moments-notes-lyrics.md) | 129 | The moment list and the markers a person adds, the notes text, and the lyric lines: what each surface promises, the instrument notes for driving these cards, and the clear that claimed a clear over words the store still held. The note's 600 limit and the three instrument lessons that cost rounds before they landed. |
+ 
+ | [launching.md](lane-notes/launching.md) | 36 | Launching a landing and knowing it finished: the 120-second call cap, `VP_CALL_BUDGET`, the detached process question, and how a lane reads what its landing did. |
+"""
+F3 = base64.b64decode(r'''YXBwLTEuMmQ2MzYxNGI3Ny5qcyAyZDYzNjE0Yjc3CmFwcC0yLjJmNmM3NTBiNzYuanMgMmY2Yzc1MGI3NgphcHAtMy40Y2E3ZjM1N2QyLmpzIDRjYTdmMzU3ZDIKYXBwLTQuMWY4OGJiNWMxOS5qcyAxZjg4YmI1YzE5CmFwcC01LjQyMTExNDQ5YWUuanMgNDIxMTE0NDlhZQo=''').decode('utf-8')
+os.makedirs(os.path.dirname('scripts/bundles.manifest') or '.', exist_ok=True)
+io.open('scripts/bundles.manifest', 'w', encoding='utf-8', newline='\n').write(F3)
+F5 = base64.b64decode(r'''Ly8gR1VBUkQtQlVER0VUOiA5MCBzIC0gZml2ZSBwYWdlIGxvYWRzIGFuZCB0d28gcmVsb2FkcyBvbiB0aGlzIGJveCBpbiB0aGUgbGFuZSdzIG93biBydW5zIGF0IDIwMjYtMTItMjcgMDI6MHguCi8vIFJvdW5kIDE0NzI5IChsYW5lIHF1ZXVlKTogdGhlIHVuZG8gYSByZWxvYWQgZmluaXNoZXMgcmVzdG9yZXMgYSBzdG9yZSB0aGF0IGFscmVhZHkgbG9zdCB0aGUgY2hhbmdlLgovLwovLyBNZWFzdXJlZCBvbiB0aGUgdGlwICgyMDI2LTEyLTI3LCBhcHAtMS4zMzU5NzJjMjZhLmpzKTogb25lIGhhbGYtd2F0Y2hlZCByb3cgYXQgMDoxMi4gIlN0YXJ0IG92ZXIiIHplcm9lcyB0aGUgcGxhY2UsCi8vIHNhdmVzLCBhbmQgdGhlbiBsb2FkVmlkZW8oKSBzYXZlcyBhZ2FpbiAtIGFuZCB0aGUgbm90ZSdzIHVuZG8gcmVjb3JkIGlzIHdyaXR0ZW4gZnJvbSB0aGUgTEFTVCBzYXZlJ3MgcGFpciwgc28gaXRzCi8vICJiZWZvcmUiIGFscmVhZHkgaGFzIHRoZSBwbGFjZSBhdCB6ZXJvIChyZWFkIHN0cmFpZ2h0IGZyb20gc2Vzc2lvblN0b3JhZ2U6IHZwLXVuZG8ta2VlcC52MSB3aXRoIHByZVQgWzBdKS4gVGhlIG5vdGUKLy8gc3RpbGwgc2F5cyAiU3RpbGwgdW5kb2FibGUgYWZ0ZXIgdGhlIHJlbG9hZCIsIGFuZCBwcmVzc2luZyB0aGF0IHJlbG9hZGVkIFVuZG8gd3JpdGVzIHRoYXQgemVyb2VkIHN0b3JlIGJhY2s6IG5vIHdyaXRlCi8vIHdpdGggMDoxMiBldmVyIGhhcHBlbnMgYW5kICJQb3NpdGlvbiByZXN0b3JlZCIgbmV2ZXIgYXBwZWFycy4KLy8KLy8gVGhlIGd1YXJkIHRha2VzIGJvdGggbm90ZXMgdGhyb3VnaCBhIHJlYWwgcmVsb2FkOiBTdGFydCBvdmVyICh0aGUgY2FzZSB3aXRoIGEgc2Vjb25kIHNhdmUgYmVoaW5kIGl0KSBhbmQgQ2xlYXIgYWxsLgovLyBBZnRlciBlYWNoIHJlbG9hZGVkIFVuZG8gdGhlIHN0b3JlIG11c3QgaG9sZCB0aGUgcGxhY2VzIGFnYWluIGFuZCB0aGUgdG9hc3QgbXVzdCBzYXkgdGhlIGFwcCdzIG93biAiUG9zaXRpb24gcmVzdG9yZWQiOwovLyBhIHJlbG9hZCBhZnRlciB0aGUgdW5kbyBtdXN0IG9mZmVyIG5vIHVuZG8gY2hpcCBhdCBhbGwsIGJlY2F1c2UgdGhlcmUgaXMgbm90aGluZyBsZWZ0IHRvIHVuZG8uCmNvbnN0IGFzc2VydCA9IHJlcXVpcmUoJ25vZGU6YXNzZXJ0L3N0cmljdCcpOwpjb25zdCBodHRwID0gcmVxdWlyZSgnbm9kZTpodHRwJyk7CmNvbnN0IGZzID0gcmVxdWlyZSgnbm9kZTpmcycpOwpjb25zdCBwYXRoID0gcmVxdWlyZSgnbm9kZTpwYXRoJyk7CmNvbnN0IHsgY2hyb21pdW0gfSA9ICgoKSA9PiB7CiAgY29uc3QgdHJpZXMgPSBbcHJvY2Vzcy5lbnYuVlBfUExBWVdSSUdIVCwgJ3BsYXl3cmlnaHQnLCAnL3RtcC9nYXRlZGVwcy9ub2RlX21vZHVsZXMvcGxheXdyaWdodCcsICcvdG1wL3Zici1mYXN0L25vZGVfbW9kdWxlcy9wbGF5d3JpZ2h0J10uZmlsdGVyKEJvb2xlYW4pOwogIGZvciAoY29uc3QgdCBvZiB0cmllcykgeyB0cnkgeyByZXR1cm4gcmVxdWlyZSh0KTsgfSBjYXRjaCAoZSkge30gfQogIHRocm93IG5ldyBFcnJvcigncGxheXdyaWdodCBub3QgZm91bmQgLSBzZXQgVlBfUExBWVdSSUdIVCB0byB0aGUgcGxheXdyaWdodCBwYWNrYWdlIHRoaXMgYm94IGhhcycpOwp9KSgpOwpjb25zdCByb290ID0gcHJvY2Vzcy5lbnYuVlBfUk9PVCB8fCBwYXRoLnJlc29sdmUoX19kaXJuYW1lLCAnLi4nKTsKCmNvbnN0IFJPV1MgPSAobikgPT4gewogIGNvbnN0IGEgPSBbXTsKICBmb3IgKGxldCBpID0gMTsgaSA8PSBuOyBpKyspIGEucHVzaCh7IGlkOiAnYWFhYWFhYWFhMCcgKyBpLCB1cmw6ICdodHRwczovL2Uub3JnL3YnICsgaSArICcubXA0JywgdGl0bGU6ICdWJyArIGksIGR1cjogMzAsIHA6IDQwLCB0OiAxMiwgZDogMzAsIG46ICdWJyArIGkgfSk7CiAgcmV0dXJuIGE7Cn07CgooYXN5bmMgKCkgPT4gewogIGNvbnN0IHNydiA9IGh0dHAuY3JlYXRlU2VydmVyKChxLCByKSA9PiB7CiAgICB0cnkgewogICAgICBjb25zdCBmID0gcGF0aC5qb2luKHJvb3QsIG5ldyBVUkwocS51cmwsICdodHRwOi8vbG9jYWwnKS5wYXRobmFtZS5yZXBsYWNlKC9eXC8vLCAnJykgfHwgJ2luZGV4Lmh0bWwnKTsKICAgICAgci5zZXRIZWFkZXIoJ0NvbnRlbnQtVHlwZScsIGYuZW5kc1dpdGgoJy5odG1sJykgPyAndGV4dC9odG1sJyA6IGYuZW5kc1dpdGgoJy5qcycpID8gJ2FwcGxpY2F0aW9uL2phdmFzY3JpcHQnIDogJ2FwcGxpY2F0aW9uL29jdGV0LXN0cmVhbScpOwogICAgICByLmVuZChmcy5yZWFkRmlsZVN5bmMoZikpOwogICAgfSBjYXRjaCAoZSkgeyByLndyaXRlSGVhZCg0MDQpOyByLmVuZCgpOyB9CiAgfSk7CiAgY29uc3Qgb3JpZ2luID0gYXdhaXQgbmV3IFByb21pc2UoKHJlcywgcmVqKSA9PiB7IHNydi5vbmNlKCdlcnJvcicsIHJlaik7IHNydi5saXN0ZW4oMCwgJzEyNy4wLjAuMScsICgpID0+IHJlcygnaHR0cDovLzEyNy4wLjAuMTonICsgc3J2LmFkZHJlc3MoKS5wb3J0KSk7IH0pOwogIGNvbnN0IGJyID0gYXdhaXQgY2hyb21pdW0ubGF1bmNoKHsgZXhlY3V0YWJsZVBhdGg6ICcvdXNyL2Jpbi9nb29nbGUtY2hyb21lJywgaGVhZGxlc3M6IHRydWUsIGFyZ3M6IFsnLS1uby1zYW5kYm94JywgJy0tZGlzYWJsZS1ncHUnLCAnLS1kaXNhYmxlLWRldi1zaG0tdXNhZ2UnXSB9KTsKICBsZXQgbmF2cyA9IDA7CiAgdHJ5IHsKICAgIGNvbnN0IGN0eCA9IGF3YWl0IGJyLm5ld0NvbnRleHQoeyB2aWV3cG9ydDogeyB3aWR0aDogMTI4MCwgaGVpZ2h0OiAxNDAwIH0sIHNlcnZpY2VXb3JrZXJzOiAnYmxvY2snIH0pOwogICAgYXdhaXQgY3R4LnJvdXRlKCcqKi8qJywgKHIpID0+IHIucmVxdWVzdCgpLnVybCgpLnN0YXJ0c1dpdGgob3JpZ2luKSA/IHIuY29udGludWUoKSA6IHIuYWJvcnQoKSk7CiAgICBjb25zdCBwID0gYXdhaXQgY3R4Lm5ld1BhZ2UoKTsgcC5zZXREZWZhdWx0VGltZW91dCgzMDAwMCk7CiAgICBwLm9uKCdmcmFtZW5hdmlnYXRlZCcsIChmKSA9PiB7IGlmIChmID09PSBwLm1haW5GcmFtZSgpKSBuYXZzKys7IH0pOwoKICAgIGNvbnN0IG9wZW4gPSBhc3luYyAocm93cykgPT4gewogICAgICBhd2FpdCBwLmdvdG8ob3JpZ2luICsgJy8nLCB7IHdhaXRVbnRpbDogJ2RvbWNvbnRlbnRsb2FkZWQnIH0pOwogICAgICBhd2FpdCBwLmV2YWx1YXRlKChyb3dzKSA9PiB7CiAgICAgICAgbG9jYWxTdG9yYWdlLmNsZWFyKCk7IHNlc3Npb25TdG9yYWdlLmNsZWFyKCk7IGxvY2FsU3RvcmFnZS5zZXRJdGVtKCd2cC10b3VyLnYxJywgJzEnKTsKICAgICAgICBsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgndnAtbGlicmFyeS52MScsIEpTT04uc3RyaW5naWZ5KHsgcXVldWU6IFtdLCBmYXZzOiBbXSwgbGF0ZXI6IFtdLCBoaXN0OiByb3dzIH0pKTsKICAgICAgfSwgcm93cyk7CiAgICAgIGF3YWl0IHAuZ290byhvcmlnaW4gKyAnLz9nPScgKyBEYXRlLm5vdygpLCB7IHdhaXRVbnRpbDogJ2RvbWNvbnRlbnRsb2FkZWQnIH0pOwogICAgICBhd2FpdCBwLndhaXRGb3JGdW5jdGlvbigoKSA9PiB3aW5kb3cuX192cE1haW5PazMyNSwgbnVsbCwgeyB0aW1lb3V0OiA5MDAwMCB9KTsKICAgICAgYXdhaXQgcC53YWl0Rm9yVGltZW91dCg5MDApOwogICAgfTsKICAgIGNvbnN0IHBsYWNlcyA9ICgpID0+IHAuZXZhbHVhdGUoKCkgPT4gKEpTT04ucGFyc2UobG9jYWxTdG9yYWdlLmdldEl0ZW0oJ3ZwLWxpYnJhcnkudjEnKSB8fCAne30nKS5oaXN0IHx8IFtdKS5tYXAoKGgpID0+IGgudCkpOwogICAgY29uc3Qgbm90ZVVwID0gKCkgPT4gcC53YWl0Rm9yRnVuY3Rpb24oKCkgPT4gewogICAgICBjb25zdCB0ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ZwVG9hc3QnKTsKICAgICAgcmV0dXJuICEhdCAmJiB0LmNsYXNzTGlzdC5jb250YWlucygnc2hvdycpICYmIC9TdGlsbCB1bmRvYWJsZS8udGVzdCh0LnRleHRDb250ZW50IHx8ICcnKTsKICAgIH0sIG51bGwsIHsgdGltZW91dDogMTUwMDAgfSkudGhlbigoKSA9PiB0cnVlKS5jYXRjaCgoKSA9PiBmYWxzZSk7CiAgICBjb25zdCBwcmVzc1VuZG8gPSBhc3luYyAoKSA9PiB7CiAgICAgIGNvbnN0IGJlZm9yZSA9IG5hdnM7CiAgICAgIGF3YWl0IHAuZXZhbHVhdGUoKCkgPT4gewogICAgICAgIGNvbnN0IHQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndnBUb2FzdCcpOwogICAgICAgIGNvbnN0IHUgPSB0ICYmIFsuLi50LnF1ZXJ5U2VsZWN0b3JBbGwoJ2J1dHRvbicpXS5maW5kKCh4KSA9PiAvdW5kby9pLnRlc3QoeC50ZXh0Q29udGVudCkpOwogICAgICAgIGlmICh1KSB1LmNsaWNrKCk7CiAgICAgIH0pOwogICAgICBmb3IgKGxldCBpID0gMDsgaSA8IDgwICYmIG5hdnMgPT09IGJlZm9yZTsgaSsrKSBhd2FpdCBwLndhaXRGb3JUaW1lb3V0KDEwMCk7CiAgICAgIGF3YWl0IHAud2FpdEZvckZ1bmN0aW9uKCgpID0+IHdpbmRvdy5fX3ZwTWFpbk9rMzI1LCBudWxsLCB7IHRpbWVvdXQ6IDkwMDAwIH0pLmNhdGNoKCgpID0+IHt9KTsKICAgICAgYXdhaXQgcC53YWl0Rm9yVGltZW91dCgxNTAwKTsKICAgIH07CgogICAgLy8gY2FzZSAxOiBTdGFydCBvdmVyIC0gYSBtdXRhdGlvbiB0aGF0IGlzIGZvbGxvd2VkIGJ5IGFub3RoZXIgc2F2ZSAobG9hZFZpZGVvKQogICAgYXdhaXQgb3BlbihST1dTKDEpKTsKICAgIGF3YWl0IHAuZXZhbHVhdGUoKCkgPT4gewogICAgICBjb25zdCBsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2NvbnRpbnVlTGlzdCcpOwogICAgICBjb25zdCBzbyA9IFsuLi5sLnF1ZXJ5U2VsZWN0b3JBbGwoJ2J1dHRvbicpXS5maW5kKCh4KSA9PiAvc3RhcnQgb3Zlci9pLnRlc3QoeC50ZXh0Q29udGVudCkpOwogICAgICBzby5jbGljaygpOwogICAgfSk7CiAgICBhd2FpdCBwLndhaXRGb3JUaW1lb3V0KDcwMCk7CiAgICBhc3NlcnQuZGVlcEVxdWFsKGF3YWl0IHBsYWNlcygpLCBbMF0sICdTdGFydCBvdmVyIHplcm9lcyB0aGUgcGxhY2UnKTsKICAgIGF3YWl0IHAucmVsb2FkKHsgd2FpdFVudGlsOiAnZG9tY29udGVudGxvYWRlZCcgfSk7CiAgICBhd2FpdCBwLndhaXRGb3JGdW5jdGlvbigoKSA9PiB3aW5kb3cuX192cE1haW5PazMyNSwgbnVsbCwgeyB0aW1lb3V0OiA5MDAwMCB9KTsKICAgIGFzc2VydC5vayhhd2FpdCBub3RlVXAoKSwgJ3RoZSBub3RlIGNvbWVzIGJhY2sgYWZ0ZXIgdGhlIHJlbG9hZCB3aXRoIGl0cyBVbmRvJyk7CiAgICBhd2FpdCBwcmVzc1VuZG8oKTsKICAgIGF3YWl0IHAud2FpdEZvckZ1bmN0aW9uKCgpID0+IC9Qb3NpdGlvbiByZXN0b3JlZC8udGVzdCgoZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ZwVG9hc3QnKSB8fCB7fSkudGV4dENvbnRlbnQgfHwgJycpLCBudWxsLCB7IHRpbWVvdXQ6IDEyMDAwIH0pLmNhdGNoKCgpID0+IHt9KTsKICAgIGNvbnN0IGFmdGVyU3RhcnQgPSBhd2FpdCBwLmV2YWx1YXRlKCgpID0+ICh7CiAgICAgIHQ6IChKU09OLnBhcnNlKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCd2cC1saWJyYXJ5LnYxJykgfHwgJ3t9JykuaGlzdCB8fCBbXSkubWFwKChoKSA9PiBoLnQpLAogICAgICB0b2FzdDogKGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd2cFRvYXN0JykgfHwge30pLnRleHRDb250ZW50IHx8ICcnLAogICAgfSkpOwogICAgYXNzZXJ0LmRlZXBFcXVhbChhZnRlclN0YXJ0LnQsIFsxMl0sICd0aGUgcmVsb2FkZWQgVW5kbyBwdXRzIHRoZSBwbGFjZSBiYWNrOiAnICsgSlNPTi5zdHJpbmdpZnkoYWZ0ZXJTdGFydCkpOwogICAgYXNzZXJ0Lm1hdGNoKGFmdGVyU3RhcnQudG9hc3QsIC9Qb3NpdGlvbiByZXN0b3JlZC8sICdhbmQgc2F5cyBzbzogJyArIEpTT04uc3RyaW5naWZ5KGFmdGVyU3RhcnQudG9hc3QpKTsKCiAgICBhd2FpdCBwLnJlbG9hZCh7IHdhaXRVbnRpbDogJ2RvbWNvbnRlbnRsb2FkZWQnIH0pOwogICAgYXdhaXQgcC53YWl0Rm9yRnVuY3Rpb24oKCkgPT4gd2luZG93Ll9fdnBNYWluT2szMjUsIG51bGwsIHsgdGltZW91dDogOTAwMDAgfSk7CiAgICBhd2FpdCBwLndhaXRGb3JUaW1lb3V0KDMyMDApOwogICAgY29uc3Qgb2ZmZXJlZEFnYWluID0gYXdhaXQgcC5ldmFsdWF0ZSgoKSA9PiB7CiAgICAgIGNvbnN0IHQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndnBUb2FzdCcpOwogICAgICByZXR1cm4gISF0ICYmIHQuY2xhc3NMaXN0LmNvbnRhaW5zKCdzaG93JykgJiYgL1N0aWxsIHVuZG9hYmxlLy50ZXN0KHQudGV4dENvbnRlbnQgfHwgJycpOwogICAgfSk7CiAgICBhc3NlcnQuZXF1YWwob2ZmZXJlZEFnYWluLCBmYWxzZSwgJ2FmdGVyIHRoZSB1bmRvIHRoZXJlIGlzIG5vdGhpbmcgbGVmdCB0byB1bmRvLCBzbyBubyBjaGlwIGlzIG9mZmVyZWQnKTsKCiAgICAvLyBjYXNlIDI6IENsZWFyIGFsbCAtIHRoZSBzYW1lIHJlY29yZCwgZm91ciByb3dzIGF0IG9uY2UKICAgIGF3YWl0IG9wZW4oUk9XUyg0KSk7CiAgICBhd2FpdCBwLmV2YWx1YXRlKCgpID0+IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjb250Q2xlYXJCdG4nKS5jbGljaygpKTsKICAgIGF3YWl0IHAud2FpdEZvclRpbWVvdXQoODAwKTsKICAgIGFzc2VydC5kZWVwRXF1YWwoYXdhaXQgcGxhY2VzKCksIFswLCAwLCAwLCAwXSwgJ0NsZWFyIGFsbCB6ZXJvZXMgZXZlcnkgcGxhY2UnKTsKICAgIGF3YWl0IHAucmVsb2FkKHsgd2FpdFVudGlsOiAnZG9tY29udGVudGxvYWRlZCcgfSk7CiAgICBhd2FpdCBwLndhaXRGb3JGdW5jdGlvbigoKSA9PiB3aW5kb3cuX192cE1haW5PazMyNSwgbnVsbCwgeyB0aW1lb3V0OiA5MDAwMCB9KTsKICAgIGFzc2VydC5vayhhd2FpdCBub3RlVXAoKSwgJ3RoZSBjbGVhciBub3RlIGNvbWVzIGJhY2sgYWZ0ZXIgdGhlIHJlbG9hZCcpOwogICAgYXdhaXQgcHJlc3NVbmRvKCk7CiAgICBhc3NlcnQuZGVlcEVxdWFsKGF3YWl0IHBsYWNlcygpLCBbMTIsIDEyLCAxMiwgMTJdLCAndGhlIHJlbG9hZGVkIFVuZG8gcHV0cyBldmVyeSBwbGFjZSBiYWNrJyk7CiAgICBjb25zb2xlLmxvZygnb2sgLSBzdGFydCBvdmVyJywgSlNPTi5zdHJpbmdpZnkoYWZ0ZXJTdGFydC50KSwgJ2NsZWFyIGFsbCcsIEpTT04uc3RyaW5naWZ5KGF3YWl0IHBsYWNlcygpKSk7CiAgfSBmaW5hbGx5IHsgYXdhaXQgYnIuY2xvc2UoKTsgc3J2LmNsb3NlKCk7IH0KfSkoKS5jYXRjaCgoZSkgPT4geyBjb25zb2xlLmVycm9yKCdGQUlMICcgKyBlLm1lc3NhZ2UpOyBwcm9jZXNzLmV4aXQoMSk7IH0pOwo=''').decode('utf-8')
+os.makedirs(os.path.dirname('tests/round14729-the-reload-undo-restores-the-store-it-was-offered-for.browser.cjs') or '.', exist_ok=True)
+io.open('tests/round14729-the-reload-undo-restores-the-store-it-was-offered-for.browser.cjs', 'w', encoding='utf-8', newline='\n').write(F5)
+REMOVED = r"""
+<script src="app-1.79f08f892e.js"></script>
+app-1.79f08f892e.js 79f08f892e
+var CACHE = "vp-shell-v31";
+| [queue.md](lane-notes/queue.md) | 28 | The queue and the up-next strip: the reorder controls the queue-only painter dropped after a removal and its undo, what the strip promises, what this lane ruled out, and two rules it paid for. |
+"""
