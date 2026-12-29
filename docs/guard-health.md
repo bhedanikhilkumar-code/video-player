@@ -1257,3 +1257,24 @@ So round9180 is live, and the two greens before it were measurements of the work
 The rule this row adds to the register: when two paths write the same cache, a mutation in one of them measures the other
 path. Break every path that can do the writing - or the whole handler - before calling a guard blind, and say in the row
 which paths were broken.
+
+## A guard that needed a file nobody writes
+
+`round8751-the-dock-stays-while-the-player-is-away` read its device file from `process.env.VP_VIDEO || '/tmp/fix8737.mp4'`.
+That path was left behind by an earlier round on one box, and nothing on main writes it, so on a clean tip the guard died
+before it measured anything:
+
+```
+round 8751: harness error ENOENT: no such file or directory, stat '/tmp/fix8737.mp4'
+```
+
+A fixture a guard needs and does not create is a guard that runs only where somebody happened to leave the file. It carries
+its own now: a one-second 32x32 video, base64 in the file, written to `os.tmpdir()` at the start and unlinked at the end,
+with `VP_VIDEO` still overriding it for a run that wants another file. Measured after the repair: green on a clean tip, and
+red when the dock is broken (`lpMini447` renamed in `app-1`, four occurrences) - so the fixture made the guard run, it did
+not make it pass.
+
+Two things worth keeping. A missing fixture now says so in its own words instead of a bare ENOENT: run with
+`TMPDIR=/nonexistent-dir-xyz` and the guard prints "the guard could not write its own video fixture at ... The dock cannot
+be measured without a device file, so this is a missing fixture and not a red about the app." A red that reads as an app
+defect when it is a missing file costs the next person an investigation; the sentence is the cheapest part of the fix.

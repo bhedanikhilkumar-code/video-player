@@ -18,11 +18,58 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
+const os = require('node:os');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
 const ROOT = process.env.VP_ROOT || path.resolve(__dirname, '..');
-const VIDEO = process.env.VP_VIDEO || '/tmp/fix8737.mp4';
+// The device file this guard needs. It used to read '/tmp/fix8737.mp4', a file another round left on one box: on main
+// nobody writes it, so the guard died with a bare ENOENT before it measured anything. It carries its own one-second
+// 32x32 video now, writes it beside the other temporary files and removes it when it is done.
+const FIXTURE = path.join(os.tmpdir(), 'round8751-dock-fixture.mp4');
+const FIXTURE_B64 = (
+  'AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAN2bW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAA+gAAQAA' +
+  'AQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' +
+  'AAAAAgAAAqB0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAA+gAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAA' +
+  'AAAAAAABAAAAAAAAAAAAAAAAAABAAAAAACAAAAAgAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAPoAAAQAAABAAAAAAIY' +
+  'bWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAAAoAAAAKABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRl' +
+  'b0hhbmRsZXIAAAABw21pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAA' +
+  'AQAAAYNzdGJsAAAAv3N0c2QAAAAAAAAAAQAAAK9hdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAACAAIABIAAAASAAAAAAA' +
+  'AAABFUxhdmM2Mi4yOC4xMDMgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAANWF2Y0MBZAAK/+EAGGdkAAqs2UlsBEAAAAMAQAAA' +
+  'AwKDxIllgAEABmjr48siwP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAXaAAAAAAAAAAYc3R0cwAAAAAAAAAB' +
+  'AAAABQAACAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAADhjdHRzAAAAAAAAAAUAAAABAAAQAAAAAAEAACgAAAAAAQAAEAAAAAAB' +
+  'AAAAAAAAAAEAAAgAAAAAHHN0c2MAAAAAAAAAAQAAAAEAAAAFAAAAAQAAAChzdHN6AAAAAAAAAAAAAAAFAAACvAAAAA0AAAAM' +
+  'AAAADAAAAAwAAAAUc3RjbwAAAAAAAAABAAADpgAAAGJ1ZHRhAAAAWm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBs' +
+  'AAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjIuMTIuMTAzAAAACGZyZWUAAAL1bWRhdAAA' +
+  'Ap8GBf//m9xF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjUgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxl' +
+  'ZnQgMjAwMy0yMDI1IC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9' +
+  'MyBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MTEzIG1lPWhleCBzdWJtZT03IHBzeT0xIHBzeV9yZD0xLjAwOjAuMDAg' +
+  'bWl4ZWRfcmVmPTEgbWVfcmFuZ2U9MTYgY2hyb21hX21lPTEgdHJlbGxpcz0xIDh4OGRjdD0xIGNxbT0wIGRlYWR6b25lPTIx' +
+  'LDExIGZhc3RfcHNraXA9MSBjaHJvbWFfcXBfb2Zmc2V0PS0yIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNl' +
+  'ZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgY29uc3RyYWluZWRfaW50' +
+  'cmE9MCBiZnJhbWVzPTMgYl9weXJhbWlkPTIgYl9hZGFwdD0xIGJfYmlhcz0wIGRpcmVjdD0xIHdlaWdodGI9MSBvcGVuX2dv' +
+  'cD0wIHdlaWdodHA9MiBrZXlpbnQ9MjUwIGtleWludF9taW49NSBzY2VuZWN1dD00MCBpbnRyYV9yZWZyZXNoPTAgcmNfbG9v' +
+  'a2FoZWFkPTQwIHJjPWNyZiBtYnRyZWU9MSBjcmY9MjMuMCBxY29tcD0wLjYwIHFwbWluPTAgcXBtYXg9NjkgcXBzdGVwPTQg' +
+  'aXBfcmF0aW89MS40MCBhcT0xOjEuMDAAgAAAABVliIQAEv/+963fgU3DKzVrt923T8EAAAAJQZokbEP//quAAAAACEGeQniC' +
+  'HzUhAAAACAGeYXRD/0RAAAAACAGeY2pD/0RB'
+);
+function writeFixture() {
+  try {
+    fs.writeFileSync(FIXTURE, Buffer.from(FIXTURE_B64, 'base64'));
+  } catch (e) {
+    console.error('FAIL round8751: the guard could not write its own video fixture at ' + FIXTURE + ' (' + e.message + ').'
+      + ' The dock cannot be measured without a device file, so this is a missing fixture and not a red about the app.');
+    process.exit(1);
+  }
+  if (!fs.existsSync(FIXTURE) || fs.statSync(FIXTURE).size === 0) {
+    console.error('FAIL round8751: the video fixture ' + FIXTURE + ' is missing or empty after it was written, so this guard'
+      + ' cannot measure the dock. That is a missing fixture, not a red about the app.');
+    process.exit(1);
+  }
+}
+writeFixture();
+const VIDEO = process.env.VP_VIDEO || FIXTURE;
+const OWN_FIXTURE = !process.env.VP_VIDEO;
 
 function serve() {
   return new Promise((res, rej) => {
@@ -99,6 +146,7 @@ const STATE = () => {
 
   await p.screenshot({ path: '/tmp/round8751-back-in-view.png' }).catch(() => {});
   await ctx.close(); await browser.close(); srv.close();
+  if (OWN_FIXTURE) { try { fs.unlinkSync(FIXTURE); } catch (e) {} }
 
   let failed = 0;
   const check = (name, fn) => { try { fn(); console.log('PASS ' + name); } catch (e) { failed++; console.log('FAIL ' + name + ' :: ' + e.message); } };
