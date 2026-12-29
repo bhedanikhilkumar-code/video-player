@@ -5406,7 +5406,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 </script>
 <!-- Round 15510 (lane w27): the shuffle makes its change real -->
 <!-- Round 16168 (lane w27): a finished video is watched wherever it sits in the queue -->
-<script src="app-1.2df1d682db.js"></script>
+<script src="app-1.f6fddf7bcb.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -16306,6 +16306,21 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   if (window.MutationObserver) {
     new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   }
+})();
+</script>
+<script id="round-sharequeue-w17">
+/* Round NNNNNN (lane w17): the queue's Share chip names the queue, the way Watch later and favourites name theirs.
+   The label goes through T(), so it is the same sentence in English, Hindi and Gujarati. Nothing visible changes. */
+(function () {
+  if (window.__vpShareQueueW17) return;
+  window.__vpShareQueueW17 = 1;
+  var b = document.getElementById("shareQueueBtn");
+  if (!b) return;
+  function paint() {
+    b.setAttribute("aria-label", (typeof window.T === "function") ? window.T("Share the queue as a link") : "Share the queue as a link");
+  }
+  (window.__relang = window.__relang || []).push(paint);
+  paint();
 })();
 </script>
 </body>
