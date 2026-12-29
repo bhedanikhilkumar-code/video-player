@@ -3576,3 +3576,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16259 | w13 | 2026-12-29 | Round 16259: a repeat merge that declared a version is recorded |
 | 16247 | w5 | 2026-12-29 | Round 16247 (w31): today's list ticks off a video finished in a row the device holds |
 | 16255 | w3-storage | 2026-12-29 | Round 16255 (w3-storage sweep): a coarse-only run prints PASS (coarse-pointer only), so a sweep reads a verdict instead  |
+| 16260 | w13 | 2026-12-29 | Round 16260: a claimed version is carried by the file list |
