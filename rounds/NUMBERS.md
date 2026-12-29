@@ -3685,3 +3685,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16399 | w19 | 2026-12-30 | Round 16399 (w19): the two bare tags, the eleven-character video id and the three-second note |
 | 16397 | w4 | 2026-12-30 | Round 16397 (w4): the five remaining YouTube-only keys say so in the sheet |
 | 16401 | w15 | 2026-12-30 | Round 16401: the pause guard measures the download start, not the lookups the batch makes first |
+| 16396 | w6 | 2026-12-30 | Round 16396 (w6): the subscriptions import names the rows it skipped |
+| 16402 | w11 | 2026-12-30 | Round 16402 (w11): the after-finish rating card reports its star |
