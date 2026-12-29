@@ -3679,3 +3679,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16387 | w2 | 2026-12-30 | Round 16387 (w2): the bin's full-list answer says what to do |
 | 16374 | w4 | 2026-12-30 | Round 16374 (w4): the four quiet keys each say their own job |
 | 16390 | w15 | 2026-12-30 | Round 16390: three guards in the downloader family fill their queues with the answer the app reads |
+| 16392 | w19 | 2026-12-30 | Round 16392 (w19): a guard for the moments link chip's refused copy |
