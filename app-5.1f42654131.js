@@ -492,7 +492,7 @@
   function entry() { return curVid && store[curVid] ? store[curVid] : null; }
   function loadedLine9152(name, n) {
     return T(n === 1 ? "Subtitles loaded: {name} ({n} line)" : "Subtitles loaded: {name} ({n} lines)")
-      .replace("{name}", name).replace("{n}", String(n));
+      .replace("{name}", isoName(name)).replace("{n}", String(n));
   }
   // Round 9256 (w2): the <track> row says the same sentence now, so it asks the same builder rather than keeping a
   // second copy of it that could drift.

@@ -2956,7 +2956,7 @@
       var hidden8405Hit = hiddenHit8405(q);
       var em = document.createElement("div");
       em.className = "vp-pal-empty";
-      var empty8405 = hidden8405Hit ? T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", hidden8405Hit.label) : T("No matches.");
+      var empty8405 = hidden8405Hit ? T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", isoName(hidden8405Hit.label)) : T("No matches.");
       em.textContent = empty8405;
       list.appendChild(em);
       announce8403(0, !!q, hidden8405Hit ? empty8405 : "");
@@ -3060,14 +3060,14 @@
     if (note8405) {
       var noteEl = document.createElement("div");
       noteEl.className = "vp-pal-empty vp-pal-note8405";
-      noteEl.textContent = T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", note8405.label);
+      noteEl.textContent = T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", isoName(note8405.label));
       list.appendChild(noteEl);
     }
     // Round 9112: the live region announces how many rows matched, not how many were built.
     announce8403(matched9112, !!q);
     if (note8405) {
       var liveEl = document.getElementById("vpPalLive");
-      if (liveEl) liveEl.textContent += " " + T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", note8405.label);
+      if (liveEl) liveEl.textContent += " " + T('Simple mode hides "{name}". Turn Simple mode off to use it.').replace("{name}", isoName(note8405.label));
     }
     paint();
   }
