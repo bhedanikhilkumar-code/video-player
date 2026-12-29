@@ -3691,3 +3691,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16405 | w13 | 2026-12-30 | Round 16405: no version is reserved before the land lock |
 | 16408 | w13 | 2026-12-30 | Round 16408: a round keeps its pull request |
 | 16409 | w13 | 2026-12-30 | Round 16409: the lock wait is 180 s, and a held lock reads as busy |
+| 16410 | w11 | 2026-12-30 | Round 16410 (w11): the rating card says plainly that nothing is pressed |
