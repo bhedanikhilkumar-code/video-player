@@ -3227,3 +3227,20 @@ too: a video holding only timed notes now writes a sheet instead of saying there
 Red first: on the bundle without this round,
 `tests/round16617-the-study-sheet-carries-the-timed-notes.browser.cjs` fails at "the sheet carries the first
 timed note", with the sheet reading `# fixture ... ## My notes ... ## My saved moments`.
+
+## Round 16627 - the copy and save-notes chips count the notes they took
+
+Measured on the tree at 16620 with a written note on two different videos: "Copy all written notes" answered
+"Written notes copied" and "Save all written notes as text file" answered "Written notes saved as a text
+file", while the Clear chip beside them has counted since round 93 ("Written notes cleared (2)"). Same card,
+same list, same `ids` array - so a person exporting notes from several videos could not tell whether both
+made it into the clipboard or the file.
+
+Both toasts now carry the count in the clear chip's own shape, `" (" + ids.length + ")"`. The save path takes
+it as an optional suffix on the shared `dl()` helper, so the favourites and history exports that call the
+same helper are unchanged.
+
+Red first: on the bundle without this round,
+`tests/round16627-the-export-chips-count-the-notes.browser.cjs` fails at "the copy toast says how many notes
+it took", reading "Written notes copied". The guard also reloads with one note and asserts (1), so a constant
+in place of the count would fail it.
