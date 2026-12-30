@@ -12301,8 +12301,14 @@ def the_commit_the_merge_carries(sha):
     return globals().get('_MERGE_HEAD') or globals().get('_REBUILT_HEAD') or sha
 
 
-def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, pauses=(3, 8)):
+def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, pauses=(3, 8, 20, 30)):
     """Refresh the record once, then ask for the merge - and never refresh again.
+
+    Round 16470 (w13), from main and w5's 16388: a 405 that says the base branch was modified is GitHub asking for the same merge
+    again once it has recomputed the pull request, not a refusal of the round. Three asks over seventeen seconds (3, 8) were spent
+    while the fleet moves the base every ninety seconds, so a landing met the third refusal with its asks gone and gave the round
+    back with nothing wrong with it. Five asks over sixty-one seconds (3, 8, 20, 30) is the same merge asked again for as long as a
+    moved base takes to settle, and it costs nothing but the wait.
 
     Round 14824 (w22), from main: the refresh is called exactly once, immediately before the first ask. A merge that is refused
     after a refresh is refused for main's own reasons, and refreshing again on every refusal would loop on a fleet that lands every
