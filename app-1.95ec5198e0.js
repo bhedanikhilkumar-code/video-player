@@ -63270,7 +63270,20 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
       });
     }
     (window.__relang = window.__relang || []).push(paint297); paint297();
-    abLoopBack = (function (orig) {
+    /* Round 16780 (w19): a file from this device loops in app-3, so the step kept here - the one that climbs the
+     speed ladder for a saved video - never ran for it: the trainer chip lit up and the file played on at 1x.
+     The next rung is exported here, where SPEEDS lives, and app-3 asks for it as its own loop lands on A. */
+  window.__vpTempoStep16780 = function (rate) {
+    var s = prefs.tempoAB297 || 0;
+    if (!s) return null;
+    var cur = Number(rate) || 1, i = SPEEDS.indexOf(cur);
+    if (i < 0) { var bi = 0, bd = 99; SPEEDS.forEach(function (sp, ix) { var d = Math.abs(sp - cur); if (d < bd) { bd = d; bi = ix; } }); i = bi; }
+    var ni = i + (s > 0 ? 1 : -1);
+    if (ni < 0 || ni >= SPEEDS.length) return null;
+    if (Math.abs(SPEEDS[ni] - cur) < 0.004) return null;
+    return SPEEDS[ni];
+  };
+  abLoopBack = (function (orig) {
       return function (restart) {
         try {
           var s = tStep();
