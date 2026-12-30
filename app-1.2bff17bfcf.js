@@ -1499,6 +1499,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "This frame could not be saved (the browser blocked it).": ["यह फ़्रेम सेव नहीं हो सका (ब्राउज़र ने रोका).", "આ ફ્રેમ સેવ ન થઈ શક્યો (બ્રાઉઝરે રોક્યો)."],
    "Frame saved.": ["फ़्रेम सेव हुआ.", "ફ્રેમ સેવ થઈ."],
       "Frame download requested. Your browser chooses where it is saved.": ["फ़्रेम डाउनलोड के लिए भेजा गया. कहाँ सेव होगा यह आपका ब्राउज़र चुनता है.", "ફ્રેમ ડાઉનલોડ માટે મોકલી. ક્યાં સેવ થશે તે તમારો બ્રાઉઝર પસંદ કરે છે."],
+   "Frame download requested. Your browser chooses where it is saved.": ["फ़्रेम डाउनलोड के लिए भेजा गया. कहाँ सेव होगा यह आपका ब्राउज़र चुनता है.", "ફ્રેમ ડાઉનલોડ માટે મોકલી. ક્યાં સેવ થશે તે તમારો બ્રાઉઝર પસંદ કરે છે."],
 "Frame saved as a download.": ["फ़्रेम डाउनलोड में सेव हुआ.", "ફ્રેમ ડાઉનલોડમાં સેવ થઈ."],
    "Share": ["शेयर", "શેર"],
    "Share link copied for": ["के लिए शेयर लिंक कॉपी हुआ", "માટે શેર લિંક કોપી થઈ"],
