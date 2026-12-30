@@ -42362,7 +42362,11 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       // Round 7403: the chip queued what fit under the 50-video cap and said "N videos added to the queue" as if
       // that was all of yesterday - the rest vanished without a word. The ones left out are named now.
       var snap = lib.queue.slice(), sp = qPos, add = [], full7403 = 0;
-      lib.hist.filter(function (h) { return h && h.id && typeof h.ts === "number" && h.ts >= start && h.ts < end; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (h) {
+      /* Round 16519 (w31): the chip walked the rows the list draws, and the rows the size sets aside are in the device's
+         history too - so "Yesterday" queued 20 of yesterday's 25 videos, and with today's rows filling the list it said
+         nothing was watched yesterday at all (measured at 390x844, size 20). The day's set-aside rows join the pool,
+         inside the same 50-video cap. */
+      (function () { var poolYESTODAY = lib.hist.slice(); if (typeof histHeldNow395 === "function") { histHeldNow395().forEach(function (x) { if (x && x.id && typeof x.ts === "number" && x.ts >= start && x.ts < end) poolYESTODAY.push(x); }); } return poolYESTODAY; })().filter(function (h) { return h && h.id && typeof h.ts === "number" && h.ts >= start && h.ts < end; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (h) {
         if (h.id === curId || findIn(lib.queue, h.id) >= 0) return;
         if (lib.queue.length + add.length >= 50) { full7403++; return; }
         add.push({ id: h.id, title: h.title || titleFor(h.id) || "" });
