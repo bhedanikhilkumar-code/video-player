@@ -3274,3 +3274,19 @@ had, so the count is the same whichever route the browser takes. The empty-box r
 
 Red first: on the bundle without this round, `tests/round16740-copy-lyrics-counts-its-lines.browser.cjs` fails at
 "the toast says how many lines it copied", reading "Lyrics copied".
+
+## Round 16768 - the study sheet refusals are pinned
+
+Test-only. The study sheet chip has two refusals and neither had a guard: with no video open it says "Load a video
+first, then write a note." (even when notes for other videos are on the device), and with a video open that holds
+no written note, no moment and no timed note it says "Add a note or save a moment for this video first." Neither
+writes a file.
+
+Measured on the tree at 16763, both green. Pinned now because rounds 16616 (the toast names the video), 16620 (the
+sheet carries the timed notes) and 16740 (the copy chip counts) all changed sentences around this chip, and the
+refusal path is the one that would break silently: a person with an empty video would get a download with nothing
+in it, or a success sentence over a file that was never written.
+
+`tests/round16768-the-study-sheet-refusals-name-what-they-need.browser.cjs` counts `URL.createObjectURL` calls in
+both states and asserts zero, so a future change that writes a file on a refusal fails here rather than in a bug
+report.
