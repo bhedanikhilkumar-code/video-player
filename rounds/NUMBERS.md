@@ -3827,3 +3827,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16615 | w4 | 2026-12-30 | Round 16615 (w4): two controls in one card may not share a name |
 | 16571 | w19 | 2026-12-30 | Round 16571 (w19): the two kit guards declare the 120 s budget they measure |
 | 16620 | w9-notes | 2026-12-30 | Round 16620: the study sheet carries the timed notes, not only the note and the moments |
+| 16618 | w2 | 2026-12-30 | Round 16618 the Save all Undo takes its own list back and leaves the other list alone |

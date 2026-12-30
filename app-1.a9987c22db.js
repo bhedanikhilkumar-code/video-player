@@ -4278,10 +4278,31 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
   function libRevivedFresh7472(id) { var atV7472 = libRevived7472[id]; return typeof atV7472 === "number" && Date.now() - atV7472 < 15000; }
   function libDroppedFresh7472(id) { if (libRevivedFresh7472(id)) return false; var atD7472 = libDropped7472[id]; return typeof atD7472 === "number" && Date.now() - atD7472 < 15000; }
   function libDropClear7472(ids) { for (var iC7472 = 0; iC7472 < (ids || []).length; iC7472++) { delete libDropped7472[ids[iC7472]]; } }
+  /* Round 16618 (w2): a drop mark was keyed by the video id alone, so an Undo in one list took the same videos out of
+     every list for fifteen seconds - measured at 390x844: Save all to Watch later, Undo, then Save all to favourites of the
+     same three videos said "2 videos saved to favourites" and the store kept none of them. A removal a list makes marks
+     itself here, keyed by that list as well, and the merge reads that mark for its own list only. The id-only marks the
+     rest of the app writes are still read everywhere, so nothing else changes. */
+  var libDroppedList7472 = {};
+  function libDropListKey7472(listD, idD) { return 'L:' + listD + ':' + idD; }
+  function libDropMarkList7472(listD, idsD) { for (var iL = 0; iL < (idsD || []).length; iL++) { if (idsD[iL]) libDroppedList7472[libDropListKey7472(listD, idsD[iL])] = Date.now(); } }
+  function libDropListClear7472(listD, idsD) { for (var iCl = 0; iCl < (idsD || []).length; iCl++) { if (idsD[iCl]) delete libDroppedList7472[libDropListKey7472(listD, idsD[iCl])]; } }
+  function libDroppedListFresh7472(listD, idD) { var atDl = libDroppedList7472[libDropListKey7472(listD, idD)]; return typeof atDl === "number" && Date.now() - atDl < 15000; }
+  /* The stored and broadcast payload carries both kinds of mark in one map, so a key that names a list goes to the list
+     map and every other key is the id-only mark it always was. */
+  function libDropListTake7472(keysD) {
+    for (var iT = 0; iT < (keysD || []).length; iT++) {
+      var keyT = keysD[iT];
+      if (typeof keyT !== "string" || !keyT) continue;
+      if (keyT.indexOf('L:') === 0) libDroppedList7472[keyT] = Date.now();
+      else libDropped7472[keyT] = Date.now();
+    }
+  }
   /* Round 16061 (w15): the marks ride with the save, so the tab that still holds the row hears that it went. */
   function libDropPayload7472() {
     var outD7472 = {}, nowD7472 = Date.now();
     Object.keys(libDropped7472).forEach(function (idD7472) { if (nowD7472 - libDropped7472[idD7472] < 15000) outD7472[idD7472] = libDropped7472[idD7472]; });
+    Object.keys(libDroppedList7472).forEach(function (keyD7472) { if (nowD7472 - libDroppedList7472[keyD7472] < 15000) outD7472[keyD7472] = libDroppedList7472[keyD7472]; });
     return outD7472;
   }
   function libWroteFresh7472(id) {
@@ -4295,7 +4316,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
   function libWroteDrop7472(ids) {
     for (var i = 0; i < (ids || []).length; i++) delete libWrote7472[ids[i]];
   }
-  function libMergeList7472(storedList, baseList, curList, clearedSince7472) {
+  function libMergeList7472(storedList, baseList, curList, clearedSince7472, listKey7472) {
     var stored = Array.isArray(storedList) ? storedList.filter(validItem) : [];
     var cur = Array.isArray(curList) ? curList : [];
     var base = Array.isArray(baseList) ? baseList : [];
@@ -4329,7 +4350,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
       cur.forEach(function (x) {
         if (x && x.id && !have7472[x.id] && libWroteFresh7472(x.id)) { kept7472.push(JSON.parse(JSON.stringify(x))); have7472[x.id] = 1; }
       });
-      return kept7472.filter(function (x) { return !(x && x.id && libDroppedFresh7472(x.id)); });
+      return kept7472.filter(function (x) { return !(x && x.id && (libDroppedFresh7472(x.id) || (listKey7472 && libDroppedListFresh7472(listKey7472, x.id)))); });
     }
     var ids = [];
     Object.keys(curPos).forEach(function (id) { ids.push(id); });
@@ -4364,7 +4385,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
     });
     // A row this tab did not touch takes the stored version, so a retitle or a pin made in the other tab is
     // not undone here; a row this tab did change keeps this tab's version.
-    return ids.filter(function (id) { return !libDroppedFresh7472(id); }).map(function (id) {
+    return ids.filter(function (id) { return !(libDroppedFresh7472(id) || (listKey7472 && libDroppedListFresh7472(listKey7472, id))); }).map(function (id) {
       var c = curRow[id], s = storedRow[id];
       var pick = c && !(s && baseRow[id] === JSON.stringify(c)) ? c : (s || c);
       return JSON.parse(JSON.stringify(pick));
@@ -4395,7 +4416,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
       try { raw7472 = localStorage.getItem(LIB_KEY); stored7472 = raw7472 ? JSON.parse(raw7472) : null; } catch (eS7472) { stored7472 = null; }
       /* Round 16061 (w15): the marks a tab left in the store say which rows went on purpose - the next save from any tab
          has to hear them, or it repairs the removed row back before the marks are ever read. */
-      if (stored7472 && stored7472.dropped7472 && typeof stored7472.dropped7472 === "object") libDropMark7472(Object.keys(stored7472.dropped7472));
+      if (stored7472 && stored7472.dropped7472 && typeof stored7472.dropped7472 === "object") libDropListTake7472(Object.keys(stored7472.dropped7472));
       /* Round 14534 (w12): the queue's place is one shared field, and every save wrote this tab's row into it - so a
          favourite in one tab moved the place the other tab was on, and that tab's next open resumed on a video it had not
          been watching. This tab owns the field only when its own row moved since it last wrote it; a save that changed
@@ -4423,10 +4444,10 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
            differs still merges, and a row another tab added still arrives. */
         var queueStoreSame16318 = JSON.stringify((stored7472 && stored7472.queue) || []) === JSON.stringify((libBase7472 && libBase7472.queue) || []);
         var merged7472 = {
-          queue: (queueStoreSame16318 ? lib.queue.slice() : libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue, clearedSince7472("queue"))).slice(0, QUEUE_CAP),
-          favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs, clearedSince7472("favs")),
-          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later, clearedSince7472("later")).slice(0, LATER_CAP),
-          hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist, clearedSince7472("hist")),
+          queue: (queueStoreSame16318 ? lib.queue.slice() : libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue, clearedSince7472("queue"), "queue")).slice(0, QUEUE_CAP),
+          favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs, clearedSince7472("favs"), "favs"),
+          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later, clearedSince7472("later"), "later").slice(0, LATER_CAP),
+          hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist, clearedSince7472("hist"), "hist"),
           qcur: lib.qcur
         };
         Object.keys(stored7472).forEach(function (k) { if (!(k in merged7472)) merged7472[k] = stored7472[k]; });
@@ -9382,10 +9403,10 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
              before the save, the shape every other library removal uses, and a refused save clears the marks again. */
           var keepL16591 = {}; snap.forEach(function (xL) { keepL16591[xL.id] = 1; });
           var goneL16591 = lib.later.filter(function (xL) { return !keepL16591[xL.id]; }).map(function (xL) { return xL.id; });
-          libDropMark7472(goneL16591);
+          libDropMarkList7472('later', goneL16591);
           var okL16591 = laterRestore11000(snap);
           renderLib();
-          if (okL16591 === false) goneL16591.forEach(function (idL) { if (libDropped7472) delete libDropped7472[idL]; });
+          if (okL16591 === false) libDropListClear7472('later', goneL16591);
         }, T("Watch later restored"));
   });
   // Round 210 new 3: Save all to favourites - the queue could be saved to Watch later, as a playlist or as a
@@ -9420,7 +9441,21 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     if (!fresh.length) { showLibErr(T("Everything in the queue is already a favourite.")); return; }
     lib.favs = fresh.concat(lib.favs);
     var okLib7436_17 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7436_17 !== false) toastUndo(fresh.length === 1 ? T("1 video saved to favourites") : fresh.length + " " + T("videos saved to favourites"), function () { lib.favs = snapF; saveLib(); renderLib(); }, T("Favourites restored"));
+    if (okLib7436_17 !== false) toastUndo(fresh.length === 1 ? T("1 video saved to favourites") : fresh.length + " " + T("videos saved to favourites"), function () {
+          /* Round 16618 (w2): this Undo put the old list back in memory and said "Favourites restored", but the save
+             under it merged the videos it had just added straight back in. Measured at 390x844 on the base: after Undo
+             favourites still held [vid00, vid02, vid01] and a reload showed the same three. The rows the Undo takes back
+             are marked dropped for this list before the save, so the merge lets them go and no other list loses them. */
+          var keepF16618 = {}; snapF.forEach(function (xF) { keepF16618[xF.id] = 1; });
+          var goneF16618 = lib.favs.filter(function (xF) { return !keepF16618[xF.id]; }).map(function (xF) { return xF.id; });
+          lib.favs = snapF;
+          libDropMarkList7472('favs', goneF16618);
+          var okF16618 = saveLib(); renderLib();
+          if (okF16618 === false) {
+            libDropListClear7472('favs', goneF16618);
+            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+          }
+        }, T("Favourites restored"));
   });
   (window.__relang = window.__relang || []).push(function () { if (queueToFavBtn) queueToFavBtn.textContent = T("Save all to favourites"); });
   if (queueToFavBtn) queueToFavBtn.textContent = T("Save all to favourites");
@@ -42716,7 +42751,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       var o = JSON.parse(e.newValue); if (!o || typeof o !== "object") return;
       /* Round 16061 (w15): the copy says which rows the other tab removed on purpose - take the marks before the merge
          below, or this tab repairs the row back and the removal never reaches the store. */
-      if (o.dropped7472 && typeof o.dropped7472 === "object") libDropMark7472(Object.keys(o.dropped7472));
+      if (o.dropped7472 && typeof o.dropped7472 === "object") libDropListTake7472(Object.keys(o.dropped7472));
       var curQ = (qPos >= 0 && lib.queue[qPos]) ? lib.queue[qPos].id : null;
       // Round 320 fix 3: the cross-tab sync still hard-sliced history to 20 rows, so a
       // kept row past row 20 in the other tab (kept rows may sit past the cap - that is
@@ -42754,10 +42789,10 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         if (Array.isArray(o[k]) && !o[k].length && Array.isArray(lib[k]) && lib[k].length) { lib[k] = []; base7472[k] = []; cleared7472.push(k); }
       });
       var merged7472 = {
-        queue: libMergeList7472(o.queue, base7472.queue, lib.queue).slice(0, QUEUE_CAP),
-        favs: libMergeList7472(o.favs, base7472.favs, lib.favs),
-        later: libMergeList7472(o.later, base7472.later, lib.later).slice(0, LATER_CAP),
-        hist: libMergeList7472(o.hist, base7472.hist, lib.hist)
+        queue: libMergeList7472(o.queue, base7472.queue, lib.queue, null, "queue").slice(0, QUEUE_CAP),
+        favs: libMergeList7472(o.favs, base7472.favs, lib.favs, null, "favs"),
+        later: libMergeList7472(o.later, base7472.later, lib.later, null, "later").slice(0, LATER_CAP),
+        hist: libMergeList7472(o.hist, base7472.hist, lib.hist, null, "hist")
       };
       lib.queue = merged7472.queue; lib.favs = merged7472.favs; lib.later = merged7472.later; lib.hist = merged7472.hist;
       histCapNow();
