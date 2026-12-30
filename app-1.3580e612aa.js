@@ -41698,7 +41698,8 @@ var repl1241412 = vpAddedSincePEND(snap415);
         location.reload();
         return;
       }
-      if (!("serviceWorker" in navigator) || location.protocol !== "https:") { if (uMsg) { uMsg.textContent = T("Update check needs a secure (https) page."); uMsg.classList.remove("vp-chipmsg-checking12528", "vp-chipmsg-ok12528", "vp-chipmsg-ready12528"); uMsg.classList.add("vp-chipmsg-failed12528"); } return; }
+      /* Round 16751 (w14): the sentence named https, and an http://localhost page is a secure context that allows the check - measured there: pressing "Check for updates" answered "Update check needs a secure (https) page." on a page whose isSecureContext is true. The question the sentence asks is whether this page is a secure context, and the honest sentence for a page with no saved copy already exists. */
+      if (!("serviceWorker" in navigator) || !window.isSecureContext) { /* updateSecureCtxTODAY */ if (uMsg) { uMsg.textContent = T("Update check needs a secure (https) page."); uMsg.classList.remove("vp-chipmsg-checking12528", "vp-chipmsg-ok12528", "vp-chipmsg-ready12528"); uMsg.classList.add("vp-chipmsg-failed12528"); } return; }
       // Round 9812 (worker 14): with the network down the browser's update check resolves without fetching
       // anything, so `found` stayed false and the four-second fallback below said "You have the latest version."
       // for a comparison that never happened. Offline is a state the app already names (round 9064's sentence),
