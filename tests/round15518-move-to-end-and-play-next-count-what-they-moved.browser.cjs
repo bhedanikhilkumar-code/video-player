@@ -21,6 +21,13 @@ require('./round445-harness.cjs')(async ({ p, errors }) => {
       await p.waitForTimeout(250);
     }
   };
+  const pickLastN = async (n) => {
+    const ids = await p.evaluate(() => Array.from(document.querySelectorAll('#queueList li')).filter((li) => li.style.display !== 'none').map((li) => li.getAttribute('data-vid')));
+    for (const id of ids.slice(-n)) {
+      await p.evaluate((id) => { const li = document.querySelector('#queueList li[data-vid="' + id + '"]'); const b = li && li.querySelector('.q-pick-box'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }, id);
+      await p.waitForTimeout(250);
+    }
+  };
   await seed(4, 'en');
   await clk('qPickBtn'); await p.waitForTimeout(400);
   await pickN(2);
@@ -33,9 +40,12 @@ require('./round445-harness.cjs')(async ({ p, errors }) => {
   await clk('qPickEndBtn'); await p.waitForTimeout(900);
   const end1 = await toast();
   assert.ok(/^Moved 1 video to the end of the queue/.test(end1), 'and one reads singular (' + JSON.stringify(end1) + ')');
+  /* Round 16762 (lane w27): the Play next case picked the first two rows, which are already at the top - the move
+     it counted changed nothing, and round 16780 made that state say "Already at the start." instead of counting a move
+     that did not happen. The counting this guard is about still holds: the last two rows are lifted to the top. */
   await seed(4, 'en');
   await clk('qPickBtn'); await p.waitForTimeout(400);
-  await pickN(2);
+  await pickLastN(2);
   await clk('qPickNextBtn'); await p.waitForTimeout(900);
   const next2 = await toast();
   assert.ok(/moved 2 videos to the top/.test(next2), 'play next counts two (' + JSON.stringify(next2) + ')');

@@ -2065,3 +2065,11 @@ removed 0 - press Alt+Z to undo." (measured on cb8bffe95): nothing was removed a
 no-op, while the bar rule is that a chip which cannot change anything says so (round 15510). It says
 "Nothing to remove - every row is picked, playing or locked." now, and the picks stay. With one row picked
 it still removes the other two and offers its Undo.
+
+## Round 16762 (lane w27): Play next says when the picked rows are already there
+
+With nothing playing and the picked row already first, "Play next" answered "Nothing playing from the
+queue - moved 1 video to the top - press Alt+Z to undo." (measured on 2502b1e29): the order did not change
+and the Undo had nothing to undo. Its sibling chips Move to top and Move to end say "Already at the start." /
+"Already at the end." in that state (round 16698), and this one says "Already at the start." too. A real
+move still names what it did and still offers its Undo.
