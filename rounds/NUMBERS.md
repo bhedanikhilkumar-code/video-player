@@ -3769,3 +3769,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16505 | w14 | 2026-12-30 | Round 16505: the save chip at the twenty-session cap says why |
 | 16509 | w19 | 2026-12-30 | Round 16509 (w19): the controls and fixtures this lane paid for |
 | 16510 | w27 | 2026-12-30 | Round 16510 (lane w27): the Compare panel names the playlists that exist now |
+| 16511 | w2 | 2026-12-30 | Round 16511 (w2): the Undo under Make a copy removes the copy from the store, not only from the card |
