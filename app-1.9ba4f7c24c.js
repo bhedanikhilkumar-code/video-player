@@ -19005,11 +19005,20 @@ function decorateQueue() {
     "Day copied to clipboard": ["दिन कॉपी हुआ", "દિવસ કૉપી થયો"]
   });
   function histDayCopy() {
-    var ids = histDayShown15066(this._ids || []); if (!ids.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
+    var ids = histDayShown15066(this._ids || []);
+    /* Round 16678 (w31): the chip carried only the rows the list draws, and the rows the size set aside are in the device's
+       history too - so "Day copied to clipboard" went up over a list missing five of that day's videos (measured at
+       390x844, size 20, 25 rows all from today: 20 lines copied, the other 5 of the same day left out). The day's
+       set-aside rows are found by the same label the heading carries and join the list, so the copy is the whole day. */
+    var labCopyTODAY = this._lab || "";
+    var heldCopyTODAY = [];
+    if (labCopyTODAY && typeof histHeldNow395 === "function" && typeof histDayLabel === "function") { heldCopyTODAY = histHeldNow395().filter(function (x) { return x && x.id && typeof x.ts === "number" && histDayLabel(x.ts) === labCopyTODAY; }); }
+    if (!ids.length && !heldCopyTODAY.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
     var btn = this;
-    var text = ids.map(function (id, i) {
-      var hi = findIn(lib.hist, id);
-      return (i + 1) + ". " + ((hi >= 0 && lib.hist[hi].title) || titleFor(id) || id) + "\nhttps://youtu.be/" + id;
+    var pairsTODAY = ids.map(function (id) { var hi = findIn(lib.hist, id); return { id: id, title: (hi >= 0 && lib.hist[hi].title) || titleFor(id) || id }; });
+    heldCopyTODAY.forEach(function (x) { if (!pairsTODAY.some(function (y) { return y.id === x.id; })) pairsTODAY.push({ id: x.id, title: x.title || titleFor(x.id) || x.id }); });
+    var text = pairsTODAY.map(function (p2, i) {
+      return (i + 1) + ". " + p2.title + "\nhttps://youtu.be/" + p2.id;
     }).join("\n");
     vpCopySafe(text, function (ok) { if (ok && typeof copyTick === "function") copyTick(btn); toast(ok ? T("Day copied to clipboard") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
   }
@@ -19079,7 +19088,7 @@ function decorateQueue() {
       var hc = document.createElement("button"); hc.type = "button"; hc.className = "chip hist-day-x"; hc.textContent = T("Clear this day");
       hc.setAttribute("aria-label", T("Clear this day") + ": " + labN); hc._ids = idsN2; hc._lab = labN; hc.addEventListener("click", histDayClear); h.appendChild(hc);
       var hcp = document.createElement("button"); hcp.type = "button"; hcp.className = "chip hist-day-c"; hcp.textContent = T("Copy this day");
-      hcp.setAttribute("aria-label", T("Copy this day") + ": " + labN); hcp._ids = idsN2; hcp.addEventListener("click", histDayCopy); h.appendChild(hcp);
+      hcp.setAttribute("aria-label", T("Copy this day") + ": " + labN); hcp._ids = idsN2; hcp._lab = labN; hcp.addEventListener("click", histDayCopy); h.appendChild(hcp);
       var hpl = document.createElement("button"); hpl.type = "button"; hpl.className = "chip hist-day-p"; hpl.textContent = T("Save day as playlist");
       hpl.setAttribute("aria-label", T("Save day as playlist") + ": " + labN); hpl._ids = idsN2; hpl._lab = labN; hpl.addEventListener("click", histDayToPlaylist); h.appendChild(hpl);
       fragN.appendChild(h);
