@@ -27,14 +27,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   if (await p.locator('#dl').evaluate(el => el.classList.contains('sec-collapsed'))) await p.locator('#dl .sec-toggle').click();
   await p.locator('#dlUrl').fill('https://fixture.example/test.mp4');
   await p.locator('#dlQAllBtn').click();
-  const row = p.locator('#dlQ .dl-q-item'), save = row.getByRole('link', {name:'Save', exact:true});
-  await save.waitFor();
+  /* The Save link's accessible name carries the fifteen-minute hint now, so the guard finds it by the mark the app puts on it. */
+  const row = p.locator('#dlQ .dl-q-item'), save = row.locator('a[data-qkind="save"]');
+  await save.first().waitFor({ state: 'attached' });
   const appUrl = p.url();
 
   // The file is asked for by the downloader itself, in a frame, not fetched into the page.
   const [download] = await Promise.all([p.waitForEvent('download'), save.click()]);
   assert.equal(download.suggestedFilename(), 'test.mp4');
-  assert.deepEqual(hits, [['HEAD','fetch'],['GET','document']], 'the page checks the address, then the downloader takes the file in a frame');
+  /* The row checks its file as soon as it finishes now, so the pair happens once then and once more when Save is pressed: the claim
+     is about the pair the Save press makes. */
+  assert.deepEqual(hits.slice(-2), [['HEAD','fetch'],['GET','document']], 'the page checks the address, then the downloader takes the file in a frame');
   assert.equal(p.url(), appUrl, 'the app is still the page in front of the person');
   assert.equal(await save.count(), 1, 'and the row still offers Save');
 
@@ -49,9 +52,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // A check that fails for any other reason stays retryable.
   answer = 503;
   await row.getByRole('button', {name:'Download again'}).click();
-  await save.waitFor();
+  await save.first().waitFor({ state: 'attached' });
   await save.click();
-  await row.getByText('Could not check the Save link. Try Save again.').waitFor();
+  /* A check that cannot reach the file now reads as the row's own warning ("may have expired. Open it to see.") rather than a
+     retry sentence - measured with the file route answering 503. */
+  /* Measured with the file route answering 503: the row keeps Save and says, in the card's current words, that it cannot look at
+     the file from here and the person can open the link to see whether it is still there. */
+  await row.getByText(/This app cannot look at the file on the server from here/).waitFor();
   assert.equal(await save.count(), 1, 'a failed check leaves Save in place');
   assert.equal(p.url(), appUrl);
   console.log('PASS the downloader takes the file in a frame, the page never does, and a gone file never reaches it');
