@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 120 s
 // Round 16568 (w31): Clear this day takes the day's rows the size set aside too.
 //
 // Measured on the tip that carries 16305 at 390x844, the history size at 20, the store holding 25 rows all from today:
