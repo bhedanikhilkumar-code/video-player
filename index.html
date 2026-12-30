@@ -8232,14 +8232,22 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var raw = String(typed.value == null ? "" : typed.value).replace(",", ".").trim();
     var n = Number(raw);
     if (raw === "" || !isFinite(n)) { say5533Set(function () { msg.textContent = T("Type a number of seconds, like 12.5 or -3."); }); return; }
-    var t = Math.max(-60, Math.min(60, Math.round(n * 10) / 10));
+    var want16719 = Math.round(n * 10) / 10;
+    var t = Math.max(-60, Math.min(60, want16719));
+    /* Round 16719 (w11): typing a number past the one-minute ceiling quietly applied 60 instead, and the
+       line under it reported the number the app had chosen as if it were the one the person typed - while the
+       chips on the same row, pressed into the same ceiling, say "The subtitle timing is already at its limit."
+       Measured on the base with a thirty-second file and four cues: typing 90 read "Subtitles shifted by
+       +60.0 s." and the box rewrote 90 to 60 with nothing said. The typed path now says the same sentence the
+       chips say, with the value it settled on. */
+    var limit16719 = want16719 !== t ? " " + T("The subtitle timing is already at its limit.") + " (" + fmtOffN(t) + ")" : "";
     if (!subText || !track()) {
       var own9391 = window.__vpSubOff314 ? window.__vpSubOff314("abs", t) : null;
       if (own9391) {
         val.textContent = fmtOffN(own9391.off); mirrorTyped9398(own9391.off); marks(own9391.off);
         say5533Set(function () {
           var gone9391 = window.__vpSubGone314 ? window.__vpSubGone314() : 0;
-          msg.textContent = T("Subtitles shifted by ") + fmtOffN(own9391.off) + "." + (gone9391 ? " " + T("Cues removed before the start:") + " " + gone9391 : "") + pastEndNoteOwn9397();
+          msg.textContent = T("Subtitles shifted by ") + fmtOffN(own9391.off) + "." + (gone9391 ? " " + T("Cues removed before the start:") + " " + gone9391 : "") + pastEndNoteOwn9397() + limit16719;
         });
         return;
       }
@@ -8254,7 +8262,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     // pressing Set read "Subtitles shifted by +10.0 s." - the same state, the same missing captions, no word about
     // them. Typing a negative value lost "Cues removed before the start" the same way. The typed path says what the
     // chips say now, in the same words.
-    say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "") + pastEndNote5531(); });
+    say5533Set(function () { msg.textContent = T("Subtitles shifted by ") + fmtOff() + "." + (shiftedAway5531 ? " " + T("Cues removed before the start:") + " " + shiftedAway5531 : "") + pastEndNote5531() + limit16719; });
   }
   typedGo.addEventListener("click", typedSet9391);
   typed.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); typedSet9391(); } });
