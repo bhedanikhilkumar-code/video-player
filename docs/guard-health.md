@@ -1834,3 +1834,19 @@ The eight, for the record: `round349`, `round783-gain-privacy`, `round1908-hi-vo
 `round5579-queue-filter-knows-the-operators`, `round8658-a-queued-link-and-the-one-behind-it`,
 `round10086-overlap-row-two-names-and-a-count`, `round13437-the-pad-reads-two-taps-as-one-only-when-they-are-close`,
 `round16773-w17-the-percent-jumps-move-a-device-file`. All eight finished inside the budget they declare, between 18 and 36 s.
+
+## The inbox emoji became an SVG, and two guards pinned the emoji
+
+The Archived chip draws its icon as `<span class="vp-ic"><svg aria-hidden="true">...</svg></span>` now, so the chip's
+`textContent` is " Archived" - the words, without the 📥 the app used to write into the text. Measured on the tip:
+`{"text":" Archived","kids":["SPAN:","#text: Archived"],"aria":"Show or hide the archived shelf"}`.
+
+`round10136` and `round10137` compared the chip's text against `'📥 Archived'` and `'📥 Archived (1)'`, so both were red on a
+change that kept every word and every count - the shelf still lists the row, the chip still counts it, the heading still says
+"Archived (1)". They compare the words now, and both pass in about 20 s each.
+
+Thirteen `.browser.cjs` files still mention 📥; the two repaired here were the ones that compared it. The rest read it another
+way (or not at all) and were not touched - the next spread that finds one red on the same shape gets the same repair.
+
+The class, for the next reader: an icon that moves from text into markup changes `textContent` and leaves the accessible name
+alone. A guard that pins the words keeps working; a guard that pins the emoji is measuring the markup, not the promise.
