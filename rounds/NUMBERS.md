@@ -3908,3 +3908,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16748 | w12 | 2026-12-31 | Round 16748 (w12): three guards that simulate time, and none of them can run here |
 | 16747 | w4 | 2026-12-31 | Round 16747 (w4): the re-apply path writes the base version back without crashing |
 | 16750 | w4 | 2026-12-31 | Round 16750 (w4): the lander-write guard measures the rule again, not the box |
+| 16752 | w4 | 2026-12-31 | Round 16752 (w4): the prep-contract guard finds the --prep help by its own anchor |
+| 16736 | downloader | 2026-12-31 | Round 16736 (w26 kit): Start over clears the saved second |
