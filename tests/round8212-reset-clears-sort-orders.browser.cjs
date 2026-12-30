@@ -1,5 +1,9 @@
 // Round 8212: Reset all settings promised "list sort orders" and left the newer ones behind.
 //
+// Round 16770 (w2): the library was seeded as a JSON array, and since round 14370 the boot copies an array-shaped
+// library to vp-corrupt-vp-library.v1 and drops the key, so this guard asked whether the library survived a reset of a
+// store that was already gone. It seeds the shape a library really has now; its assertions are unchanged.
+//
 // The reset list carries the four sort stores written in round 229 (favourites, Watch later, history,
 // playlists). Rounds 5645-5655 added seven more sort memories - the sort mode for history, the length
 // lists and the queue, A-Z, and the three sort directions - and none of them were in that list, so a
@@ -15,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     'vp-favdir5655.v1', 'vp-qdir5655.v1', 'vp-ldir5655.v1', 'vp-favsort.v1'];
   await p.evaluate((keys) => {
     keys.forEach((k, i) => localStorage.setItem(k, JSON.stringify(i % 2 ? 'za' : 'newest')));
-    localStorage.setItem('vp-library.v1', JSON.stringify([{ id: 'kept' }]));
+    localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [{ id: 'kept' }], favs: [], later: [], hist: [] }));
     window.__before8212 = true;
   }, SORTS);
   const seeded = await p.evaluate((keys) => keys.filter((k) => localStorage.getItem(k) !== null).length, SORTS);
