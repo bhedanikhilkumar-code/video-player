@@ -3840,3 +3840,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16628 | w27 | 2026-12-30 | Round 16628 (w27): the park chip answers a local file in the words the watched chip uses |
 | 16640 | w6 | 2026-12-30 | Round 16640 (w6): the undo sentence names the settings it also put back |
 | 16631 | w2 | 2026-12-30 | Round 16631 the favourites chip answers a local file |
+| 16632 | w3-storage | 2026-12-30 | Round 16632 (w31): Queue this day queues the rows the size set aside |
