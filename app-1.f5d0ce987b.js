@@ -5595,7 +5595,11 @@ function paintQueue12471() {
          back after Restore picked does (libWroteDrop7472). */
       if (typeof libWroteDrop7472 === "function") libWroteDrop7472([item.id]);
       /* Round 16061 (w15): the merge has to hear that this row went on purpose, or a row another tab added is repaired back. */
-      libDropMark7472([item.id]);
+      /* Round 16730 (w6): that mark was the id-only one, which the merge reads for every list - so removing a queue
+         row took the same video out of Favourites and Watch later: measured, a favourite made on the row was gone after the
+         removal and the undo, which clears the id-only mark, brought the queue row back and left the favourite gone. The
+         queue marks its own list, the way the favourites and Watch later removals do (round 16618). */
+      libDropMarkList7472("queue", [item.id]);
       /* Round 14741 (w2): this repainted the queue rows only. The heading's count is written by renderCounts, which the
          queue's own repaint (round 12471's renderQueueOnly13458) calls - so removing the last row left "Up next (queue)(3)"
          over an empty queue until something else repainted the library. The removal and its undo now go through the
@@ -5637,6 +5641,8 @@ function paintQueue12471() {
       var backW30 = vpRowUndo9912(snapQ, "queue", item, function () { return lib.queue; });
       /* Round 16061 (w15): the undo puts the row back, so the mark that said it went has to go with it. */
       libDropClear7472([item.id]);
+      /* Round 16730 (w6): and the mark this removal writes is the queue's own, so the undo clears that one too. */
+      if (typeof libDropListClear7472 === "function") libDropListClear7472("queue", [item.id]);
       /* Round 16346 (w15): the row is back in this tab, so the mark the removal left in the store must not take it again. */
       libRevive7472([item.id]);
       lib.queue = backW30; qPos = snapP; qAfter = snapA; saveLib();
