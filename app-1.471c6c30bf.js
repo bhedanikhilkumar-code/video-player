@@ -63194,6 +63194,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     Object.assign(TR_MSG, {
       "Sizes are counted in characters - the same unit the browser's 5 MB limit uses.": ["आकार अक्षरों में गिना जाता है - वही इकाई जो ब्राउज़र की 5 MB सीमा में है.", "સાઇઝ અક્ષરોમાં ગણાય છે - એ જ એકમ જે બ્રાઉઝરની 5 MB મર્યાદામાં છે."],
       "Settings, player controls and the tip of the day are written back when the app reloads, so clearing them frees no space.": ["\u0938\u0947\u091f\u093f\u0902\u0917\u094d\u0938, \u092a\u094d\u0932\u0947\u092f\u0930 \u0915\u0902\u091f\u094d\u0930\u094b\u0932 \u0914\u0930 \u0906\u091c \u0915\u093e \u0938\u0941\u091d\u093e\u0935 \u0910\u092a \u0915\u0947 \u092b\u093f\u0930 \u0938\u0947 \u0916\u0941\u0932\u0928\u0947 \u092a\u0930 \u0935\u093e\u092a\u0938 \u0932\u093f\u0916 \u0926\u093f\u090f \u091c\u093e\u0924\u0947 \u0939\u0948\u0902, \u0907\u0938\u0932\u093f\u090f \u0909\u0928\u094d\u0939\u0947\u0902 \u092e\u093f\u091f\u093e\u0928\u0947 \u0938\u0947 \u0915\u094b\u0908 \u091c\u0917\u0939 \u0928\u0939\u0940\u0902 \u091b\u0942\u091f\u0924\u0940.", "\u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97\u0acd\u0ab8, \u0aaa\u0acd\u0ab2\u0ac7\u0aaf\u0ab0 \u0a95\u0a82\u0a9f\u0acd\u0ab0\u0acb\u0ab2 \u0a85\u0aa8\u0ac7 \u0a86\u0a9c\u0aa8\u0ac0 \u0a9f\u0abf\u0aaa \u0a8f\u0aaa \u0aab\u0ab0\u0ac0 \u0a96\u0ac1\u0ab2\u0ac7 \u0aa4\u0acd\u0aaf\u0abe\u0ab0\u0ac7 \u0aaa\u0abe\u0a9b\u0abe\u0a82 \u0ab2\u0a96\u0abe\u0aaf \u0a9b\u0ac7, \u0aa4\u0ac7\u0aa5\u0ac0 \u0aa4\u0ac7\u0aae\u0aa8\u0ac7 \u0a95\u0abe\u0aa2\u0ab5\u0abe\u0aa5\u0ac0 \u0a95\u0acb\u0a88 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a9b\u0ac2\u0a9f\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0."],
+      "Tap Clear again to clear this entry for good.": ["इस एंट्री को पक्का मिटाने के लिए फिर Clear दबाएं.", "આ એન્ટ્રી કાયમ મિટાવવા ફરી Clear દબાવો."],
       "frees nothing": ["\u0915\u0941\u091b \u091c\u0917\u0939 \u0928\u0939\u0940\u0902 \u091b\u0942\u091f\u0924\u0940", "\u0a95\u0a82\u0a88 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a9b\u0ac2\u0a9f\u0aa4\u0ac0 \u0aa8\u0aa5\u0ac0"]
     });
     var rewrite298 = { "vp-prefs.v1": 1, "vp-lp.v1": 1, "vp-tips.v1": 1 };
@@ -63502,9 +63503,19 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // this card), so a screen-reader user could not tell which entry each chip wipes -
         // permanent, with no undo. The accessible name now carries the entry's key.
         cl.setAttribute("aria-label", (armed ? ((listStore12473 || rpStore12487 || corrupt12660) ? T("Tap again to clear for good") : T("Tap again to clear")) + " " : T("Clear {k}").replace("{k}", "")) .trim() + " " + (nmFriendly9462 ? T(nmFriendly9462) + " (" + it[0] + ")" : it[0]));
+        /* Round 16538 (lane w17): the row's store key rides on the chip, so the repaint that follows a press can
+           hand the focus back to the same row instead of dropping it on the body. */
+        cl.setAttribute("data-key298", it[0]);
         cl.addEventListener("click", function () {
           if (arm298 !== it[0]) {
             arm298 = it[0]; paint298s();
+            /* Round 16538 (lane w17): the paint replaced the chip that was pressed, so the keyboard was left on the body
+               and the armed state was only a name change on a button that no longer had focus - the row stayed armed, and
+               the next press a keyboard user reached it with cleared the store for good. The same row's chip takes the
+               focus back, and the armed state is said once. */
+            var againW17 = rows.querySelector('[data-key298="' + it[0] + '"]');
+            if (againW17) { try { againW17.focus(); } catch (e) {} }
+            toast(T("Tap Clear again to clear this entry for good."));
             /* w30-armedfocus: the armed Clear chip keeps focus */
             /* Round 16473 (w30): the first press repaints the whole list, and the chip that was pressed is a new
                element - so focus fell back to the summary and nothing said the chip was armed. Measured at 390x844 with
