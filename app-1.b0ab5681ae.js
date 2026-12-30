@@ -18946,7 +18946,7 @@ function decorateQueue() {
   // one tap. It adds that day's videos to the end of the queue (duplicates skipped, 50 at most) and says how
   // many were added and how many were skipped. Nothing else changes.
   function histDayQueue() {
-    var ids = (this._ids || []).slice(), added = 0, skipped = 0, full7414 = 0;
+    var ids = histDayIdsNowD45(this._ids, this._lab), added = 0, skipped = 0, full7414 = 0;
     /* Round 16674 (w31): the chip queued only the rows the list draws, and the rows the size sets aside are in the
        device's history too - so "Queue this day" left five of the day's videos out (measured at 390x844, size 20,
        25 rows all from today: 20 queued, the other 5 of the same day not). The day's set-aside rows are found by the
@@ -18974,7 +18974,7 @@ function decorateQueue() {
     "Day removed from history.": ["दिन हिस्ट्री से हटाया गया.", "દિવસ હિસ્ટ્રીમાંથી હટાવાયો."]
   });
   function histDayClear() {
-    var ids = histDayShown15066(this._ids || []); if (!ids.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
+    var ids = histDayShown15066(histDayIdsNowD45(this._ids, this._lab)); if (!ids.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
     /* Round 14839 (w2): this chip takes a whole day of history in one press, and the day heading goes with it - so the
        next day's chip slides up under the same finger. Measured on the base: two days in history, the first press took
        today's rows, and a second press 150 ms later took the other day too, with the same "Day removed from history."
@@ -19073,7 +19073,7 @@ function decorateQueue() {
     "Day copied to clipboard": ["दिन कॉपी हुआ", "દિવસ કૉપી થયો"]
   });
   function histDayCopy() {
-    var ids = histDayShown15066(this._ids || []);
+    var ids = histDayShown15066(histDayIdsNowD45(this._ids, this._lab));
     /* Round 16678 (w31): the chip carried only the rows the list draws, and the rows the size set aside are in the device's
        history too - so "Day copied to clipboard" went up over a list missing five of that day's videos (measured at
        390x844, size 20, 25 rows all from today: 20 lines copied, the other 5 of the same day left out). The day's
@@ -19100,8 +19100,29 @@ function decorateQueue() {
     "Saved day": ["सेव किया दिन", "સેવ કરેલો દિવસ"],
     "Save a history day as a playlist": ["हिस्ट्री के दिन की प्लेलिस्ट बनाएं", "હિસ્ટ્રીના દિવસની પ્લેલિસ્ટ બનાવો"]
   });
+    /* Round 16711 (w31): every chip on a history day heading carried the ids the heading was painted with, so a row that
+     reached the list after that paint was left out of a chip named after the whole day - measured on the tip with 25
+     rows in the store, the size at 20 and 390x844: the heading knew 16, the list drew 20, Save day as playlist saved
+     16 and said 16 while the day held 25. The day's ids are resolved at the press now, from the list the app keeps
+     (lib.hist) and the rows the size set aside, by the label the chip carries - one place for Queue, Clear, Copy and
+     Save day as playlist. */
+  function histDayIdsNowD45(seed, lab) {
+    var out = [], seen = {};
+    function add(id) { if (id && !seen[id]) { seen[id] = 1; out.push(id); } }
+    (seed || []).forEach(add);
+    if (lab && typeof histDayLabel === "function") {
+      lib.hist.forEach(function (x) { if (x && x.id && typeof x.ts === "number" && histDayLabel(x.ts) === lab) add(x.id); });
+      if (typeof histHeldNow395 === "function") histHeldNow395().forEach(function (x) { if (x && x.id && typeof x.ts === "number" && histDayLabel(x.ts) === lab) add(x.id); });
+    }
+    /* The device holds rows the list has already set aside; they are the day's too. */
+    try {
+      var stD45 = JSON.parse(localStorage.getItem("vp-library.v1") || "{}");
+      (stD45 && Array.isArray(stD45.hist) ? stD45.hist : []).forEach(function (x) { if (x && x.id && typeof x.ts === "number" && lab && histDayLabel(x.ts) === lab) add(x.id); });
+    } catch (eD45) {}
+    return out;
+  }
   function histDayShown15066(ids) { var shown = libSearchShown5638($("histList")); if (!shown) return ids; return ids.filter(function (id) { return shown[id]; }); } function histDayToPlaylist() {
-    var ids = histDayShown15066(this._ids || []);
+    var ids = histDayShown15066(histDayIdsNowD45(this._ids, this._lab));
     /* Round 16563 (w31): the playlist named after the day held only the rows the list draws, and the rows the size set
        aside are in the device's history too - so "Today" came out with 20 of the day's 25 videos and the other five were
        silently left out (measured at 390x844, size 20, 25 rows all from today: playlist "Today" (20)). The day's
@@ -19111,7 +19132,10 @@ function decorateQueue() {
     if (labPlTODAY && typeof histHeldNow395 === "function" && typeof histDayLabel === "function") { heldPlTODAY = histHeldNow395().filter(function (x) { return x && x.id && typeof x.ts === "number" && histDayLabel(x.ts) === labPlTODAY; }); }
     if (!ids.length && !heldPlTODAY.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
     var items = [];
-    ids.forEach(function (id) { var hi = findIn(lib.hist, id); if (hi >= 0) items.push({ id: id, title: lib.hist[hi].title || "" }); });
+    /* A row the device holds but the list no longer draws is still the day's: its title comes from the store. */
+    var stTitleD45 = {};
+    try { var stT45 = JSON.parse(localStorage.getItem("vp-library.v1") || "{}"); (stT45 && Array.isArray(stT45.hist) ? stT45.hist : []).forEach(function (x) { if (x && x.id) stTitleD45[x.id] = x.title || ""; }); } catch (eT45) {}
+    ids.forEach(function (id) { var hi = findIn(lib.hist, id); items.push({ id: id, title: (hi >= 0 && lib.hist[hi].title) || stTitleD45[id] || titleFor(id) || "" }); });
     heldPlTODAY.forEach(function (x) { if (!items.some(function (y) { return y.id === x.id; })) items.push({ id: x.id, title: x.title || "" }); });
     libToPlaylist(items, this._lab || T("Saved day"));
   }
