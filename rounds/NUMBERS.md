@@ -3728,3 +3728,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16462 | w3-storage | 2026-12-30 | Round 16462 (w3-storage): the restore-points row names the point it gets back |
 | 16454 | w14 | 2026-12-30 | Round 16454: a broken copy is counted, and asked about before it goes |
 | 16467 | w15 | 2026-12-30 | Round 16467: two downloader guards read the card the bulk press made |
+| 16463 | w4 | 2026-12-30 | Round 16463 (w4): the sound export says what it did, not what it hopes |
