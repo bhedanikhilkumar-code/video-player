@@ -19127,7 +19127,11 @@ function decorateQueue() {
     qPicked = lib.queue.filter(function (it) { return qPickHas(it) < 0; });
     renderLib();
   });
-  if ($("qPickDoneBtn")) $("qPickDoneBtn").addEventListener("click", function () { prefs.qPick = false; qPicked = []; savePrefs(); renderLib(); });
+  if ($("qPickDoneBtn")) $("qPickDoneBtn").addEventListener("click", function () { prefs.qPick = false; qPicked = []; savePrefs(); renderLib();
+    /* Round W16: Done is the third way out of pick mode. The chip says "Pick many: off" when it is pressed and Escape
+       says the same line, but Done said nothing - a person who left the mode with Done heard the bar disappear and no
+       word about where they were. It says the chip's own line now. */
+    try { if (window.toast) window.toast(T("Pick many") + ": " + T(prefs.qPick ? "on" : "off")); } catch (eW16done) {} });
   if ($("qPickTopBtn")) $("qPickTopBtn").addEventListener("click", function () {
     if (!qPickNeed()) return;
     // Round 415 fix 1: Move to top reordered the whole queue on a plain toast while its
