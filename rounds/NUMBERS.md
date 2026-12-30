@@ -3806,3 +3806,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16568 | w31 | 2026-12-30 | Round 16568 (w31): Clear this day takes the day the size set aside |
 | 16539 | w11 | 2026-12-30 | Round 16539 (w11): the loop line asks for the end that is still missing |
 | 16572 | downloader | 2026-12-30 | Round 16572 (w26 kit): the history finished line counts the rows the size set aside too |
+| 16575 | w12 | 2026-12-30 | Round 16575 (w12): thirteen more guards measured alone, and the budget line my loop read wrong |
+| 16565 | w5 | 2026-12-30 | Round 16565 (w26): Remove and Keep reach the rows the search drew |
