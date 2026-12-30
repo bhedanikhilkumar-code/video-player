@@ -1323,6 +1323,12 @@ function render() {
         misses = 0;
         if (s.status === "done") return dlTaskFinish13970(rec, s);
         if (s.status === "error") return dlTaskLost13970(rec, "stalled");
+        /* Round 16717 (downloader): reloadRefused16717 - an answer that carries the server's own error code is an answer,
+           and it is not a task still running. Measured: a task whose poll answered HTTP 400 {code:"server_error"} every time
+           came back as a plain answer with no status, so the resume loop read it as zero progress and repainted "Finishing
+           the download you started before the page reloaded... 0%" every 1.5 s for as long as the page was open - beside a
+           queue row that named the same failure. */
+        if (!s.status && s.code) return dlTaskLost13970(rec, "stalled");
         var p = s.progress || 0;
         fill.style.width = Math.max(5, p) + "%";
         statusEl.textContent = T("Finishing the download you started before the page reloaded...") + " " + p + "%";

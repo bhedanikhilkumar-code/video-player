@@ -3881,3 +3881,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16593 | w14 | 2026-12-31 | Round 16593: the Watch later dice skips the finished videos the size set aside |
 | 16716 | w29 | 2026-12-31 | Round 16716 (w29): a playlists store that parses but is not a list says so instead of vanishing |
 | 16706 | w9-notes | 2026-12-31 | Round 16706: the voice note and the photo note take two taps to delete |
+| 16717 | downloader | 2026-12-31 | Round 16717 (downloader): a reloaded page does not finish a download the server refused |
