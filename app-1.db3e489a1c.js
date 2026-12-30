@@ -41918,7 +41918,10 @@ docPending = true;
     "Undo last import": ["पिछला इम्पोर्ट वापस लें", "છેલ્લું ઇમ્પોર્ટ પાછું લો"],
     "Put back what the last import changed and keep what was saved since": ["पिछले इम्पोर्ट ने जो बदला वही वापस लाएं और उसके बाद जो सेव हुआ वह रखें", "છેલ્લા ઇમ્પોર્ટે જે બદલ્યું તે પાછું લાવો અને પછી જે સેવ થયું તે રાખો"],
     "Import undone, but what was saved after it was kept.": ["इम्पोर्ट वापस लिया, पर उसके बाद जो सेव हुआ वह रहने दिया।", "ઇમ્પોર્ટ પાછું લીધું, પણ પછી જે સેવ થયું તે રહેવા દીધું."],
-    "Import undone - the lists are back to how they were before that file.": ["इम्पोर्ट वापस लिया - सूचियां वही हैं जैसी उस फ़ाइल से पहले थीं.", "ઇમ્પોર્ટ પાછું લીધું - યાદીઓ એ ફાઇલ પહેલા જેવી હતી તેવી છે."],
+    /* Round 16640 (w6): this sentence named the lists only, so an import that carried nothing but settings
+       was undone and answered "the lists are back" about lists that never changed - measured: a settings-only file
+       flipped the language to Hindi, the undo put it back, and the card said the lists were back. */
+    "Import undone - the lists are back to how they were before that file, and so are the settings.": ["इम्पोर्ट वापस लिया - सूचियां वही हैं जैसी उस फ़ाइल से पहले थीं, और सेटिंग्स भी.", "ઇમ્પોર્ટ પાછું લીધું - યાદીઓ એ ફાઇલ પહેલા જેવી હતી તેવી છે, અને સેટિંગ્સ પણ."],
     "Import undone - reloading\u2026": ["इम्पोर्ट वापस लिया - फिर से लोड हो रहा है\u2026", "ઇમ્પોર્ટ પાછું લીધું - ફરી લોડ થાય છે\u2026"],
     // Round 9020: "Could not undo the import." said nothing about why or about the state the person was left in, and the
     // record it failed on lives only in this tab's session. The refusal happens before anything is written, so the
@@ -41981,7 +41984,7 @@ docPending = true;
       if (sessionStorage.getItem("vp-import-undone435")) {
         sessionStorage.removeItem("vp-import-undone435");
         var lmUndo435 = $("libBackupMsg");
-        if (lmUndo435 && !sessionStorage.getItem("vp-import-left435")) lmUndo435.textContent = T("Import undone - the lists are back to how they were before that file.");
+        if (lmUndo435 && !sessionStorage.getItem("vp-import-left435")) lmUndo435.textContent = T("Import undone - the lists are back to how they were before that file, and so are the settings.");
       }
     } catch (eUndo435) {}
     try {
