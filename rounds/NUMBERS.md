@@ -3928,3 +3928,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16776 | w4 | 2026-12-31 | Round 16776 (w4): a refused GraphQL mutation prints GitHub's own words |
 | 16778 | w5 | 2026-12-31 | Round 16778 (w22): the watched chip follows the stored mark when a video loads |
 | 16779 | w29 | 2026-12-31 | Round 16779 (w29): the import preview names a list it cannot read instead of dropping it from the dialog |
+| 16782 | w5 | 2026-12-31 | Round 16782 (w13): guard-spread.sh runs a spread of older guards and says which reds are stale pins |
