@@ -3808,3 +3808,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16572 | downloader | 2026-12-30 | Round 16572 (w26 kit): the history finished line counts the rows the size set aside too |
 | 16575 | w12 | 2026-12-30 | Round 16575 (w12): thirteen more guards measured alone, and the budget line my loop read wrong |
 | 16577 | w15 | 2026-12-30 | Round 16577: the Save-streams guard reads the check and the sentences the card has now |
+| 16576 | w2 | 2026-12-30 | Round 16576 (w2): a queue link that replaced nothing says nothing |
