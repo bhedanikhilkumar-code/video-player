@@ -3934,3 +3934,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16785 | w5 | 2026-12-31 | Round 16785 (w13): guard-spread picks the browser guards, and --list shows the choice |
 | 16790 | w2 | 2026-12-31 | Round 16790 the blocked-channel guard pins the shape, not one line |
 | 16789 | w12 | 2026-12-31 | Round 16789 (w12): round1908 pins the promise, not a translated sentence |
+| 16783 | w14 | 2026-12-31 | Round 16783: two stale guards read the contract they pin |

@@ -52,10 +52,19 @@ assert.ok(!html.includes('window.addEventListener("pagehide", saveStats);'));
 // and a tab with unsaved watch time keeps its own numbers.
 console.log('round272 fix2 ok');
 // Fix 3: changing blocked channels keeps the title words.
-// Round 16790 (w2): this pinned the exact line, and the line now ends `return savePrefs();` - the save's verdict is handed
-// back instead of dropped, which is the stronger form of the same contract. The pin is the shape that matters: the block
-// goes through cleanR271 into prefs.r271 and the write goes through savePrefs.
-assert.ok(/function put\(arr\) \{ var o = cleanR271\(prefs\.r271\); o\.block = cleanR271\(\{ block: arr \}\)\.block; prefs\.r271 = o; (return )?savePrefs\(\); \}/.test(html), 'put(arr) cleans the block into prefs.r271 and saves');
+// Round 16765 (w14): this pinned the one-line shape `... prefs.r271 = o; savePrefs(); }`. A later round made the helper
+// return the save result (`return savePrefs();`), so the exact line the guard looked for was gone while the contract it
+// was written for - keep the other prefs, clean the incoming block, write them, save - held. The body is read now.
+{
+  const i = html.indexOf('function put(arr)');
+  assert.ok(i > 0, 'the blocked-channel put helper exists');
+  const end = html.indexOf('\n', i);
+  const body = html.slice(i, end > i ? end : i + 500);
+  assert.ok(body.includes('cleanR271(prefs.r271)'), 'the helper keeps the other prefs it holds');
+  assert.ok(body.includes('o.block = cleanR271({ block: arr }).block'), 'the incoming block is cleaned');
+  assert.ok(body.includes('prefs.r271 = o'), 'the cleaned value is written back');
+  assert.ok(body.includes('savePrefs()'), 'the write is saved');
+}
 assert.ok(!html.includes('prefs.r271 = cleanR271({ block: arr })'));
 console.log('round272 fix3 ok');
 // New 1: Favourites feed pick rule (least recently played favourite, never-played first, not queued, not playing).
