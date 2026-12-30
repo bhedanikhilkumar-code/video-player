@@ -3514,6 +3514,15 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       btn = (toastEl && toastEl.classList.contains("show")) ? toastEl.querySelector(".vp-undo:not(.vp-offer)") : null;
     }
     if (!btn) {
+      /* Round 16480 (w6): the import's Undo chip is a card button, not a toast note, so this key never
+         reached it - measured: after a backup import the chip was on screen and Alt+Z changed nothing, with the
+         queue and the notes exactly as the file left them. The key now takes the chip it can see. */
+      var iuAltW6 = document.getElementById("libUndoImport");
+      if (iuAltW6 && !iuAltW6.hidden && !iuAltW6.disabled && (iuAltW6.offsetParent !== null || (iuAltW6.getClientRects && iuAltW6.getClientRects().length))) {
+        e.preventDefault();
+        iuAltW6.click();
+        return;
+      }
       /* Round 14220 (w12): this note names the key, and once the note had gone the key did nothing at all - the handler
          returned before it could say anything, so a person one second late got silence. An offer that has gone says so
          once, within a minute of it being made, and never on a press that never had an offer behind it. */
@@ -25440,6 +25449,9 @@ var repl124149 = vpAddedSincePEND(snap415);
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
         if (baseLine10112 === null) baseLine10112 = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
+        /* Round 16480 (w6): the chip offering the undo was on screen and the line beside it never said so,
+           so the only undo in this card was found by noticing a button. The line names the key while it is up. */
+        try { if (libBackupMsg.textContent && sessionStorage.getItem("vp-import-undo")) libBackupMsg.textContent += " " + T("Press Alt+Z to undo it."); } catch (eAltW6) {}
         /* Round 14602 (w14): a backup written by a newer build carries lists and stores this build has never heard of -
            a watch party list, a store a later version added - and the merge above takes only the ones it knows. The card
            then said "Imported 1 queued, 0 favourites and 0 playlists." and nothing else, a sentence that reads as a whole
@@ -41567,6 +41579,7 @@ docPending = true;
     // record it failed on lives only in this tab's session. The refusal happens before anything is written, so the
     // honest sentence says that too - the person clicking Undo is afraid a half-undo already happened.
     "Could not undo the import - nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - કંઈ બદલાયું નથી."],
+    "Press Alt+Z to undo it.": ["Alt+Z दबाकर वापस लाएँ।", "Alt+Z દબાવીને પાછું લાવો."],
     "Could not undo the import - this tab's record of it cannot be read, and nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - इस टैब में उसका रिकॉर्ड पढ़ा नहीं जा सकता, और कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - આ ટૅબમાં તેનો રેકોર્ડ વાંચી શકાતો નથી, અને કંઈ બદલાયું નથી."]
   });
   (function () {
@@ -41600,6 +41613,11 @@ docPending = true;
         var isPair = snap && typeof snap === "object" && !Array.isArray(snap) && snap.pre && snap.post && typeof snap.pre === "object" && typeof snap.post === "object" && !Array.isArray(snap.pre) && !Array.isArray(snap.post) && Object.keys(snap.pre).every(function (k) { return typeof snap.pre[k] === "string"; }) && Object.keys(snap.post).every(function (k) { return typeof snap.post[k] === "string"; });
         if(!isPair && (typeof snap!=="object"||Array.isArray(snap)||!Object.keys(snap).every(function(k){return typeof snap[k]==="string";})))throw Error("snapshot");
         sessionStorage.setItem("vp-import-restore435",JSON.stringify(snap));
+        /* Round 16480 (w6): the line the import wrote is kept for the reload it forces (round 9413) and the
+           undo's own reload painted that line back - measured: after Alt+Z the card said "Imported 1 queued…
+           Press Alt+Z to undo it." over lists that were already back. The undo blanks that record so the honest
+           sentence below is the one that survives. */
+        try { var lrW6 = JSON.parse(localStorage.getItem("vp-lastrestore.v1") || "null"); if (lrW6 && typeof lrW6 === "object") { lrW6.line = ""; localStorage.setItem("vp-lastrestore.v1", JSON.stringify(lrW6)); } } catch (eLrW6) {}
         /* Round 14697 (w14): the reload this press forces says nothing about a plain undo - the card came back blank, so
            a person who pressed Undo last import had no word that it worked (the only sentence the undo owns is the
            partial one, "what was saved after it was kept"). The press leaves a flag and the boot path below says the
