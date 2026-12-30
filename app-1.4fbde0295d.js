@@ -51449,7 +51449,10 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     btn.addEventListener("click", function () {
       var start = Date.now() - 7 * 24 * 60 * 60 * 1000;
       var snap = lib.queue.slice(), sp = qPos, add = [], seen = {};
-      lib.hist.filter(function (h) { return h && h.id && typeof h.ts === "number" && h.ts >= start; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (h) {
+      /* Round 16551 (w31): the chip walked the rows the list draws, and the rows the size sets aside are in the device's
+         history too - so "This week" queued 20 of the week's 25 videos and the other five were left out (measured at
+         390x844, size 20). The week's set-aside rows join the pool, inside the same 50-video cap. */
+      (function () { var poolWEEKTODAY = lib.hist.slice(); if (typeof histHeldNow395 === "function") { histHeldNow395().forEach(function (x) { if (x && x.id && typeof x.ts === "number" && x.ts >= start) poolWEEKTODAY.push(x); }); } return poolWEEKTODAY; })().filter(function (h) { return h && h.id && typeof h.ts === "number" && h.ts >= start; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (h) {
         if (seen[h.id] || h.id === curId || findIn(lib.queue, h.id) >= 0 || lib.queue.length + add.length >= 50) return;
         seen[h.id] = 1;
         add.push({ id: h.id, title: h.title || titleFor(h.id) || "" });
