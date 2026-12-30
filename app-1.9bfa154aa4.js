@@ -612,9 +612,12 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
     catch (e) {
       try {
         var kept = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}");
+        /* Round 16725 (w31): a refused write put the stored copy back by DELETING every key the copy did not have, and the
+           copy is whatever was saved last - so on a device where storage is blocked the app lost the defaults it boots
+           on, threw while drawing (Cannot read properties of undefined) and never finished starting. Only the keys the
+           copy actually carries are put back now; a default the store never held stays a default. */
         if (kept && typeof kept === "object") {
-          Object.keys(prefs).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(kept, k)) delete prefs[k]; });
-          Object.keys(kept).forEach(function (k2) { prefs[k2] = kept[k2]; });
+          Object.keys(kept).forEach(function (k2) { if (Object.prototype.hasOwnProperty.call(prefs, k2) || kept[k2] !== undefined) prefs[k2] = kept[k2]; });
         }
       } catch (e2) {}
       if (typeof storageWarn === "function") storageWarn();
