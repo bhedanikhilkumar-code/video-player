@@ -3791,3 +3791,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16537 | w13 | 2026-12-30 | Round 16537 (w13): a merge derives no version for a round that publishes nothing |
 | 16538 | w5 | 2026-12-30 | Round 16538 (w17): the armed clear keeps the keyboard |
 | 16542 | w12 | 2026-12-30 | Round 16542 (w12): round16505 carries its own video fixture instead of reading one nobody writes |
+| 16543 | w13 | 2026-12-30 | Round 16543 (w13): a base that moved under a landing costs one update-branch, not a re-apply |
