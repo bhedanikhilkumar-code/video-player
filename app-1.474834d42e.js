@@ -1826,7 +1826,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
 });
   Object.assign(TR_MSG, {
   'Nothing to remove - every row is picked, playing or locked.': ["हटाने को कुछ नहीं - हर पंक्ति चुनी हुई, चल रही या लॉक है.", "દૂર કરવા જેવું કંઈ નથી - દરેક પંક્તિ પસંદ કરેલી, ચાલુ કે લૉક છે."],
-  'Nothing to remove - every row is picked, playing or locked.': ["हटाने को कुछ नहीं - हर पंक्ति चुनी हुई, चल रही या लॉक है.", "દૂર કરવા જેવું કંઈ નથી - દરેક પંક્તિ પસંદ કરેલી, ચાલુ કે લૉક છે."],
+  /* Round 16718 (w2): this sentence was registered twice, one line apart, with the same pair - the
+     second copy is dropped so the table has one entry for one sentence. */
   '({n} hidden by the filter)': ['({n} फ़़िल्टर में छिपे)', '({n} ફિલ્ટરમાં છુપાયેલા)']
 });
   Object.assign(TR_MSG, {
