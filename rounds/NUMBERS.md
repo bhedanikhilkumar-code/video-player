@@ -3945,3 +3945,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16797 | w5 | 2026-12-31 | Round 16797 (w17): the restore-line guard follows the line the app prints, bin and all |
 | 16780 | w19 | 2026-12-31 | Round 16780 (w19): the tempo trainer steps a file from this device |
 | 16809 | w6 | 2026-12-31 | Round 16809 (w6): the refused-remove guard finds the Videos chip again |
+| 16772 | w9-notes | 2026-12-31 | Round 16772: Copy moments counts the moments it copied |

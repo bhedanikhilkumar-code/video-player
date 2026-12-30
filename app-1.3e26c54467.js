@@ -33982,7 +33982,10 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       var items = sortedMarks();
       if (!items.length) { window.toastFail9064(T("No moments to copy yet.")); return; }
       var text = items.map(function (m) { var f = fmt(m.t); return f + (m.name && m.name !== f ? " " + m.name : ""); }).join("\n");
-      function ok() { toast(T("Moments copied")); }
+      /* Round 16772 (w9-notes): the chip answered "Moments copied" and nothing else, while the notes copy chip
+         (16627) and the lyrics copy chip (16740) both count the list they take. Measured on the tree at 16763 with
+         two moments saved: the toast read "Moments copied". */
+      function ok() { toast(T("Moments copied") + " (" + items.length + ")"); }
       function fallback() {
         try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var done = document.execCommand("copy"); ta.remove(); if (done) ok(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }

@@ -3302,3 +3302,17 @@ The guard now presses twice, 400 ms apart, and keeps its own subject (the two no
 video's delete). Found by the parent's spread of eight old guards at the tip; the other seven were green.
 
 Nothing in the app changed, so this round is tooling: no version, no tag.
+
+## Round 16772 - Copy moments counts the moments it copied
+
+Measured on the tree at 16763 with two moments saved: pressing the moments copy chip answered "Moments copied" and
+nothing else. The notes copy chip has counted its list since round 16627 ("Written notes copied (2)") and the lyrics
+copy chip since round 16740 ("Lyrics copied (2)"), so this was the last of the three that took a list and said nothing
+about its size - a person pasting the marks of a match into a chat could not tell whether the whole list made it.
+
+The toast now reads "Moments copied (2)", counted from the same `items` array the clipboard text is built from, on
+both paths (the clipboard API and the execCommand fallback go through the one `ok()`). The empty-list refusal is
+unchanged.
+
+Red first: on the bundle without this round, `tests/round16772-copy-moments-counts-its-moments.browser.cjs` fails at
+"the toast says how many moments it copied", reading "Moments copied".
