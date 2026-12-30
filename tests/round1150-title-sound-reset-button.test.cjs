@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const src=require('./page-source.cjs')();
+assert.ok(src.includes('"Reset sound button": ["साउंड रीसेट बटन", "સાઉન્ડ રીસેટ બટન"]'));
+console.log('PASS Reset sound button has Hindi and Gujarati names');
