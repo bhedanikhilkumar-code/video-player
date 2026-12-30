@@ -1,4 +1,10 @@
 // Round 9463 (w2): the Manage app storage row was a wrapping flex line, so a name, key and size wider than the
+//
+// Round 16777 (w2): two things had gone stale here. The library was seeded as a JSON array, and since round 14370 the
+// boot treats that as damage: it copies the bytes to vp-corrupt-vp-library.v1 and draws a "Recovered copy" row with its
+// own two buttons, which this guard measured as the row's chip. It seeds the shape a library really has now, and it reads
+// the row's one button, skipping the recovery rows that carry two of their own, so a row with other controls cannot
+// answer for the Clear column. The chip's own label is translated, so it is not the thing to match on.
 // card pushed the Clear chip onto a second line at the left. The names differ in length, so a permanent
 // destructive chip sat at the right end of some rows and at the left of others - the worst place for a
 // wandering target. The row is a grid now: the name over the key and size in a cell that shrinks, and the chip
@@ -9,7 +15,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await boot();
   await p.evaluate(() => {
     // the longest name the card can show, plus an unnamed entry, so the widths differ as much as they can
-    localStorage.setItem('vp-library.v1', JSON.stringify([{ t: 'Saved video', u: 'https://example.com/v' }]));
+    localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [{ t: 'Saved video', u: 'https://example.com/v' }], favs: [], later: [], hist: [] }));
     localStorage.setItem('vp-notes.v1', JSON.stringify([{ t: 'a note' }]));
     localStorage.setItem('vp-zzz-unknown.v1', 'x'.repeat(300));
     // Round 9464: entries whose key line is long enough to wrap - their rows are taller, which used to move the
@@ -31,7 +37,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       const card = document.getElementById('storageCard298');
       const cr = card.getBoundingClientRect();
       const rows = [...document.querySelectorAll('#storageRows298 .row')].map((r) => {
-        const rr = r.getBoundingClientRect(), b = r.querySelector('button'), br = b.getBoundingClientRect();
+        const rr = r.getBoundingClientRect(), btns = [...r.querySelectorAll('button')]; if (btns.length !== 1) return null; const b = btns[0], br = b.getBoundingClientRect();
         const name = r.querySelector('.label');
         const sz = r.querySelector('.hint'), sr = sz ? sz.getBoundingClientRect() : null;
         return {
@@ -40,7 +46,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
           nameOverflow: name ? name.scrollWidth - name.clientWidth : 0,
           sizeRight: sr ? Math.round(sr.right) : null, sizeTop: sr ? Math.round(sr.top - rr.top) : null,
         };
-      });
+      }).filter(Boolean);
       return { cardW: Math.round(cr.width), rows };
     });
 
