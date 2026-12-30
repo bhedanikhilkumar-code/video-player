@@ -1007,7 +1007,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "That link does not look valid. Paste a full YouTube link, such as https://youtube.com/watch?v=...": ["यह लिंक सही नहीं लगता. पूरा YouTube लिंक पेस्ट करें, जैसे https://youtube.com/watch?v=...", "આ લિંક સાચી નથી લાગતી. પૂરી YouTube લિંક પેસ્ટ કરો, જેમ કે https://youtube.com/watch?v=..."],
    "No link found in the shared text.": ["शेयर किए टेक्स्ट में कोई लिंक नहीं मिला.", "શેર કરેલા ટેક્સ્ટમાં કોઈ લિંક મળી નહીં."],
    "You're offline. Playing videos needs internet - everything works again when you're back online.": ["आप ऑफ़लाइन हैं. वीडियो चलाने के लिए इंटरनेट चाहिए - ऑनलाइन आते ही सब फिर चलेगा.", "તમે ઓફલાઇન છો. વીડિયો ચલાવવા ઇન્ટરનેટ જોઈએ - ઓનલાઇન આવતાં બધું ફરી ચાલશે."],
-   "No valid YouTube link found to add. Paste one or more full YouTube links.": ["जोड़ने के लिए कोई सही YouTube लिंक नहीं मिला. एक या ज़्यादा पूरे YouTube लिंक पेस्ट करें.", "ઉમેરવા માટે કોઈ સાચી YouTube લિંક મળી નહીં. એક કે વધુ પૂરી YouTube લિંક પેસ્ટ કરો."],
+   "No valid YouTube link found. Paste one or more full YouTube links.": ["कोई सही YouTube लिंक नहीं मिला. एक या ज़्यादा पूरे YouTube लिंक पेस्ट करें.", "કોઈ સાચી YouTube લિંક મળી નહીં. એક કે વધુ પૂરી YouTube લિંક પેસ્ટ કરો."],
    "The queue holds up to 50 videos. Extra links were skipped.": ["कतार में 50 वीडियो तक रहते हैं. बाकी लिंक छोड़ दिए गए.", "કતારમાં 50 વીડિયો સુધી રહે છે. બાકીની લિંક છોડી દેવાઈ."],
    "That was the last video in the queue.": ["वह कतार का आखिरी वीडियो था.", "તે કતારનો છેલ્લો વીડિયો હતો."],
    "Queue finished. Tap a video to play again.": ["कतार पूरी हुई. फिर चलाने के लिए किसी वीडियो को छुएं.", "કતાર પૂરી થઈ. ફરી ચલાવવા કોઈ વીડિયો દબાવો."],
@@ -8726,7 +8726,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
       if (queueAddLastFull || queueAddLastSkipped) {
         linkSayLink(queueAddLastFull ? queueLeftOut9414(queueAddLastFull) : T("Already in the queue - nothing new was added."), false);
       } else {
-        linkSayLink(T("No valid YouTube link found to add. Paste one or more full YouTube links."), true);
+        linkSayLink(T("No valid YouTube link found. Paste one or more full YouTube links."), true);
       }
     } else {
       linkError.hidden = true; showLibErr("");
@@ -8753,8 +8753,10 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     var tokens = linkInput.value.split(/[\s,]+/).filter(Boolean), ids = [];
     tokens.forEach(function (t) { var id = parseVideoId(t); if (id && ids.indexOf(id) < 0) ids.push(id); });
     if (!ids.length) {
-      linkError.textContent = T("No valid YouTube link found to add. Paste one or more full YouTube links.");
-      linkError.hidden = false; return;
+      /* Round W16: this box wrote the error by hand, so it was never an alert - and the sentence said
+         "to add" under a button that plays next. It says one sentence now, through the same helper the
+         Add to queue button uses, and that helper makes it an alert. eW16link */
+      linkSayLink(T("No valid YouTube link found. Paste one or more full YouTube links."), true); return;
     }
     linkError.hidden = true; showLibErr("");
     // Round 241 fix: a video already in the queue was inserted a second time (Add to queue skips
