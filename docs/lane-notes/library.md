@@ -1956,3 +1956,12 @@ Guard: `tests/round16510-the-compare-panel-names-the-playlists-that-exist.browse
 the opened playlist renamed (the new name is printed, the old one is not, and it is not offered in the dropdown),
 the other playlist deleted (no group is drawn and the panel says it is gone), the opened playlist deleted (no
 group is drawn and the panel says it is gone). Red on the base at the rename case, green with the fix.
+
+## Round 16513 (lane w27): the word drives the offer and the rows Show them drew
+
+Two defects in one place, both in the offer beside Recently watched. The offer was recomputed only when
+the box crossed between empty and a word, so a word typed after a word never asked the set-aside rows
+again (60-video history: the second word read "Nothing matches. Try another word." over a row the store
+still holds). And the rows the Show them chip drew stayed drawn for the word they were drawn for: a word
+that matches nothing afterwards left that row on screen under the same sentence. The word in the box
+drives both now.

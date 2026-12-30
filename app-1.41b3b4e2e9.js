@@ -5820,9 +5820,34 @@ function paintQueue12471() {
      empty and a word, and only when there is something set aside to draw. The paint is deferred so it cannot re-enter
      the pass that asked for it, and a box that had focus keeps it. */
   var histHeldPainted395 = "plain";
+  var histHeldWord395 = "";
   function histHeldPaint395(hasWord) {
     var stH395 = hasWord ? "word" : "plain";
-    if (stH395 === histHeldPainted395) return;
+    var w395 = String((libSearch || {}).value || "").trim().toLowerCase();
+    if (stH395 === histHeldPainted395) {
+      /* Round 16513 (lane w27): two things the offer and the drawn rows did not follow.
+         (1) The offer beside the list was recomputed only when the box crossed between empty and a word, so a word typed
+         after a word never asked the set-aside rows again: with a history of 60 videos, a word on a drawn row and a word
+         only row 55 matches, the second word read "Nothing matches. Try another word." over a row the store still holds.
+         (2) The rows the Show them chip drew stayed drawn for the word they were drawn for: a word that matches nothing
+         afterwards left row 55 on screen under the same sentence. The word in the box drives both now - the drawn set is
+         dropped and the list repainted when the word changes, and the offer is recounted for the new word. */
+      if (stH395 !== "word") return;
+      if (!histHeld395.length) return;
+      if (w395 === histHeldWord395) return;
+      histHeldWord395 = w395;
+      var hadFocus395w = document.activeElement === libSearch;
+      var dropped395 = !!(histHeldDrawn395 && w395 !== histHeldDrawn395);
+      if (dropped395) histHeldDrawn395 = "";
+      setTimeout(function () {
+        if (dropped395) { try { paintHist11358(function () {}); if (typeof paintHistDays === "function") paintHistDays(); } catch (eD395) {} }
+        if (typeof histHeldOffer395 === "function") histHeldOffer395();
+        if (dropped395) { try { applyLibSearch(); } catch (eA395) {} }
+        if (hadFocus395w) { try { libSearch.focus(); } catch (eF395w) {} }
+      }, 0);
+      return;
+    }
+    histHeldWord395 = w395;
     histHeldPainted395 = stH395;
     if (!histHeld395.length) return;
     var hadFocus395 = document.activeElement === libSearch;
