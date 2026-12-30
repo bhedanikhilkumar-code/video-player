@@ -4781,7 +4781,18 @@
       // named where it went ("Next chapter 10:00") was overwritten a moment later by "Finished". A chapter that starts
       // past the end of this file is not a stop inside it. The row's own jump still goes to the end and names why (8154).
       l.forEach(function (ch) { if (ch.t > cur + 0.5 && (!len12828 || ch.t < len12828) && (target < 0 || ch.t < target)) target = ch.t; });
-      if (target < 0) { setFailMsg5553("This is the last chapter."); return; }
+      if (target < 0) {
+        /* Round 16741 (w11): a chapter list can arrive from a longer copy of the same file, and 12828 stopped
+           Next from seeking to a chapter that starts past the end of this one. It then said "This is the last
+           chapter." beside a list that visibly carries more - measured on the base with a twelve-second file
+           whose list is 0:02 and 10:00: Next at 0:02 said "This is the last chapter." while the 10:00 row sat
+           right there in the list. The sentence now names that case; a file whose list really ends here keeps
+           the old sentence. */
+        var beyond16741 = 0;
+        l.forEach(function (ch) { if (ch.t > cur + 0.5 && len12828 && ch.t >= len12828) beyond16741++; });
+        setFailMsg5553(beyond16741 ? "This is the last chapter in this file - the next one starts past its end." : "This is the last chapter.");
+        return;
+      }
       vid.currentTime = target; localPlay();
       setStickyMsg5570(function () { return T("Next chapter") + " " + chFmt(target); });
     });
