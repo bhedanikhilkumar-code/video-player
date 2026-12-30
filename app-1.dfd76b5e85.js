@@ -18848,9 +18848,18 @@ function decorateQueue() {
     "Save a history day as a playlist": ["हिस्ट्री के दिन की प्लेलिस्ट बनाएं", "હિસ્ટ્રીના દિવસની પ્લેલિસ્ટ બનાવો"]
   });
   function histDayShown15066(ids) { var shown = libSearchShown5638($("histList")); if (!shown) return ids; return ids.filter(function (id) { return shown[id]; }); } function histDayToPlaylist() {
-    var ids = histDayShown15066(this._ids || []); if (!ids.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
+    var ids = histDayShown15066(this._ids || []);
+    /* Round 16521 (w31): the playlist named after the day held only the rows the list draws, and the rows the size set
+       aside are in the device's history too - so "Today" came out with 20 of the day's 25 videos and the other five were
+       silently left out (measured at 390x844, size 20, 25 rows all from today: playlist "Today" (20)). The day's
+       set-aside rows are found by the label this chip already carries and join the playlist with their own titles. */
+    var labPlTODAY = this._lab || "";
+    var heldPlTODAY = [];
+    if (labPlTODAY && typeof histHeldNow395 === "function" && typeof histDayLabel === "function") { heldPlTODAY = histHeldNow395().filter(function (x) { return x && x.id && typeof x.ts === "number" && histDayLabel(x.ts) === labPlTODAY; }); }
+    if (!ids.length && !heldPlTODAY.length) { window.toastFail9064(T("The filters hide every video - nothing to save.")); return; }
     var items = [];
     ids.forEach(function (id) { var hi = findIn(lib.hist, id); if (hi >= 0) items.push({ id: id, title: lib.hist[hi].title || "" }); });
+    heldPlTODAY.forEach(function (x) { if (!items.some(function (y) { return y.id === x.id; })) items.push({ id: x.id, title: x.title || "" }); });
     libToPlaylist(items, this._lab || T("Saved day"));
   }
   function paintHistDays() {
