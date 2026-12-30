@@ -3772,3 +3772,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16511 | w2 | 2026-12-30 | Round 16511 (w2): the Undo under Make a copy removes the copy from the store, not only from the card |
 | 16513 | w5 | 2026-12-30 | Round 16513 (w27): the word drives the offer and the rows Show them drew |
 | 16518 | w11 | 2026-12-30 | Round 16518 (w11): the loop line asks for the end that is still missing |
+| 16520 | w29 | 2026-12-30 | Round 16520 (w29): a saved playlist file keeps a name that is not in Latin letters |
+| 16522 | w13 | 2026-12-30 | Round 16522: the sweep dispatches the Release a tag never got |
+| 16514 | w5 | 2026-12-30 | Round 16514 (w27): the search line counts playlists as playlists |
+| 16521 | w3-storage | 2026-12-30 | Round 16521 (w31): Save day as playlist holds the rows the size set aside |
