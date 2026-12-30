@@ -35598,7 +35598,8 @@ $("plPasteAdd").addEventListener("click", function () {
   Object.assign(TR_MSG, {"Study sheet export": ["पढ़ाई शीट निर्यात", "અભ્યાસ શીટ નિકાસ"]});
   Object.assign(TR_MSG, {"Search notes in Library": ["लाइब्रेरी से नोट्स खोजें", "લાઇબ્રેરીથી નોંધો શોધો"]});
   Object.assign(TR_MSG, {"Compare playlists": ["प्लेलिस्ट की तुलना", "પ્લેલિસ્ટની સરખામણી"]});
-  Object.assign(TR_MSG, {"Subtitles saved": ["सबटाइटल सेव हुए", "સબટાઇટલ સેવ કર્યા"]});
+  Object.assign(TR_MSG, {   "Subtitles download requested. Your browser chooses where it is saved.": ["सबटाइटल डाउनलोड के लिए भेजे गए. कहाँ सेव होंगे यह आपका ब्राउज़र चुनता है.", "સબટાઇટલ ડાઉનલોડ માટે મોકલ્યા. ક્યાં સેવ થશે તે તમારો બ્રાઉઝર પસંદ કરે છે."],
+"Subtitles saved": ["सबटाइटल सेव हुए", "સબટાઇટલ સેવ કર્યા"]});
   Object.assign(TR_MSG, {"Save synced subtitles": ["सिंक किए सबटाइटल सेव करें", "સિંક કરેલા સબટાઇટલ સેવ કરો"], "Cues removed before the start:": ["शुरुआत से पहले की पंक्तियाँ हटीं:", "શરૂઆત પહેલાંની લાઇનો કાઢી:"]});
   Object.assign(TR_MSG, {"Jump forward or back by an amount": ["अभी की जगह से आगे या पीछे जाएं", "અત્યારની જગ્યાએથી આગળ કે પાછળ જાઓ"]});
   Object.assign(TR_MSG, {"Pause after an amount of video": ["इतने समय के वीडियो बाद रुकें", "આટલા સમયના વીડિયો પછી રોકો"]});
