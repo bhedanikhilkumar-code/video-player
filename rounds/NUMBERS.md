@@ -3904,3 +3904,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16740 | w9-notes | 2026-12-31 | Round 16740: Copy lyrics counts the lines it copied |
 | 16745 | w4 | 2026-12-31 | Round 16745 (w4): the re-apply guard asks about this round again |
 | 16551 | w14 | 2026-12-31 | Round 16551: the This week chip queues the rows the size set aside too |
+| 16746 | w4 | 2026-12-31 | Round 16746 (w4): a landing records its own cost on its pull request body |
