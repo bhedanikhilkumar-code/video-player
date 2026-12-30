@@ -74886,10 +74886,12 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     async function finishSame437(blob437,f437){ /* sameKeyDigestTODAY */
       var a437=await digestBundle437(blob437),b437=await digestBundle437(f437);
       if(a437===b437)return 'same';
-      var d437=await db(),base437=JSON.stringify([f437.name,f437.size,f437.modified]),taken437=[];
+      /* Round 16760 (w14): a File carries lastModified, not modified - reading the wrong field wrote a null timestamp, so the second copy's id failed validBundleMeta437 and the shelf called a stored file broken. */
+      var lm437=f437.lastModified||0;
+      var d437=await db(),base437=JSON.stringify([f437.name,f437.size,lm437]),taken437=[];
       await new Promise(function(res437,rej437){var t437=d437.transaction('meta','readonly'),k437=t437.objectStore('meta').getAllKeys();k437.onsuccess=function(){taken437=k437.result||[];};t437.oncomplete=function(){res437();};t437.onerror=t437.onabort=function(){rej437(t437.error||Error('read'));};});
       var n437=2,id437=base437+'#'+n437;while(taken437.indexOf(id437)>=0){n437++;id437=base437+'#'+n437;}
-      await new Promise(function(res437,rej437){var t437=d437.transaction(['meta','files'],'readwrite');t437.objectStore('meta').put({id:id437,name:f437.name,size:f437.size,type:f437.type,modified:f437.modified,added:Date.now()});t437.objectStore('files').put(f437,id437);t437.oncomplete=function(){res437();};t437.onerror=t437.onabort=function(){storeFailed16444();rej437(t437.error||Error('write'));};});
+      await new Promise(function(res437,rej437){var t437=d437.transaction(['meta','files'],'readwrite');t437.objectStore('meta').put({id:id437,name:f437.name,size:f437.size,type:f437.type,modified:lm437,added:Date.now()}); /* sameKeyModifiedTODAY */t437.objectStore('files').put(f437,id437);t437.oncomplete=function(){res437();};t437.onerror=t437.onabort=function(){storeFailed16444();rej437(t437.error||Error('write'));};});
       return 'saved';
     }
     async function save(f){
