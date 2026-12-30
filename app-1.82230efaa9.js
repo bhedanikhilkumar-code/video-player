@@ -1533,6 +1533,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "🕒 In watch later": ["🕒 बाद में देखने में है", "🕒 પછી જોવામાં છે"],
    "Nothing saved for later yet. Load a video and tap Watch later.": ["बाद के लिए कुछ सेव नहीं है. कोई वीडियो खोलें और \"बाद में देखें\" दबाएं.", "પછી માટે કંઈ સેવ નથી. વીડિયો ખોલો અને \"પછી જુઓ\" દબાવો."],
    "Load a video first, then save it for later.": ["पहले कोई वीडियो खोलें, फिर उसे बाद के लिए सेव करें.", "પહેલા વીડિયો ખોલો, પછી તેને પછી માટે સેવ કરો."],
+   "Local files stay on this device, so there is nothing to save for later.": ["लोकल फ़ाइलें इसी डिवाइस पर रहती हैं, इसलिए बाद के लिए सेव करने को कुछ नहीं है.", "લોકલ ફાઇલો આ જ ડિવાઇસ પર રહે છે, એટલે પછી માટે સેવ કરવા જેવું કંઈ નથી."],
    "Saved to Watch later.": ["बाद में देखें में सेव हुआ.", "પછી જુઓમાં સેવ થયું."],
    "Removed from Watch later.": ["बाद में देखें से हटाया.", "પછી જુઓમાંથી કાઢ્યું."],
    "Drag to reorder": ["खींचकर क्रम बदलें", "ખેંચીને ક્રમ બદલો"],
@@ -7318,7 +7319,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   if (laterBtn) laterBtn.addEventListener("click", function () {
-    if (!curId) { shareMsg.textContent = T("Load a video first, then save it for later."); return; }
+    if (!curId) { shareMsg.textContent = laterNoIdMsg18399(); return; }
     toggleLater(curId);
     shareMsg.textContent = findIn(lib.later, curId) >= 0 ? T("Saved to Watch later.") : T("Removed from Watch later.");
   });
@@ -15699,7 +15700,23 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
   // the share row under the player (or the W key). One tap here rides the same toggle as
   // the main Watch later button, so state, toast and Undo stay identical.
   var infoLaterBtn = $("infoLaterBtn");
-  if (infoLaterBtn) infoLaterBtn.addEventListener("click", function () { if (laterBtn && curId) laterBtn.click(); else toastFail9064(T("Load a video first, then save it for later.")); });
+  /* Round 16626 (lane w27): with a local file playing there is a video on screen and nothing to save for later, and
+     both Watch later controls said "Load a video first, then save it for later." Measured with a 12 second clip loaded
+     through the file picker: the player showed it, the chip was drawn and enabled, and the message under it asked for a
+     video that was already loaded - while the Watch later card went on saying "Load a video and tap Watch later." The
+     sentence names the real reason now. isLocal() is not the test: it answers false while a clip is playing. */
+  function laterNoIdMsg18399() {
+    var file18399 = false;
+    try {
+      if (typeof localFiles !== "undefined" && Array.isArray(localFiles) && localFiles.length && typeof localIndex === "number" && localIndex >= 0) file18399 = true;
+    } catch (e18399) {}
+    if (!file18399) {
+      var lv18399 = $("lpVideo");
+      file18399 = !!(lv18399 && !lv18399.hidden && /^(blob:|file:)/.test(String(lv18399.currentSrc || "")));
+    }
+    return file18399 ? T("Local files stay on this device, so there is nothing to save for later.") : T("Load a video first, then save it for later.");
+  }
+  if (infoLaterBtn) infoLaterBtn.addEventListener("click", function () { if (laterBtn && curId) laterBtn.click(); else toastFail9064(laterNoIdMsg18399()); });
   function infoLaterPaint() { if (infoLaterBtn) infoLaterBtn.textContent = T("🕒 Watch later"); infoLaterBtn.setAttribute("aria-label", T("Watch later")); }
   (window.__relang = window.__relang || []).push(infoLaterPaint);
   infoLaterPaint();

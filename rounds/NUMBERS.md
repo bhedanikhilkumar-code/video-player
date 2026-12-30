@@ -3832,3 +3832,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16623 | w4 | 2026-12-30 | Round 16623 (w4): a download kind that has words in Hindi is not offered in English |
 | 16624 | w31 | 2026-12-30 | Round 16624 (w31): the Undo under "Removed from history" puts the row back in the store |
 | 16629 | w4 | 2026-12-30 | Round 16629 (w4): the module guard asks for the hash the machinery really declares |
+| 16626 | w2 | 2026-12-30 | Round 16626 a local file is not told to load a video first |
