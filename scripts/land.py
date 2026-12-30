@@ -3761,6 +3761,16 @@ def put_version_in_tree(root, base):
     _in_file = package_version_key_at(root, base)
     if _in_file:
         _seen = _seen | {_in_file}
+    # Round 16799 (w4), from main and two merges carrying 532.9.0 on 31 December: the base is not the tip. Two lanes that start
+    # from the same base bump to the same version, and a tag can only name one of the two merges - so the number that decides
+    # what is free is the one origin/main carries NOW, not the one the base carried when the round was prepared. 466.9.0 and
+    # 532.9.0 each went onto two merges that way, and the second merge's version was never uniquely tagged.
+    try:
+        _on_main = package_version_key_at(root, 'origin/main')
+    except Exception:
+        _on_main = None
+    if _on_main:
+        _seen = _seen | {_on_main}
     _fresh = bump_past(_seen)
     if _fresh and version_key(_fresh) > version_key(claimed):
         # Round 16240 (w13): the number derived here is written into package.json and merged, so it is the landing's own from this moment -
