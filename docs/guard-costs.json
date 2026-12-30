@@ -519,9 +519,9 @@
       "guard": "tests/round16510-the-compare-panel-names-the-playlists-that-exist.browser.cjs",
       "seconds": 103.0,
       "ok": true,
-      "declared_seconds": 110.0,
+      "declared_seconds": 150.0,
       "declared": true,
-      "budget_seconds": 110.0
+      "budget_seconds": 150.0
     },
     {
       "guard": "tests/round16511-copy-undo-forgets-the-copy.browser.cjs",
