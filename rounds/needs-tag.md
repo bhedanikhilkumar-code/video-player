@@ -41,3 +41,4 @@ merge another lane tagged while this backfill ran, is gone from here the same wa
 | v510.5 | 510.5.0 | 3c7345d6 | the landing was given v510.6 and the merge carries 510.5.0, so the version it was given never reached the commit | 2026-12-30 | downloader | 16732 |
 | v511.1 | 511.1.0 | 45f85681 | the landing was given v511.2 and the merge carries 511.1.0, so the version it was given never reached the commit | 2026-12-30 | downloader | 16735 |
 | v512.7 | 512.7.0 | b40b5652 | the landing was given v512.8 and the merge carries 512.7.0, so the version it was given never reached the commit | 2026-12-30 | w2 | 16733 |
+| v514.0 | 514.0.0 | f0059162 | the landing was given v514.1 and the merge carries 514.0.0, so the version it was given never reached the commit | 2026-12-30 | w9-notes | 16740 |
