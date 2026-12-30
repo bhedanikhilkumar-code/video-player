@@ -74024,9 +74024,16 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     var savedCard435=document.createElement('details');savedCard435.id='offlineSaved435';savedCard435.className='offline-panel435';
     savedCard435.innerHTML='<summary></summary><p class="hint" id="offlineSavedHint435"></p><label for="offlineSavedName435" id="offlineSavedLabel435"></label><div class="row"><input type="text" class="chip" id="offlineSavedName435" maxlength="80" autocomplete="off" style="width:100%;min-width:0" dir="auto"><button type="button" class="chip" id="offlineSavedSave435"></button></div><div id="offlineSavedRows435"></div><p id="offlineSavedStatus435" role="status" class="hint"></p>';
     sessionCard.after(savedCard435);
+    /* Round 16505 (w14): at the twentieth saved session the "Save new offline session" chip went dead and said nothing -
+       the card's summary read "(20/20)" and the chip itself carried no reason, which is the dead end the app's own
+       disabled-control rule exists for. Measured with twenty sessions on the device and one copy in the draft: disabled,
+       no aria-describedby, no line. The reason is declared once here and follows the chip: it appears while the cap is
+       what holds it back, and goes away when the chip is enabled or something else disables it. */
+    if(window.vpWhyCard)window.vpWhyCard(savedCard435,function(){var now=readSaved435();return (now&&now.length>=20)?'This device already holds 20 saved sessions. Remove one to save a new one.':'';},'offline-session-cap','#offlineSavedSave435');
     // Round 437: explicitly remap a saved session after originals were re-saved or
     // restored on another device. No filename guessing, media writes or playback.
     Object.assign(TR_MSG, {
+      "This device already holds 20 saved sessions. Remove one to save a new one.": ["इस डिवाइस पर पहले से 20 सेव किए सत्र हैं. नया सेव करने के लिए एक हटाएं.", "આ ડિવાઇસ પર પહેલેથી 20 સેવ કરેલાં સત્રો છે. નવું સેવ કરવા એક દૂર કરો."],
       "Repair saved session": ["सेव सत्र की फ़ाइलें जोड़ें", "સેવ કરેલા સત્રની ફાઇલો જોડો"],
       "Choose a shelf copy for every position, then review before saving. Save the originals offline first if a copy is missing. Only this saved session changes; the draft, playing queue and files stay as they are.": ["हर स्थान के लिए शेल्फ़ कॉपी चुनें, फिर सेव करने से पहले जांचें. कॉपी गायब हो तो पहले मूल फ़ाइल ऑफ़लाइन सेव करें. सिर्फ यह सेव सत्र बदलेगा; ड्राफ्ट, चलती कतार और फ़ाइलें नहीं बदलेंगी.", "દરેક સ્થાન માટે શેલ્ફની નકલ પસંદ કરો, પછી સેવ કરતાં પહેલાં તપાસો. નકલ ગુમ હોય તો પહેલાં મૂળ ફાઇલ ઑફલાઇન સેવ કરો. ફક્ત આ સેવ કરેલું સત્ર બદલાશે; ડ્રાફ્ટ, ચાલતી કતાર અને ફાઇલો નહીં બદલાય."],
       "Choose a replacement copy": ["बदलने के लिए कॉपी चुनें", "બદલવા માટે નકલ પસંદ કરો"],
