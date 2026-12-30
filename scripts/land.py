@@ -14847,9 +14847,13 @@ def main():
     # read of a token: a lane bisecting a guard must not need a claim, a lock, or a clean box.
     if getattr(args, 'run_guard', None):
         if not getattr(args, 'test', None):
-            print('land: --run-guard runs ONE guard and exits. IT DOES NOT LAND ANYTHING: no commit, no push, no merge, no tag. A lane that '
-                  'needs the round landed passes --test; a lane bisecting a guard reads the output above and lands with --test. Exiting 3 so no '
-                  'exit code can be read as success.', flush=True)
+            # Round 16498 (w13): this sentence said "a lane bisecting a guard reads the output above" and never said the flag was missing,
+            # so a lane that ran --run-guard alone got the refusal, no guard output, and read it as the guard not running here - I did,
+            # twice, and went looking for a runner defect that was not there. It names the flag it needs.
+            print('land: --run-guard needs --test as well, naming the same guard: --run-guard <file> --test <file> runs it through the '
+                  'landing runner and exits with its status. Without --test it runs nothing. IT DOES NOT LAND ANYTHING: no commit, no push, '
+                  'no merge, no tag. A lane that needs the round landed passes --test; a lane bisecting a guard reads the output above and '
+                  'lands with --test. Exiting 3 so no exit code can be read as success.', flush=True)
             sys.exit(3)
         _root = os.environ.get('VP_REPO_DIR') or os.getcwd()
         sys.exit(run_guard_cli(_root, args.run_guard))
