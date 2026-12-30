@@ -1778,6 +1778,15 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  /* Round 16469 (w19): every text-file export said the file was saved. A browser can swallow a download click
+     with no throw and no file, so that sentence was a confident claim about nothing - the shape round 14900 fixed
+     for the backup alone. Each export now says the download started and names the copy chip in the same row. */
+  "Started the text file download.": ["टेक्स्ट फ़ाइल डाउनलोड शुरू हुआ.", "ટેક્સ્ટ ફાઇલ ડાઉનલોડ શરૂ થયું."],
+  "If no file appears, use Copy all playlists - it copies the same lists to your clipboard.": ["अगर फ़ाइल न दिखे तो सभी प्लेलिस्ट कॉपी करें दबाएँ - वही सूचियाँ क्लिपबोर्ड पर कॉपी हो जाएँगी.", "જો ફાઇલ ન દેખાય તો બધી પ્લેલિસ્ટ કૉપી કરો દબાવો - એ જ યાદીઓ ક્લિપબોર્ડ પર કૉપી થશે."],
+  "If no file appears, use Copy list - it copies the download list to your clipboard.": ["अगर फ़ाइल न दिखे तो लिस्ट कॉपी करें दबाएँ - वही डाउनलोड सूची क्लिपबोर्ड पर कॉपी हो जाएगी.", "જો ફાઇલ ન દેખાય તો યાદી કૉપી કરો દબાવો - એ જ ડાઉનલોડ યાદી ક્લિપબોર્ડ પર કૉપી થશે."],
+  "If no file appears, use Copy list - it copies the same moments to your clipboard.": ["अगर फ़ाइल न दिखे तो लिस्ट कॉपी करें दबाएँ - वही मोमेंट क्लिपबोर्ड पर कॉपी होंगे.", "જો ફાઇલ ન દેખાય તો યાદી કૉપી કરો દબાવો - એ જ મોમેન્ટ ક્લિપબોર્ડ પર કૉપી થશે."],
+  "If no file appears, use Copy list - it copies the same list to your clipboard.": ["अगर फ़ाइल न दिखे तो लिस्ट कॉपी करें दबाएँ - वही सूची क्लिपबोर्ड पर कॉपी हो जाएगी.", "જો ફાઇલ ન દેખાય તો યાદી કૉપી કરો દબાવો - એ જ યાદી ક્લિપબોર્ડ પર કૉપી થશે."],
+
   'Copied 1 picked video': ['1 चुना वीडियो कॉपी हुआ', '1 પસંદ કરેલો વીડિયો કોપી થયો'],
   'Copied {n} picked videos': ['{n} चुने वीडियो कॉपी हुए', '{n} પસંદ કરેલા વીડિયો કોપી થયા'],
 });
@@ -23766,7 +23775,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
       // Round 7355: playlists with no videos are skipped by design, but the line still said "All N
       // playlists saved" with N counting only the non-empty ones, so a skipped list was invisible.
       var empty7355 = playlists.length - withItems.length;
-      plSay((withItems.length === 1 ? T("1 playlist saved as a text file.") : T("All {n} playlists saved as a text file.").replace("{n}", withItems.length)) + (empty7355 ? " " + (empty7355 === 1 ? T("1 empty playlist was skipped.") : empty7355 + " " + T("empty playlists were skipped.")) : ""));
+      plSay(T("Started the text file download.") + " " + T("If no file appears, use Copy all playlists - it copies the same lists to your clipboard.") + (empty7355 ? " " + (empty7355 === 1 ? T("1 empty playlist was skipped.") : empty7355 + " " + T("empty playlists were skipped.")) : ""));
     } catch (e) { plSay(T("Could not save the file. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(plAllTxtPaint); plAllTxtPaint();
