@@ -3750,3 +3750,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16488 | w4 | 2026-12-30 | Round 16488 (w4): the .vtt save says what it did, not what it hopes |
 | 16489 | w9-notes | 2026-12-30 | Round 16489: the note-to-moments press names what it skipped |
 | 16490 | w19 | 2026-12-30 | Round 16490 (w19): the moments export says the download started, not that the file was saved |
+| 16491 | downloader | 2026-12-30 | Round 16491 (downloader): a Retry chip left on screen after the link changed answers nothing |
