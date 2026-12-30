@@ -3244,3 +3244,19 @@ Red first: on the bundle without this round,
 `tests/round16627-the-export-chips-count-the-notes.browser.cjs` fails at "the copy toast says how many notes
 it took", reading "Written notes copied". The guard also reloads with one note and asserts (1), so a constant
 in place of the count would fail it.
+
+## Round 16706 - the voice note and the photo note take two taps to delete
+
+The typed timed note has asked for a second tap since round 306, with the reason written next to it: "so a
+stray tap cannot wipe it". The two notes on the same card that a person cannot retype - the spoken memo
+(vp-vnotes.v1, up to 90 seconds) and the photo (vp-vphotos.v1) - both deleted on the first tap, with no undo
+and no arming step. Measured on the tree at 16702: one click on the voice note's delete emptied the store and
+said "Voice note deleted."; the photo note did the same. The cheaper note was the better protected one.
+
+Both deletes now arm on the first tap, saying "Tap again to delete the voice note." / "Tap again to delete the
+photo note.", and only the second tap inside three seconds deletes. The refusal path is unchanged: when the
+store refuses the write the note goes back and the app's own sentence is shown (round 12440).
+
+Red first: on the bundle without this round,
+`tests/round16706-the-voice-and-photo-notes-take-two-taps.browser.cjs` fails at "the first tap asks for a
+second", reading "Voice note deleted." over an emptied store.

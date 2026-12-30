@@ -61825,6 +61825,7 @@ toast(T("Auto-dim: {n}").replace("{n}", T(d[1]))); var kept = null; Array.protot
     "Recording... tap again to stop and save.": ["रिकॉर्डिंग चल रही है... रोकने और सेव करने के लिए फिर टैप करें.", "રેકોર્ડિંગ ચાલે છે... રોકવા અને સેવ કરવા ફરી ટેપ કરો."],
     "Voice note saved ({n} sec).": ["वॉइस नोट सेव हुआ ({n} सेकंड).", "વૉઇસ નોટ સેવ થયો ({n} સેકન્ડ)."],
     "Voice note deleted.": ["वॉइस नोट हटाया गया.", "વૉઇસ નોટ કાઢી નાખ્યો."],
+    "Tap again to delete the voice note.": ["वॉइस नोट हटाने के लिए फिर टैप करें.", "વૉઇસ નોંધ કાઢવા ફરી ટેપ કરો."],
     "The microphone is not available - allow it in the browser and try again.": ["माइक्रोफ़ोन उपलब्ध नहीं - ब्राउज़र में अनुमति दें और फिर कोशिश करें.", "માઇક્રોફોન ઉપલબ્ધ નથી - બ્રાઉઝરમાં પરવાનગી આપો અને ફરી પ્રયાસ કરો."],
     "Load a video first - a voice note belongs to a video.": ["पहले वीडियो लोड करें - वॉइस नोट किसी वीडियो से जुड़ता है.", "પહેલા વીડિયો લોડ કરો - વૉઇસ નોટ વીડિયો સાથે જોડાય છે."],
     "Could not save the voice note - this device is out of storage.": ["वॉइस नोट सेव नहीं हो सका - इस डिवाइस में स्टोरेज भर गई है.", "વૉઇસ નોટ સેવ કરી શકાયો નથી - આ ડિવાઇસમાં સ્ટોરેજ ભરાઈ ગઈ છે."],
@@ -61943,7 +61944,12 @@ toast(T("Auto-dim: {n}").replace("{n}", T(d[1]))); var kept = null; Array.protot
       vnPlayer.onended = function () { stopVnPlayer(); paint294(); };
       vnPlayer.play().then(paint294, function () { stopVnPlayer(); paint294(); });
     });
-    delB.addEventListener("click", function () { if (!curId || !vnotes[curId]) return; /* Round 12440: the voice note's delete had the photo note's flaw - measured with vp-vnotes.v1 refusing: "Voice note deleted."
+    /* Round 16706 (w9-notes): this delete went on one tap with no undo, while the typed timed note on the same
+       card has taken two taps since round 306 ("so a stray tap cannot wipe it"). A spoken memo and a photo are
+       the two notes on this card a person cannot retype. */
+    delB.addEventListener("click", function () { if (!curId || !vnotes[curId]) return;
+      if (!delB.dataset.arm) { delB.dataset.arm = "1"; toast(T("Tap again to delete the voice note.")); setTimeout(function () { delB.dataset.arm = ""; }, 3000); return; }
+      delB.dataset.arm = ""; /* Round 12440: the voice note's delete had the photo note's flaw - measured with vp-vnotes.v1 refusing: "Voice note deleted."
          over a note the store still held. It reads the answer, puts the note back, and says the app's refusal sentence. */
       stopVnPlayer();
       var prev12440v = vnotes[curId]; delete vnotes[curId];
@@ -63413,6 +63419,7 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
     "Delete the photo note": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f \u0939\u091f\u093e\u090f\u0902", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f \u0a95\u0abe\u0aa2\u0acb"],
     "Photo note saved.": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f \u0938\u0947\u0935 \u0939\u0941\u0906.", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f \u0ab8\u0ac7\u0ab5\u0020\u0aa5\u0aaf\u0acb."],
     "Photo note deleted.": ["\u092b\u094b\u091f\u094b \u0928\u094b\u091f \u0939\u091f\u093e\u092f\u093e \u0917\u092f\u093e.", "\u0aab\u0acb\u0a9f\u0acb \u0aa8\u0acb\u0a9f \u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0acd\u0aaf\u0acb."],
+    "Tap again to delete the photo note.": ["फोटो नोट हटाने के लिए फिर टैप करें.", "ફોટો નોંધ કાઢવા ફરી ટેપ કરો."],
     // Round 11294: the three branches that could not read a picked photo said only "Could not read that image." - true,
     // and a dead end. A phone photo in a format this browser cannot open reaches the same branches as a damaged
     // file, so the row now names the format as the thing it could not open and says what to pick instead.
@@ -63558,7 +63565,10 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
       if (!m || typeof m.d !== "string" || !m.d) return;
       sheetImg.src = m.d; sheetImg.alt = T("Photo note"); sheet.style.display = "flex";
     };
-    delB.addEventListener("click", function () { if (!curId || !vphotos[curId]) return; /* Round 12440: the photo note's delete never read its write - measured with vp-vphotos.v1 refusing: the card said "Photo
+    /* Round 16706 (w9-notes): same as the voice note above - the photo note deleted on one tap with no undo. */
+    delB.addEventListener("click", function () { if (!curId || !vphotos[curId]) return;
+      if (!delB.dataset.arm) { delB.dataset.arm = "1"; toast(T("Tap again to delete the photo note.")); setTimeout(function () { delB.dataset.arm = ""; }, 3000); return; }
+      delB.dataset.arm = ""; /* Round 12440: the photo note's delete never read its write - measured with vp-vphotos.v1 refusing: the card said "Photo
          note deleted.", flipped back to "Add a photo note", and the store still held the photo. 10068 gave the save path this
          answer; the delete takes it too, puts the note the device holds back, and says the app's refusal sentence. */
       var prev12440p = vphotos[curId]; delete vphotos[curId];
