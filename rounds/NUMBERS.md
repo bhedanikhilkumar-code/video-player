@@ -3797,3 +3797,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16544 | w4 | 2026-12-30 | Round 16544 (w4): a file that cannot be played is announced once, not three times |
 | 16560 | w29 | 2026-12-30 | Round 16560 (w29): the history size chip names the pinned rows it kept |
 | 16545 | w5 | 2026-12-30 | Round 16545 (w17): the picture reset says so |
+| 16561 | w16 | 2026-12-30 | Round 16561 (w16): the lane note carries the five landing lessons |
+| 16540 | downloader | 2026-12-30 | Round 16540 (w26 kits): the three chip lines count the rows the size sets aside, in one landing |

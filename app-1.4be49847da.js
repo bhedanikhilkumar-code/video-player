@@ -8094,6 +8094,10 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     // the same thing whatever the list is filtered to.
     var total = lib.hist.length, done = 0;
     lib.hist.forEach(function (h) { if (h && h.done === true) done++; });
+    /* Round 16540 (w31): the line counts "the history itself", and the rows the size sets aside are history too -
+       measured at 390x844, size 20, the store holding 25 rows with 5 finished drawn and 5 finished set aside, it read
+       "5 / at least 20 finished" over a device holding ten of twenty-five. The set-aside rows are counted here too. */
+    if (typeof histHeldNow395 === "function") histHeldNow395().forEach(function (h) { if (h && h.id) { total++; if (h.done === true) done++; } }); /* heldFinCountTODAY */
     histFinLine.hidden = total < 2;
     // Round 7630 fix: the denominator named the rows still held as every video started, and that
     // list has a cap - so a device that had already dropped videos read "2 / 20 finished" as if
@@ -8674,6 +8678,11 @@ var repl124143 = vpAddedSincePEND(snapSh412);
        rows pinned and 5 set aside unpinned: nothing removed, store 25). The unpinned rows the size set aside are counted
        here, so the clear takes them and the note says how many. */
     var storeUnpinTODAY = 0;
+    /* Round 16540 (w31): the clear removes the rows the store held but this tab never drew, and the note counted only
+       the ones it drew - measured at 390x844, size 20, 25 rows in the store: the toast read "History cleared · 20
+       videos" over 25 removed. The store's own removed rows are counted here, once, before the pinned guard that
+       already used this number. */
+    try { var rawStoreTODAY = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawStoreTODAY && Array.isArray(rawStoreTODAY.hist)) { storeUnpinTODAY = rawStoreTODAY.hist.filter(function (x) { return x && x.id && x.keep320 !== true && !snap.some(function (y) { return y && y.id === x.id; }); }).length; } } catch (eStoreTODAY) { storeUnpinTODAY = 0; } /* storeGoneCountTODAY */
     if (snap.length && kept7391.length === snap.length) {
       try { var rawPinTODAY = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawPinTODAY && Array.isArray(rawPinTODAY.hist)) { storeUnpinTODAY = rawPinTODAY.hist.filter(function (x) { return x && x.id && x.keep320 !== true && !snap.some(function (y) { return y && y.id === x.id; }); }).length; } } catch (ePinTODAY) { storeUnpinTODAY = 0; }
       if (!storeUnpinTODAY) { window.toastFail9064(T("Every row in history is pinned - unpin one first.")); return; }
@@ -32132,6 +32141,10 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
     var blockedC14035 = false; try { localStorage.getItem("vp-library.v1"); } catch (eC14035) { blockedC14035 = true; window.__vpReadBlocked13974 = true; }
     var ceTx14035 = $("continueEmptyTx"); if (ceTx14035) ceTx14035.textContent = T(blockedC14035 ? "Could not read this device's storage - the browser is blocking it." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.");
     var items = lib.hist.filter(continueEligible266);
+    /* Round 16540 (w31): the card is the device's own rotation, and the rows the size sets aside are history too -
+       measured at 390x844, size 20, the store holding 20 finished rows from today and 5 half-watched rows from three
+       days ago: the card read "Nothing to continue yet" over five videos left in the middle. */
+    if (typeof histHeldNow395 === "function") histHeldNow395().filter(continueEligible266).forEach(function (x) { if (x && x.id) items.push(x); }); /* contHeldTODAY */
     // Round 253 new 3: the card's sort chip picks the order; Newest keeps the saved order.
     if (prefs.contSort === "left") items = items.slice().sort(function (a, b) { return (b.t / b.dur) - (a.t / a.dur); });
     else if (prefs.contSort === "started") items = items.slice().sort(function (a, b) { return (a.t / a.dur) - (b.t / b.dur); });
