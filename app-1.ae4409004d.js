@@ -6606,6 +6606,10 @@ var repl124141 = vpAddedSincePEND(snapA475);
      Watch later and 50 in the queue - when only History changed. The same helper shape as 13375: paint the one list, keep the
      focus restore and the finished line, and do not run renderLib's body, whose side effects schedule a deferred full repaint. */
   function renderHistOnly13380() {
+    /* Round 16642 (w31): every history removal repaints through here, and the rate-backlog card above the lists was not
+       among the lines repainted - it kept the numbers it had (measured at 390x844, 25 unrated rows, one removed: the
+       card still read "25 videos have no rating yet" over a store of 24). Its painter runs with this repaint. */
+    if (typeof window.__vpRateBacklogPaint239 === "function") window.__vpRateBacklogPaint239();
     var keep = null;
     try {
       var af = document.activeElement;
@@ -49426,6 +49430,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     }
     function paint() {
       card.querySelector("summary").textContent = T("Rate backlog");
+      /* Round 16642 (w31): the painter is named here so the removal paths can run it - the card kept its numbers after a
+         row left history (measured at 390x844, size 20, 25 unrated rows: "25 videos have no rating yet" before and
+         after a removal that took the store to 24). */
+      window.__vpRateBacklogPaint239 = paint; /* rateBacklogNamedTODAY */
       card.querySelector(".r239-desc").textContent = T("Give stars to videos that have none yet, right here. Ratings power the sort and queue tools.");
       var m = ratings(), seen = {}, todo = [], favN = 0, favR = 0;
       lib.favs.forEach(function (x) { if (!x || !x.id) return; favN++; if (m[x.id] >= 1) favR++; });
