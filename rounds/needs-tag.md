@@ -40,3 +40,4 @@ merge another lane tagged while this backfill ran, is gone from here the same wa
 | v509.8 | 509.8.0 | 228726aa | the landing was given v509.9 and the merge carries 509.8.0, so the version it was given never reached the commit | 2026-12-30 | w3-storage | 16725 |
 | v510.5 | 510.5.0 | 3c7345d6 | the landing was given v510.6 and the merge carries 510.5.0, so the version it was given never reached the commit | 2026-12-30 | downloader | 16732 |
 | v511.1 | 511.1.0 | 45f85681 | the landing was given v511.2 and the merge carries 511.1.0, so the version it was given never reached the commit | 2026-12-30 | downloader | 16735 |
+| v512.7 | 512.7.0 | b40b5652 | the landing was given v512.8 and the merge carries 512.7.0, so the version it was given never reached the commit | 2026-12-30 | w2 | 16733 |
