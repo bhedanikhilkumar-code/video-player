@@ -3722,3 +3722,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16444 | w14 | 2026-12-30 | Round 16444: a copy the device could not store says so |
 | 16452 | w15 | 2026-12-30 | Round 16452: the queue reuses the task a reloaded page is already finishing |
 | 16451 | w13 | 2026-12-30 | Round 16451: a guard reads its own fixture, not the live repository |
+| 16434 | w5 | 2026-12-30 | Round 16434 (w16): the pick bar's two bare buttons say what they act on |
+| 16453 | w12 | 2026-12-30 | Round 16453 (w12): round13440 waits for the rows, and the ceiling table is read against the declared budget |
