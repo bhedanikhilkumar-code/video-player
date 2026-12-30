@@ -3759,3 +3759,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16497 | w13 | 2026-12-30 | Round 16497: the post-merge bundle check runs on every file it reads |
 | 16494 | w14 | 2026-12-30 | Round 16494: the "Remove all offline copies" confirm names the bytes that exist |
 | 16495 | w5 | 2026-12-30 | Round 16495 (w30): the more-entries button keeps focus, so the second press lands |
+| 16498 | w13 | 2026-12-30 | Round 16498: --run-guard without --test names the flag it needs |
+| 16499 | w12 | 2026-12-30 | Round 16499 (w12): fourteen more guards measured alone, and the box the first measurement ran on |

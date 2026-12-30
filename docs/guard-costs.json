@@ -204,6 +204,14 @@
       "declared_seconds": 5.0
     },
     {
+      "guard": "tests/round16392-a-moments-link-that-could-not-be-copied-says-so.browser.cjs",
+      "seconds": 33.5,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
       "guard": "tests/round16394-the-empty-shelf-names-the-chip-it-means.browser.cjs",
       "seconds": 22.5,
       "ok": true,
@@ -286,6 +294,110 @@
     {
       "guard": "tests/round16428-the-select-panel-drops-ticks-whose-rows-are-gone.browser.cjs",
       "seconds": 27.5,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16472-a-bundle-restores-one-file-per-transaction.browser.cjs",
+      "seconds": 31.5,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16473-the-armed-clear-chip-keeps-focus.browser.cjs",
+      "seconds": 51.4,
+      "ok": true,
+      "declared_seconds": 120.0,
+      "declared": true,
+      "budget_seconds": 120.0
+    },
+    {
+      "guard": "tests/round16477-the-download-list-export-that-was-swallowed-says-so.browser.cjs",
+      "seconds": 24.5,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16478-the-frame-save-says-what-it-did.browser.cjs",
+      "seconds": 30.9,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16479-the-language-card-lets-the-page-through.browser.cjs",
+      "seconds": 7.8,
+      "ok": true,
+      "declared_seconds": 60.0,
+      "declared": true,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16480-alt-z-drives-the-import-undo-chip.browser.cjs",
+      "seconds": 17.9,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16485-a-history-row-removed-in-one-tab-stays-removed.browser.cjs",
+      "seconds": 23.2,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16486-the-import-line-names-the-saved-sessions.browser.cjs",
+      "seconds": 40.7,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16488-the-vtt-save-says-what-it-did.browser.cjs",
+      "seconds": 20.2,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16489-the-note-to-moments-press-names-what-it-skipped.browser.cjs",
+      "seconds": 29.8,
+      "ok": true,
+      "declared_seconds": 90.0,
+      "declared": true,
+      "budget_seconds": 90.0
+    },
+    {
+      "guard": "tests/round16490-the-moments-export-that-was-swallowed-says-so.browser.cjs",
+      "seconds": 23.7,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16491-a-retry-chip-that-does-nothing.browser.cjs",
+      "seconds": 85.9,
+      "ok": true,
+      "declared_seconds": 110.0,
+      "declared": true,
+      "budget_seconds": 110.0
+    },
+    {
+      "guard": "tests/round16493-the-continue-watching-export-that-was-swallowed-says-so.browser.cjs",
+      "seconds": 23.6,
       "ok": true,
       "declared_seconds": null,
       "declared": false,
