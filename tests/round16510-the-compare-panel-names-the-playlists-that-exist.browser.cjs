@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 110 s - measured 103 s alone on 2026-12-30 (two boots, one compare press, the panel read). It
+// declared nothing before this, so a sweep gave it the 60 s kind default and killed it mid-run at 60.1 s.
 // Round 16510 (lane w27): the Compare panel names the playlists that exist now.
 //
 // The panel read the playlist it was opened from once, and kept that object. Another tab that renamed or deleted that

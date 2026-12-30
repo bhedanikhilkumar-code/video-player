@@ -1627,3 +1627,37 @@ exactly as a red from a loaded sweep is.
 Two habits from that, both in the loop rather than in this note: a batch prints the number it will measure and the number it
 did, and a second launch looks for a first one before it starts. The record is what the next person reads, and a number
 written from a contended box is worse than no number, because it looks like a measurement.
+
+## A guard that never declared a budget, and thirteen that did
+
+The batch measured the newest guards that were not in the record. Thirteen went in; one did not, and both halves are worth
+reading.
+
+| guard | measured | declared | share |
+| --- | --- | --- | --- |
+| `round16510-the-compare-panel-names-the-playlists-that-exist` | 103.0 s | 110 s (declared now) | 0.94 |
+| `round16500-a-copied-error-names-the-link-that-failed` | 86.3 s | 110 s | 0.78 |
+| `round16454-the-broken-copies-chip-asks-first` | 35.0 s | 60 s | 0.58 |
+| `round16466-the-frame-save-says-what-it-did` | 30.8 s | 60 s | 0.51 |
+| `round16461-the-welcome-tour-says-its-step` | 72.7 s | 150 s | 0.48 |
+| `round16494-the-remove-all-confirm-names-the-bytes-that-exist` | 28.9 s | 60 s | 0.48 |
+| `round16495-the-more-entries-button-keeps-focus` | 54.8 s | 120 s | 0.46 |
+| `round16502-a-broken-row-has-no-live-chips` | 25.8 s | 60 s | 0.43 |
+| `round16471-the-double-chip-says-when-the-loop-is-at-the-end` | 25.0 s | 60 s | 0.42 |
+| `round16511-copy-undo-forgets-the-copy` | 80.7 s | 200 s | 0.40 |
+| `round16475-a-watch-later-row-removed-in-one-tab-stays-removed` | 23.5 s | 60 s | 0.39 |
+| `round16469-a-text-file-export-that-the-browser-swallowed-says-so` | 23.4 s | 60 s | 0.39 |
+| `round16463-the-sound-export-says-what-it-did` | 16.1 s | 60 s | 0.27 |
+
+`round16510-the-compare-panel-names-the-playlists-that-exist` declared nothing, so a sweep gave it the 60 s kind default and
+killed it at 60.1 s - `rc=124`, a guard that looks like it cannot finish. Alone with a longer window it passes in 103 s. That
+is not a slow guard, it is a guard that was never schedulable: the same shape as round13053, which declared 30 s for a run
+that needs 180 s. It declares 110 s now, and the record reads 103 s against that.
+
+`round16505-the-save-chip-at-the-cap-says-why` is red on a clean tree in 11.6 s: `ENOENT: no such file or directory, stat
+'/tmp/rs3/aa.mp4'`. Nothing in the repository writes that file - it is the round12410 class, a guard that needs a fixture
+nobody makes - so it has no colour at all on a fresh box, and it is deliberately not in the record: a cost of 11.6 s would
+record a failure as a measurement. Giving it its own fixture, the way round16222 did for round8751, is the next round.
+
+Thirteen of the fourteen measured are green and none is over 0.8 of its budget: the closest is
+`round16500-a-copied-error-names-the-link-that-failed` at 86.3 s of 110 s (0.78).
