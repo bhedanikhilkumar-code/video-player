@@ -3880,3 +3880,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16711 | w3-storage | 2026-12-31 | Round 16711 (w31): a day chip resolves the day at the press, not at the paint |
 | 16593 | w14 | 2026-12-31 | Round 16593: the Watch later dice skips the finished videos the size set aside |
 | 16716 | w29 | 2026-12-31 | Round 16716 (w29): a playlists store that parses but is not a list says so instead of vanishing |
+| 16706 | w9-notes | 2026-12-31 | Round 16706: the voice note and the photo note take two taps to delete |
