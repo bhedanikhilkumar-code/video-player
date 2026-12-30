@@ -18,7 +18,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   await p.locator('#lpFile').setInputFiles([small, big]);
   await p.waitForFunction(() => window.lpVideo && lpVideo.readyState >= 2, null, { timeout: 60000 });
-  await p.waitForTimeout(800);
+  // Round 16453 (w12): the rows are painted a frame after the file is loaded, so this waits for the two rows to be there
+  // instead of paying a flat 800 ms for them. The wait asks only that the rows exist and carry text, so a row that loses
+  // its size still fails on the assertion below with the sentence that says what is missing.
+  await p.waitForFunction(() => {
+    const rows = [...document.querySelectorAll('#lpQueue li')];
+    return rows.length === 2 && rows.every((li) => (li.innerText || '').trim() !== '');
+  }, null, { timeout: 15000 });
 
   const rows = () => p.evaluate(() => [...document.querySelectorAll('#lpQueue li')].map(li => ({
     text: li.innerText.replace(/\s+/g, ' ').trim(),
@@ -38,7 +44,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
 
   // The narrow width is where a size beside a long name stops fitting: the row must not start scrolling sideways.
   await p.setViewportSize({ width: 320, height: 800 });
-  await p.waitForTimeout(500);
+  // Two frames after the resize is the browser's own "the layout has settled" signal; the flat 500 ms was a guess at it.
+  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   const at320 = await rows();
   for (const r of at320) {
     assert.equal(r.rowSW, r.rowCW, 'the row fits at 320 px instead of overflowing: ' + JSON.stringify(r));
