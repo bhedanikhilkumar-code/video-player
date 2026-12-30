@@ -125,3 +125,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v465.9 | 465.9.0 | 2381a904 | the landing was given v466.0 and the merge carries 465.9.0, so the version it was given never reached the commit | 2026-12-30 | w8-16583-keyshortcut-pass | 16583 |
 | v466.9 | 466.9.0 | 9dd656af | the landing was given v467.0 and the merge carries 466.9.0, so the version it was given never reached the commit | 2026-12-30 | w3-storage | 16648 |
 | v468.8 | 468.8.0 | 0cca971e | the landing was given v468.9 and the merge carries 468.8.0, so the version it was given never reached the commit | 2026-12-30 | downloader | 16612 |
+| v469.7 | 469.7.0 | f6e7cfac | the landing was given v469.8 and the merge carries 469.7.0, so the version it was given never reached the commit | 2026-12-30 | w6 | 16670 |
