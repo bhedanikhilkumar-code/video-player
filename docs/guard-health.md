@@ -1817,3 +1817,20 @@ row has picked (paused at 8.58, played on at 8.95)".
 
 It is a second guard for a rule that already has one, and that is the point: the first one cannot run, so the rule had nothing
 behind it. If round12729 is ever re-formed the way round16647 was, this one can go.
+
+## A guard that pinned a translated sentence, and the promise it was really about
+
+Eight old guards run on the tip, one at a time: seven green, one red. The red was
+`round1908-hi-volume-5-button`, and it is the stale-pin shape in its plainest form. The guard asserted the Hindi label word
+for word - `आवाज़ 5 प्रतिशत करें` - and the app says `वॉल्यूम 5 प्रतिशत करें` now. The button did not change what it does; the
+word for volume did.
+
+A guard that pins a sentence is right to, when the sentence is the subject. Here the subject is the promise in the button's
+own name: it sets the volume to 5 percent. The repair pins the number and the action in the label (`5 प्रतिशत`) and then
+presses the button and reads the player's volume: about 0.05, from 0.8. Red-first for the new half: with the same guard
+clicking the 25 percent button instead, it fails - "the button sets the volume to about 5 percent (now 0.25)".
+
+The eight, for the record: `round349`, `round783-gain-privacy`, `round1908-hi-volume-5-button` (the red),
+`round5579-queue-filter-knows-the-operators`, `round8658-a-queued-link-and-the-one-behind-it`,
+`round10086-overlap-row-two-names-and-a-count`, `round13437-the-pad-reads-two-taps-as-one-only-when-they-are-close`,
+`round16773-w17-the-percent-jumps-move-a-device-file`. All eight finished inside the budget they declare, between 18 and 36 s.
