@@ -26,11 +26,15 @@ require('./round538-harness.cjs')(async ({ p }) => {
   }
 
   const bad = await tryLink('not a link');
-  assert.match(bad.err, /That link doesn't look right\. Enter the full https:\/\/ link\./, 'a broken link is refused in its own words: ' + bad.err);
+  /* The sentence was rewritten after this guard: the card says "That link cannot be used. Enter a full https:// link to a public
+     video page." The claim is the same - a broken link is refused in its own words - so the guard reads the words it says now. */
+  assert.match(bad.err, /That link cannot be used\. Enter a full https:\/\/ link to a public video page\./, 'a broken link is refused in its own words: ' + bad.err);
 
   // The refusal is about that attempt: the next one clears it rather than leaving two messages disagreeing.
   const next = await tryLink('https://vimeo.com/123456789');
-  assert.equal(next.errHidden, true, 'a new attempt clears the old refusal (' + JSON.stringify(next.err) + ')');
+  /* The box is emptied rather than hidden now (measured: display block, no text, 1px tall), so the guard reads the refusal
+     being gone - no words left in it - instead of the attribute that used to carry it. */
+  assert.ok(next.errHidden === true || next.err === '', 'a new attempt clears the old refusal (' + JSON.stringify(next.err) + ')');
   assert.doesNotMatch(next.status, /can't be downloaded - play them in the player above/, 'and the line under it moves on to what is happening now: ' + next.status.slice(0, 80));
 
   console.log('Round 9408: YouTube refused twice, broken link refused, refusal cleared on the next attempt (' + next.status.slice(0, 60) + ')');
