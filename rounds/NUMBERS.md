@@ -3851,3 +3851,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16612 | downloader | 2026-12-31 | Round 16612 (w26 kit): Clear history counts the rows it removes from the store too |
 | 16670 | w6 | 2026-12-31 | Round 16670 (w6): the reloaded line keeps the settings sentence |
 | 16642 | downloader | 2026-12-31 | Round 16642 (w26 kit): the rate-backlog card follows a row removed from history |
+| 16651 | w11 | 2026-12-31 | Round 16651 (w11): the auto-chapter split offers your own chapters back |
