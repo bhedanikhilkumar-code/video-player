@@ -73904,20 +73904,38 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       }catch(e){bundleImportStatus437('This bundle is invalid, damaged or exceeds the 20-file / 250 MB limits. Nothing was restored.');}
       finally{busy=false;paint();}
     });
+    /* Round 16472 (w14): the restore wrote every copy of a bundle inside ONE readwrite transaction, and a transaction
+       carrying the whole shelf is not the same write the shelf itself makes: save() opens one transaction per file, and
+       the same bytes go in that way, while a 100 MB bundle failed to restore with "Storage may be full or unavailable" and
+       nothing written. The restore now writes one file per transaction, like save(), and keeps the shelf's own words true:
+       if a file fails, the copies this restore already wrote are removed again, so the refusal still means nothing was
+       restored. */
     async function restoreBundle437(draft){
-      var d=await db();return new Promise(function(resolve,reject){
-        var tx=d.transaction(['meta','files'],'readwrite'),m=tx.objectStore('meta'),f=tx.objectStore('files'),request=m.getAll(),count={saved:0,kept:0},failure='';
-        function fail(key){failure=key;try{tx.abort();}catch(e){}}
-        request.onsuccess=function(){try{
-          var current=request.result||[],incoming=draft.filter(function(x){return !current.some(function(r){return r.id===x.meta.id;});});
-          if(current.length+incoming.length>20||current.reduce(function(n,r){return n+r.size;},0)+incoming.reduce(function(n,x){return n+x.meta.size;},0)>bundleLimit437){fail('Not enough shelf space. The combined shelf must stay within 20 files and 250 MB. Nothing was restored.');return;}
-          draft.forEach(function(item){var existing=current.find(function(r){return r.id===item.meta.id;}),read=f.get(item.meta.id);read.onsuccess=function(){try{
-            if(existing&&existing.size===item.meta.size&&read.result instanceof Blob&&read.result.size===item.meta.size){count.kept++;return;}
-            m.put(Object.assign({},item.meta,{added:existing&&existing.added||Date.now()}));f.put(new File([item.blob],item.meta.name,{type:item.meta.type,lastModified:item.meta.modified}),item.meta.id);count.saved++;
-          }catch(e){fail('Restore failed. Storage may be full or unavailable. The whole restore was rolled back; existing copies were kept.');}};});
-        }catch(e){fail('Restore failed. Storage may be full or unavailable. The whole restore was rolled back; existing copies were kept.');}};
-        tx.oncomplete=function(){resolve(count);};tx.onabort=function(){reject(Error(failure||'Restore failed. Storage may be full or unavailable. The whole restore was rolled back; existing copies were kept.'));};
-      });
+      var current=await all();
+      var incoming=draft.filter(function(x){return !current.some(function(r){return r.id===x.meta.id;});});
+      if(current.length+incoming.length>20||current.reduce(function(n,r){return n+r.size;},0)+incoming.reduce(function(n,x){return n+x.meta.size;},0)>bundleLimit437){throw Error('Not enough shelf space. The combined shelf must stay within 20 files and 250 MB. Nothing was restored.');}
+      var count={saved:0,kept:0},written=[];
+      for(var i=0;i<draft.length;i++){
+        var item=draft[i],existing=current.find(function(r){return r.id===item.meta.id;});
+        var blob=null;try{blob=await fileFor(item.meta.id);}catch(eRead){blob=null;}
+        if(existing&&existing.size===item.meta.size&&blob instanceof Blob&&blob.size===item.meta.size){count.kept++;continue;}
+        try{
+          var d=await db();
+          await new Promise(function(resolve,reject){
+            var tx=d.transaction(['meta','files'],'readwrite');
+            tx.objectStore('meta').put(Object.assign({},item.meta,{added:(existing&&existing.added)||Date.now()}));
+            tx.objectStore('files').put(new File([item.blob],item.meta.name,{type:item.meta.type,lastModified:item.meta.modified}),item.meta.id);
+            tx.oncomplete=function(){resolve();};tx.onerror=tx.onabort=function(){reject(tx.error||Error('write'));};
+          });
+          written.push(item.meta.id);count.saved++;
+        }catch(eWrite){
+          var clean=true;
+          for(var w=0;w<written.length;w++){try{await remove(written[w]);}catch(eUndo){clean=false;}}
+          if(clean)throw Error('Restore failed. Storage may be full or unavailable. The whole restore was rolled back; existing copies were kept.');
+          throw Error('Restore failed and the copies it had already saved could not be removed. Remove them in the shelf before trying again.');
+        }
+      }
+      return count;
     }
     $('offlineBundleRestore437').addEventListener('click',async function(){
       if(busy||!bundleDraft437)return;var draft=bundleDraft437;busy=true;bundleImportStatus437('Restoring offline copies...');paint();
