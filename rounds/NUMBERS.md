@@ -3792,3 +3792,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16538 | w5 | 2026-12-30 | Round 16538 (w17): the armed clear keeps the keyboard |
 | 16542 | w12 | 2026-12-30 | Round 16542 (w12): round16505 carries its own video fixture instead of reading one nobody writes |
 | 16543 | w13 | 2026-12-30 | Round 16543 (w13): a base that moved under a landing costs one update-branch, not a re-apply |
+| 16519 | w14 | 2026-12-30 | Round 16519: the Yesterday chip queues the rows the size set aside too |
+| 16544 | w4 | 2026-12-30 | Round 16544 (w4): a file that cannot be played is announced once, not three times |
