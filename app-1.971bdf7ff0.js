@@ -72556,7 +72556,9 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     "History size: {n}": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0938\u093e\u0907\u091c\u093c: {n}", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0ab8\u0abe\u0a87\u0a9d: {n}"],
     "How many videos history keeps - tap to keep more": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0915\u093f\u0924\u0928\u0947 \u0935\u0940\u0921\u093f\u092f\u094b \u0930\u0916\u0947 - \u091c\u093c\u094d\u092f\u093e\u0926\u093e \u0930\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u091f\u0948\u092a \u0915\u0930\u0947\u0902", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0a95\u0ac7\u0a9f\u0ab2\u0abe \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab0\u0abe\u0a96\u0ac7 - \u0ab5\u0aa7\u0ac1 \u0ab0\u0abe\u0a96\u0ab5\u0abe \u0a9f\u0ac5\u0aaa \u0a95\u0ab0\u0acb"],
     "History now keeps up to {n} videos": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0905\u092c {n} \u0935\u0940\u0921\u093f\u092f\u094b \u0924\u0915 \u0930\u0916\u0947\u0917\u0940", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0ab9\u0ab5\u0ac7 {n} \u0ab5\u0ac0\u0aa1\u0abf\u0aaf\u0acb \u0ab8\u0ac1\u0aa7\u0ac0 \u0ab0\u0abe\u0a96\u0ab6\u0ac7"],
-       "History trimmed to the newest {n} - {m} removed": ["इतिहास नए {n} तक छाँटी गई - {m} हटाए गए", "ઇતિહાસ નવા {n} સુધી ટ્રિમ થઈ - {m} દૂર થયા"],
+       /* Round 16560 (w29): the sentence the size chip says when pinned rows are what held the list above the new size. */
+    "History trimmed - {m} removed": ["इतिहास छाँटा गया - {m} हटाए गए", "ઇતિહાસ ટ્રિમ થઈ - {m} દૂર થયા"],
+    "History trimmed to the newest {n} - {m} removed": ["इतिहास नए {n} तक छाँटी गई - {m} हटाए गए", "ઇતિહાસ નવા {n} સુધી ટ્રિમ થઈ - {m} દૂર થયા"],
    "History trimmed to the newest {n}": ["\u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0928\u090f {n} \u0924\u0915 \u091b\u093e\u0902\u091f\u0940 \u0917\u0908", "\u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0 \u0aa8\u0ab5\u0abe {n} \u0ab8\u0ac1\u0aa7\u0ac0 \u0a9f\u0acd\u0ab0\u0abf\u0aae \u0aa5\u0a88"],
     "Bigger history": ["\u092c\u0921\u093c\u0940 \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940", "\u0aae\u0acb\u0a9f\u0ac0 \u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"]
   });
@@ -72590,7 +72592,15 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
           gone7458 = rowsBefore7458.filter(function (x) { return x && x.id && !have7458[x.id]; });
         }
         if (gone7458.length) toastUndo(
-          T("History trimmed to the newest {n} - {m} removed").replace("{n}", lib.hist.length).replace("{m}", gone7458.length),
+          /* Round 16560 (w29): pinned rows count towards the size, so with more pinned rows than the new size the trim keeps
+   them and drops the newest unpinned ones - measured 30 rows, the 25 oldest pinned, size 200 -> 20: the store
+   held the 25 oldest and the line said "trimmed to the newest 25". The line names the pinned rows it kept. */
+          (function () {
+            if (lib.hist.length > histCapMax395()) {
+              return T("History trimmed - {m} removed").replace("{m}", gone7458.length) + " \u00b7 " + lib.hist.length + " " + T(lib.hist.length === 1 ? "pinned video was kept" : "pinned videos were kept");
+            }
+            return T("History trimmed to the newest {n} - {m} removed").replace("{n}", lib.hist.length).replace("{m}", gone7458.length);
+          })(),
           function () {
             var idsU7458 = {}; lib.hist.forEach(function (x) { if (x && x.id) idsU7458[x.id] = 1; });
             var backU7458 = gone7458.filter(function (x) { return x && x.id && !idsU7458[x.id]; });
