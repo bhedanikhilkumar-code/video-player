@@ -24,3 +24,4 @@ merge another lane tagged while this backfill ran, is gone from here the same wa
 | v486.6 | 486.6.0 | aadb39c9 | the landing was given v486.8 and the merge carries 486.6.0, so the version it was given never reached the commit | 2026-12-30 | w31 | 16671 |
 | v487.7 | 487.7.0 | fb6e523d | the landing was given v487.8 and the merge carries 487.7.0, so the version it was given never reached the commit | 2026-12-30 | w27 | 16697 |
 | v489.4 | 489.4.0 | 247e5423 | the landing was given v489.5 and the merge carries 489.4.0, so the version it was given never reached the commit | 2026-12-30 | w2 | 16698 |
+| v490.6 | 490.6.0 | 5fb930cf | the landing was given v490.7 and the merge carries 490.6.0, so the version it was given never reached the commit | 2026-12-30 | downloader | 16695 |
