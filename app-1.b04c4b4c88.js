@@ -54883,6 +54883,18 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
         chips.appendChild(b);
       });
     }
+    function syncSeekWhy3351() {
+      // Round 16569 (w4): the why-helper answers the disabled placeholder with "Jump somewhere in the video first.", and that
+      // line is not inside the row, so hiding the row never hid it. An explainer may not stand over a row that is not on
+      // screen: while the row is hidden its line is hidden with it, and when the row is shown the line is allowed back.
+      var none = document.getElementById("seekHistNone3351"), line = null;
+      var ref = none && none.getAttribute("aria-describedby");
+      if (ref) line = document.getElementById(ref);
+      if (!line) line = document.getElementById("why-seekhist3351-ctl-transport");
+      if (line) line.style.display = row.hidden ? "none" : "";
+    }
+    setInterval(syncSeekWhy3351, 900);
+    syncSeekWhy3351();
     (window.__relang = window.__relang || []).push(paint);
     setInterval(function () {
       if (curId !== prevId) { hist = []; prevId = curId; prevT = curTime; paint(); return; }

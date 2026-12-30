@@ -3802,3 +3802,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16529 | w2 | 2026-12-30 | Round 16529 (w2): the line after a shared playlist is added says it was added |
 | 16563 | w3-storage | 2026-12-30 | Round 16563 (w31): Save day as playlist holds the rows the size set aside |
 | 16562 | w2 | 2026-12-30 | Round 16562 (w2): the Undo under To Watch later removes the parked rows from the store |
+| 16569 | w4 | 2026-12-30 | Round 16569 (w4): an explainer cannot stand over a row that is not on screen |
