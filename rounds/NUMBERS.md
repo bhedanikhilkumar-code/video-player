@@ -3892,3 +3892,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16731 | w4 | 2026-12-31 | Round 16731 (w4): the version guard holds the check, not one spelling of the variable |
 | 16725 | w3-storage | 2026-12-31 | Round 16725 (w31): a blocked prefs write does not stop the app |
 | 16726 | w19 | 2026-12-31 | Round 16726 (w19): the history search's budget is declared against the box's cores |
+| 16732 | downloader | 2026-12-31 | Round 16732 (downloader): a reload brings back every row the queue was holding |

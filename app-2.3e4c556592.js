@@ -2188,19 +2188,29 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
   function qRestore922() {
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(qKey922) || "null"); } catch (eR922) { saved = null; }
-    if (!saved || !saved.length || Q.length) return;
+    if (!saved || !saved.length) return;
+    /* Round 16732 (downloader): restoreAll16732 - every row the store holds comes back, not only the one that finished.
+       Measured at 390x844: a batch of three ended "1 finished, 2 failed.", the store held all three (the two failures with
+       their reasons), and a reload brought back the finished row alone - this returned early because the card had already
+       put its finished download in the list, so the two failures the person could have retried were gone with nothing said. */
+    var came16732 = 0;
     saved.forEach(function (row) {
       if (!row || !row.body || typeof row.body !== "object" || !row.body.url) return;
-      qAddRow16311(row && row.err ? { id: ++qSeq, body: row.body, title: row.title || "", status: "error", progress: 0, err: row.err }
-        : { id: ++qSeq, body: row.body, title: row.title || "", status: "waiting", progress: 0 });
+      /* the same link twice is one row, so a row already on screen is not added again */
+      for (var i16732 = 0; i16732 < Q.length; i16732++) { if (Q[i16732] && Q[i16732].body && Q[i16732].body.url === row.body.url) return; }
+      if (row.err) { qAddRow16311({ id: ++qSeq, body: row.body, title: row.title || "", status: "error", progress: 0, err: row.err }); return; }
+      came16732++;
+      qAddRow16311({ id: ++qSeq, body: row.body, title: row.title || "", status: "waiting", progress: 0 });
     });
     if (!Q.length) return;
     qRender();
     // The count is the useful part: "restored" alone leaves a person counting rows to know what happened. The
     // flag keeps the line repaintable, because the downloader's own language pass writes the default sentence
     // over it whenever the box is closed - which is exactly the state a restore lands in.
-    qCameBack922 = Q.length;
-    statusEl.textContent = (qCameBack922 === 1 ? T("1 queued download came back and is waiting. Tap Start downloads.") : T("{n} queued downloads came back and are waiting. Tap Start downloads.")).replace("{n}", qCameBack922);
+    /* Round 16732 (downloader): the count is the rows that came back waiting, not every row on screen - a row that came
+       back failed is not waiting for a start, and a row the card already held never came back at all. */
+    qCameBack922 = came16732;
+    if (came16732) statusEl.textContent = (qCameBack922 === 1 ? T("1 queued download came back and is waiting. Tap Start downloads.") : T("{n} queued downloads came back and are waiting. Tap Start downloads.")).replace("{n}", qCameBack922);
   }
   // Round 13975 (queue lane): a pasted link the app could not open sat in the queue with "items could not be checked" and no
   // way back - the only route to its items was to paste the link again. The row opens it once more here: if it opens, the row
