@@ -3740,3 +3740,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16475 | w3-storage | 2026-12-30 | Round 16475 (w3-storage): a Watch later row removed in one tab stays removed |
 | 16479 | w13 | 2026-12-30 | Round 16479: the first-run language card lets the page under it work |
 | 16478 | w4 | 2026-12-30 | Round 16478 (w4): the frame save says what it did, not what it hopes |
+| 16477 | w19 | 2026-12-30 | Round 16477 (w19): the recent-downloads export says the download started, not that the file was saved |
