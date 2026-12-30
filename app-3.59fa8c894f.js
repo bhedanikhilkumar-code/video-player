@@ -5152,7 +5152,7 @@
     // editable record of the loop, so Enter in it after a trim put the end back to 0:12 and lost the trim (7624's
     // concern). The ends now carry the length's precision, in the line and in the boxes. Whole seconds are unchanged.
     var end8817=function(x){return (typeof window.__vpClock8816==="function")?window.__vpClock8816(x,true):lfmt(x);};
-    $("lpLoopMsg").textContent=(loopA!==null?"A "+end8817(loopA)+" ":"")+(loopB!==null?" / B "+end8817(loopB)+(len7560?" · "+len7560:"")+" · "+(lpDone14692?T("Practice loop finished: {n} passes.").replace("{n}",lpDone14692):T("Loop active")+cnt):T("Set A, then set B at least 0.5 seconds later."));
+    $("lpLoopMsg").textContent=(loopA!==null?"A "+end8817(loopA)+" ":"")+(loopB!==null?" / B "+end8817(loopB)+(len7560?" · "+len7560:"")+" · "+(lpDone14692?T("Practice loop finished: {n} passes.").replace("{n}",lpDone14692):T("Loop active")+cnt):(loopA!==null?"· "+T("Set B at least 0.5 seconds later."):T("Set A, then set B at least 0.5 seconds later.")));/* Round 16445 (w11): with A set and B not, this line read "A 0:10 Set A, then set B at least 0.5 seconds later." - two sentences glued by a space, and it asked for the end that was already set. */
     if($("lpTrimStepRow7569"))[].forEach.call($("lpTrimStepRow7569").querySelectorAll(".chip"),function(c){c.disabled=(loopA===null&&loopB===null);});
     if(window.__vpLoopHandles7587)window.__vpLoopHandles7587(loopA,loopB);
     if(window.__vpStripLoop7600)window.__vpStripLoop7600(loopA,loopB);

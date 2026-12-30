@@ -1557,7 +1557,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Set A": ["A तय करें", "A નક્કી કરો"],
    "Set B": ["B तय करें", "B નક્કી કરો"],
    "Clear loop": ["लूप हटाएं", "લૂપ દૂર કરો"],
-   "Set A, then set B at least 0.5 seconds later.": ["A चुनें, फिर कम से कम 0.5 सेकंड बाद B चुनें.", "A પસંદ કરો, પછી ઓછામાં ઓછા 0.5 સેકન્ડ બાદ B પસંદ કરો."],
+   "Set A, then set B at least 0.5 seconds later.": ["A चुनें, फिर कम से कम 0.5 सेकंड बाद B चुनें.", "A પસંદ કરો, પછી ઓછામાં ઓછા 0.5 સેકન્ડ બાદ B પસંદ કરો."],    "Set B at least 0.5 seconds later.": ["कम से कम 0.5 सेकंड बाद B चुनें.", "ઓછામાં ઓછા 0.5 સેકંડ બાદ B પસંદ કરો."],
    "Loop active": ["लूप चालू", "લૂપ ચાલુ"],
    "Choose B after A.": ["B को A के बाद चुनें.", "B ને A પછી પસંદ કરો."],
    "Precision controls": ["सटीक नियंत्रण", "ચોક્કસ નિયંત્રણ"],
