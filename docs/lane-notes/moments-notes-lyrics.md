@@ -3260,3 +3260,17 @@ store refuses the write the note goes back and the app's own sentence is shown (
 Red first: on the bundle without this round,
 `tests/round16706-the-voice-and-photo-notes-take-two-taps.browser.cjs` fails at "the first tap asks for a
 second", reading "Voice note deleted." over an emptied store.
+
+## Round 16740 - Copy lyrics counts the lines it copied
+
+Measured on the tree at 16733 with two lines in the lyrics box: pressing "Copy lyrics" answered "Lyrics copied"
+and nothing else. The notes copy chip on the same app has counted its list since round 16627 ("Written notes
+copied (2)"), and the box this chip reads holds the lines, so the number was in hand - a person pasting a whole
+song into a chat had no way to tell from the toast whether every line made it.
+
+The toast now reads "Lyrics copied (2)", counted from the same `text` the clipboard receives, with blank lines
+dropped. Both paths (the clipboard API and the execCommand fallback) go through the one `cpOk()` the chip already
+had, so the count is the same whichever route the browser takes. The empty-box refusal is unchanged.
+
+Red first: on the bundle without this round, `tests/round16740-copy-lyrics-counts-its-lines.browser.cjs` fails at
+"the toast says how many lines it copied", reading "Lyrics copied".

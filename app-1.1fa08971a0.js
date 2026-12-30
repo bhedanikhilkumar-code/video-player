@@ -41929,7 +41929,11 @@ docPending = true;
       if (!curId) return;
       var box = $("lyricsBox"), text = box ? box.value.trim() : "";
       if (!text) { window.toastFail9064(T("No lyrics to copy yet.")); return; }
-      function cpOk() { toast(T("Lyrics copied")); }
+      /* Round 16740 (w9-notes): the chip answered "Lyrics copied" and nothing else, while the notes copy chip on
+         the same app counts its list ("Written notes copied (2)", round 16627) and the box it reads here holds the
+         lines. Measured on the tree at 16733 with three lines in the box: the toast read "Lyrics copied". */
+      var lyrLines16740 = text.split("\n").filter(function (l) { return l.trim(); }).length;
+      function cpOk() { toast(T("Lyrics copied") + " (" + lyrLines16740 + ")"); }
       function cpFb() {
         try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var d = document.execCommand("copy"); ta.remove(); if (d) cpOk(); else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); } catch (e) { window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
       }
