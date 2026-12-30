@@ -63433,7 +63433,15 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         allBtn.textContent = showAll298
           ? T("Show only the biggest 8")
           : (restN9571 === 1 ? T("Show 1 more entry \u00b7 {size}") : T("Show {n} more entries \u00b7 {size}")).replace("{n}", restN9571).replace("{size}", fmtB298(restC));
-        allBtn.addEventListener("click", function () { showAll298 = !showAll298; arm298 = ""; paint298s(); });
+        allBtn.addEventListener("click", function () {
+          showAll298 = !showAll298; arm298 = ""; paint298s();
+          /* w30-allfocus: the more-entries button keeps focus */
+          /* Round 16495 (w30): paint298s() rebuilds every row, so the button that was pressed is gone and focus fell
+             to the body. Measured at 390x844 with ten stores: Tab to "Show 6 more entries", Enter, and the list opens with
+             focus on BODY - the person is thrown to the top of the page, and the same happens on the way back ("Show only
+             the biggest 8"). The rebuilt button takes focus back, so the second press lands where it is expected. */
+          try { var back298W30 = document.getElementById("storageAll298"); if (back298W30) back298W30.focus(); } catch (eB298W30) {}
+        });
         rows.appendChild(allBtn);
       }
     }
