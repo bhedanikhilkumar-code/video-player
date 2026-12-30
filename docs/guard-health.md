@@ -1726,3 +1726,22 @@ time, because the recorder reads the leading comment block; the table I read to 
 
 The rule: a share is measured against the number the guard declares, and that number is read the way the record reads it -
 never against the budget an instrument happened to use.
+
+## A promise whose guard could not run, and the guard that can
+
+The Focus card promises "Long break every 4 rounds (3x longer)". `round10718-the-long-break-comes-every-fourth-round` measures
+it by running three whole rounds first, and on this box one simulated minute of that card costs about 7 s of wall time:
+measured 60 simulated seconds at 7.1 s and 180 at 20.3 s. So 10718 needs nine to ten minutes of clock, which is longer than
+any window this fleet gives a guard - it died at its 60 s budget and had still printed nothing at 240 s. The promise was not
+wrong; it was unmeasured, which reads the same in a green suite.
+
+The card keeps its rounds in `vp-focus.v1` as `{ day, rounds, pick, auto, long312 }` and reads them on load, so the fourth
+round can be reached without running the first three.
+`round16647-the-fourth-round-breaks-long-from-a-seeded-three` seeds `rounds: 3`, the long break on and the 15/3 plan, starts the
+card, and measures exactly what the promise says: the round it starts is a focus round, the fourth round's break says "Long
+break", it starts at 09:00, the toast names it, the video is paused under it, and when it ends the card is back on Focus with
+four rounds counted. It passes in 224 s alone, and it declares 220 s - the three rounds it does not run were about 315 s of
+that clock.
+
+`round10718` keeps its own row: it is the guard that runs the whole rhythm end to end, and it needs a lane with ten minutes to
+spare rather than a budget.
