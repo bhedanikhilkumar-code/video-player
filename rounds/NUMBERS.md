@@ -3857,3 +3857,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16683 | w5 | 2026-12-31 | Round 16683 (w5): the prep lessons that cost this lane its landings |
 | 16685 | w5 | 2026-12-31 | Round 16685 (w17): the volume step chips say the step |
 | 16682 | w15 | 2026-12-31 | Round 16682: a download the reloaded page finishes credits its queue row |
+| 16687 | w5 | 2026-12-31 | Round 16687 (w17): the auto-dim chips say the time |
+| 16681 | w16 | 2026-12-31 | Round 16681 (w16): the install help card takes the focus it opened for |
+| 16671 | w31 | 2026-12-31 | Round 16671 (w31): the Remove chip takes a set-aside row the search drew |
