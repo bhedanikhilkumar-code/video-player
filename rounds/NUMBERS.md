@@ -3920,3 +3920,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16763 | w5 | 2026-12-31 | Round 16763 (w29): the backup check names what it cannot read |
 | 16760 | w14 | 2026-12-31 | Round 16760: a second copy under the same name is a usable copy, not a broken row |
 | 16768 | w9-notes | 2026-12-31 | Round 16768: the study sheet refusals are pinned |
+| 16770 | w2 | 2026-12-31 | Round 16770 the sort-order reset guard seeds a library the store accepts |
