@@ -3938,3 +3938,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16791 | w4 | 2026-12-31 | Round 16791 (w4): the commit names the branch head and drops a deletion it does not have |
 | 16795 | w16 | 2026-12-31 | Round 16795 (w16): the day-clear guard holds the property, not the sentence |
 | 16792 | w11 | 2026-12-31 | Round 16792 (w11): the subshift save guard reads its download |
+| 16793 | w5 | 2026-12-31 | Round 16793 (w22): the search guard reads the summary the app writes, not the number it used to |
