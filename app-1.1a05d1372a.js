@@ -35895,6 +35895,7 @@ $("plPasteAdd").addEventListener("click", function () {
     "Files sorted by date, newest first.": ["फाइलें तारीख से क्रमित, सबसे नई पहले.", "ફાઇલો તારીખથી ગોઠવાઈ, સૌથી નવી પહેલા."],
     "Sort picked files by date": ["चुनी गई फाइलें तारीख से क्रमाएं", "પસંદ કરેલી ફાઇલો તારીખથી ગોઠવો"],
     "Reset look and feel": ["लुक रीसेट करें", "લુક રીસેટ કરો"],
+    "Look reset to default.": ["लुक डिफ़ॉल्ट पर रीसेट हो गया.", "લુક ડિફોલ્ટ પર રીસેટ થઈ ગયું."],
     "App data on this device: {size}": ["इस डिवाइस पर ऐप डेटा: {size}", "આ ડિવાઇસ પર એપ ડેટા: {size}"],
     "How much storage this app uses on this device": ["यह ऐप इस डिवाइस पर कितनी स्टोरेज उपयोग करता है", "આ એપ આ ડિવાઇસ પર કેટલી સ્ટોરેજ વાપરે છે"],
     "App data size": ["ऐप डेटा साइज़", "એપ ડેટા સાઇઝ"],
