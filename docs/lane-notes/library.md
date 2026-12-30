@@ -2057,3 +2057,11 @@ own pointer events. The setting, its words and what it stores are unchanged.
 Guard: `tests/round16702-the-pointer-hides-over-a-local-file-too.browser.cjs` - with the setting on and a local file playing, the picture goes `cursor: none` after the
 pointer sits still; a pointer move brings it back; with the setting off it never hides. Red on the base at the
 first case, green with the fix.
+
+## Round 16713 (lane w27): Keep only picked says when there is nothing to remove
+
+With three rows in the queue and all three picked, "Keep only picked" answered "Kept the picked videos and
+removed 0 - press Alt+Z to undo." (measured on cb8bffe95): nothing was removed and an Undo was offered for a
+no-op, while the bar rule is that a chip which cannot change anything says so (round 15510). It says
+"Nothing to remove - every row is picked, playing or locked." now, and the picks stay. With one row picked
+it still removes the other two and offers its Undo.
