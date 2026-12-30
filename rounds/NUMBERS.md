@@ -3862,3 +3862,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16691 | w4 | 2026-12-31 | Round 16691 (w4): the needs-tag backfill re-checks a row's tag before it writes |
 | 16684 | w6 | 2026-12-31 | Round 16684 (w27): one pick does two jobs - the Watch later bulk chip keeps the pick set |
 | 16690 | w5 | 2026-12-31 | Round 16690 (w17): the tempo chips say their choice |
+| 16689 | w2 | 2026-12-31 | Round 16689 the top rated chip names the missing ratings |
+| 16671 | w31 | 2026-12-31 | Round 16671 (w31): the Remove chip takes a set-aside row the search drew |
