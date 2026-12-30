@@ -10650,6 +10650,52 @@ def clear_nested_branches(tok, branch):
     return gone
 
 
+def branch_head_for_commit(tok, branch, base):
+    """The head a commit on this branch must name: the branch's own head when it has one, else the base.
+
+    Round 16791 (w4), from w21's KIT62: a pull request update answered 422 (the merge renames app-1, so every landing's branch
+    conflicts), the round was re-applied, and the commit then failed with "the commit for the round did not happen". A branch
+    that already carries a commit is not a branch at the base - createCommitOnBranch refuses an expectedHeadOid that is not the
+    head - so the expected head is read from the branch rather than assumed from the base the round was re-applied onto.
+    """
+    try:
+        # The single-ref endpoint: /git/refs/heads/<branch> is the matching-refs list, and a landing that read a list as a ref
+        # would fall back to the base without saying so.
+        got = api('GET', '/repos/%s/git/ref/heads/%s' % (REPO, branch), tok=tok, quiet=True)
+        if isinstance(got, list):
+            got = got[0] if got else {}
+        return ((got or {}).get('object') or {}).get('sha') or base
+    except Exception:
+        return base
+
+
+def deletions_that_exist(tok, head, deletions):
+    """The deletions that name a path the head really has - the rest would be refused, and refuse the whole commit with them.
+
+    Round 16791 (w4), from w21's KIT62: a re-applied bundle round deletes the OLD bundle, and the plan is computed against the base
+    the round was re-applied onto. When the branch already carries a commit, that path is not on the head the commit is built on,
+    and GitHub refuses the whole mutation with "A path was requested for deletion which does not exist as of commit <head>" - one
+    stale path costing the entire landing. A path the head does not have is already deleted; dropping it says so instead.
+    """
+    kept, dropped = [], []
+    for path in deletions or []:
+        try:
+            api('GET', '/repos/%s/contents/%s?ref=%s' % (REPO, path, head), tok=tok, quiet=True)
+            kept.append(path)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                dropped.append(path)
+                continue
+            kept.append(path)
+        except Exception:
+            kept.append(path)
+    if dropped:
+        print('land: %s %s not on %s, so the deletion is dropped - a path the head does not have is already deleted, and naming '
+              'it would refuse the whole commit' % (', '.join(dropped), 'is' if len(dropped) == 1 else 'are', str(head)[:8]),
+              flush=True)
+    return kept
+
+
 def drop_stale_branch(tok, branch):
     """Delete a landed branch's head ref before re-creating it, treating "already gone" as the success it is.
 
@@ -16829,6 +16875,12 @@ def main():
         if nested_branches_are_cleared():
             clear_nested_branches(tok, args.branch)
         api('POST', '/repos/%s/git/refs' % REPO, {'ref': 'refs/heads/' + args.branch, 'sha': base}, tok=tok)
+        # Round 16791 (w4), from w21's KIT62: the head the commit names is read back from the branch, and a deletion the head does
+        # not have is dropped rather than carried to a mutation that refuses the whole commit for it.
+        _commit_head = branch_head_for_commit(tok, args.branch, base)
+        if _commit_head != base:
+            print('land: the branch %s already stands on %s rather than the base %s, so the commit names the branch head'
+                  % (args.branch, str(_commit_head)[:8], str(base)[:8]), flush=True)
         shas = []
         for step_no, (smsg, sadditions, sdelete) in enumerate(round_steps(), 1):
             res = graphql(
@@ -16836,14 +16888,14 @@ def main():
                 {'input': {'branch': {'repositoryNameWithOwner': REPO, 'branchName': args.branch},
                            'message': {'headline': smsg[0], 'body': '\n'.join(smsg[1:]).strip() or ' '},
                            'fileChanges': {'additions': sadditions,
-                                           'deletions': [{'path': p} for p in sdelete]},
-                           'expectedHeadOid': shas[-1] if shas else base}}, tok)
+                                           'deletions': [{'path': p} for p in deletions_that_exist(tok, shas[-1] if shas else _commit_head, sdelete)]},
+                           'expectedHeadOid': shas[-1] if shas else _commit_head}}, tok)
             # Round 13032 (w2): this tested `'errors' in res`, which is presence and not truthiness. GitHub answers a
             # successful createCommitOnBranch with no errors key at all, but a response that carries an explicit null is
             # still a success - and this branch then aborted a landing whose commit had already been created, printing
             # json.dumps(None) = "null" as the only detail (w12's 13020: 20 MB mutation, commit made, "nothing was merged").
             # The test is the value now, and a real message is printed whole up to 2000 characters instead of 400.
-            expected = shas[-1] if shas else base
+            expected = shas[-1] if shas else _commit_head
             if commit_refused(res):
                 # Round 13041 (w2): read the branch before believing the answer - see recovered_commit_sha.
                 ref_sha = None
