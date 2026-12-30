@@ -5337,7 +5337,14 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
       the strength of it - so with the device refusing the removal the row went, the note said "Removed from history.", and
       the Continue card stayed on screen still offering the video the person had just deleted, with nothing saying why. The
       card is hidden only when the record is really gone, and a refusal is named. */
-      try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; } if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } } resGoneH = !resKeptH; if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } } catch (e) {} lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderHistOnly13380();
+      try { var rkH = JSON.parse(resH || "null"); if (rkH && rkH.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (e) { resKeptH = true; } if (!resKeptH) { try { resKeptH = localStorage.getItem("vp-resume.v1") !== null; } catch (e2) { resKeptH = true; } } resGoneH = !resKeptH; if (resGoneH) { var rbH = $("resumeBox"); if (rbH) rbH.hidden = true; } } } catch (e) {}       /* Round 16485 (w3-storage): the history row remove wrote this tab's whole list without saying which row went, so a
+         tab holding an older copy put it back - measured with no timing at all: Recently watched holding "Hist one" and
+         "Hist two", one tab removing "Hist two", and a tab whose copy still held both removing "Hist one" after it; the
+         store ended ["Hist two"], the first removal undone and the second tab's own row back on screen. The queue's and
+         the favourites' removes mark their dropped row before the save so the merge hears it; this one marks it the
+         same way. */
+      if (typeof libDropMark7472 === "function") libDropMark7472([item.id]);
+      lib.hist.splice(i, 1); var okLib7457 = saveLib(); renderHistOnly13380();
       /* Round 15017 (w2): the row is gone, so the search summary above the list is refreshed with it. */
       if (window.__vpSearchAfterRemove15017) window.__vpSearchAfterRemove15017(); if (okLib7457 !== false) { if (typeof libSay === "function") libSay(T("Removed from history.")); window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
       toastUndo(T("Removed from history.") + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
