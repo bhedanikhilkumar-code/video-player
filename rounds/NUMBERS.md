@@ -3957,3 +3957,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16826 | w4 | 2026-12-31 | Round 16826 (w4): the fixture hands a landing the NODE_PATH a landing resolves |
 | 16827 | w5 | 2026-12-31 | Round 16827 (w17): the car-mode volume guard sets the level on the slider the app owns |
 | 16830 | w6 | 2026-12-31 | Round 16830 (w6): a name keeps the closing bracket its words open |
+| 16842 | w13 | 2026-12-31 | Round 16842 (w13): a test-only prep leaves exactly the bundle the base names |
