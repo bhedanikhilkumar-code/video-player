@@ -238,6 +238,12 @@ function sayQueueLine12435(txt) {
          object is damage for vp-chapters.v1 too, and it goes down the same path: bytes copied, key dropped,
          an empty map in its place, one sentence from announce9388. */
       if (!bad && k === "vp-chapters.v1" && (!parsed9388 || typeof parsed9388 !== "object" || Array.isArray(parsed9388))) bad = true;
+      /* Round 16716 (w29): the library, the settings, the player controls, the chapters, the tags and the
+         palette stores all got this rule (14370 onwards); the playlists store had the same gap. A value that
+         parses to anything but a list is damage for vp-playlists.v1 too: measured with {"nope":1} and with a
+         bare string, the app drew no playlist card and said nothing at all, while a broken array on the same
+         store was copied and announced. Same path as the others now - bytes copied, key dropped, one sentence. */
+      if (!bad && k === "vp-playlists.v1" && !Array.isArray(parsed9388)) bad = true;
       /* Round 14510 (w16): the library got this rule in 14370, the settings store in 14409, the player
          controls in 14434 and the chapters store in 14477; these three stores had the same gap. A value that
          parses to anything but a plain object is damage for vp-tags.v1, vp-search-hist.v1 and
