@@ -3616,13 +3616,24 @@ def tooling_keeps_the_base_version(root, base):
     a base of 401.8.0, cut no tag, and main has carried an unreleased version ever since. Every prep run is followed by this, so
     whatever the prep wrote, the commit carries the base's version.
     """
-    if not _TOOLING or not base:
+    if not _TOOLING:
         return None
+    # Round 16738 (w4), from the write-back abort that cost three attempts twice tonight: every caller passes args.base, and the tree it is
+    # standing on has already been moved to the tip the lock holds - so the version written back was the one read before the
+    # move, the commit carried it, and the landing aborted with "the prepared tree has 1 changed path(s) this landing does not
+    # carry: package.json". The base version that matters is the one on the commit the tree is standing on NOW, which is what
+    # HEAD is: a prep applies its changes without committing, so HEAD is still the base the landing will commit on.
+    _shown = None
     try:
-        _shown = subprocess.run(['git', 'show', '%s:package.json' % base], cwd=root, capture_output=True, text=True)
+        _shown = subprocess.run(['git', 'show', 'HEAD:package.json'], cwd=root, capture_output=True, text=True)
     except Exception:
-        return None
-    if _shown.returncode != 0:
+        _shown = None
+    if (_shown is None or _shown.returncode != 0) and base:
+        try:
+            _shown = subprocess.run(['git', 'show', '%s:package.json' % base], cwd=root, capture_output=True, text=True)
+        except Exception:
+            return None
+    if _shown is None or _shown.returncode != 0:
         return None
     _found = re.search(r'"version"\s*:\s*"([^"]+)"', _shown.stdout or '')
     _base_full = _found.group(1) if _found else None
