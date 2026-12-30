@@ -3843,3 +3843,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16635 | w5 | 2026-12-30 | Round 16635 (w27): the smart list sees the rows Watch later marks |
 | 16641 | w13 | 2026-12-30 | Round 16641 (w13): the version a landing was given survives a re-apply |
 | 16646 | w4 | 2026-12-30 | Round 16646 (w4): the prep-help guard holds the claims, not one wording of them |
+| 16583 | w8-16583-keyshortcut-pass | 2026-12-30 | Round 16583 (worker 8): the key-shortcut pass reads what changed instead of the whole document on every mutation |
+| 16632 | w3-storage | 2026-12-30 | Round 16632 (w31): Queue this day queues the rows the size set aside |
