@@ -3778,3 +3778,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16512 | w4 | 2026-12-30 | Round 16512 (w4): the resume offer's undo says where it put the playhead |
 | 16526 | w13 | 2026-12-30 | Round 16526: a call whose round the merge train landed says so instead of ABORT |
 | 16524 | w12 | 2026-12-30 | Round 16524 (w12): round16510 declares the budget it measures, and thirteen more guards go into the record |
+| 16525 | w5 | 2026-12-30 | Round 16525 (w16): the two workbench sections say their names |
