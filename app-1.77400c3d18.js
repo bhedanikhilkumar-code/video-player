@@ -41728,6 +41728,7 @@ docPending = true;
     // honest sentence says that too - the person clicking Undo is afraid a half-undo already happened.
     "Could not undo the import - nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - કંઈ બદલાયું નથી."],
     "Press Alt+Z to undo it.": ["Alt+Z दबाकर वापस लाएँ।", "Alt+Z દબાવીને પાછું લાવો."],
+    "It also replaces this device's settings.": ["यह इस डिवाइस की सेटिंग्स भी बदल देगा।", "આ આ ડિવાઇસની સેટિંગ્સ પણ બદલી નાખશે."],
     "Could not undo the import - this tab's record of it cannot be read, and nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - इस टैब में उसका रिकॉर्ड पढ़ा नहीं जा सकता, और कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - આ ટૅબમાં તેનો રેકોર્ડ વાંચી શકાતો નથી, અને કંઈ બદલાયું નથી."]
   });
   (function () {
@@ -45412,7 +45413,12 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       var dropH8232 = Math.max(0, histPlain8233 - histFits8233);
       /* Round 10158: a file whose parked rows the shelf has no room for still goes straight through - the result card
          names them (round 10149) - but one that fits gets the preview it was missing. */
-      if(!parts.length && !(dropQ8232 + dropL8232 + dropH8232) && !archShown10158 && !shelfShown14209 && !posShown14269 && !collShown14269 && !histShown14435){go();return;}
+      /* Round 16550 (w6): a file that carries only settings - the language, the theme, dozens of prefs - went
+         straight through this guard with no dialog and no preview: measured, picking such a file switched the app to
+         Hindi and reloaded it with no confirm step, while the dialog it skipped promises "Nothing changes until you
+         confirm." The count below brings that file to the dialog, which names the settings it would replace. */
+      var setKeysW6 = (d && d.settings && typeof d.settings === "object" && !Array.isArray(d.settings)) ? Object.keys(d.settings).length : 0;
+      if(!parts.length && !setKeysW6 && !(dropQ8232 + dropL8232 + dropH8232) && !archShown10158 && !shelfShown14209 && !posShown14269 && !collShown14269 && !histShown14435){go();return;}
       // Round 8224: the sentence that asks for the decision now carries the count the restore line reports after
       // it - what the file would add, and what it would have to leave out.
       var badPre8224 = leftOutRows8225(d);
@@ -45427,6 +45433,9 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
         if (ids8230.length > 50) plDrop8230 += ids8230.length - 50;
       });
       var preText8224 = parts.length ? T('This backup file would add') + ': ' + parts.join(', ') + '.' : '';
+      /* Round 16550 (w6): the dialog listed rows and never a setting, so a file carrying only settings had
+         nothing to list and was waved through. The sentence says what those settings do. */
+      if (setKeysW6) preText8224 += (preText8224 ? ' ' : '') + T("It also replaces this device's settings.");
       // Round 8232: the same sentences the restore line uses, said before the decision rather than after it.
       if (dropQ8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because the queue is full at {n}: ").replace("{n}", QUEUE_CAP) + dropQ8232 + '.';
       if (dropL8232) preText8224 += (preText8224 ? ' ' : '') + T("Not added because Watch later is full at {n}: ").replace("{n}", LATER_CAP) + dropL8232 + '.';
