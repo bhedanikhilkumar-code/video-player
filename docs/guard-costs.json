@@ -492,6 +492,14 @@
       "budget_seconds": 60.0
     },
     {
+      "guard": "tests/round16505-the-save-chip-at-the-cap-says-why.browser.cjs",
+      "seconds": 31.0,
+      "ok": true,
+      "declared_seconds": 60.0,
+      "declared": true,
+      "budget_seconds": 60.0
+    },
+    {
       "guard": "tests/round16510-the-compare-panel-names-the-playlists-that-exist.browser.cjs",
       "seconds": 103.0,
       "ok": true,

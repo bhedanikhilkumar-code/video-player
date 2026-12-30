@@ -1661,3 +1661,16 @@ record a failure as a measurement. Giving it its own fixture, the way round16222
 
 Thirteen of the fourteen measured are green and none is over 0.8 of its budget: the closest is
 `round16500-a-copied-error-names-the-link-that-failed` at 86.3 s of 110 s (0.78).
+
+## The guard that read a file nobody writes now carries its own
+
+`round16505-the-save-chip-at-the-cap-says-why` fed the shelf a device file at `/tmp/rs3/aa.mp4`. Nothing in the repository
+writes that path, so on a fresh box the guard died in 11.6 s with `ENOENT: no such file or directory, stat '/tmp/rs3/aa.mp4'`
+before it measured anything: no colour at all, the same class as round12410 and the reason round16222 exists.
+
+It carries its own one-second 32x32 video now - the same bytes `round8751` uses - makes `/tmp/rs3` itself, and removes
+nothing, so a second run finds the file already there. With the fixture it passes in 31 s and declares `GUARD-BUDGET: 60 s`,
+which it did not declare at all before.
+
+The row matters because of what the guard was doing before: it was not red about the app, and it was not green about it
+either. A guard whose first act is to open a file nothing writes measures the box's history, not the page.
