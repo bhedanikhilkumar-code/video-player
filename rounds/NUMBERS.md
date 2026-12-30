@@ -3912,3 +3912,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16751 | w14 | 2026-12-31 | Round 16751: the update check names a page that cannot check, not a page that lacks https |
 | 16754 | w4 | 2026-12-31 | Round 16754 (w4): the version-write guard asks the rule without calling GitHub |
 | 16753 | w5 | 2026-12-31 | Round 16753 (w30): a cleared entry that comes back says so |
+| 16741 | w11 | 2026-12-31 | Round 16741 (w11): the next chapter chip names the chapter past the end |
+| 16712 | w5 | 2026-12-31 | Round 16712 (w26): Remove and Keep reach the rows the search drew |
