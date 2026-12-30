@@ -8207,7 +8207,53 @@ def prep_failure_lines(run, keep=50):
     return ['(the prep printed nothing on stderr - its stdout, last lines)'] + out[-keep:] if out else []
 
 
+def the_round_is_already_on_main():
+    """The merge this call is about to report as lost, if it already happened: (sha, subject) or None.
+
+    Round 16526 (w13), from main and 16522: another lane's landing merges the pull requests that are already gate-green against the
+    tip, so a round can be merged by the merge train while its own call is still running - and then that call meets its own
+    refusal and says "nothing was committed", which was false. A lane reads that sentence and rebuilds a round that is on main.
+    The question is asked of git, which is the only thing that knows.
+    """
+    title = ''
+    argv = list(getattr(sys, 'argv', []))
+    for flag in ('--title-file', '--message-file'):
+        if flag in argv:
+            try:
+                with open(argv[argv.index(flag) + 1], encoding='utf-8') as fh:
+                    title = (fh.readline() or '').strip()
+            except Exception:
+                title = ''
+            if title:
+                break
+    if not title:
+        return None
+    root = os.environ.get('VP_REPO_DIR') or os.getcwd()
+    for needle in ('Merge pull request: ' + title, title):
+        try:
+            got = subprocess.run(['git', 'log', 'origin/main', '--format=%H %s', '--grep', needle, '-1'],
+                                 cwd=root, capture_output=True, text=True, timeout=20)
+        except Exception:
+            return None
+        line = ((got.stdout or '').strip().split('\n') or [''])[0].strip()
+        if line:
+            parts = line.split(' ', 1)
+            return (parts[0], parts[1] if len(parts) > 1 else '')
+    return None
+
+
 def stop(code, msg, extra=None):
+    # Round 16526 (w13), from main: before this call reports a round as lost, it asks main whether the round is there. The merge
+    # train lands a gate-green pull request from another lane's landing, so "nothing was committed" can be said by a call whose
+    # round is already merged - and a lane that reads it rebuilds work that landed.
+    if code:
+        _already = the_round_is_already_on_main()
+        if _already:
+            print('land: this round is ALREADY ON MAIN - merge %s (%s) - so this call does not report it as lost. The refusal it '
+                  'met was its own, after the merge had happened: nothing is left to do, and nothing is rebuilt'
+                  % (_already[0][:9], _already[1][:100]), flush=True)
+            print('LANDED commit=%s merge=%s (already on main when this call stopped)' % (_already[0], _already[0]))
+            sys.exit(0)
     said = restore_stack_tree()
     # Round 13781 (w4): a landing that does not merge gives its allocated version back, whatever the reason it stopped. It is
     # the last thing before the sentence, because every abort that is not a merge comes through here.

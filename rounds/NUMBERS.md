@@ -3776,3 +3776,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16522 | w13 | 2026-12-30 | Round 16522: the sweep dispatches the Release a tag never got |
 | 16514 | w5 | 2026-12-30 | Round 16514 (w27): the search line counts playlists as playlists |
 | 16512 | w4 | 2026-12-30 | Round 16512 (w4): the resume offer's undo says where it put the playhead |
+| 16526 | w13 | 2026-12-30 | Round 16526: a call whose round the merge train landed says so instead of ABORT |
