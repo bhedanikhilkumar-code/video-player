@@ -1,0 +1,413 @@
+{
+  "date": "2026-12-28",
+  "guards": [
+    {
+      "file": "tests/ci-summary-a-cancelled-push-is-not-a-verdict.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.22
+    },
+    {
+      "file": "tests/round10122-the-longest-unwatched-button-announces-its-name.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round10809-over-budget-is-a-failure.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.22
+    },
+    {
+      "file": "tests/round1108-words-balance-fkeys.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round11320-a-landing-cannot-delete-a-ledger-row.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.96
+    },
+    {
+      "file": "tests/round11602-a-claim-from-another-box-is-not-yours.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.07
+    },
+    {
+      "file": "tests/round1214-title-middle-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round1254-title-normal-speed-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round12755-a-landing-that-names-no-round-number-is-refused.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.28
+    },
+    {
+      "file": "tests/round12906-a-floor-is-not-an-estimate.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.07
+    },
+    {
+      "file": "tests/round1311-finder-quarter-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round13259-the-broken-copies-guard-declares-its-own-budget.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.12
+    },
+    {
+      "file": "tests/round13362-a-superseded-run-is-neutral.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.11
+    },
+    {
+      "file": "tests/round13517-the-orphan-killer-says-what-is-left.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 2.13
+    },
+    {
+      "file": "tests/round13675-the-recipe-names-the-tool-red.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.03
+    },
+    {
+      "file": "tests/round13777-order.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 5.77
+    },
+    {
+      "file": "tests/round13870-lane-note-row.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.28
+    },
+    {
+      "file": "tests/round13970-such-test.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.07
+    },
+    {
+      "file": "tests/round1409-whatsnew-pause-start-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round14220-the-notes-bar-runs-and-a-late-undo-says-so.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round14403-a-declared-budget-is-at-most-four-times-its-measured-time.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.03
+    },
+    {
+      "file": "tests/round14600-the-file-list-names-a-path-once.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.16
+    },
+    {
+      "file": "tests/round14792-the-version-is-written-on-the-tree-that-commits.test.cjs",
+      "kind": "node",
+      "status": "fail",
+      "seconds": 2.89,
+      "red_since": "2026-12-28"
+    },
+    {
+      "file": "tests/round1495-finder-play-middle-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round1513-whatsnew-play-quarter-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/round1584-words-volume-three-quarters-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round1664-words-volume-40-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round1744-words-jump-95-percent-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round1824-words-back-20-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round1904-words-volume-80-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round1984-words-speed-12-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2064-words-speed-275-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2144-words-speed-045-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2224-words-speed-31-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2304-words-speed-195-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2384-words-speed-385-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2464-words-back-40-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2544-words-back-12-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2624-words-back-28-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2696-words-back-150-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2767-finder-forward-600-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round2847-finder-forward-660-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.08
+    },
+    {
+      "file": "tests/round2927-finder-forward-960-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round3007-finder-forward-3000-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.1
+    },
+    {
+      "file": "tests/round3087-finder-forward-6000-seconds-button.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round3166-title-lpcopyleftsecbtn.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round3199-srt-ass-override-tags-stripped.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.09
+    },
+    {
+      "file": "tests/round348-gu-about.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.11
+    },
+    {
+      "file": "tests/round532.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.24
+    },
+    {
+      "file": "tests/round591-windows.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 1.32
+    },
+    {
+      "file": "tests/round628-joint.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 4.0
+    },
+    {
+      "file": "tests/round668-inclusion.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 11.93
+    },
+    {
+      "file": "tests/round708-atom-forests.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 28.14
+    },
+    {
+      "file": "tests/round723-saturation-classes.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.21
+    },
+    {
+      "file": "tests/round736-antichain-triples.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.37
+    },
+    {
+      "file": "tests/round747-window-distances.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.5
+    },
+    {
+      "file": "tests/round760-window-square-clusters.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.65
+    },
+    {
+      "file": "tests/round769-window-block-boundary-scan.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 21.44
+    },
+    {
+      "file": "tests/round776-subset-width.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.33
+    },
+    {
+      "file": "tests/round791-balance-data.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 9.17
+    },
+    {
+      "file": "tests/round8124-sheet-translated.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.11
+    },
+    {
+      "file": "tests/round8462w4-land-refuses-an-orphaned-test.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 6.58
+    },
+    {
+      "file": "tests/round8549-guard-discipline-rules-31-and-32.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.02
+    },
+    {
+      "file": "tests/round8603-a-release-422-is-not-a-failure-until-the-read-back-speaks.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 4.12
+    },
+    {
+      "file": "tests/round8845-jump-chips-ask-the-one-length.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.2
+    },
+    {
+      "file": "tests/round912-normalize.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.11
+    },
+    {
+      "file": "tests/round9705-a-label-guard-names-a-label-the-page-has.test.cjs",
+      "kind": "node",
+      "status": "pass",
+      "seconds": 0.92
+    }
+  ],
+  "totals": {
+    "pass": 66,
+    "fail": 1,
+    "skip": 0
+  }
+}
