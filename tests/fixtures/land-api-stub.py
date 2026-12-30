@@ -6,6 +6,7 @@ records every call, so a guard can assert what the landing did rather than what 
 """
 import json
 import os
+import urllib.error
 
 CALLS = []
 STATE = {'main': os.environ.get('VP_LAND_API_STUB_MAIN') or 'a' * 40, 'commit': 'd' * 40, 'merge': 'c' * 40, 'pr': 1,
@@ -77,7 +78,6 @@ def api(method, path, body=None, tok=None):
         name = path.rsplit('/', 1)[-1]
         if name in (STATE.get('tags') or []):
             return {'ref': 'refs/tags/' + name, 'object': {'sha': 'a' * 40}}
-        import urllib.error
         raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
     if '/matching-refs/' in path:
         # Round 12708 (w4): a guard that drives --claim has to see the claims that already exist. The claim refs come from
@@ -131,7 +131,6 @@ def api(method, path, body=None, tok=None):
         # Round w13: the lock, held when the guard says so - otherwise nobody holds it and the landing takes it.
         if path.endswith('/git/ref/locks/land') and (os.environ.get('VP_LAND_API_STUB_LOCK') or ''):
             return {'object': {'sha': 'e' * 40}, 'ref': 'refs/locks/land'}
-        import urllib.error
         raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
     if path.endswith('/git/refs') and method == 'POST':
         # a claim that already exists answers the way GitHub does, so the caller takes the "already held" branch
@@ -139,10 +138,8 @@ def api(method, path, body=None, tok=None):
         if ref == 'refs/locks/land' and (os.environ.get('VP_LAND_API_STUB_LOCK') or ''):
             # Round w13: the lock is held, and GitHub answers a create on an existing ref with 422 - the landing then waits
             # and, with no budget left, gives up. Without this the stand-in said the lock was held and then let it be taken.
-            import urllib.error
             raise urllib.error.HTTPError(path, 422, 'Reference already exists', {}, None)
         if ref.startswith('refs/claims/') and ref.rsplit('/', 1)[-1] in (STATE.get('claims') or {}):
-            import urllib.error
             raise urllib.error.HTTPError(path, 422, 'Reference already exists', {}, None)
         return {}
     if path.endswith('/git/commits') and method == 'POST':
@@ -231,13 +228,11 @@ def api(method, path, body=None, tok=None):
         name = path.rsplit('/', 1)[-1]
         if name in (STATE.get('tags') or []):
             return {'ref': 'refs/tags/' + name, 'object': {'sha': 'a' * 40}}
-        import urllib.error
         raise urllib.error.HTTPError(path, 404, 'Not Found', {}, None)
     if path.endswith('/git/tags') and method == 'POST':
         if os.environ.get('VP_LAND_API_STUB_FAIL_TAGS'):
             # Round 13293 (w9): a guard has to be able to show a landing that cannot publish its tag, because that is the
             # case the needs-tag record exists for.
-            import urllib.error
             raise urllib.error.HTTPError(path, 403, 'Resource not accessible by integration', {}, None)
         STATE['tags'] = list(STATE.get('tags') or []) + [(body or {}).get('tag')]
         return {'sha': 'a' * 40}
