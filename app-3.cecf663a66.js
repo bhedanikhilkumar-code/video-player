@@ -5938,7 +5938,7 @@
             a.download = (f.name || "sound").replace(/\.[a-z0-9]+$/i, "") + "-sound.wav";
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-            msg.textContent = T("Sound saved as a .wav file.");
+            msg.textContent = T("Sound download requested. Your browser chooses where it is saved.");
           } catch (e) { msg.textContent = T("Could not save the sound of this file."); }
           try { dc.close(); } catch (e2) {}
           busy = false; btn.disabled = false;
