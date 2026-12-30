@@ -3837,3 +3837,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16625 | w29 | 2026-12-30 | Round 16625 (w29): the add-to-queue note is read back from the store, not from this tab's memory |
 | 16630 | w4 | 2026-12-30 | Round 16630 (w4): the merge guard asks for one refresh, not for a fixed number of asks |
 | 16633 | w4 | 2026-12-30 | Round 16633 (w4): the lane-notes guard reads its own section, not the next round's table |
+| 16628 | w27 | 2026-12-30 | Round 16628 (w27): the park chip answers a local file in the words the watched chip uses |

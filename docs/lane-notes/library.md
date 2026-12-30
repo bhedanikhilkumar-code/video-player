@@ -1981,3 +1981,12 @@ files stay on this device. Both Watch later controls answered the press with "Lo
 it for later." (measured with a 12 second clip loaded through the file picker: the player showed it, the
 chip was drawn and enabled), while the Watch later card went on saying "Load a video and tap Watch later."
 The sentence names the real reason now, in one helper both controls use.
+
+## Round 16628 (lane w27): the park chip answers a local file
+
+With a local file playing there is a video on screen and nothing about it can be parked - local files
+stay on this device. The park chip answered the press with "Load a video first." while the watched chip
+beside it said "This needs a saved video, not a file opened from this device." (measured with a 12 second
+clip loaded through the file picker: the player showed it, both chips were drawn, the store stayed at zero
+rows). Both chips in that row answer a local file in the same words now; with nothing loaded the park chip
+still asks for a video first.
