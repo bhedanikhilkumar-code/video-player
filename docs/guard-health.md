@@ -1762,3 +1762,19 @@ the start - the rewind is only safe because that Undo is there. The note names t
 exact (8 s, 5 s chosen, still 8 s), a place past it comes back the chosen seconds early (20 s, 5 s chosen, 15 s), and the Undo
 returns the exact place (20 s). It passes in 46 s and declares 90 s. Red-first: on the base tree it fails on the second case
 with "expected about 15 s, read 20".
+
+## The guard my own round left red, and what it was holding
+
+Round 16673 made a local file's resume rewind and sent the note's Undo to the exact place. Two things went with it that the
+round did not carry, and both were found by running `round16512-the-resumes-undo-says-where-it-went` on the tip it landed on:
+
+- the Undo's confirmation said only "Undo", so the one sentence round 16512 exists to protect - the undo reports where it put
+  the playhead - was gone on this path. It says "Back at 0:09 - the place you left this file." now, the app's own translated
+  sentence, with the exact place in it;
+- the guard's case B still pinned the old promise ("puts the playhead back at the start"), so the round that changed the
+  promise left its guard red. The guard holds the new one now: the playhead lands at the place the person left, and the note
+  names it.
+
+The rule this is the second instance of in this lane: a round that changes what a control does has to run the guards that pin
+that control, not only its own new guard. The landing gate runs the guards that name the files a round touches, and a bundle
+round touches one bundle - so the guards that pin the behaviour inside it are exactly the ones nobody runs.

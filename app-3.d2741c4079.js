@@ -2201,7 +2201,7 @@
         // the page session again.
         if (!resumeSaid8812[posKey]) {
           resumeSaid8812[posKey] = 1;
-          toastUndo(T("Back at {t} - the place you left this file.").replace("{t}", lfmt(at279)), function () { try { vid.currentTime = t; } catch (e) {} }, T("Undo"));
+          toastUndo(T("Back at {t} - the place you left this file.").replace("{t}", lfmt(at279)), function () { try { vid.currentTime = t; } catch (e) {} }, T("Back at {t} - the place you left this file.").replace("{t}", lfmt(t)));
         }
       }
       else if (!lenR8812 && typeof t === "number" && isFinite(t) && t > 0) vid.dataset.pendingRestore8812 = "auto:" + t;
