@@ -165,6 +165,12 @@ if [ -f scripts/check-bundle-cache-bust.py ]; then
   python3 scripts/check-bundle-cache-bust.py --base "${BUNDLE_BASE:-origin/main}" || bad=$((bad + 1))
 fi
 
+# Round w13: two bundles for one number is the shape that stops every lane - the page can only name one, and the next round cannot tell
+# which. It is a check of its own so it can be read on its own, and it is called here so every gate that already runs this script asks it.
+if [ -f scripts/check-one-bundle-per-number.sh ]; then
+  sh scripts/check-one-bundle-per-number.sh "$DIR" || bad=$((bad + 1))
+fi
+
 if [ "$bad" -ne 0 ]; then
   exit 1
 fi
