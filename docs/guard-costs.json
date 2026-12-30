@@ -300,6 +300,54 @@
       "budget_seconds": 60.0
     },
     {
+      "guard": "tests/round16454-the-broken-copies-chip-asks-first.browser.cjs",
+      "seconds": 35.0,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16461-the-welcome-tour-says-its-step.browser.cjs",
+      "seconds": 72.7,
+      "ok": true,
+      "declared_seconds": 150.0,
+      "declared": true,
+      "budget_seconds": 150.0
+    },
+    {
+      "guard": "tests/round16463-the-sound-export-says-what-it-did.browser.cjs",
+      "seconds": 16.1,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16466-the-frame-save-says-what-it-did.browser.cjs",
+      "seconds": 30.8,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16469-a-text-file-export-that-the-browser-swallowed-says-so.browser.cjs",
+      "seconds": 23.4,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16471-the-double-chip-says-when-the-loop-is-at-the-end.browser.cjs",
+      "seconds": 25.0,
+      "ok": true,
+      "declared_seconds": 90.0,
+      "declared": true,
+      "budget_seconds": 90.0
+    },
+    {
       "guard": "tests/round16472-a-bundle-restores-one-file-per-transaction.browser.cjs",
       "seconds": 31.5,
       "ok": true,
@@ -314,6 +362,14 @@
       "declared_seconds": 120.0,
       "declared": true,
       "budget_seconds": 120.0
+    },
+    {
+      "guard": "tests/round16475-a-watch-later-row-removed-in-one-tab-stays-removed.browser.cjs",
+      "seconds": 23.5,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
     },
     {
       "guard": "tests/round16477-the-download-list-export-that-was-swallowed-says-so.browser.cjs",
@@ -402,6 +458,54 @@
       "declared_seconds": null,
       "declared": false,
       "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16494-the-remove-all-confirm-names-the-bytes-that-exist.browser.cjs",
+      "seconds": 28.9,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16495-the-more-entries-button-keeps-focus.browser.cjs",
+      "seconds": 54.8,
+      "ok": true,
+      "declared_seconds": 120.0,
+      "declared": true,
+      "budget_seconds": 120.0
+    },
+    {
+      "guard": "tests/round16500-a-copied-error-names-the-link-that-failed.browser.cjs",
+      "seconds": 86.3,
+      "ok": true,
+      "declared_seconds": 110.0,
+      "declared": true,
+      "budget_seconds": 110.0
+    },
+    {
+      "guard": "tests/round16502-a-broken-row-has-no-live-chips.browser.cjs",
+      "seconds": 25.8,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16510-the-compare-panel-names-the-playlists-that-exist.browser.cjs",
+      "seconds": 103.0,
+      "ok": true,
+      "declared_seconds": 110.0,
+      "declared": true,
+      "budget_seconds": 110.0
+    },
+    {
+      "guard": "tests/round16511-copy-undo-forgets-the-copy.browser.cjs",
+      "seconds": 80.7,
+      "ok": true,
+      "declared_seconds": 200.0,
+      "declared": true,
+      "budget_seconds": 200.0
     },
     {
       "guard": "tests/round8739-land-refuses-a-stale-patch-and-a-lost-marker.test.cjs",
