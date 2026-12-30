@@ -74293,7 +74293,11 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     var clearAllBtn8129=$("offlineClearAll8129");
     if(clearAllBtn8129)clearAllBtn8129.addEventListener('click',async function(){
       if(busy||!rows.length)return;
-      var n8129=rows.length,tot8129=rows.reduce(function(a,x){return a+x.size;},0),sz8129=(typeof window.__vpSize9485==="function")?window.__vpSize9485(tot8129):((tot8129/1048576).toFixed(1)+" MB");
+      /* Round 16494 (w14): the confirm added up every row's size, including a row whose bytes are gone - measured with one
+         1 MB copy broken and one 2 MB copy healthy: the shelf line read "Offline files: 1 - 2.0 MB of 250 MB - 1 broken copy
+         needs saving again." and the confirm over it asked to "Remove all 2 offline copies (3.0 MB)?" - a size this device
+         does not hold. The count still counts the rows it removes; the size counts the bytes that exist. */
+      var n8129=rows.length,tot8129=rows.filter(function(x){return x.usable437;}).reduce(function(a,x){return a+x.size;},0),sz8129=(typeof window.__vpSize9485==="function")?window.__vpSize9485(tot8129):((tot8129/1048576).toFixed(1)+" MB");
       if(!window.vpConfirm||!await window.vpConfirm(window.__vpCountLine("Remove the offline copy ({size})? The original files stay on your device.","Remove all {n} offline copies ({size})? The original files stay on your device.",n8129,{n:n8129,size:sz8129}),T("Remove all offline copies")))return;
       if(busy)return;busy=true;paint();
       try{
