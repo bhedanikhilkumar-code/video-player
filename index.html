@@ -16476,5 +16476,37 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   else ready();
 })();
 </script>
+<script>
+/* Round 16544 (w4): one failed file is announced once, by the line beside the file.
+   A file the browser cannot decode is reported in three places at once - #lpFileErr, #recoveryMsg346 and #lpSessionMsg -
+   and all three are role="status", so a screen reader says the same sentence three times for one failed file. While that
+   sentence is showing, the nearest line announces it and the other two carry aria-live="off". A line that stops carrying
+   the sentence gets its live value back, so the other messages those lines carry are untouched. */
+(function () {
+  var SENT = "This file is not a video or audio file. Choose a media file.";
+  var ORDER = ["lpFileErr", "recoveryMsg346", "lpSessionMsg"];
+  function carries(el) { return !!(el && (el.textContent || "").trim().indexOf(SENT) === 0); }
+  function sync() {
+    var first = null;
+    for (var i = 0; i < ORDER.length; i++) { var e = document.getElementById(ORDER[i]); if (carries(e)) { first = e; break; } }
+    for (var j = 0; j < ORDER.length; j++) {
+      var el = document.getElementById(ORDER[j]);
+      if (!el) continue;
+      if (carries(el) && el !== first) el.setAttribute("aria-live", "off");
+      else el.removeAttribute("aria-live");
+    }
+  }
+  function watch() {
+    for (var i = 0; i < ORDER.length; i++) {
+      var e = document.getElementById(ORDER[i]);
+      if (e && !e.__vpDupWatch) { e.__vpDupWatch = 1; new MutationObserver(sync).observe(e, { childList: true, characterData: true, subtree: true }); }
+    }
+    sync();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
+  else watch();
+  window.addEventListener("load", watch);
+})();
+</script>
 </body>
           </html>
