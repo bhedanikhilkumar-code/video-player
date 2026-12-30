@@ -3875,3 +3875,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16703 | w4 | 2026-12-31 | Round 16703 (w4): the import guards answer the confirmation the import now asks for |
 | 16707 | w5 | 2026-12-31 | Round 16707 (w17): the alarm fade chips say their choice |
 | 16708 | w5 | 2026-12-31 | Round 16708 (w17): the quick-seek chips move a device file |
+| 16710 | w6 | 2026-12-31 | Round 16710 (w6): Play next keeps the picks, like the chips beside it |

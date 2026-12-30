@@ -19477,7 +19477,11 @@ function decorateQueue() {
     Array.prototype.splice.apply(lib.queue, [at, 0].concat(sel));
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = at;
-    qPicked = []; resetShuffle();
+    /* Round 16710 (w6): this chip cleared the pick set after moving the rows, while Watch later and Favourite
+       picked keep it - measured: three rows picked, "Play next" moved them and the line fell back to "Tap videos to
+       pick them." with every mark gone, over rows that never left the queue. The picks stay; a row that leaves the
+       queue still takes its pick with it, which Remove keeps doing. */
+    var qPickNextW6 = snapSel.length; resetShuffle();
     // Round 9134: this toast says what happened to the queue ("Picked videos play next.") and never asked whether the
     // queue was written - a refused write on a full device left the sentence standing over a list that would be gone at
     // the next open. The toast waits for the result now, and a refusal says so instead of promising the order.
