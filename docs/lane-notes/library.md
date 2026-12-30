@@ -2014,3 +2014,11 @@ the history row only. A Watch later row carries its own length - the list draws 
 and that third source was added to Hide shorts in round 5561 but not here, so the chip changed its own
 words and nothing else: measured with rows of 2, 10 and 40 minutes and no history entries, all three
 stayed at every setting. The row's own length is read now, in the lists the smart list draws from.
+
+## Round 16684 (lane w27): one pick does two jobs
+
+With three rows picked in the queue ("3 picked", every row marked), "Watch later" saved them and then
+threw the pick set away - the line read "Tap videos to pick them." and every row lost its mark - while
+"Favourite picked" beside it kept the same picks (measured on c8f86a11a). The same three rows could be
+favourited and then saved for later in one order, and not in the other. The picks stay after Watch later
+now, so one pick does both jobs; a row that actually leaves the queue still takes its pick with it.

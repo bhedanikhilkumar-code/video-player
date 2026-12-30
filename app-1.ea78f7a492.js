@@ -19436,7 +19436,10 @@ function decorateQueue() {
       if (typeof it.why === "string" && it.why.trim()) itL7407.why = it.why;
       lib.later.unshift(itL7407); added++;
     });
-    qPicked = []; var okLib7456 = saveLib(); renderLib();
+    /* Round 16684 (lane w27): this chip cleared the pick set after saving the rows, while Favourite picked beside it
+       kept it - so one pick could do two jobs in one order and not in the other, and a person who had just picked
+       rows was told "Tap videos to pick them." The picks stay now; a row that leaves the queue is still pruned. */
+    var okLib7456 = saveLib(); renderLib();
     // Round 258 fix: a full Watch later said "Already in Watch later." for videos that were not in it.
     var msgPL7409 = (added ? (function () { /* Round 15384 (w5): the pick bar's other chips count what they did - "Added picked to
         favourites (+2)" - and this one said "Saved to Watch later." whatever the number was. */
