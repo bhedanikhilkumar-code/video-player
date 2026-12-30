@@ -30,13 +30,13 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const closed = await shelf();
   assert.equal(closed.ulHidden, true, 'the shelf starts closed');
   assert.equal(closed.headHidden, true, 'with its heading hidden too');
-  assert.equal(closed.chip, '📥 Archived', 'and the chip carries no count while the shelf is empty: ' + closed.chip);
+  assert.equal(closed.chip, 'Archived', 'and the chip carries no count while the shelf is empty: ' + closed.chip);
   await p.evaluate(() => { const b = Array.from(document.querySelectorAll('#laterList .lib-item button')).find(x => /^Archive/.test(x.getAttribute('aria-label') || '')); if (b) b.click(); });
   await p.waitForTimeout(900);
   const archived = await shelf();
   assert.deepEqual(archived.later, [], 'the row leaves Watch later');
   assert.deepEqual(archived.arch, ['Later one'], 'and is kept in the archive store');
-  assert.equal(archived.chip, '📥 Archived (1)', 'the chip counts what is on the shelf: ' + archived.chip);
+  assert.equal(archived.chip, 'Archived (1)', 'the chip counts what is on the shelf: ' + archived.chip);
   assert.equal(archived.ulHidden, true, 'but archiving alone does not open the shelf');
   await p.click('#laterArchBtn388');
   await p.waitForTimeout(800);
@@ -52,7 +52,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const back = await shelf();
   assert.deepEqual(back.later, ['Later one'], 'Unarchive puts the row back in Watch later');
   assert.deepEqual(back.arch, [], 'and takes it off the shelf');
-  assert.equal(back.chip, '📥 Archived', 'the chip count drops back: ' + back.chip);
+  assert.equal(back.chip, 'Archived', 'the chip count drops back: ' + back.chip);
   assert.match(back.ulText, /Nothing archived yet/, 'and the shelf says it is empty: ' + back.ulText.slice(0, 80));
   await p.click('#laterArchBtn388');
   await p.waitForTimeout(600);

@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     let a = []; try { a = JSON.parse(localStorage.getItem('vp-archive388.v1') || '[]'); } catch (e) { a = []; }
     return { chip: document.getElementById('laterArchBtn388').textContent.trim(), store: (Array.isArray(a) ? a : []).map(x => ({ t: x.title, ts: x.archTs })) };
   });
-  assert.equal(parked.chip, '📥 Archived (1)', 'the row is parked before the reload: ' + parked.chip);
+  assert.equal(parked.chip, 'Archived (1)', 'the row is parked before the reload: ' + parked.chip);
   assert.equal(typeof parked.store[0].ts, 'number', 'with the time it was parked');
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForTimeout(2200);
@@ -29,7 +29,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     const lib = JSON.parse(localStorage.getItem('vp-library.v1') || '{}');
     return { chip: chip.textContent.trim(), pressed: chip.getAttribute('aria-pressed'), ulHidden: ul.hidden, later: (lib.later || []).map(x => x.title), store: (Array.isArray(a) ? a : []).map(x => ({ t: x.title, ts: x.archTs })) };
   });
-  assert.equal(after.chip, '📥 Archived (1)', 'the chip still counts the parked row after the reload: ' + after.chip);
+  assert.equal(after.chip, 'Archived (1)', 'the chip still counts the parked row after the reload: ' + after.chip);
   assert.deepEqual(after.later, [], 'and the row did not fall back into Watch later');
   assert.deepEqual(after.store.map(x => x.t), ['Later one'], 'the store still holds it: ' + JSON.stringify(after.store));
   assert.equal(typeof after.store[0].ts, 'number', 'with its parked time intact');
@@ -52,7 +52,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   assert.deepEqual(back.later, ['Later one'], 'Unarchive still works after the reload');
   assert.deepEqual(back.arch, [], 'and empties the shelf');
-  assert.equal(back.chip, '📥 Archived', 'the count drops back: ' + back.chip);
+  assert.equal(back.chip, 'Archived', 'the count drops back: ' + back.chip);
   assert.deepEqual(errors, []);
   console.log('PASS a parked row survives a reload and is still restorable');
 }).catch(error => { console.error(error); process.exitCode = 1; });
