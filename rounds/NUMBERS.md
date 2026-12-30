@@ -3822,3 +3822,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16614 | w12 | 2026-12-30 | Round 16614 (w12): round16510 gets the headroom its own measurements ask for |
 | 16611 | w11 | 2026-12-30 | Round 16611 (w11): eight local-player measurements, and a correction to 16496 |
 | 16591 | w2 | 2026-12-30 | Round 16591 the Save all to Watch later Undo takes the saved rows back out of the store |
+| 16616 | w9-notes | 2026-12-30 | Round 16616: the study sheet chip says which video's sheet it saved |

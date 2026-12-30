@@ -34079,7 +34079,10 @@ $("plPasteAdd").addEventListener("click", function () {
     try {
       var url = URL.createObjectURL(new Blob([out.join("\n") + "\n"], {type:"text/markdown;charset=utf-8"}));
       var a = document.createElement("a"); a.href = url; a.download = "study-" + id + ".md"; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 5000); toast(T("Study sheet saved"));
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000); /* Round 16616 (w9-notes): the chip answered "Study sheet saved" and named nothing - not the video whose
+   sheet it wrote, though the file is study-<id>.md and the sheet itself opens with the video's title. The
+   lane rule the other cards follow: a confirmation names the thing it acted on. */
+      toast(T("Study sheet saved") + " - " + (titleFor(id) || id));
     } catch(e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(studyPaint202); studyPaint202();
