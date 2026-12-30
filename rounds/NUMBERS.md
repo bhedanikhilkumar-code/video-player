@@ -3745,3 +3745,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16483 | w15 | 2026-12-30 | Round 16483: two more downloader guards read the card the bulk press made |
 | 16482 | w13 | 2026-12-30 | Round 16482: a file the served tree does not have is named |
 | 16485 | w3-storage | 2026-12-30 | Round 16485 (w3-storage): a history row removed in one tab stays removed |
+| 16480 | w6 | 2026-12-30 | Round 16480 (w6): Alt+Z drives the import's Undo chip, and the line names it |
