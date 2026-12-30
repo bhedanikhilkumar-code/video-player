@@ -3930,3 +3930,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16779 | w29 | 2026-12-31 | Round 16779 (w29): the import preview names a list it cannot read instead of dropping it from the dialog |
 | 16782 | w5 | 2026-12-31 | Round 16782 (w13): guard-spread.sh runs a spread of older guards and says which reds are stale pins |
 | 16777 | w2 | 2026-12-31 | Round 16777 the storage-card guard reads the Clear chip and seeds a real library |
+| 16785 | w5 | 2026-12-31 | Round 16785 (w13): guard-spread picks the browser guards, and --list shows the choice |
