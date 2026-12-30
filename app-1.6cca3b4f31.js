@@ -23340,9 +23340,20 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         /* Round 10091: this one read the verdict but only returned, leaving the copy on the card - the same lie as
            Duplicate above, so the copy comes back out here too. */
         if (okP17467 === false) { var cpI10091 = playlists.indexOf(cp); if (cpI10091 >= 0) playlists.splice(cpI10091, 1); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        /* Round 16511 (w2): this Undo took the copy off the card and said "Copy removed", but the save under it merged the
+           store back: the mark that says this tab wrote the copy a moment ago was still set, so the merge read the copy
+           as another tab's and put it back. Measured at 390x844: after Undo the card showed one playlist, the store held
+           two, and a reload showed both. The mark is dropped first, the way Split's Undo and the delete chip already do,
+           and a refused save puts the copy back and says why instead of claiming it was removed. */
         toastUndo(T("Copy made:") + " \"" + nm + "\"", function () {
           var ci = playlists.indexOf(cp); if (ci >= 0) playlists.splice(ci, 1);
-          savePlaylists(); renderPlaylists();
+          plForget7473(nm);
+          var okCpy37469 = savePlaylists(); renderPlaylists();
+          if (okCpy37469 === false) {
+            if (ci >= 0 && playlists.indexOf(cp) < 0) playlists.splice(Math.min(ci, playlists.length), 0, cp);
+            renderPlaylists();
+            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+          }
         }, T("Copy removed"));
       });
       // Sort a playlist by rating (round 254 new 5): a playlist could be sorted by
