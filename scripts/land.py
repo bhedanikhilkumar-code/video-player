@@ -12436,6 +12436,30 @@ def round_test_env_for(root, env):
                   % (_path, _exc))
     _out = dict(env or {})
     _out['VP_LAND_REEXEC'] = '1'
+    # Round 16487 (w13), from main and w2: one path handed the round's tests `dict(os.environ)` - the raw process environment -
+    # instead of the landing's own, so a round re-applied on a new tip ran its test with no NODE_PATH and a guard that requires
+    # playwright died with MODULE_NOT_FOUND inside a landing that had just resolved playwright for itself. The rule is a committed
+    # module so a guard can prove it; a tree that does not carry it gets the same rule applied here.
+    _np = _rule_fixture(root, 'round-test-node-path.py')
+    if _np is not None:
+        try:
+            import importlib.util as _ilu
+            _spec = _ilu.spec_from_file_location('round_test_node_path', _np)
+            _mod = _ilu.module_from_spec(_spec)
+            _spec.loader.exec_module(_mod)
+            return _mod.with_node_path(_out, root)
+        except Exception as _exc:
+            print('land: the node-path rule in %s could not be applied (%s), so it is applied here instead' % (_np, _exc))
+    import glob as _glob
+    _dirs = []
+    for _d in (os.environ.get('VP_NODE_PATH'), os.path.join(root or '.', 'node_modules'),
+               os.path.expanduser('~/node_modules'), '/tmp/pw/node_modules', '/downloads/pw/node_modules'):
+        if _d and os.path.isdir(_d):
+            _dirs.append(_d)
+    _dirs += sorted(_glob.glob('/tmp/*/node_modules'))
+    _dirs += [d for d in str(_out.get('NODE_PATH') or '').split(':') if d and os.path.isdir(d)]
+    if _dirs:
+        _out['NODE_PATH'] = ':'.join(dict.fromkeys(os.path.realpath(d) for d in _dirs))
     return _out
 
 
