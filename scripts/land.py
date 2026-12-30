@@ -10631,8 +10631,16 @@ def sweep_untagged_merges(tok, limit=20, publish=True):
             if release_exists(tok, tag):
                 continue
             print('land: the tag %s is on origin and no Release names it - the merge %s carries %s, and a tag alone is not a '
-                  'release. Dispatch package-release.yml for %s, or read why its run published another version'
-                  % (tag, sha[:8], version, tag), flush=True)
+                  'release. The workflow is dispatched for it now, and a run already in flight is waited on rather than doubled'
+                  % (tag, sha[:8], version), flush=True)
+            # Round 16522 (w13), from main: naming it is half the job. A tag whose Release never arrived is the same state a killed
+            # call leaves, and the sweep is the thing that finishes what a killed call left - so it dispatches, and
+            # dispatch_release_workflow waits for a run that is already in flight instead of starting a second one.
+            try:
+                dispatch_release_workflow(tok, tag)
+            except Exception as e:
+                print('land: the release workflow could not be dispatched for %s (%s), so that tag still owes its Release'
+                      % (tag, type(e).__name__), flush=True)
             continue
         print('land: the merge %s carries %s and no tag names it - %s is owed to it'
               % (sha[:8], version, tag), flush=True)
