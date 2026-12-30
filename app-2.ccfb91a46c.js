@@ -107,9 +107,11 @@
   // Round 14585 (downloader): the timer that gives the Retry chip back after the pause a rate-limited answer asks for.
   var rateHold14585 = null;
   var copyBtn = $("dlCopyErr"), lastRaw = "";
-  function showErr(m) { lastErrMsg = m || ""; errEl.textContent = T(m); if (m && window.vpExpandSection) window.vpExpandSection("dl"); if (!m) { retryBtn.hidden = true; copyBtn.hidden = true; } }
+  /* Round 16500 (downloader): copyUrl16500 - the link a copied error names is the one that failed, not whatever the box holds now. Measured: a download of .../111111111 failed, the box was changed to .../222222222, and Copy error copied "Downloader error: <the failure> | bad_answer | https://vimeo.com/222222222" - a bug report pairing the failure with a link that never produced it. */
+  var lastErrUrl = "";
+  function showErr(m) { lastErrMsg = m || ""; if (m) lastErrUrl = (info && info.url) || urlIn.value.trim(); errEl.textContent = T(m); if (m && window.vpExpandSection) window.vpExpandSection("dl"); if (!m) { retryBtn.hidden = true; copyBtn.hidden = true; } }
   copyBtn.addEventListener("click", function () {
-    var t = "Downloader error: " + errEl.textContent + (lastRaw ? " | " + lastRaw : "") + " | " + (info && info.url || urlIn.value);
+    var t = "Downloader error: " + errEl.textContent + (lastRaw ? " | " + lastRaw : "") + " | " + (lastErrUrl || info && info.url || urlIn.value);
     vpCopySafe(t, function (ok) {
       if (ok) { toast(T("Copied")); copyBtn.textContent = T("Copied"); setTimeout(function () { copyBtn.textContent = T("Copy error"); }, 1500); }
       else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
