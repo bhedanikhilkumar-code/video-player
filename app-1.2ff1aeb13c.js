@@ -58786,7 +58786,9 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
     "No frames yet. Add one while a local file plays.": ["अभी कोई फ़्रेम नहीं. लोकल फ़ाइल चलते समय एक जोड़ें.", "હજી કોઈ ફ્રેમ નથી. લોકલ ફાઇલ ચાલે ત્યારે એક ઉમેરો."],
     "Frame added to the gallery.": ["फ़्रेम गैलरी में जुड़ गया.", "ફ્રેમ ગૅલરીમાં ઉમેરાયો."],
     "This is the only copy of data the app could not read, and a backup does not include it - copy it out first if you want to keep it.": ["यह उस डेटा की अकेली कॉपी है जिसे ऐप पढ़ नहीं सका, और बैकअप में यह शामिल नहीं है - रखना है तो पहले इसे बाहर कॉपी करें.", "આ એ ડેટાની એકમાત્ર નકલ છે જે એપ વાંચી શકી નહીં, અને બૅકઅપમાં આ સામેલ નથી - રાખવું હોય તો પહેલાં તેને બહાર કૉપી કરો."],
-    "Clearing this removes every restore point - the copies that make a restore undoable.": ["इसे मिटाने से सारे रिस्टोर पॉइंट हट जाएंगे - वही कॉपी जो रिस्टोर को वापस लौटाने लायक बनाती है.", "આને કાઢી નાખવાથી બધા રિસ્ટોર પોઇન્ટ જતા રહેશે - એ જ નકલ જે રિસ્ટોરને પાછું વાળવા લાયક બનાવે છે."],
+    /* Round 16462 (w3-storage): the row promised the points were gone and the app wrote a new automatic one back on the next
+       load - measured with one tab, the two taps, "Cleared - reloading..." and the point back after the reload. */
+    "Clearing this removes every restore point - the copies that make a restore undoable - and the app writes a new automatic point when it next loads, so the space comes back.": ["इसे मिटाने से सारे रिस्टोर पॉइंट हट जाएंगे - वही कॉपी जो रिस्टोर को वापस लौटाने लायक बनाती है - और ऐप अगली बार खुलने पर नया ऑटोमैटिक पॉइंट बना देगा, इसलिए वह जगह वापस भर जाती है.", "આને કાઢી નાખવાથી બધા રિસ્ટોર પોઈન્ટ હટી જશે - એ જ કોપી જે રિસ્ટોરને પાછું લાવવા લાયક બનાવે છે - અને ઍપ આગલી વાર ખૂલે ત્યારે નવો ઓટોમેટિક પોઈન્ટ બનાવી દેશે, એટલે એ જગ્યા પાછી ભરાઈ જાય છે."],
     "Tap again to clear for good": ["पक्का मिटाने के लिए फिर टैप करें", "ચોક્કસ કાઢી નાખવા ફરી ટૅપ કરો"],
     "Clearing this cannot be undone. Restore points can keep a copy - save one first.": ["इसे मिटाना वापस नहीं होगा. रिस्टोर पॉइंट एक कॉपी रख सकते हैं - पहले एक सेव करें.", "આને કાઢી નાખવું પાછું નહીં થાય. રિસ્ટોર પોઇન્ટ એક નકલ રાખી શકે છે - પહેલાં એક સેવ કરો."],
     "Tap again to clear all frames.": ["सारे फ़्रेम मिटाने के लिए फिर टैप करें.", "બધા ફ્રેમ કાઢવા ફરી ટૅપ કરો."],
@@ -63311,7 +63313,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
           if (arm298 !== it[0]) {
             arm298 = it[0]; paint298s();
             if (corrupt12660 && hint) hint.textContent = T("This is the only copy of data the app could not read, and a backup does not include it - copy it out first if you want to keep it.");
-            else if (rpStore12487 && hint) hint.textContent = T("Clearing this removes every restore point - the copies that make a restore undoable.");
+            else if (rpStore12487 && hint) hint.textContent = T("Clearing this removes every restore point - the copies that make a restore undoable - and the app writes a new automatic point when it next loads, so the space comes back.");
             else if (listStore12473 && hint) hint.textContent = T("Clearing this cannot be undone. Restore points can keep a copy - save one first.");
             return;
           }
