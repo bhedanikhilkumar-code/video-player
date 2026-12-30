@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 120 s
 // Round 16523 (w31): Remove quick opens reaches the rows the size set aside.
 //
 // Measured on the tip that carries 16292 at 390x844, the history size at 20, the store holding 20 rows opened past 30 s
