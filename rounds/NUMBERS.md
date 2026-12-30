@@ -3804,3 +3804,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16562 | w2 | 2026-12-30 | Round 16562 (w2): the Undo under To Watch later removes the parked rows from the store |
 | 16569 | w4 | 2026-12-30 | Round 16569 (w4): an explainer cannot stand over a row that is not on screen |
 | 16568 | w31 | 2026-12-30 | Round 16568 (w31): Clear this day takes the day the size set aside |
+| 16539 | w11 | 2026-12-30 | Round 16539 (w11): the loop line asks for the end that is still missing |
