@@ -63691,6 +63691,8 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
     "Clear": ["\u0939\u091f\u093e\u090f\u0902", "\u0a95\u0abe\u0aa2\u0acb"],
     "Clear {k}": ["\u0939\u091F\u093E\u090F\u0902 {k}", "\u0A95\u0ABE\u0AA2\u0ACB {k}"],
     "Tap again to clear": ["\u0939\u091f\u093e\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u092b\u093f\u0930 \u091f\u0948\u092a \u0915\u0930\u0947\u0902", "\u0a95\u0abe\u0aa2\u0ab5\u0abe \u0aab\u0ac0 \u0a9f\u0ac7\u0aaa \u0a95\u0ab0\u0acb"],
+    /* w30-clearsaid: a cleared entry that comes back says so */
+    "Cleared - this entry is written back when the app reloads": ["साफ़ कर दिया - यह एंट्री ऐप के फिर से खुलने पर वापस लिख दी जाती है", "સાફ કર્યું - આ એન્ટ્રી ઍપ ફરી ખૂલતાં પાછી લખાઈ જાય છે"],
     "Cleared - reloading\u2026": ["\u0939\u091f\u093e \u0926\u093f\u092f\u093e - \u0930\u0940\u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u093e\u2026", "\u0a95\u0abe\u0aa2\u0ac0 \u0aa8\u0abe\u0a96\u0ac0 - \u0ab0\u0ac0\u0ab2\u0acb\u0aa1 \u0aa5\u0a88 \u0ab0\u0ab9\u0acd\u0aaf\u0ac1\u0a82\u2026"],
     "entry": ["\u090f\u0902\u091f\u094d\u0930\u0940", "\u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
     "entries": ["\u090f\u0902\u091f\u094d\u0930\u0940", "\u0a8f\u0aa8\u0acd\u0a9f\u0acd\u0ab0\u0ac0"],
@@ -64084,7 +64086,12 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
           if (!cleared8244) { window.toastFail9064(T("Could not clear that entry - it is still stored. Clear this site's data in your browser settings.")); paint298s(); return; }
           if (it[0] === "vp-stats.v1") { stats = { total: 0, plays: 0, videos: {}, days: {}, hours: {} }; statsCleared15600 = true; }
           if (it[0] === "vp-restorepoints.v1") { prefs.rpOff = true; savePrefs(); }
-          toast(T("Cleared - reloading\u2026"));
+          /* Round 16753 (w30): the toast said "Cleared - reloading..." for every entry, including the three the
+             app writes back at the next boot. Measured at 390x844: Clear Settings (vp-prefs.v1), confirm, toast
+             "Cleared - reloading...", the store 3912 -> 0, and after the reload it is back at 3913. The row says
+             "frees nothing" and the card hint explains it before the tap, but the sentence at the moment of the
+             clear claimed only the clear. The entries the app rewrites say so now. */
+          toast(rewrite298[it[0]] ? T("Cleared - this entry is written back when the app reloads") : T("Cleared - reloading\u2026"));
           setTimeout(function () { location.reload(); }, 700);
         });
         var cell9463 = document.createElement("span"); cell9463.style.cssText = "display:block;min-width:0";
