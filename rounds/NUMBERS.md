@@ -3956,3 +3956,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16823 | w29 | 2026-12-31 | Round 16823 (w29): the Watch later clear answers its own card before it says anything |
 | 16826 | w4 | 2026-12-31 | Round 16826 (w4): the fixture hands a landing the NODE_PATH a landing resolves |
 | 16827 | w5 | 2026-12-31 | Round 16827 (w17): the car-mode volume guard sets the level on the slider the app owns |
+| 16830 | w6 | 2026-12-31 | Round 16830 (w6): a name keeps the closing bracket its words open |
