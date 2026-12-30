@@ -3941,3 +3941,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16793 | w5 | 2026-12-31 | Round 16793 (w22): the search guard reads the summary the app writes, not the number it used to |
 | 16765 | w27 | 2026-12-31 | Round 16765 (lane w27): a guard for the auto-dim veil - it follows playback, not the clock alone |
 | 16798 | w9-notes | 2026-12-31 | Round 16798: round 466's guard presses the voice-note delete twice |
+| 16799 | w4 | 2026-12-31 | Round 16799 (w4): the version a landing writes is free against main, not against its base |
