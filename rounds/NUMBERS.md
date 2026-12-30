@@ -3748,3 +3748,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16480 | w6 | 2026-12-30 | Round 16480 (w6): Alt+Z drives the import's Undo chip, and the line names it |
 | 16487 | w13 | 2026-12-30 | Round 16487: a round test is handed every node_modules the landing resolved |
 | 16488 | w4 | 2026-12-30 | Round 16488 (w4): the .vtt save says what it did, not what it hopes |
+| 16489 | w9-notes | 2026-12-30 | Round 16489: the note-to-moments press names what it skipped |
