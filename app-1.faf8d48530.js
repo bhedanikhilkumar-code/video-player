@@ -24712,6 +24712,11 @@ var repl124149 = vpAddedSincePEND(snap415);
     if (nRp7649) libBackupMsg.textContent += " " + T("Restore points") + " " + T("included: ") + nRp7649 + ".";
     var nOff7649 = incCount7649("vp-offline-links.v1");
     if (nOff7649) libBackupMsg.textContent += " " + T("Links saved while offline") + " " + T("included: ") + nOff7649 + ".";
+    /* Round 16590 (w6): this line counts every section the file carries and never the settings, so a backup
+       holding the person's language, theme and playback choices read "0 queued, 0 favourites, 0 playlists" and looked
+       empty. The settings ride every backup this app writes, and they are the one section an import replaces. */
+    var setKeysW6 = (data.settings && typeof data.settings === "object" && !Array.isArray(data.settings)) ? Object.keys(data.settings).length : 0;
+    if (setKeysW6) libBackupMsg.textContent += " " + T("Settings included.");
     if (bkMark(true) === false) libBackupMsg.textContent += " " + T("The backup was saved, but the reminder that one was taken could not be saved.");
   }
   $("libExport").addEventListener("click", vpSaveBackup282);
@@ -41798,6 +41803,7 @@ docPending = true;
     "Could not undo the import - nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - કંઈ બદલાયું નથી."],
     "Press Alt+Z to undo it.": ["Alt+Z दबाकर वापस लाएँ।", "Alt+Z દબાવીને પાછું લાવો."],
     "It also replaces this device's settings.": ["यह इस डिवाइस की सेटिंग्स भी बदल देगा।", "આ આ ડિવાઇસની સેટિંગ્સ પણ બદલી નાખશે."],
+    "Settings included.": ["सेटिंग्स शामिल हैं।", "સેટિંગ્સ શામેલ છે."],
     "Could not undo the import - this tab's record of it cannot be read, and nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - इस टैब में उसका रिकॉर्ड पढ़ा नहीं जा सकता, और कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - આ ટૅબમાં તેનો રેકોર્ડ વાંચી શકાતો નથી, અને કંઈ બદલાયું નથી."]
   });
   (function () {
