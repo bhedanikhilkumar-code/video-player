@@ -8688,6 +8688,11 @@ var repl124143 = vpAddedSincePEND(snapSh412);
        rows pinned and 5 set aside unpinned: nothing removed, store 25). The unpinned rows the size set aside are counted
        here, so the clear takes them and the note says how many. */
     var storeUnpinTODAY = 0;
+    /* Round 16612 (w31): the clear removes the rows the store held but this tab never drew, and the note counted only
+       the ones it drew - measured at 390x844, size 20, 25 rows in the store: the toast read "History cleared · 20
+       videos" over 25 removed. The store's own removed rows are counted here, once, before the pinned guard that
+       already used this number. */
+    try { var rawStoreTODAY = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawStoreTODAY && Array.isArray(rawStoreTODAY.hist)) { storeUnpinTODAY = rawStoreTODAY.hist.filter(function (x) { return x && x.id && x.keep320 !== true && !snap.some(function (y) { return y && y.id === x.id; }); }).length; } } catch (eStoreTODAY) { storeUnpinTODAY = 0; } /* storeGoneCountTODAY */
     if (snap.length && kept7391.length === snap.length) {
       try { var rawPinTODAY = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawPinTODAY && Array.isArray(rawPinTODAY.hist)) { storeUnpinTODAY = rawPinTODAY.hist.filter(function (x) { return x && x.id && x.keep320 !== true && !snap.some(function (y) { return y && y.id === x.id; }); }).length; } } catch (ePinTODAY) { storeUnpinTODAY = 0; }
       if (!storeUnpinTODAY) { window.toastFail9064(T("Every row in history is pinned - unpin one first.")); return; }
