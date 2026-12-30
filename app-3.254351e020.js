@@ -4689,8 +4689,21 @@
         var step = m * 60, n = 0, t = 0;
         var fresh = [];
         while (t <= len8858 - 1 && fresh.length < 20) { fresh.push({ t: Math.floor(t), n: T("Part") + " " + (fresh.length + 1) }); t += step; }
+        var mine16651 = list.slice();
         list.length = 0; fresh.forEach(function (x) { list.push(x); });
         chSave(); chRender();
+        /* Round 16651 (w11): the split cleared the chapter list before it wrote its own parts, so a person who
+           had marked their own chapters lost them to one tap with nothing said and no way back - measured on a
+           twelve-minute file: a chapter at 2:00 became Part 1/2/3 and the toast line stayed empty. The app already
+           offers its own Undo note for the other destructive tap in this box (Clear loop), so the split offers the
+           same here when it has something of the person's to give back. */
+        if (mine16651.length && typeof toastUndo === "function") {
+          toastUndo(T("Chapters split every {n} min.").replace("{n}", m) + " " + T("Your own chapters were replaced."), function () {
+            var now16651 = chCur(); if (!now16651) return;
+            now16651.length = 0; mine16651.forEach(function (x) { now16651.push(x); });
+            chSave(); chRender();
+          }, T("Your own chapters are back."));
+        }
         // Round 12766 (w11): the loop stops at the 20-chapter cap, and the line said "Chapters split every 5 min." for a
         // file it had only covered part of - a two-hour file split every five minutes ended at 1:35:00 with the last
         // 85 minutes unmarked and nothing saying so. When the cap is what stopped it, the line says that too.

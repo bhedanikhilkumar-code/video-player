@@ -1526,7 +1526,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Rename chapter": ["अध्याय का नाम बदलें", "ચેપ્ટરનું નામ બદલો"],
    "Delete chapter": ["अध्याय हटाएं", "ચેપ્ટર કાઢી નાખો"],
    "Chapter name": ["अध्याय का नाम", "ચેપ્ટરનું નામ"],
-   "Chapter added at ": ["अध्याय जुड़ा: ", "ચેપ્ટર ઉમેરાયું: "],
+   "Chapter added at ": ["अध्याय जुड़ा: ", "ચેપ્ટર ઉમેરાયું: "],    "Your own chapters were replaced.": ["आपके अपने अध्याय बदल दिए गए.", "તમારા પોતાના ચેપ્ટર બદલાઈ ગયા."],     "Your own chapters are back.": ["आपके अपने अध्याय वापस आ गए.", "તમારા પોતાના ચેપ્ટર પાછા આવી ગયા."],
    "There is already a chapter at this time.": ["इस समय पहले से एक अध्याय है.", "આ સમયે પહેલેથી ચેપ્ટર છે."],
    "A file can hold up to 20 chapters. Delete one first.": ["एक फ़ाइल में 20 अध्याय तक हो सकते हैं. पहले एक हटाएं.", "એક ફાઇલમાં 20 ચેપ્ટર સુધી હોઈ શકે. પહેલા એક કાઢી નાખો."],
    "🕒 Watch later": ["🕒 बाद में देखें", "🕒 પછી જુઓ"],
