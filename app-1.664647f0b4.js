@@ -34699,18 +34699,18 @@ $("plPasteAdd").addEventListener("click", function () {
 
   // Notes and Favourites as text files, plus Surprise me (random pick from saved videos).
   (function () {
-    function dl(text, name, okMsg) {
+    function dl(text, name, okMsg, okSuffix) {
       try {
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = name;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        toast(T(okMsg));
+        toast(T(okMsg) + (okSuffix || ""));
       } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     }
     var nb = $("noteTxtBtn");
     if (nb) nb.addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
       if (!ids.length) { window.toastFail9064(T("No written notes saved yet.")); return; }
-      dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Written notes saved as a text file");
+      dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Written notes saved as a text file", " (" + ids.length + ")");
     });
     // Round 214 new 4: Copy all notes - notes could leave the app only as a downloaded file,
     // while every other list (favourites, history, queue, one note) had a Copy chip. This copies
@@ -34723,7 +34723,7 @@ $("plPasteAdd").addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
       if (!ids.length) { window.toastFail9064(T("No written notes saved yet.")); return; }
       var text = ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n";
-      if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("Written notes copied") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
+      if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("Written notes copied") + " (" + ids.length + ")" : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
       else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
     });
     var fb = $("favTxtBtn");
