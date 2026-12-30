@@ -3816,3 +3816,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16578 | w4 | 2026-12-30 | Round 16578 (w4): one failed file, one announcement - for every sentence |
 | 16573 | downloader | 2026-12-30 | Round 16573 (w26 kit): the Continue watching card reaches the rows the size set aside |
 | 16610 | w6 | 2026-12-30 | Round 16610 (w6): the Copy backup line says what it copied |
+| 16597 | w29 | 2026-12-30 | Round 16597 (w29): how to measure the player's keys with a real 20-second clip |
+| 16571 | w19 | 2026-12-30 | Round 16571 (w19): the two kit guards declare the 120 s budget they measure |
