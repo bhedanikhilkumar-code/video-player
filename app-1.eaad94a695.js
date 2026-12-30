@@ -62886,7 +62886,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     var sp = $("savedPractice"); if (!sp || !sp.parentNode) return;
     var card = document.createElement("details"); card.className = "note-find"; card.id = "loopLibCard296"; card.style.marginTop = "10px";
     card.innerHTML = "<summary id='loopLibSum296'></summary><p class='hint' id='loopLibHint296'></p>"
-      + "<div style='display:grid;gap:8px;margin:10px 0'><input type='search' class='chip' id='loopSearch419' style='width:100%;min-width:0' dir='auto'><select class='chip' id='loopVideo419' style='width:100%;min-width:0'></select><button type='button' class='chip' id='loopClear419'></button></div>"
+      + "<div style='display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:10px 0'><input type='search' class='chip' id='loopSearch419' style='width:100%;min-width:0' dir='auto'><select class='chip' id='loopVideo419' style='width:calc(100% - 46px);min-width:0;max-width:100%'></select><button type='button' class='chip' id='loopClear419'></button></div>"
       + "<p id='loopCount419' class='hint' role='status'></p><div id='loopLibList296'></div><button type='button' class='chip' id='loopMore419' hidden></button>";
     sp.parentNode.insertBefore(card, sp.nextSibling);
     var pend296 = null, loopLimit419 = 40, loopSearch419 = $("loopSearch419"), loopVideo419 = $("loopVideo419");
