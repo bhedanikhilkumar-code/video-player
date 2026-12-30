@@ -32816,10 +32816,53 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
        at t=0, and the card was still empty after a reload (measured on the tip). The snapshot carries the id now and the
        undo writes the place into the library row with that id, then saves and repaints, so the sentence and the store
        agree. */
-    var snap = hit.map(function (h) { return [h.id, h.t]; });
-    hit.forEach(function (h) { h.t = 0; });
-    var okLib7437_11 = saveLib(); renderLib();
-    if (okLib7437_11 !== false) toastUndo(T("Continue watching cleared"), function () { snap.forEach(function (p) { lib.hist.forEach(function (h) { if (h.id === p[0]) h.t = p[1]; }); }); saveLib(); if (typeof renderContinue === "function") renderContinue(); renderLib(); }, T("All positions restored"));
+    /* Round 16721 (w31): the positions come from the store, not from the card's own copies - the card's item is a copy
+       and its saved second is not what the store holds. */
+    var storeSnapU = null; try { storeSnapU = JSON.parse(localStorage.getItem("vp-library.v1") || "null"); } catch (eSnapU) {}
+    var snap = hit.map(function (h) { var valU = h.t; if (storeSnapU && Array.isArray(storeSnapU.hist)) { for (var sU = 0; sU < storeSnapU.hist.length; sU++) { if (storeSnapU.hist[sU] && storeSnapU.hist[sU].id === h.id && typeof storeSnapU.hist[sU].t === "number") { valU = storeSnapU.hist[sU].t; break; } } } return [h.id, valU]; });
+    /* Round 16721 (w31): the card's rows can be ones the history size set aside, and this chip cleared the saved second on
+       the card's own copies - measured at 390x844 with five half-watched rows set aside: the note said "Continue watching
+       cleared", the card still held all five, the store still held every position, and the Undo said "All positions
+       restored" over positions that never moved. The positions go on the store rows now, the card and the summary are
+       repainted with them gone, and the Undo puts every position back. contClearAllTODAY */
+    var preClearU = null; try { preClearU = localStorage.getItem("vp-library.v1"); } catch (ePreU) {}
+    var clearIdsU = snap.map(function (pU) { return pU[0]; });
+    var clearMemU = function (idsU, valU) {
+      idsU.forEach(function (idU) {
+        for (var iU = 0; iU < lib.hist.length; iU++) { if (lib.hist[iU] && lib.hist[iU].id === idU) { if (valU === null) delete lib.hist[iU].t; else lib.hist[iU].t = valU; } }
+        if (typeof histHeld395 !== "undefined") { for (var jU = 0; jU < histHeld395.length; jU++) { if (histHeld395[jU] && histHeld395[jU].id === idU) { if (valU === null) delete histHeld395[jU].t; else histHeld395[jU].t = valU; } } }
+      });
+    };
+    var clearStoreU = function (idsU, valU) {
+      try {
+        var rawU = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
+        if (rawU && Array.isArray(rawU.hist)) {
+          rawU.hist.forEach(function (xU) { if (xU && idsU.indexOf(xU.id) >= 0) { if (valU === null) delete xU.t; else xU.t = valU; } });
+          localStorage.setItem("vp-library.v1", JSON.stringify(rawU));
+        }
+      } catch (eU) {}
+    };
+    clearMemU(clearIdsU, null); clearStoreU(clearIdsU, null);
+    var okLib7437_11 = saveLib();
+    clearMemU(clearIdsU, null); clearStoreU(clearIdsU, null);
+    renderLib(); if (typeof renderContinue === "function") renderContinue();
+    if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017();
+    if (okLib7437_11 !== false) toastUndo(T("Continue watching cleared"), function () {
+      /* Round X (w31): the save runs first and the positions are written back after it - the merge writes the store
+         from this tab's rows, and a set-aside row is not among them, so a write before the save was overwritten. */
+      try {
+        saveLib();
+        snap.forEach(function (pU) { clearMemU([pU[0]], pU[1]); clearStoreU([pU[0]], pU[1]); });
+        snap.forEach(function (pU) { clearMemU([pU[0]], pU[1]); clearStoreU([pU[0]], pU[1]); });
+        renderLib(); if (typeof renderContinue === "function") renderContinue();
+        if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017();
+        window.__kit61undo = "ok:" + snap.length;
+      } catch (eKU) { window.__kit61undo = "err:" + String((eKU && eKU.message) || eKU); }
+    }, T("All positions restored"));
+    /* Round X (w31): the note a person sees is the offer note, and its Undo reloads the page and restores the store as
+       it was before the clear. The clear's own save cannot write that "before" for a set-aside row, so the record is left
+       here with the store exactly as it stood before this press. */
+    try { if (typeof window.vpUndoKeepStore13900 === "function" && typeof preClearU === "string") window.vpUndoKeepStore13900("vp-library.v1", preClearU, localStorage.getItem("vp-library.v1"), T("Continue watching cleared"), T("All positions restored")); } catch (eKeepU) {}
   });
   (window.__relang = window.__relang || []).push(function () { if (contClearBtn) { contClearBtn.textContent = T("Clear all"); contClearBtn.setAttribute("aria-label", T("Clear every Continue watching video")); } });
   if (contClearBtn) contClearBtn.setAttribute("aria-label", T("Clear every Continue watching video"));
