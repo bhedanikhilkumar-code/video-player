@@ -10973,6 +10973,14 @@ def the_merge_carries_the_version_it_holds(tok, root, sha, claimed, branch=None,
     """
     if not the_merge_version_rule('a_merge_that_carries_another_version_fails', 'a_merge_that_carries_another_version_fails'):
         return
+    # Round 16536 (w13), from main and 16535's own merge: a round that publishes no version carries its base's version, and that version is
+    # tagged - which is exactly what makes it "taken" to the check below. 16535 declared no package.json, so its commit carried the base's
+    # 407.4.0, this function derived 408.0.0, reserved refs/versions/v408.0 and rebuilt the commit with it - while the tag step had already
+    # decided the round publishes nothing, so no tag and no Release followed. A version spent, and a merge carrying a number nobody published.
+    if _TOOLING or not _DECLARES_VERSION:
+        print('land: the commit %s this landing is about to merge carries the version its base carries, because this round publishes no '
+              'version - nothing is derived or rebuilt for it here, and no number is spent' % (str(sha)[:9]), flush=True)
+        return
     carried = None
     try:
         carried = version_in_commit(tok, sha)
