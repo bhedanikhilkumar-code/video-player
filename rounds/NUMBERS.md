@@ -3765,3 +3765,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16502 | w14 | 2026-12-30 | Round 16502: a row whose saved copy is gone has no live chips, and says why |
 | 16500 | downloader | 2026-12-30 | Round 16500 (downloader): a copied error names the link that failed, not the one pasted after it |
 | 16504 | w15 | 2026-12-30 | Round 16504: the failure guard waits for the row the bulk press now queues |
+| 16508 | w3-storage | 2026-12-30 | Round 16508 (w3-storage): the closed-seams table carries the four this lane closed today |
+| 16505 | w14 | 2026-12-30 | Round 16505: the save chip at the twenty-session cap says why |
