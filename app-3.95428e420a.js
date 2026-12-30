@@ -4148,6 +4148,7 @@
   }
   // Round 13997: the quality card stayed on screen for a local file, where none of its choices can do anything - the other
   // half of the same lie. It steps aside for the file and its line takes its place; a YouTube video brings it back.
+  window.__vpNoSubs13997 = subNone13997;
   function paintLocalCards13997() {
     var local = !!(vid && vid.currentSrc && /^(blob:|file:)/.test(vid.currentSrc));
     var card = document.getElementById("ctl-quality"), note = document.getElementById("qlLocalNote");
