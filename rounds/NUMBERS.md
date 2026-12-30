@@ -3835,3 +3835,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16626 | w2 | 2026-12-30 | Round 16626 a local file is not told to load a video first |
 | 16627 | w9-notes | 2026-12-30 | Round 16627: the copy and save-notes chips count the notes they took |
 | 16625 | w29 | 2026-12-30 | Round 16625 (w29): the add-to-queue note is read back from the store, not from this tab's memory |
+| 16630 | w4 | 2026-12-30 | Round 16630 (w4): the merge guard asks for one refresh, not for a fixed number of asks |
