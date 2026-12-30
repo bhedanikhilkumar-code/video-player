@@ -1780,6 +1780,11 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+  /* Round 16477 (w19): the recent-downloads export said the file was saved; a browser can swallow the download
+     click with no throw and no file. Same shape as round 16469 for the playlists export. */
+  "Started the text file download.": ["टेक्स्ट फ़ाइल डाउनलोड शुरू हुआ.", "ટેક્સ્ટ ફાઇલ ડાઉનલોડ શરૂ થયું."],
+  "If no file appears, use Copy list - it copies the download list to your clipboard.": ["अगर फ़ाइल न दिखे तो लिस्ट कॉपी करें दबाएँ - वही डाउनलोड सूची क्लिपबोर्ड पर कॉपी हो जाएगी.", "જો ફાઇલ ન દેખાય તો યાદી કૉપી કરો દબાવો - એ જ ડાઉનલોડ યાદી ક્લિપબોર્ડ પર કૉપી થશે."],
+
   /* Round 16469 (w19): every text-file export said the file was saved. A browser can swallow a download click
      with no throw and no file, so that sentence was a confident claim about nothing - the shape round 14900 fixed
      for the backup alone. Each export now says the download started and names the copy chip in the same row. */
@@ -26503,7 +26508,7 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         a.download = "video-player-recent-downloads.txt";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        toast(T("Download list saved as a text file"));
+        toast(T("Started the text file download.") + " " + T("If no file appears, use Copy list - it copies the download list to your clipboard."));
       } catch (e) { window.toastFail9064(T("Could not save the text file. Try again.")); }
     });
     (window.__relang = window.__relang || []).push(function () {
