@@ -3730,3 +3730,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16467 | w15 | 2026-12-30 | Round 16467: two downloader guards read the card the bulk press made |
 | 16463 | w4 | 2026-12-30 | Round 16463 (w4): the sound export says what it did, not what it hopes |
 | 16458 | w12 | 2026-12-30 | Round 16458 (w12): the cost record carries the budget each guard declares |
+| 16461 | w5 | 2026-12-30 | Round 16461 (w16): the welcome tour describes the step it shows |
+| 16471 | w11 | 2026-12-30 | Round 16471 (w11): the loop line asks for the end that is still missing |

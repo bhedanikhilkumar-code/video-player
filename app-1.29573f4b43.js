@@ -2029,7 +2029,7 @@ Object.assign(TR_MSG, {
     "Practice ladder:": ["अभ्यास लैडर:", "પ્રેક્ટિસ લેડર:"],
     "Restart drill": ["ड्रिल फिर शुरू करें", "ડ્રિલ ફરી શરૂ કરો"],
     "Run it again": ["फिर चलाएं", "ફરી ચલાવો"],
-    "The loop is already as small as it can get.": ["लूप इससे छोटा नहीं हो सकता.", "લૂપ આનાથી નાનું ન થઈ શકે."],
+    "The loop is already as small as it can get.": ["लूप इससे छोटा नहीं हो सकता.", "લૂપ આનાથી નાનું ન થઈ શકે."],    "The loop already runs to the end of the video.": ["लूप पहले से वीडियो के अंत तक है.", "લૂપ પહેલેથી વીડિયોના અંત સુધી છે."],
     "Trim step:": ["ट्रिम स्टेप:", "ટ્રિમ સ્ટેપ:"],
     "Trim step: a quarter second": ["ट्रिम स्टेप: एक चौथाई सेकंड", "ટ્રિમ સ્ટેપ: એક ચતુર્થાંશ સેકન્ડ"],
     "Trim step: one second": ["ट्रिम स्टेप: एक सेकंड", "ટ્રિમ સ્ટેપ: એક સેકન્ડ"],
