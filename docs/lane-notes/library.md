@@ -2081,3 +2081,18 @@ and the press that followed cleared the mark ("Marked as not watched") - measure
 stored done row, the label unchanged for four seconds. The chip was painted before the load set curId and
 nothing repainted it; it is repainted when the video loads now, so its label and aria-pressed match the
 store. round8268, red on this tip, is the guard for it and goes green with this round.
+
+## Round 16765 (lane w27): the auto-dim veil follows playback, not the clock alone
+
+The row promises "While a video plays and you stop touching the screen, the light slowly sinks after the time
+you pick; any touch or key brings it back." Round 16687 pinned the chips' labels; nothing pinned the veil, and
+its three parts can each go wrong alone: it appears only while a video plays, it comes back on the first
+pointer move, and it never dims an idle-but-paused page. Measured on the tip: with `autoDim285 = 30` and a
+looping local file, `#vpAutoDimVeil285` carries `on` (opacity .78) after 31 s untouched, is clear 1.8 s after a
+pointer move, stays clear through 33 s of a paused page, and never appears with the setting at 0.
+
+Guard: `tests/round16765-the-auto-dim-veil-follows-playback.browser.cjs` - control (setting off: the same idle time never dims), then 30 s (no veil before the
+time picked, the veil really drawn after it, a pointer move brings the light back), then playback stopping
+(the veil goes at once and never returns on a paused page). Two traps the guard carries: a 30 s clip ends
+before a 30 s idle window, so the file loops; and the veil fades in over 1.4 s, so the class arrives before
+the paint and the guard waits for the opacity rather than the class.
