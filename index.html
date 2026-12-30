@@ -4,6 +4,31 @@
 <head>
 <script>/* Round 13836 (w11): the note channel does not exist until app-1 has been parsed far enough to assign it - about 1.9 s after document start, measured. A note raised before then was lost, not queued, which is an empty catch with extra steps. This holds the words from the first moment the document parses; app-1 flushes them in order when the real function is in place. */
 (function(){if(typeof window.toast==="function")return;var e=[];window.__vpEarlyNotes13836=e;window.toast=function(m,ms,o){if(m)e.push([m,ms,o]);};})();
+
+/* Round 16474 (w13), from main: app-1 defines window.__vpWnew283 at 50.3% of a 12.6 MB bundle and 725 call sites use it from a
+   load-time timer, unguarded. One throw before that definition - a boot line reading a property of something the guard path left
+   undefined - made every one of them fail with "window.__vpWnew283 is not a function", and the page never reached ready. This holds
+   the calls from the first moment the document parses, like the note channel three lines above, and hands them to the real function
+   the moment it exists - once, in order. app-1 is not touched: it is a bundle, and a bundle edit is a rename. */
+(function(){
+  if (typeof window.__vpWnew283 === "function") return;
+  var q = [];
+  var shim = function(){ q.push(arguments); };
+  shim.__vpEarlyShim = true;
+  window.__vpWnew283 = shim;
+  var tries = 0;
+  var pump = function(){
+    if (window.__vpWnew283 && !window.__vpWnew283.__vpEarlyShim) {
+      var real = window.__vpWnew283, i;
+      for (i = 0; i < q.length; i++) { try { real.apply(null, q[i]); } catch (e) {} }
+      q.length = 0;
+      return;
+    }
+    if (++tries > 300) return;
+    setTimeout(pump, 100);
+  };
+  setTimeout(pump, 100);
+})();
 </script><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>HD Video Player</title>
