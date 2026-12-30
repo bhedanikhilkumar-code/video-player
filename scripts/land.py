@@ -8097,6 +8097,24 @@ def a_dirty_pr_with_no_conflict_reapplies(mergeable_state, conflicting, attempts
     return int(attempts_left or 0) > 0
 
 
+def update_the_branch_from_main(tok, root, number):
+    """Ask GitHub to merge the base into the pull request's branch - one call, instead of a whole re-apply.
+
+    Round 16538 (w13), from main and w3's three 405s: the base moved under a landing that had already passed its gate and its tests,
+    GitHub answered 405 and the landing re-applied the whole round - a second prep, a second gate and a second full test run for a
+    base that moved, not a conflict. The pull request's own update-branch does that merge server-side, so the merge can be asked
+    again on the same pull request.
+    """
+    if not number:
+        return False
+    try:
+        api('PUT', '/repos/%s/pulls/%s/update-branch' % (REPO, number), {}, tok=tok)
+    except Exception as _exc:
+        print('land: PR #%s could not be updated from main (%s), so this landing takes the re-apply path' % (number, _exc), flush=True)
+        return False
+    return True
+
+
 def merge_base_decision(root, main_now, base, has_prep, attempts_left):
     """Whether the merge may go ahead, must re-apply first, or has to stop - asked of the base, immediately before the merge.
 
@@ -16859,6 +16877,21 @@ def main():
             _now = (api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok) or {}).get('object', {}).get('sha', '')
         except Exception:
             _now = ''
+        # Round 16538 (w13), from main and w3's three 405s: main moved under a landing that had already passed its gate and its tests, so the
+        # merge was refused and the whole round re-applied - a second prep, gate and test run for a base that moved, not a conflict. When no
+        # file conflicts, GitHub merges main into the pull request's branch itself and the merge is asked on that branch instead.
+        if _now and _built and str(_now) != str(_built) and (pull or {}).get('number'):
+            _files_pre = []
+            try:
+                _files_pre = conflicting_files(root, ((pull.get('base') or {}).get('sha') or ''),
+                                               ((pull.get('head') or {}).get('sha') or sha), number=(pull or {}).get('number'))
+            except Exception:
+                _files_pre = []
+            if not _files_pre and update_the_branch_from_main(tok, root, pull.get('number')):
+                print('land: origin/main moved to %s after this landing built on %s, and no file conflicts - GitHub merged main into the '
+                      'pull request branch, so the merge is asked on it instead of re-applying the round'
+                      % (str(_now)[:8], str(_built)[:8]), flush=True)
+                _built = _now
         # Round 16344 (w13), from main and w2's #8158/#8160: a bundle round landing beside another reads dirty with no conflicting file, and the
         # answer to a stale base is a re-apply - not another pull request. Asking with a base that is not the live one makes the rule say retry.
         _dirty_stale = False

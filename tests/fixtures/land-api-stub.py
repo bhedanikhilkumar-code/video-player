@@ -251,6 +251,10 @@ def api(method, path, body=None, tok=None):
         return {'sha': 'a' * 40}
     if '/actions/workflows/' in path and path.endswith('/dispatches'):
         return {}
+    if '/pulls/' in path and path.endswith('/update-branch') and method == 'PUT':
+        # Round 16543 (w13): the pull request's own update-branch, so a guard can drive a landing whose base moved under it.
+        STATE['updated_branch'] = True
+        return {'message': 'Updating pull request branch.'}
     if '/pulls/' in path:
         # Round 13293 (w9): a guard has to be able to drive BOTH resume branches - the pull request already merged, and the
         # one still open that this call merges. They are two different paths through resume() and only one of them was ever
