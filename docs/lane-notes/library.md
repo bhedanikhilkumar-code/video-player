@@ -1997,3 +1997,20 @@ A local file has no id to save under, so "Add to favourites" was drawn and enabl
 all: pressing it on a 12 second clip loaded through the file picker wrote nothing to the library and
 said nothing, while the Watch later chip beside it answered. It names the reason now, in the same
 voice as the Watch later chip.
+
+## Round 16635 (lane w27): the smart list counts a row marked done as watched
+
+Two controls carry the words "Only unwatched" on one screen: the Watch later card's chip and the smart
+list's own chip. They answered by different rules. The Watch later card has counted a row's own done mark
+since round 8923 ("one rule for the count and the filter"); the smart list read only a history entry's
+done mark. Measured on one page with a Watch later row marked done and no history entry: the Watch later
+chip hid it, the smart list chip listed it and counted "2 videos match". The row's own mark is read in
+the smart list now, in the lists it draws from, so both chips answer with one rule.
+
+## Round 16635 (lane w27): the smart list length chip sees the row's own length
+
+The smart list's length chip (Any length / Up to 5 / 15 / 30 min) read a length from the learned cache or
+the history row only. A Watch later row carries its own length - the list draws it as "Length 40:00" -
+and that third source was added to Hide shorts in round 5561 but not here, so the chip changed its own
+words and nothing else: measured with rows of 2, 10 and 40 minutes and no history entries, all three
+stayed at every setting. The row's own length is read now, in the lists the smart list draws from.

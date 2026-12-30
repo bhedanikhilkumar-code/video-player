@@ -76773,11 +76773,38 @@ TR_MSG["{name} could not be played"] = ["{name} नहीं चल सका", 
     function durOf478(id) {
       var d = (typeof infoCache === "object" && infoCache && infoCache[id] && infoCache[id].dur) || 0;
       if (!(typeof d === "number" && d > 0)) { var hi = findIn(lib.hist, id); if (hi >= 0 && typeof lib.hist[hi].dur === "number") d = lib.hist[hi].dur; }
+      /* Round 16635 (lane w27): the smart list's length chip could not filter a row whose length only the row itself
+         carries. Round 5561 added that third source to Hide shorts ("the row's own length is the third source"); this
+         reader kept the two, so a Watch later row drawn with "Length 40:00" stayed under "Up to 5 min" and the line
+         still said "3 videos match" - the chip changed its own words and nothing else. Measured with three Watch later
+         rows (2, 10 and 40 minutes), no history entries: all three stayed at every length setting. */
+      if (!(typeof d === "number" && d > 0)) {
+        var lists478d = [lib.later, lib.favs, lib.queue];
+        for (var i478d = 0; i478d < lists478d.length && !(typeof d === "number" && d > 0); i478d++) {
+          var arr478d = lists478d[i478d] || [], at478d = findIn(arr478d, id);
+          if (at478d >= 0 && arr478d[at478d] && typeof arr478d[at478d].dur === "number" && arr478d[at478d].dur > 0) d = arr478d[at478d].dur;
+        }
+      }
       return typeof d === "number" && d > 0 ? d : 0;
     }
     /* Round 12568 (w15): the watched test walked the history for every row it was asked about - 450 calls over a 200-row
        history at boot, 90,000 rows. The map 11368 keeps answers it with the same first-row-wins rule. */
-    function watched478(id) { var hw12568 = histRowById11368()[id]; return !!hw12568 && hw12568.done === true; }
+    function watched478(id) {
+      var hw12568 = histRowById11368()[id];
+      if (hw12568 && hw12568.done === true) return true;
+      /* Round 16635 (lane w27): the smart list answered "Only unwatched" by its own rule - a history entry with the
+         done mark - while the Watch later card has counted the row's own done mark since round 8923 ("one rule for the
+         count and the filter"). Measured on one page: a Watch later row marked done, with no history entry, was hidden
+         by the Watch later card's "Only unwatched: on" and still listed, and counted, by the smart list's own "Only
+         unwatched: on" - the same words on the same screen with two answers. The row's own mark is read here too, in
+         the lists the smart list draws from, so both controls answer with one rule. */
+      var own478 = [lib.later, lib.favs, lib.queue];
+      for (var w478 = 0; w478 < own478.length; w478++) {
+        var arr478 = own478[w478] || [], at478 = findIn(arr478, id);
+        if (at478 >= 0 && arr478[at478] && arr478[at478].done === true) return true;
+      }
+      return false;
+    }
     function pool478() {
       var s = sl478(), seen = {}, out = [];
       function take(items, snoozeCheck) {
