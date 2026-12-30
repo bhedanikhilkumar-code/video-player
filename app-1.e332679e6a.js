@@ -5378,6 +5378,50 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
         return;
       }
 
+      /* Round X (w31): the rows the search's "Show them" chip draws are in the store but not in lib.hist, and this
+         Remove chip only looked in lib.hist - pressing it on an "older entry" did nothing at all, with no message
+         (measured at 390x844, size 20, 25 rows, 5 set aside). The store row goes, with the same note and Undo the
+         drawn rows get, and the Undo puts it back. */
+      if (findIn(lib.hist, item.id) < 0 && typeof histHeld395 !== "undefined") {
+        var hiHeldTODAY = -1;
+        for (var kHeldTODAY = 0; kHeldTODAY < histHeld395.length; kHeldTODAY++) { if (histHeld395[kHeldTODAY] && histHeld395[kHeldTODAY].id === item.id) { hiHeldTODAY = kHeldTODAY; break; } }
+        if (hiHeldTODAY >= 0) {
+          var heldRowTODAY = histHeld395[hiHeldTODAY];
+          histHeld395.splice(hiHeldTODAY, 1);
+          if (typeof libDropMark7472 === "function") libDropMark7472([item.id]);
+          /* Round X (w31): the drawn rows take vp-resume.v1 with them (round 9443); a row the search drew from the
+             store must too - measured: removing the older entry the resume box pointed at left the box still offering
+             the deleted video. The record goes with the row and the Undo puts it back. */
+          var resHeldTODAY = null, resGoneHeldTODAY = false;
+          try { resHeldTODAY = localStorage.getItem("vp-resume.v1"); } catch (eHeldRes) {}
+          try { var rkHeldTODAY = JSON.parse(resHeldTODAY || "null"); if (rkHeldTODAY && rkHeldTODAY.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (eHeldRes2) {} resGoneHeldTODAY = true; var rbHeldTODAY = $("resumeBox"); if (rbHeldTODAY) rbHeldTODAY.hidden = true; } } catch (eHeldRes3) {}
+          var okHeldTODAY = saveLib(); renderHistOnly13380();
+          /* Round 16671 (w31): the row was also on the Continue card, and that card was left offering the video the person had just removed - measured: the summary above the list still said "Showing 5 of 25" over four matches, because the Continue list still held the deleted row. The card is repainted with the row gone. */
+          if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
+          /* Round 16671 (w31): the drawn rows refresh the search summary above the list after they go (round 15017); a
+             row the search drew from the store must too - measured: with "zebra" in the box the line still read
+             "Showing 5 of 25 videos" over four matches. */
+          if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017();
+          /* Round 16671 (w31): that helper refreshes the History count but not the "Showing N of M" half, so the line still claimed a match the row no longer made (measured: "Showing 5 of 25 videos ... History 4" over four matches). The whole line is recomputed from the store. */
+          if (typeof window.__libSearchRefresh === "function" && typeof libSearch !== "undefined" && libSearch && String(libSearch.value || "").trim()) window.__libSearchRefresh();
+          /* Round 16671 (w31): neither call recounted the matches from the store, so the headline kept the removed row (measured: "Showing 5 of 25" over four matches). The search box own input event makes the finder count every list again, from the store as it stands now. */
+          try { if (typeof libSearch !== "undefined" && libSearch) libSearch.dispatchEvent(new Event("input", { bubbles: true })); } catch (eHeldInput) {}
+          if (okHeldTODAY !== false) {
+            if (typeof libSay === "function") libSay(T("Removed from history."));
+            window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+            toastUndo(T("Removed from history."), function () {
+              if (typeof libDropClear7472 === "function") libDropClear7472([item.id]);
+              if (typeof libRevive7472 === "function") libRevive7472([item.id]);
+              if (findIn(lib.hist, item.id) < 0) lib.hist.push(heldRowTODAY);
+              if (resGoneHeldTODAY && resHeldTODAY) { try { localStorage.setItem("vp-resume.v1", resHeldTODAY); } catch (eHeldRes4) {} var rbBackTODAY = $("resumeBox"); if (rbBackTODAY) rbBackTODAY.hidden = false; }
+              saveLib(); renderLib();
+              if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); }
+            });
+          }
+          return;
+        }
+      }
+      /* heldRemoveTODAY */
       var i = findIn(lib.hist, item.id);
       // Round 7457: this row chip said "Removed from history." from the row it had just taken out of
       // memory, whatever saveLib() returned, so on a full device the row was back at the next open and
