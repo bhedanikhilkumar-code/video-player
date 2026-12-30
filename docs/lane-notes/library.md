@@ -2033,3 +2033,11 @@ second clip loaded through the file picker, the player showing it, every chip dr
 store at zero rows). All six ask the same helper the park and watched chips use now, so a file from this
 device gets "This needs a saved video, not a file opened from this device." and a YouTube video keeps the
 sentence it had.
+
+## Round 16698 (lane w27): a reorder keeps the picks, and a move that changed nothing says so
+
+With two rows picked, "Move to end" said "Moved 2 videos to the end of the queue." when the two picked
+rows were already the last two and the order did not change at all - and both reorder chips dropped the
+pick set, so the line read "Tap videos to pick them." with the rows still on screen (measured on
+a06fe0eeb). The picks stay now, the way the Watch later chip on this bar keeps them (round 16684), and a
+reorder that leaves the order as it was says "Already at the start." / "Already at the end."

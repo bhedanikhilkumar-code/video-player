@@ -19397,7 +19397,11 @@ function decorateQueue() {
     lib.queue = sel.concat(lib.queue);
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
-    qPicked = []; resetShuffle(); var okLib7437_7 = saveLib(); renderLib();
+    /* Round 16698 (lane w27): the picks stay after a reorder - a move is not a removal, and the Watch later
+       chip on this bar keeps them (round 16684). A move that changed nothing says so instead of claiming one. */
+    var moved7437_7 = lib.queue.some(function (it, i) { return it !== snapQ[i]; });
+    resetShuffle(); var okLib7437_7 = saveLib(); renderLib();
+    if (!moved7437_7) { toast(T("Already at the start.")); return; }
     if (okLib7437_7 !== false) toastUndo(T("Moved to the top of the queue."), function () {
       // Round 12204 (worker 19): the Undo wrote the queue snapshot back, so a row another tab queued between the
       // move and the undo was dropped. A reorder - no row leaves - so round 11228's helper is the right one.
@@ -19416,7 +19420,10 @@ function decorateQueue() {
     lib.queue = lib.queue.filter(function (it) { return qPickHas(it) < 0; }).concat(sel);
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = afterRow ? lib.queue.indexOf(afterRow) : -1;
-    qPicked = []; resetShuffle(); var okLib7437_8 = saveLib(); renderLib();
+    /* Round 16698 (lane w27): the picks stay here too, and a move to the end that changed nothing says so. */
+    var moved7437_8 = lib.queue.some(function (it, i) { return it !== snapQ[i]; });
+    resetShuffle(); var okLib7437_8 = saveLib(); renderLib();
+    if (!moved7437_8) { toast(T("Already at the end.")); return; }
     if (okLib7437_8 !== false) toastUndo((function () { /* Round 15518 (w5): the pick bar's other chips count what they did; these two said
         "Moved to the end of the queue." and "Picked videos play next." whatever the number was. */
         var mvCount5839 = sel.length;
