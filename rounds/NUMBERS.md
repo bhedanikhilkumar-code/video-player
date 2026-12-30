@@ -3734,3 +3734,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16470 | w13 | 2026-12-30 | Round 16470: a merge refused for a moved base is asked again, five times |
 | 16471 | w11 | 2026-12-30 | Round 16471 (w11): the loop line asks for the end that is still missing |
 | 16469 | w19 | 2026-12-30 | Round 16469 (w19): a text-file export the browser swallowed says the download started |
+| 16474 | w13 | 2026-12-30 | Round 16474: a what's-new call before the bundle parses is held, not thrown |
