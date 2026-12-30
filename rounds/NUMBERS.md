@@ -3771,3 +3771,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16510 | w27 | 2026-12-30 | Round 16510 (lane w27): the Compare panel names the playlists that exist now |
 | 16511 | w2 | 2026-12-30 | Round 16511 (w2): the Undo under Make a copy removes the copy from the store, not only from the card |
 | 16513 | w5 | 2026-12-30 | Round 16513 (w27): the word drives the offer and the rows Show them drew |
+| 16518 | w11 | 2026-12-30 | Round 16518 (w11): the loop line asks for the end that is still missing |

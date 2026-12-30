@@ -4961,6 +4961,10 @@
     lpLoopCount=0;
     // the drill is over, so the player stops on B rather than looping a passage nobody is drilling
     try{vid.pause();}catch(e){}
+    /* Round 16518 (w11): the line above promised the player stops on B, and it stopped wherever the
+       timeupdate tick found it - measured 12.40 s for a passage ending at 12.00, so a counted drill ended past
+       the end of the passage and the loop line read B 0:12 over a playhead at 0:12.4. */
+    try{vid.currentTime=loopB;}catch(e){}
     loopText(); lpLadderPaint();
   }
   function lpLadderReset(){
@@ -5627,7 +5631,7 @@
   vid.addEventListener("timeupdate",function(){
     if(window.__vpLoopHold7609)return;
     if(loopA===null||loopB===null||vid.paused||vid.currentTime<loopB)return;
-    if(lpOnce7567){ lpOnce7567=false; lpOncePaint7567(); try{vid.pause();}catch(e){} loopText(); return; }
+    if(lpOnce7567){ lpOnce7567=false; lpOncePaint7567(); try{vid.pause();}catch(e){} /* Round 16518 (w11): this pass ends on B, but the check runs on timeupdate, which lands up to a quarter second after the end - measured 8.32 s for a passage ending at 8.00, so the file came to rest past the end it was framed to. */ try{vid.currentTime=loopB;}catch(e){} loopText(); return; }
     lpLadderTick();
     if(lpLoopLimit>0){lpLoopCount++;if(lpLoopCount>=lpLoopLimit){var n=lpLoopLimit;var msg557=lpDrillDone(n);lpDrillFinish7579();toast(msg557);return;}}
     if (window.__vpCircuitBoundary421 && window.__vpCircuitBoundary421(false)) return;
