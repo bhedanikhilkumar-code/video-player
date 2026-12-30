@@ -1965,3 +1965,11 @@ again (60-video history: the second word read "Nothing matches. Try another word
 still holds). And the rows the Show them chip drew stayed drawn for the word they were drawn for: a word
 that matches nothing afterwards left that row on screen under the same sentence. The word in the box
 drives both now.
+
+## Round 16514 (lane w27): the search line counts playlists as playlists
+
+The line above the lists counted every row it drew as a video. The playlists card draws playlist rows -
+two playlists holding three videos read "Showing 1 of 2 videos" over rows whose own text says "1 video" and
+"2 videos", while the part beside it said "Playlists 1". Playlist rows are counted as playlists now, in
+their own words ("Showing 1 of 2 playlists"), and a search that matches both kinds says both ("Showing 1 of
+1 video and 1 of 2 playlists"). The "- Playlists 1" part is unchanged.
