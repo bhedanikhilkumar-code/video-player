@@ -23057,7 +23057,22 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         var okLib7442_10 = saveLib(); renderLib();
         /* Round 10177: one answer, on the channel that carries the Undo - and it now carries what the card line used to add,
            the playlist's name and the rows the 50-cap left out. */
-        if (okLib7442_10 !== false) toastUndo(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at " + LATER_CAP + ".") : ""), function () { lib.later = snapWL; saveLib(); renderLib(); }, T("Watch later list restored"));
+        if (okLib7442_10 !== false) toastUndo(T("Parked in Watch later:") + " " + nWL + " (" + pl.name + ")." + (fullWL ? " " + fullWL + " " + T("left out - Watch later is full at " + LATER_CAP + ".") : ""), function () {
+          /* Round 16562 (w2): this Undo put the old list back in memory and said "Watch later list restored", but the
+             save under it merged the parked rows back in - this tab had written them a moment ago, so the merge read them as
+             another tab's rows. Measured at 390x844: after Undo Watch later still held the two parked videos and a reload
+             showed them again. The parked ids are marked dropped before the save, the shape every other library removal
+             uses, and a refused save puts the list back and says why. */
+          var keepW37469 = {}; snapWL.forEach(function (xW) { keepW37469[xW.id] = 1; });
+          var goneW37469 = lib.later.filter(function (xW) { return !keepW37469[xW.id]; }).map(function (xW) { return xW.id; });
+          lib.later = snapWL;
+          libDropMark7472(goneW37469);
+          var okW37469 = saveLib(); renderLib();
+          if (okW37469 === false) {
+            goneW37469.forEach(function (idW) { if (libDropped7472) delete libDropped7472[idW]; });
+            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+          }
+        }, T("Watch later list restored"));
       });
       btn(T("Queue playlist next"), "", function () { plQueueNext202(pl); });
       btn(T("Compare"), "", function () { plCompareOpen202(pl); });
