@@ -8535,6 +8535,11 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   if (laterSurpriseBtn) laterSurpriseBtn.addEventListener("click", function () {
     if (!lib.later.length) { window.toastFail9064(T("Nothing saved in Watch later yet.")); return; }
     var done = {}; lib.hist.forEach(function (h) { if (h && h.id && h.done) done[h.id] = 1; });
+    /* Round 16593 (w31): the dice promises an unwatched pick, and "unwatched" is read from the finished rows of
+       history - but only the rows the size draws. A finished video the size set aside read as unwatched, and the
+       dice played a video the person had already finished (measured at 390x844, size 20, Watch later holding one
+       finished video whose history row was set aside and one never watched). The set-aside rows count too. */
+    if (typeof histHeldNow395 === "function") { histHeldNow395().forEach(function (h) { if (h && h.id && h.done) done[h.id] = 1; }); } /* heldDoneSurpriseTODAY */
     var pool = lib.later.filter(function (x) { return x && x.id && x.id !== curId && !done[x.id] && !neverHas316(x.id); });
     if (!pool.length) pool = lib.later.filter(function (x) { return x && x.id && x.id !== curId && !neverHas316(x.id); });
     if (!pool.length) { toast(T("Load a different video first - every saved one is already playing.")); return; }
