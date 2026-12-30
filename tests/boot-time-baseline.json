@@ -1,0 +1,16 @@
+{
+  "signal": "__vpLocalQueue443 (and __vpMainOk325 before it)",
+  "medianMs": 3293,
+  "tolerancePct": 25,
+  "recordedAt": "2026-12-15",
+  "recordedOn": "tag v35.9, three cold runs on an empty library (3388/3293/3231 ms usable, 2413/2325/2177 ms to the main flag)",
+  "populated": {
+    "medianMs": 2205,
+    "mainMs": 1639,
+    "tolerancePct": 25,
+    "recordedAt": "2026-12-15",
+    "recordedOn": "main at 5deb2cbf, three cold runs with 30 playlists and 210 items seeded before any page script, measured by this file's own method (2240/2120/2205 ms usable, 1639/1585/1648 ms to the main flag)",
+    "note": "The empty-library guard cannot see this boot, and this is the one a returning user has. The number is this file's method - the app records performance.now() at the instant it sets its own flags - and that matters: a throwaway script measuring the same seeded boot with Date.now() around goto and waitForFunction read 4506/4157/3995 ms, nearly double, because it timed the harness as well as the page. The instrument that is committed is the one that counts, and the honest before is 2205 ms usable against 1989 ms empty on the same tip: the cap-sized library costs about 216 ms, not 2 seconds. Recorded before any boot-cost change was made."
+  },
+  "note": "Measured on the release that was shipped fast, not on main. The proof is three readings of this one test file against this one committed number, same machine, three cold runs each: 5286 ms median on the main that had the regression (red), 3175 ms on the main after round 9140 moved the live region off the parse (green), 3293 ms on tag v35.9 where the number came from (green). It went red because the app got slower and green because the app got faster, and it was never re-baselined to make either happen. Raising this number re-baselines the app as slow; do that only in a commit that says why. This is the only test in the suite that measures a number a person feels rather than a behaviour: everything else asserts that something is true, this one asserts that it is fast enough, and it is the only one that would have caught 2026-12-15. Deliberate follow-up: tolerance 25% now, tightened to 15% once the box is quiet and the spread between three runs is stable - it read 6% before the fix and 10% on a busy afternoon, and a ceiling that flips on a busy box teaches everyone to re-run the job rather than read it."
+}
