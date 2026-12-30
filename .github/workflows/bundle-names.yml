@@ -13,6 +13,8 @@ on:
       - 'app-*.js'
       - 'index.html'
       - 'scripts/check-bundles.sh'
+      - 'scripts/bundles.manifest'
+      - 'scripts/check-one-bundle-per-number.sh'
       - '.github/workflows/bundle-names.yml'
 permissions:
   contents: read
