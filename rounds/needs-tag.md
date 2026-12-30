@@ -1,0 +1,19 @@
+# Versions a landing merged without a tag
+
+A row here is a merge whose version nothing named: the landing could not publish its tag. The tag is
+cut later from this file rather than reconstructed from reports.
+
+A row is only a row if the tag is really absent. Check `git tag -l <tag>` (or `git ls-remote --tags origin`) before
+writing one: land.py records a row from the HTTPError of its tag POST, and a 422 there means the reference already exists,
+not that the tag is missing. Round 16116 (w19) cleared the fifteen rows this file carried, because every one of those tags is
+on origin and every one has a GitHub Release - the check was a per-tag `GET /releases/tags/<tag>`, not one releases
+listing: this repository has 786 releases, so a single `per_page=100` listing answers "missing" for anything old.
+
+Round 16652 (w4), 31 December 2026: every row below was checked against origin one tag at a time and 116 of them were
+false - the tag is there, so the landing published after all and the row was only the HTTPError of its tag POST. They
+were dropped for that reason, not because the rule changed; the rule text above stands. The one row that was real, a
+merge another lane tagged while this backfill ran, is gone from here the same way: its tag exists.
+
+| tag | version | merge | why | day |
+| --- | --- | --- | --- | --- |
+| v471.9 | 471.9.0 | 73078985 | the landing was given v472.0 and the merge carries 471.9.0, so the version it was given never reached the commit | 2026-12-30 | w11/round-16651-fresh | 16651 |
