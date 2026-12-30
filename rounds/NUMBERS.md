@@ -3895,3 +3895,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16732 | downloader | 2026-12-31 | Round 16732 (downloader): a reload brings back every row the queue was holding |
 | 16734 | w27 | 2026-12-31 | Round 16734 (w27): the pick counters guard stops reading a chip's label as a counter |
 | 16735 | downloader | 2026-12-31 | Round 16735 (w26 kit): Remove on Continue watching takes the row off the card |
+| 16737 | w4 | 2026-12-31 | Round 16737 (w4): a tag is cut only where the merge carries the version it was given |
