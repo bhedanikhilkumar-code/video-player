@@ -59303,21 +59303,26 @@ toast(T("Auto-dim: {n}").replace("{n}", T(d[1]))); var kept = null; Array.protot
     var frame = $("frameBox"), chk = $("hideCurChk286"), txt = $("hideCurT286");
     if (!frame || !chk) return;
     if (!(window.matchMedia && matchMedia("(pointer:fine)").matches)) { chk.checked = false; chk.disabled = true; if (chk.parentNode) chk.parentNode.style.display = "none"; return; }
-    __vpAddStyle("#frameBox.vp-hidecur286, #frameBox.vp-hidecur286 *{cursor:none !important}");
+    /* Round 16702 (lane w27): the row promises the pointer hides over the video while it plays, and both the rule
+       and the idle timer reached only the YouTube frame box; a local file plays in #lpViewWrap, outside it, so
+       nothing was ever hidden there. The same class now covers the local picture, and the timer arms from a
+       pointer move anywhere - a move over the YouTube iframe never reaches the frame box. */
+    __vpAddStyle("#frameBox.vp-hidecur286, #frameBox.vp-hidecur286 *{cursor:none !important}\n#lpViewWrap.vp-hidecur286, #lpViewWrap.vp-hidecur286 *{cursor:none !important}");
     var t286 = null, hiddenNow = false;
     function playingNow() {
       if (document.documentElement.classList.contains("vp-playing")) return true;
       var lv = $("lpVideo");
       return !!(lv && !lv.hidden && lv.currentSrc && !lv.paused && !lv.ended);
     }
-    function show() { if (hiddenNow) { hiddenNow = false; frame.classList.remove("vp-hidecur286"); } }
+    function show() { if (hiddenNow) { hiddenNow = false; frame.classList.remove("vp-hidecur286");
+      var lw16702 = $("lpViewWrap"); if (lw16702) lw16702.classList.remove("vp-hidecur286"); } }
     function arm() {
       if (t286) clearTimeout(t286);
       show();
       if (!prefs.hideCur286) return;
-      t286 = setTimeout(function () { if (prefs.hideCur286 && playingNow()) { hiddenNow = true; frame.classList.add("vp-hidecur286"); } }, 3000);
+      t286 = setTimeout(function () { if (prefs.hideCur286 && playingNow()) { hiddenNow = true; frame.classList.add("vp-hidecur286"); var lw16702 = $("lpViewWrap"); if (lw16702) lw16702.classList.add("vp-hidecur286"); } }, 3000);
     }
-    ["pointermove", "pointerdown", "wheel"].forEach(function (ev) { frame.addEventListener(ev, arm, { passive: true }); });
+    ["pointermove", "pointerdown", "wheel"].forEach(function (ev) { frame.addEventListener(ev, arm, { passive: true }); document.addEventListener(ev, arm, { passive: true, capture: true }); });
     chk.checked = prefs.hideCur286 !== false;
     chk.addEventListener("change", function () { prefs.hideCur286 = chk.checked; savePrefs(); arm(); });
     function paint() { if (txt) txt.textContent = T("Hide the mouse pointer over the video while it plays"); }
