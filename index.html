@@ -5411,6 +5411,18 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
   try { sessionStorage.setItem(SNAP, JSON.stringify(before)); } catch (e) {}
   function tr(s) { return (typeof window.T === "function") ? window.T(s) : s; }
   function say() {
+    /* Round 16576 (w2): this notice was written for a handoff link, where the app empties the queue on the way in - but it
+       spoke on every ?q= share link too, saying the queue had been replaced while it still held the rows it had, and
+       offering an Alt+Z for a replacement that never happened. Measured at 390x844 with [vid05] on the device and a link
+       carrying two videos: the queue still read vid05 and the share banner was waiting for a tap. It speaks only when the
+       queue really is empty, and drops the snapshot otherwise so Alt+Z cannot "restore" a queue that was never lost. */
+    try {
+      var nowQ16576 = JSON.parse(localStorage.getItem(KEY) || "{}");
+      if (nowQ16576 && Array.isArray(nowQ16576.queue) && nowQ16576.queue.length) {
+        try { sessionStorage.removeItem(SNAP); } catch (eSnap16576) {}
+        return;
+      }
+    } catch (eNow16576) {}
     var line = tr("This link's queue replaced yours - {n} videos. Alt+Z brings the old one back.").replace("{n}", before.length);
     var m = document.getElementById("queueModeMsg");
     if (m) m.textContent = line;
