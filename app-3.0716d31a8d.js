@@ -2181,7 +2181,19 @@
       // as a file that simply started. It says where it came back to now, with the same Undo the YouTube
       // resume offers: the note takes you to the place, the Undo takes you back to the start.
       if (lenR8812 && window.__vpPosUsable8215(t, lenR8812)) {
+        /* Round 16673 (w12): "Rewind on resume" (vp-rewback.v1, 5 / 10 / 30 s) was honoured on the YouTube and library
+           paths only. A local file resumed through the Continue-watching card started at the exact second even with 5 s
+           chosen - measured: left at 20.0 s, rewback 5, the same file back at 20.00. The file path rewinds now, when the
+           place is at least 20 s in, and the Undo goes to the exact place instead of the start, which is the control that
+           makes the rewind safe. */
+        var rw279 = 0;
+        if (typeof t === "number" && isFinite(t) && t >= 20 && typeof window.__vpRewBack279 === "function") {
+          var pick279 = Number(window.__vpRewBack279());
+          if (isFinite(pick279) && pick279 > 0) rw279 = Math.min(t, pick279);
+        }
+        var at279 = Math.max(0, t - rw279);
         vid.currentTime = t;
+        if (rw279 > 0) vid.currentTime = at279;
         // Round 9268: the note was said on every open, so a person switching between two half-watched files heard
         // it every time. It is said once per file per page session - the first time that file comes back - because
         // its whole job is to show that the app remembers, and after that it is the person's own habit. The place
@@ -2189,7 +2201,7 @@
         // the page session again.
         if (!resumeSaid8812[posKey]) {
           resumeSaid8812[posKey] = 1;
-          toastUndo(T("Back at {t} - the place you left this file.").replace("{t}", lfmt(t)), function () { try { vid.currentTime = 0; } catch (e) {} }, T("Back at the start"));
+          toastUndo(T("Back at {t} - the place you left this file.").replace("{t}", lfmt(at279)), function () { try { vid.currentTime = t; } catch (e) {} }, T("Undo"));
         }
       }
       else if (!lenR8812 && typeof t === "number" && isFinite(t) && t > 0) vid.dataset.pendingRestore8812 = "auto:" + t;

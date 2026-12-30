@@ -1745,3 +1745,20 @@ that clock.
 
 `round10718` keeps its own row: it is the guard that runs the whole rhythm end to end, and it needs a lane with ten minutes to
 spare rather than a budget.
+
+## "Rewind on resume" did nothing for a local file
+
+The setting promises that a half-watched video comes back a few seconds early: chips 5s / 10s / 30s in `vp-rewback.v1`,
+default 10, and `resumeStart()` returns the saved place minus that number when the place is 20 s in or more. It is called
+from two places - the Continue-watching card's Go for a YouTube id, and the library's previous-item path - and from nowhere on
+the path a local file takes. A file's card opens the file picker and leaves the record alone (round 15006, so cancelling
+loses nothing), and the picker's own restore was exact. Measured on the base: rewback 5, played to 20.0 s, paused, reloaded,
+picked the same file, and it came back at 20.00 with the note "Back at 0:20 - the place you left this file".
+
+The file path rewinds now, under the same 20 s rule, and the note's Undo goes to the exact place the person left instead of
+the start - the rewind is only safe because that Undo is there. The note names the place it actually came back to.
+
+`round@N@-a-file-resume-rewinds-and-undo-returns-the-exact-place` measures the three cases: a place under 20 s comes back
+exact (8 s, 5 s chosen, still 8 s), a place past it comes back the chosen seconds early (20 s, 5 s chosen, 15 s), and the Undo
+returns the exact place (20 s). It passes in 46 s and declares 90 s. Red-first: on the base tree it fails on the second case
+with "expected about 15 s, read 20".
