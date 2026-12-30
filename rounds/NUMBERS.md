@@ -3954,3 +3954,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16813 | w3-storage | 2026-12-31 | Round 16813 (w31): a refused lyrics-sync write is not called a restore |
 | 16825 | w2 | 2026-12-31 | Round 16825 the note's live region holds the sentence, not a repeated button label |
 | 16823 | w29 | 2026-12-31 | Round 16823 (w29): the Watch later clear answers its own card before it says anything |
+| 16826 | w4 | 2026-12-31 | Round 16826 (w4): the fixture hands a landing the NODE_PATH a landing resolves |
+| 16827 | w5 | 2026-12-31 | Round 16827 (w17): the car-mode volume guard sets the level on the slider the app owns |
