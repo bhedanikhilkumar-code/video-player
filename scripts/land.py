@@ -715,6 +715,12 @@ def graphql_refusal_sentence(code, raw):
     is the answer - GraphQL puts the reason in errors[].message - so it is read here, cut only so a runaway body cannot fill a
     log. An empty body (a 499 often has one) says so, and says the request itself is not the evidence.
     """
+    where = '/tmp/land-err-%s.json' % (globals().get('_LANDING_NUMBER') or os.getpid())
+    try:
+        with open(where, 'w', encoding='utf-8') as fh:
+            fh.write(raw or '')
+    except Exception:
+        where = None
     said = []
     try:
         answer = json.loads(raw or '{}')
@@ -724,13 +730,15 @@ def graphql_refusal_sentence(code, raw):
         for one in (answer.get('errors') or []):
             if isinstance(one, dict) and one.get('message'):
                 said.append(str(one.get('message')))
+    tail = (' - the whole body is in %s' % where) if where else ''
     if said:
-        return 'land: the GraphQL call was refused (http %s): %s' % (code, '; '.join(said)[:1200])
-    text = ' '.join((raw or '').split())[:600]
+        # Round 16810 (w4), from w21's KIT62: whole, not cut - the message is the evidence, and a cut one is what hid the cause.
+        return 'land: the GraphQL call was refused (http %s): %s%s' % (code, '; '.join(said), tail)
+    text = ' '.join((raw or '').split())
     if text:
-        return 'land: the GraphQL call was refused (http %s) and said: %s' % (code, text)
+        return 'land: the GraphQL call was refused (http %s) and said: %s%s' % (code, text, tail)
     return ('land: the GraphQL call was refused (http %s) with an empty body - the transport dropped it, so the request is not '
-            'the evidence and the same call is worth one more try' % code)
+            'the evidence and the same call is worth one more try%s' % (code, tail))
 
 
 def graphql(query, variables, tok):
