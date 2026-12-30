@@ -16816,6 +16816,18 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
   [ ["quickSeekBack", -1], ["quickSeekForward", 1] ].forEach(function (item) {
     var b = $(item[0]);
     b.addEventListener("click", function () {
+      /* Round 16708 (lane w17): these chips pressed the link player only, so over a device file both were chips that
+         did nothing - the file stayed where it was and nothing was said. The local element is the one to move, the same
+         way round 15100 pointed the dock's Play chip at it. */
+      if (window.__vpSourceLocal12980 === true) {
+        var lvW17 = $("lpVideo");
+        if (lvW17 && isFinite(lvW17.duration) && lvW17.duration > 0) {
+          lvW17.currentTime = Math.min(lvW17.duration, Math.max(0, lvW17.currentTime + item[1] * dtStep()));
+          b.classList.remove("seek-pulse"); void b.offsetWidth; b.classList.add("seek-pulse");
+          setTimeout(function () { b.classList.remove("seek-pulse"); }, 650);
+        }
+        return;
+      }
       if (!ready || !iframe || !(duration > 0)) return;
       seekBy(item[1] * dtStep()); paintSeekFill();
       b.classList.remove("seek-pulse"); void b.offsetWidth; b.classList.add("seek-pulse");
