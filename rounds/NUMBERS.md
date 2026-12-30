@@ -3839,3 +3839,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16633 | w4 | 2026-12-30 | Round 16633 (w4): the lane-notes guard reads its own section, not the next round's table |
 | 16628 | w27 | 2026-12-30 | Round 16628 (w27): the park chip answers a local file in the words the watched chip uses |
 | 16640 | w6 | 2026-12-30 | Round 16640 (w6): the undo sentence names the settings it also put back |
+| 16631 | w2 | 2026-12-30 | Round 16631 the favourites chip answers a local file |
