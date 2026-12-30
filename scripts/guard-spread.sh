@@ -17,6 +17,12 @@
 #   scripts/guard-spread.sh 40 --browser    # 40 browser guards - where the stale pins are
 #   scripts/guard-spread.sh 8 --all         # ignore the "recently run" skip list, take the oldest overall
 #   scripts/guard-spread.sh 8 --browser --list   # print what it would run, run nothing
+#   scripts/guard-spread.sh 8 --lane w5      # record the guards under a lane, and skip what already ran
+#   scripts/guard-spread.sh --reset          # forget the skip list
+#
+# Round 16801 (w5), from the second lane to use this tool: the skip list did not survive the call, so the next lane in
+# the same window got the same guards again and spent a round on one that was already repaired. The list lives in the
+# clone's git directory (so the tree stays clean) and records the lane that ran each guard.
 #
 # It never changes the tree, never runs a guard twice in one call, and prints one line per guard plus a summary
 # at the end. Exit code is 0 even when guards are red - the reds are the output, not a failure of the script.
@@ -25,12 +31,18 @@ set -u
 COUNT=8
 MODE=""
 LIST_ONLY=0
+LANE="${VP_LANE:-}"
+RESET=0
+WANT_LANE=""
 for arg in "$@"; do
+  if [ -n "$WANT_LANE" ]; then LANE="$arg"; WANT_LANE=""; continue; fi
   case "$arg" in
     --all) MODE=all ;;
     --browser) MODE=browser ;;
     --unit) MODE=unit ;;
     --list) LIST_ONLY=1 ;;
+    --reset) RESET=1 ;;
+    --lane) WANT_LANE=1 ;;
     ''|*[!0-9]*) echo "guard-spread: ignoring unknown argument '$arg'" >&2 ;;
     *) COUNT="$arg" ;;
   esac
@@ -53,6 +65,16 @@ LIST=$(mktemp)
 OUT=$(mktemp)
 trap 'rm -f "$LIST" "$OUT"' EXIT
 
+GITDIR=$(git rev-parse --git-dir 2>/dev/null || echo .)
+case "$GITDIR" in /*) ;; *) GITDIR="$PWD/$GITDIR" ;; esac
+STATE="${GUARD_SPREAD_STATE:-$GITDIR/guard-spread-state.tsv}"
+if [ "$RESET" -eq 1 ]; then
+  rm -f "$STATE"
+  echo "guard-spread: the skip list is cleared ($STATE)"
+  exit 0
+fi
+[ -f "$STATE" ] || : > "$STATE"
+
 # The oldest guards by the commit that last touched them: the ones most likely to carry a stale pin.
 git log --format='%ct %H' --name-only -- "$PATTERN" 2>/dev/null \
   | awk '/^[0-9]+ / {ts=$1; next} /^tests\/.*\.(browser|test)\.cjs$/ {print ts, $0}' \
@@ -63,6 +85,24 @@ git log --format='%ct %H' --name-only -- "$PATTERN" 2>/dev/null \
 if [ ! -s "$LIST" ]; then
   echo "guard-spread: git could not list the guard files; falling back to directory order"
   ls $PATTERN 2>/dev/null | head -n "$COUNT" > "$LIST"
+fi
+
+if [ "$MODE" != "all" ] && [ -s "$STATE" ]; then
+  SKIPPED=0
+  : > "$LIST.keep"
+  while IFS= read -r guard; do
+    [ -z "$guard" ] && continue
+    if grep -qF "$guard	" "$STATE" 2>/dev/null; then
+      SKIPPED=$((SKIPPED + 1))
+    else
+      echo "$guard" >> "$LIST.keep"
+    fi
+  done < "$LIST"
+  mv "$LIST.keep" "$LIST"
+  if [ "$SKIPPED" -gt 0 ]; then
+    echo "guard-spread: skipped $SKIPPED guard(s) that already ran in this clone - --all runs them again"
+    echo
+  fi
 fi
 
 if [ "$LIST_ONLY" -eq 1 ]; then
@@ -79,6 +119,7 @@ PASS=0; FAIL=0; STALE=0; REAL=0
 : > "$OUT"
 while IFS= read -r guard; do
   [ -z "$guard" ] && continue
+  printf '%s\t%s\t%s\n' "$guard" "${LANE:-unknown}" "$(date +%s)" >> "$STATE"
   started=$(date +%s)
   if node "$guard" > "$OUT" 2>&1; then
     took=$(( $(date +%s) - started ))
