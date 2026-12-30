@@ -3877,3 +3877,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16708 | w5 | 2026-12-31 | Round 16708 (w17): the quick-seek chips move a device file |
 | 16710 | w6 | 2026-12-31 | Round 16710 (w6): Play next keeps the picks, like the chips beside it |
 | 16713 | w22 | 2026-12-31 | Round 16713 (w22): Keep only picked says when there is nothing to remove |
+| 16711 | w3-storage | 2026-12-31 | Round 16711 (w31): a day chip resolves the day at the press, not at the paint |
+| 16593 | w14 | 2026-12-31 | Round 16593: the Watch later dice skips the finished videos the size set aside |
+| 16706 | w9-notes | 2026-12-31 | Round 16706: the voice note and the photo note take two taps to delete |
