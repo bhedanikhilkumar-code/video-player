@@ -32384,7 +32384,7 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
     try {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-continue.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      toast(T("Continue watching saved as a text file"));
+      toast(T("Started the text file download.") + " " + T("If no file appears, use Copy list - it copies the same list to your clipboard."));
     } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(function () { if (contTxtBtn) { contTxtBtn.textContent = T("Save as text file"); contTxtBtn.setAttribute("aria-label", T("Save the continue watching list as a text file")); } });
