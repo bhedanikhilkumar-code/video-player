@@ -5399,7 +5399,14 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
       // removing one row, another tab removing another, the undo leaving all three. The helper the other row undos
       // use (9912) puts back exactly the row this undo took and keeps everything else.
       var ok13105 = true;
-      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; }); saveLib(); renderLib(); if (typeof window.__libSearchRefresh === "function" && libSearch && String(libSearch.value || "").trim()) window.__libSearchRefresh(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
+      lib.hist = vpRowUndo9912(snapH, "hist", item, function () { return lib.hist; });
+      /* Round 16624 (w31): the Undo put the row back in memory and said "History restored", and the save wrote the store
+         without it - measured at 390x844, 25 rows: remove one, Undo, the list holds 25 again while the store holds 24,
+         and a reload loses the row. The row's removal mark is cleared and it is revived before the save, the way the
+         held-row undo does it. */
+      if (typeof libDropClear7472 === "function") libDropClear7472([item.id]);
+      if (typeof libRevive7472 === "function") libRevive7472([item.id]);
+      saveLib(); renderLib(); /* undoReviveTODAY */ if (typeof window.__libSearchRefresh === "function" && libSearch && String(libSearch.value || "").trim()) window.__libSearchRefresh(); if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
       return window.__vpUndoVerdict13105(ok13105); }, T("History restored")); } }
     } }, plRowAction(), queueRowAction(), markUpTo("hist")], "hist");
   }
