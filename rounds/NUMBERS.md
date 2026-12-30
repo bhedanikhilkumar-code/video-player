@@ -3884,3 +3884,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16717 | downloader | 2026-12-31 | Round 16717 (downloader): a reloaded page does not finish a download the server refused |
 | 16718 | w2 | 2026-12-31 | Round 16718 the remove note is registered once |
 | 16720 | w12 | 2026-12-31 | Round 16720 (w12): the file resume Undo says where it went, and the guard that pinned the old promise follows |
+| 16723 | w4 | 2026-12-31 | Round 16723 (w4): the backfill dispatches a release again, and a row that never got one stays |
