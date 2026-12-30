@@ -15117,16 +15117,16 @@ var repl124144 = vpAddedSincePEND(snap415);
       // 5-second chips added in Round 5933 slid them onto the wrong buttons - F7 stepped the subtitles back,
       // F8 nudged them forward instead of resetting and F9 nudged instead of saving. They go by id now.
       // Round 82: F9 saves the subtitles with the new timing through the Save synced subtitles button.
-      else if (k === "F9") { var lpSs82 = $("lpSubSaveBtn"); if (lpSs82 && !lpSs82.disabled) lpSs82.click(); else lpH = false; }
+      else if (k === "F9") { if (typeof window.__vpNoSubs13997 === "function" && window.__vpNoSubs13997()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSs82 = $("lpSubSaveBtn"); if (lpSs82 && !lpSs82.disabled) lpSs82.click(); else lpH = false; }
       // Round 81: F8 puts the subtitle timing back to zero through the Reset button of the sync buttons.
       // Round 9684 (w2): these three notes carried no kind, so a second press queued behind the first note and a
       // person tapping F7 twice read the timing one press behind the readout beside it. A kind of their own lets a
       // repeated note replace the one on screen in place, the way round 9281 did for the other help keys.
-      else if (k === "F8") { var lpSr81 = $("lpSubSyncReset"); if (lpSr81) { lpSr81.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200, { kind: "subsync" }); } else lpH = false; }
+      else if (k === "F8") { if (typeof window.__vpNoSubs13997 === "function" && window.__vpNoSubs13997()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSr81 = $("lpSubSyncReset"); if (lpSr81) { lpSr81.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200, { kind: "subsync" }); } else lpH = false; }
       // Round 80: F6 and F7 move the subtitles 0.5 seconds earlier or later through the same sync buttons as the Subtitles panel.
       // Round 5935 new (w2): with Shift held, F6 and F7 move the subtitle timing five seconds instead of
       // half a second, for a subtitle that is a whole phrase out of step.
-      else if (k === "F6" || k === "F7") { var lpSy80 = $("lpSub" + (k === "F7" ? "Plus" : "Minus") + (e.shiftKey ? "5" : "05")); if (lpSy80) { lpSy80.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200, { kind: "subsync" }); } else lpH = false; }
+      else if (k === "F6" || k === "F7") { if (typeof window.__vpNoSubs13997 === "function" && window.__vpNoSubs13997()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSy80 = $("lpSub" + (k === "F7" ? "Plus" : "Minus") + (e.shiftKey ? "5" : "05")); if (lpSy80) { lpSy80.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200, { kind: "subsync" }); } else lpH = false; }
       // Round 79: F3 and F4 move the left and right sound balance by 10 through the balance slider.
       else if (k === "F3" || k === "F4") { var lpBn79 = $("lpBal"); if (lpBn79 && !lpBn79.disabled) { lpBn79.value = String(Math.max(-100, Math.min(100, Number(lpBn79.value) + (k === "F4" ? 10 : -10)))); lpBn79.dispatchEvent(new Event("input", { bubbles: true })); toast($("lpBalVal") ? $("lpBalVal").textContent : lpBn79.value, 1200); } else lpH = false; }
       // Round 78: F2 puts the equalizer back to Flat through the first sound preset chip.
@@ -54664,7 +54664,8 @@ refused263=true;paint();return;}// Round 9610 (w2): a cue whose end comes before
   // limit). Hindi and Gujarati, feature finder and What's new included.
   Object.assign(TR_MSG, {
     "Choose the speaker": ["स्पीकर चुनें", "સ્પીકર પસંદ કરો"],
-   "This file has no subtitles. Load a subtitle file with the button below.": ["इस फ़ाइल में सबटाइटल नहीं हैं. नीचे के बटन से सबटाइटल फ़ाइल लोड करें.", "આ ફાઇલમાં સબટાઇટલ નથી. નીચેના બટનથી સબટાઇટલ ફાઇલ લોડ કરો."],
+      "Subtitle timing needs a subtitle file.": ["सबटाइटल टाइमिंग के लिए सबटाइटल फ़ाइल चाहिए।", "સબટાઇટલ ટાઇમિંગ માટે સબટાઇટલ ફાઇલ જોઈએ."],
+"This file has no subtitles. Load a subtitle file with the button below.": ["इस फ़ाइल में सबटाइटल नहीं हैं. नीचे के बटन से सबटाइटल फ़ाइल लोड करें.", "આ ફાઇલમાં સબટાઇટલ નથી. નીચેના બટનથી સબટાઇટલ ફાઇલ લોડ કરો."],
    "Quality choices are only for YouTube videos.": ["क्वालिटी के विकल्प सिर्फ़ YouTube वीडियो पर हैं.", "ક્વૉલિટીના વિકલ્પ ફક્ત YouTube વીડિયો પર છે."],
    "This browser cannot send this tab's sound to another speaker. Chrome and Edge can.": ["यह ब्राउज़र इस टैब की आवाज़ दूसरे स्पीकर पर नहीं भेज सकता. Chrome और Edge भेज सकते हैं.", "આ બ્રાઉઝર આ ટૅબનો અવાજ બીજા સ્પીકર પર મોકલી શકતું નથી. Chrome અને Edge મોકલી શકે છે."],
     "🔊 Speaker": ["🔊 स्पीकर", "🔊 સ્પીકર"],
