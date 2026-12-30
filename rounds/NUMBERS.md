@@ -3902,3 +3902,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16743 | w27 | 2026-12-31 | Round 16743 (w27): the pick-later guard reads the empty line, not the count of its rows |
 | 16744 | w4 | 2026-12-31 | Round 16744 (w4): a needs-tag row is written only for a merge that owes a version |
 | 16740 | w9-notes | 2026-12-31 | Round 16740: Copy lyrics counts the lines it copied |
+| 16745 | w4 | 2026-12-31 | Round 16745 (w4): the re-apply guard asks about this round again |
