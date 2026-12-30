@@ -23460,7 +23460,9 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         try {
           var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
           var a = document.createElement("a"); a.href = URL.createObjectURL(blob);
-          var safe = pl.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
+          var safe = /* Round 16520 (w29): this stripped every letter outside A-Z, so a playlist named in Devanagari or Gujarati saved as
+   "playlist-list.json" - the file did not say which playlist it was. Unicode letters and digits stay now. */
+pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slice(0, 40);
           a.download = "playlist-" + (safe || "list") + ".json";
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
@@ -23480,7 +23482,9 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
        of a renamed playlist carried names the app itself no longer shows. The name is the same one the row uses. */
     var text = pl.name + "\n\n" + pl.items.map(function (x, i) { return (i + 1) + ". " + (customName480(x.id) || x.title || x.id) + "\nhttps://youtu.be/" + x.id; }).join("\n\n") + "\n";
         try {
-          var safe = pl.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
+          var safe = /* Round 16520 (w29): this stripped every letter outside A-Z, so a playlist named in Devanagari or Gujarati saved as
+   "playlist-list.json" - the file did not say which playlist it was. Unicode letters and digits stay now. */
+pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slice(0, 40);
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-playlist-" + (safe || "list") + ".txt";
           document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
           plSay(T("Playlist saved as a text file."));
@@ -23504,7 +23508,9 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           return "#EXTINF:-1," + String(customName480(x.id) || x.title || x.id).replace(/[\r\n]+/g, " ").trim() + "\nhttps://www.youtube.com/watch?v=" + x.id;
         }).join("\n") + "\n";
         try {
-          var safe = pl.name.replace(/[^\w -]+/g, "").trim().replace(/\s+/g, "-").slice(0, 40);
+          var safe = /* Round 16520 (w29): this stripped every letter outside A-Z, so a playlist named in Devanagari or Gujarati saved as
+   "playlist-list.json" - the file did not say which playlist it was. Unicode letters and digits stay now. */
+pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slice(0, 40);
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "audio/x-mpegurl" })); a.download = "video-player-playlist-" + (safe || "list") + ".m3u";
           document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
           plSay(T("Playlist saved as an .m3u file."));
