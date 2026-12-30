@@ -24724,7 +24724,11 @@ var repl124149 = vpAddedSincePEND(snap415);
     var data = vpBuildBackup282();
     var text = JSON.stringify(data);
     function done(ok) {
-      if (ok) { libBackupMsg.textContent = T("Backup copied - paste it anywhere to keep it safe.") + vpUnreadableLine13245(data); bkMark(); }
+      /* Round 16610 (w6): this line said only that a copy happened, so a person who copied a backup of a full
+         library had nothing on screen that matched what was on the clipboard, while the download line beside it counts
+         the same file. It names the rows it carries and its settings now. The clipboard text is untouched. */
+      if (ok) { var setKeysW6c = (data.settings && typeof data.settings === "object" && !Array.isArray(data.settings)) ? Object.keys(data.settings).length : 0;
+        libBackupMsg.textContent = T("Backup copied - paste it anywhere to keep it safe.") + " (" + data.queue.length + T(" queued, ") + data.favourites.length + " " + (data.favourites.length === 1 ? T("favourite") : T("favourites")) + ", " + data.playlists.length + " " + (data.playlists.length === 1 ? T("playlist") : T("playlists")) + ")" + (setKeysW6c ? " " + T("Settings included.") : "") + vpUnreadableLine13245(data); bkMark(); }
       else if (window.vpAsk) window.vpAsk(T("Copy this backup"), text, { readonly: true, okLabel: T("Done") });
     }
     if (window.vpCopySafe) window.vpCopySafe(text, done);

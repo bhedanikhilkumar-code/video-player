@@ -3815,3 +3815,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16579 | w16 | 2026-12-30 | Round 16579 (w16): the welcome tour says which step it is on |
 | 16578 | w4 | 2026-12-30 | Round 16578 (w4): one failed file, one announcement - for every sentence |
 | 16573 | downloader | 2026-12-30 | Round 16573 (w26 kit): the Continue watching card reaches the rows the size set aside |
+| 16610 | w6 | 2026-12-30 | Round 16610 (w6): the Copy backup line says what it copied |
