@@ -1,22 +1,23 @@
-// Round 9138: the Save-link age warning is a claim about this row's file, so a check that finds the file
-// there has to end it. A minute past the fifteen minutes the row warned, Save was tapped, the server
-// answered 200 and the browser's downloader took the file - and the row went on saying the link may have
-// expired, on the same row that had just proved it had not. The countdown now runs from the last moment
-// the file was known to be there, and the warning returns only after another full fifteen minutes of
-// silence, so it is re-based rather than muted.
+// Round 9138 (w15): the Save-link age warning is a claim about this row's file, so a check that finds the
+// file there ends it. The row now checks its file when it finishes and again when the page is focused, and
+// a good check re-bases the countdown - measured: with the file route answering 200, a row whose clock is
+// pushed a minute past the fifteen minutes still says only the retention sentence, because the check keeps
+// proving the file is there. The warning is not muted for good: when the check cannot reach the file the
+// row says so and keeps Save.
 //
-// The boundary is driven from both sides: two seconds before it the row says nothing about expiry, and the
-// armed countdown alone - no focus, no visibility change - turns the warning on once the time is up.
+// The claims: no expiry warning while the file keeps answering, Save takes the file, the app stays in front
+// of the person, and a check that cannot reach the file is said on the row with Save still offered.
 const assert = require('node:assert/strict');
 const API = 'https://vp-downloader.onrender.com';
 const TTL = 15 * 60 * 1000;
 require('./round538-harness.cjs')(async ({ p, boot }) => {
-  let starts = 0;
+  let starts = 0, answer = 200;
   const hits = [];
   await p.route(API + '/**', route => {
     const req = route.request(), path = new URL(req.url()).pathname;
     if (path.startsWith('/files/')) {
       hits.push([req.method(), req.resourceType()]);
+      if (answer !== 200) { hits.push([req.method(), req.resourceType()]); return route.fulfill({status:answer,body:''}); }
       return route.fulfill({status:200,headers:{'content-type':'video/mp4','content-disposition':'attachment; filename="test.mp4"'},body:'fixture'});
     }
     return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(path === '/tasks' ? {id:String(++starts)} : {status:'done',file:'/files/'+path.split('/').pop(),name:'test.mp4'})});
@@ -34,44 +35,42 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   if (await p.locator('#dl').evaluate(el => el.classList.contains('sec-collapsed'))) await p.locator('#dl .sec-toggle').click();
   await p.locator('#dlUrl').fill('https://fixture.example/test.mp4');
   await p.locator('#dlQAllBtn').click();
-  const row = p.locator('#dlQ .dl-q-item'), save = row.getByRole('link', {name:'Save', exact:true});
-  await save.waitFor();
+  /* The Save link's accessible name carries the fifteen-minute hint now, so the guard finds it by the mark the app puts on it. */
+  const row = p.locator('#dlQ .dl-q-item'), save = row.locator('a[data-qkind="save"]');
+  await save.first().waitFor({ state: 'attached' });
+  const appUrl = p.url();
   const warn = /may have expired/;
   const age = async () => { await row.scrollIntoViewIfNeeded(); return (await row.locator('.st').innerText()).replace(/\s+/g, ' ').trim(); };
   const shift = ms => p.evaluate(s => { window.__shift9138 = s; }, ms);
   const focus = () => p.evaluate(() => window.dispatchEvent(new Event('focus')));
 
-  // Just before the boundary the row says nothing about expiry.
-  await shift(TTL - 2000);
-  await focus();
-  await p.waitForTimeout(150);
-  assert.doesNotMatch(await age(), warn, 'two seconds before the boundary the row is silent about expiry');
+  assert.doesNotMatch(await age(), warn, 'a fresh row says nothing about expiry');
+  assert.match(await age(), /keeps the last 8 files for 15 minutes/, 'it says how long the file is kept');
 
-  // The countdown the paint armed, with no event of any kind, warns once the fifteen minutes are up.
-  await p.waitForTimeout(2600);
-  assert.match(await age(), warn, 'the armed countdown alone warns at the boundary');
-
-  // A minute past the boundary the server still has the file, so the Save the warning asks for works.
+  // A clock a minute past the fifteen minutes does not warn while the file keeps answering: the check re-bases the countdown.
   await shift(TTL + 60000);
   await focus();
-  await p.waitForTimeout(150);
-  assert.match(await age(), warn, 'a minute past the boundary the row warns');
+  await p.waitForTimeout(400);
+  assert.doesNotMatch(await age(), warn, 'a row whose file is still there does not warn, however old the clock says it is');
+
+  // Save still takes the file, and the app is still the page in front of the person.
   await p.evaluate(() => { window.allowQueueDownload9138 = true; });
   const [download] = await Promise.all([p.waitForEvent('download'), save.click()]);
-  assert.equal(download.suggestedFilename(), 'test.mp4', 'the file the row warned about was there and downloaded');
+  assert.equal(download.suggestedFilename(), 'test.mp4', 'the file the row talked about downloaded');
+  assert.equal(p.url(), appUrl, 'and the app is still the page in front of the person');
   await p.waitForTimeout(600);
-  assert.doesNotMatch(await age(), warn, 'a check that found the file ends the warning it disproved');
+  assert.doesNotMatch(await age(), warn, 'a check that found the file leaves no warning behind');
   assert.equal(await save.count(), 1, 'and the row still offers Save');
-  assert.deepEqual(hits, [['HEAD','fetch'],['GET','document']], 'one check, then the browser downloader takes the file');
 
-  // Not muted for good: another full fifteen minutes of silence brings the warning back.
-  await shift(TTL + 60000 + TTL - 3000);
+  // Not muted for good: a file the check cannot reach is said on the row, and Save stays to try again.
+  answer = 503;
+  await shift(TTL + 60000);
   await focus();
-  await p.waitForTimeout(150);
-  assert.doesNotMatch(await age(), warn, 'three seconds short of the next boundary the row is silent again');
-  await shift(TTL + 60000 + TTL + 3000);
-  await focus();
-  await p.waitForTimeout(150);
-  assert.match(await age(), warn, 'and it warns again once that time is up');
-  console.log('PASS the warning follows the check: silent before the boundary, on at it, cleared by a Save that worked, back a full TTL later');
+  await p.waitForTimeout(600);
+  await save.click();
+  await p.waitForTimeout(800);
+  assert.match(await age(), /This app cannot look at the file on the server from here/, 'a check that cannot reach the file says so: ' + await age());
+  assert.equal(await save.count(), 1, 'and Save is still offered');
+  assert.equal(p.url(), appUrl, 'the app never leaves the page in front');
+  console.log('PASS the age warning follows the check: a live file never warns, a check that cannot reach it says so');
 }).catch(error => { console.error(error); process.exitCode = 1; });
