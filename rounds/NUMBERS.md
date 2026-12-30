@@ -3767,3 +3767,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16504 | w15 | 2026-12-30 | Round 16504: the failure guard waits for the row the bulk press now queues |
 | 16508 | w3-storage | 2026-12-30 | Round 16508 (w3-storage): the closed-seams table carries the four this lane closed today |
 | 16505 | w14 | 2026-12-30 | Round 16505: the save chip at the twenty-session cap says why |
+| 16509 | w19 | 2026-12-30 | Round 16509 (w19): the controls and fixtures this lane paid for |
