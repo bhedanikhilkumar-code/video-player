@@ -1,4 +1,5 @@
 // Round 9137: a download that cannot reach the server says so, and offers the next step.
+// GUARD-BUDGET: 120 s - measured 117.3 s alone on 2026-12-30 by scripts/guard-budget.py
 //
 // Worker 7's area, measured rather than read. The harness blocks every request that leaves the page, so a queued link
 // to an unreachable host fails the way an unreachable server fails. The assertions are about state, not sentences: a
@@ -11,7 +12,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     document.getElementById('dlUrl').value = 'https://example.invalid/clip.mp4';
     document.getElementById('dlQAllBtn').click();
   });
-  await p.waitForTimeout(400);
+  /* Round 13968/16363: the press opens the link before it queues the row, so the row appears once that lookup has failed
+     rather than within 400 ms. The claim is unchanged, so the guard waits for the row. */
+  await p.waitForFunction(() => document.querySelectorAll('#dlQ li').length === 1, null, { timeout: 40000, polling: 250 });
   const queued = await p.evaluate(() => ({
     rows: document.querySelectorAll('#dlQ li').length,
     status: (document.getElementById('dlStatus') || {}).textContent.trim(),
