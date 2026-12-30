@@ -5001,7 +5001,7 @@
         a.href = url; a.download = name; a.rel = "noopener";
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
-        toast(T("Frame saved as a download."));
+        toast(T("Frame download requested. Your browser chooses where it is saved."));
       } catch (e) { toast(T(TAINT)); }
     }
     b.addEventListener("click", function () {
