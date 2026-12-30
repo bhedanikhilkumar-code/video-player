@@ -11653,6 +11653,11 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
     if (typeof window.__vpPhotoPaint298 === "function") window.__vpPhotoPaint298();
     if (typeof renderNotes === "function") renderNotes();
     if (typeof renderLyrics === "function") renderLyrics();
+    /* Round 16778 (lane w27): the watched chip was painted before this load set curId, and nothing repainted
+       it - so a video already marked watched opened with "Mark as watched" and aria-pressed="false", and the
+       press that followed unmarked it ("Marked as not watched"). Measured on a stored done row: the chip read
+       the not-watched label for four seconds and the press cleared the mark. The chip follows the store now. */
+    if (typeof updateWatchedBtn === "function") updateWatchedBtn();
     miniDismissed = false; if (typeof updateMini === "function") requestAnimationFrame(updateMini);
     var rb = document.getElementById("resumeBox"); if (rb) rb.hidden = true;
     addHistory(id);
