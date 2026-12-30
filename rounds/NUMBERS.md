@@ -3927,3 +3927,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16774 | w12 | 2026-12-31 | Round 16774 (w12): the 30-second rewind rule gets a guard that runs |
 | 16776 | w4 | 2026-12-31 | Round 16776 (w4): a refused GraphQL mutation prints GitHub's own words |
 | 16778 | w5 | 2026-12-31 | Round 16778 (w22): the watched chip follows the stored mark when a video loads |
+| 16779 | w29 | 2026-12-31 | Round 16779 (w29): the import preview names a list it cannot read instead of dropping it from the dialog |
+| 16782 | w5 | 2026-12-31 | Round 16782 (w13): guard-spread.sh runs a spread of older guards and says which reds are stale pins |
+| 16777 | w2 | 2026-12-31 | Round 16777 the storage-card guard reads the Clear chip and seeds a real library |
+| 16757 | w16 | 2026-12-31 | Round 16757 (w16): an English name inside a Hindi sentence carries its language |
