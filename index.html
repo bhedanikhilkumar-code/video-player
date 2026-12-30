@@ -16501,23 +16501,30 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 })();
 </script>
 <script>
-/* Round 16544 (w4): one failed file is announced once, by the line beside the file.
-   A file the browser cannot decode is reported in three places at once - #lpFileErr, #recoveryMsg346 and #lpSessionMsg -
-   and all three are role="status", so a screen reader says the same sentence three times for one failed file. While that
-   sentence is showing, the nearest line announces it and the other two carry aria-live="off". A line that stops carrying
-   the sentence gets its live value back, so the other messages those lines carry are untouched. */
+/* Round 16578 (w4): one failed file is announced once, by the line beside the file - whatever the sentence is.
+   The three lines below report a bad file, and each is role="status", so a screen reader says the same sentence once per
+   line. Round 16544 named one sentence and muted the other two while it showed; the next sentence walked straight past it.
+   This works on the text instead: the nearest line announces whatever it is saying, and any other of the three carrying
+   the same sentence goes quiet for as long as it does. A line whose own text is different keeps its live value, so the
+   messages each line carries on its own are untouched. */
 (function () {
-  var SENT = "This file is not a video or audio file. Choose a media file.";
   var ORDER = ["lpFileErr", "recoveryMsg346", "lpSessionMsg"];
-  function carries(el) { return !!(el && (el.textContent || "").trim().indexOf(SENT) === 0); }
   function sync() {
-    var first = null;
-    for (var i = 0; i < ORDER.length; i++) { var e = document.getElementById(ORDER[i]); if (carries(e)) { first = e; break; } }
-    for (var j = 0; j < ORDER.length; j++) {
-      var el = document.getElementById(ORDER[j]);
+    var said = [];
+    for (var i = 0; i < ORDER.length; i++) {
+      var el = document.getElementById(ORDER[i]);
       if (!el) continue;
-      if (carries(el) && el !== first) el.setAttribute("aria-live", "off");
-      else el.removeAttribute("aria-live");
+      var t = (el.textContent || "").trim();
+      if (!t) { el.removeAttribute("aria-live"); continue; }
+      // the same sentence can arrive with a chip's label on the end of it, so a line that begins with something already
+      // announced counts as a repeat of it
+      var dup = false;
+      for (var j = 0; j < said.length; j++) {
+        var a = said[j], b = t;
+        if (a.length > 20 && b.length > 20 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) { dup = true; break; }
+      }
+      if (dup) { el.setAttribute("aria-live", "off"); }
+      else { said.push(t); el.removeAttribute("aria-live"); }
     }
   }
   function watch() {
