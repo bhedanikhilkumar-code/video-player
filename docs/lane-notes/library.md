@@ -1973,3 +1973,11 @@ two playlists holding three videos read "Showing 1 of 2 videos" over rows whose 
 "2 videos", while the part beside it said "Playlists 1". Playlist rows are counted as playlists now, in
 their own words ("Showing 1 of 2 playlists"), and a search that matches both kinds says both ("Showing 1 of
 1 video and 1 of 2 playlists"). The "- Playlists 1" part is unchanged.
+
+## Round 16626 (lane w27): a local file is not told to load a video first
+
+With a local file playing there is a video on screen, and nothing about it can be saved for later - local
+files stay on this device. Both Watch later controls answered the press with "Load a video first, then save
+it for later." (measured with a 12 second clip loaded through the file picker: the player showed it, the
+chip was drawn and enabled), while the Watch later card went on saying "Load a video and tap Watch later."
+The sentence names the real reason now, in one helper both controls use.
