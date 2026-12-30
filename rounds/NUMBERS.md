@@ -3894,3 +3894,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16726 | w19 | 2026-12-31 | Round 16726 (w19): the history search's budget is declared against the box's cores |
 | 16732 | downloader | 2026-12-31 | Round 16732 (downloader): a reload brings back every row the queue was holding |
 | 16734 | w27 | 2026-12-31 | Round 16734 (w27): the pick counters guard stops reading a chip's label as a counter |
+| 16735 | downloader | 2026-12-31 | Round 16735 (w26 kit): Remove on Continue watching takes the row off the card |
