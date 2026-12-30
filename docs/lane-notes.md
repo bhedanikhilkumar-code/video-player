@@ -49,13 +49,13 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w22.md](lane-notes/w22.md) | 34 | The landing path's own bytes: what a patch module carried before this lane, what it costs now, and the rule a round here follows. |
 | [w30.md](lane-notes/w30.md) | 16 | Dynamic content and announcements: the four long-running flows measured clean, and the storage check that answered where nobody hears. |
 | [w31.md](lane-notes/w31.md) | 3 | Big data and long sessions: what the app says about a large playlist, a large import or export and a full store, measured against what it does. |
-| [w29.md](lane-notes/w29.md) | 7 | Copy and share: what the app says about a copy or a share has to be true of the clipboard and the sheet, not of the attempt. |
+| [w29.md](lane-notes/w29.md) | 8 | Copy and share: what the app says about a copy or a share has to be true of the clipboard and the sheet, not of the attempt. |
 | [w28.md](lane-notes/w28.md) | 1 | Playback settings truth: whether the Speed card reaches the file that is playing, what the local speed setter owns, and the four card controls that wrote the preference themselves. |
 | [slow-guards.md](lane-notes/slow-guards.md) | 4 | Guards that need 120-150 s and are slow, not red: what a killed run prints and why it is not a verdict, the two reasons these runs are long, the measured wall times, and the two shapes that are not slow guards at all (a harness teardown artefact, and a guard reading a /tmp path it never wrote). |
 | [message-hosts.md](lane-notes/message-hosts.md) | 3 | Every element the app writes a sentence into: the announcing elements in index.html and the hosts the bundle writes, so a guard can ask the right one. |
 | [wait-for-the-signal.md](lane-notes/wait-for-the-signal.md) | 3 | The rule this lane paid for five times in one day: no fixed sleep before a read - wait for the reload, the settling line, the debounced store or the panel's own flag - the five measurements that decided those rounds (16083, 16132, 16135, w11's 12955/12963/12964, 16068), and how to settle the next red guard with a 400 ms poll and a written timeline. |
 | [translation-gaps.md](lane-notes/translation-gaps.md) | 3 | sentences passed to T() with no Hindi/Gujarati row, recomputed by round16143 |
-The rows above sum to 3064 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 3065 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
