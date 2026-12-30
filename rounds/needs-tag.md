@@ -16,4 +16,3 @@ merge another lane tagged while this backfill ran, is gone from here the same wa
 
 | tag | version | merge | why | day |
 | --- | --- | --- | --- | --- |
-| v471.9 | 471.9.0 | 73078985 | the landing was given v472.0 and the merge carries 471.9.0, so the version it was given never reached the commit | 2026-12-30 | w11/round-16651-fresh | 16651 |
