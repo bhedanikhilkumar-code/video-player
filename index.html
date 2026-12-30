@@ -16366,6 +16366,12 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
 })();
 </script>
+<style id="round-w16-gslist-wrap">
+/* Round W16: a getting-started step label is one line with an ellipsis, and at 200% text it was cut - "Add a video to
+   the…" - so the one place that tells a new person what to do first lost the end of every step. The label wraps now and
+   the row grows with it; the tick keeps its own size. eW16gswrap */
+#gsList li > span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+</style>
 <script id="round-step-title-w17">
 /* Round NNNNNN (lane w17): a step label the row has to cut answers a hover with the whole step. Only a label that is
    actually wider than its box gets the title, so a label that fits is untouched. */
