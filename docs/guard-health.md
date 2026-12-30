@@ -1595,3 +1595,35 @@ over-budget list empty.
 The check that was missing is the plain one: a writer has more than one path, and a round that changes what a writer records
 has to run every path that writes before it calls the change done. The carry check in that round tested `--backfill`, which
 is the path the round happened to use.
+
+## Fourteen more measured alone, and the box the first measurement ran on
+
+The record held 37 of the 6,860 `.browser.cjs` files, so fourteen more were measured: the newest guards not in it, one at a
+time, each killed at the budget its own first line declares. All fourteen are green, and none is over 0.8 of its budget.
+
+| guard | measured | declared | share |
+| --- | --- | --- | --- |
+| `round16491-a-retry-chip-that-does-nothing` | 85.9 s | 110 s | 0.78 |
+| `round16486-the-import-line-names-the-saved-sessions` | 40.7 s | 60 s | 0.68 |
+| `round16392-a-moments-link-that-could-not-be-copied-says-so` | 33.5 s | 60 s | 0.56 |
+| `round16472-a-bundle-restores-one-file-per-transaction` | 31.5 s | 60 s | 0.53 |
+| `round16478-the-frame-save-says-what-it-did` | 30.9 s | 60 s | 0.52 |
+| `round16473-the-armed-clear-chip-keeps-focus` | 51.4 s | 120 s | 0.43 |
+| `round16477-the-download-list-export-that-was-swallowed-says-so` | 24.5 s | 60 s | 0.41 |
+| `round16490-the-moments-export-that-was-swallowed-says-so` | 23.7 s | 60 s | 0.39 |
+| `round16493-the-continue-watching-export-that-was-swallowed-says-so` | 23.6 s | 60 s | 0.39 |
+| `round16485-a-history-row-removed-in-one-tab-stays-removed` | 23.2 s | 60 s | 0.39 |
+| `round16488-the-vtt-save-says-what-it-did` | 20.2 s | 60 s | 0.34 |
+| `round16489-the-note-to-moments-press-names-what-it-skipped` | 29.8 s | 90 s | 0.33 |
+| `round16480-alt-z-drives-the-import-undo-chip` | 17.9 s | 60 s | 0.30 |
+| `round16479-the-language-card-lets-the-page-through` | 7.8 s | 60 s | 0.13 |
+
+`round16392` is the guard my last batch dropped, and it is also the row that shows what a measurement is worth. Its first run
+here recorded `rc=124` at 60.2 s - a guard that did not finish inside its own 60 s budget - and alone on a quiet box the same
+guard finishes in 33.5 s. The difference was my own instrument: a sandbox restart after the first launch left two measurement
+loops running at once, so two guards were booting a browser on one CPU together. The `rc=124` was a fact about the box,
+exactly as a red from a loaded sweep is.
+
+Two habits from that, both in the loop rather than in this note: a batch prints the number it will measure and the number it
+did, and a second launch looks for a first one before it starts. The record is what the next person reads, and a number
+written from a contended box is worse than no number, because it looks like a measurement.
