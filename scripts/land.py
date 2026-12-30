@@ -14137,7 +14137,10 @@ def run_reapply(cmd, root, env, budget, files=()):
     started = time.time()
     try:
         r = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=env, timeout=budget)
-        tooling_keeps_the_base_version(root, args.base)
+        # Round 16747 (w4), from w11's traceback: run_reapply(cmd, root, env, budget, files) has no args, so this line raised
+        # NameError after the re-apply script had already run - every landing on the --reapply path crashed there, 40 s of guard
+        # work and then no commit and no merge. The base a re-apply stands on is the tree's own HEAD, which the write-back reads.
+        tooling_keeps_the_base_version(root, None)
     except subprocess.TimeoutExpired:
         return (None, time.time() - started,
                 'the --reapply script was still running at %d s and was killed - this round declares %d app bundle(s) and a bundle '
