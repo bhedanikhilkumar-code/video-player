@@ -37,6 +37,12 @@ import urllib.error
 import urllib.request
 
 API = 'https://api.github.com'
+# A tag with no Release is a version nobody can download. The dispatch answers 204 and the workflow may still fail, so a
+# dispatch is not the same as a Release: it is dispatched again, a few times, and a tag that never gets one keeps its row in
+# the ledger instead of being counted as published.
+RELEASE_TRIES = 3
+RELEASE_POLLS = 4
+RELEASE_WAIT = 15
 ROW = re.compile(r'^\|\s*(v\d+\.\d+)\s*\|\s*([0-9.]+)\s*\|\s*([0-9a-f]{6,40})\s*\|(.*)$')
 
 
@@ -169,6 +175,39 @@ def bump_package_json(api, repo, merge_sha, new_version):
         raise
 
 
+def release_for(api, repo, tag):
+    """The Release id for a tag, or None when there is none."""
+    got = api('GET', '/repos/%s/releases/tags/%s' % (repo, tag), quiet=True)
+    return got.get('id') if isinstance(got, dict) and not got.get('_http_error') else None
+
+
+def ensure_release(api, repo, tag, say=print):
+    """Dispatch the release workflow until a Release exists, and say which try produced it.
+
+    Round 16652's other half: v484.4 has its tag and no Release after a dispatch that answered 204, and v444.3 has been in that
+    state since it was cut. A dispatch is a request, not a result, so it is made again - and a tag that still has no Release
+    after the last try is reported as owed rather than counted as published.
+    """
+    got = release_for(api, repo, tag)
+    if got:
+        return got
+    for attempt in range(1, RELEASE_TRIES + 1):
+        try:
+            api('POST', '/repos/%s/actions/workflows/package-release.yml/dispatches' % repo,
+                {'ref': 'main', 'inputs': {'tag': tag}})
+        except Exception as exc:
+            say('    dispatch %d for %s failed (%s)' % (attempt, tag, str(exc)[:120]))
+            continue
+        for _ in range(RELEASE_POLLS):
+            time.sleep(RELEASE_WAIT)
+            got = release_for(api, repo, tag)
+            if got:
+                say('    release %s appeared on dispatch %d' % (tag, attempt))
+                return got
+        say('    dispatch %d for %s answered, and no Release followed' % (attempt, tag))
+    return None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--repo-dir', required=True, help='a clone of the repository with an origin remote')
@@ -225,6 +264,19 @@ def main():
     failures = []
     done = []
     dropped_late = []
+    # A row whose tag exists is false as a TAG row, but a tag with no Release still owes the world something. Those rows are
+    # kept, and the release is dispatched again rather than assumed.
+    release_owed = []
+    for row in prune:
+        if release_for(api, args.repo, row['tag']):
+            continue
+        print('  %-9s tag %s exists and no Release does, so this row is kept and the release is dispatched again'
+              % (row['tag'], row['tag']))
+        if ensure_release(api, args.repo, row['tag']):
+            print('  %-9s release %s published on a later dispatch, so the row is dropped' % (row['tag'], row['tag']))
+        else:
+            release_owed.append(row)
+            print('  %-9s no Release after %d dispatch(es), so the row stays in the ledger' % (row['tag'], RELEASE_TRIES))
     for row, version in plan:
         try:
             head = api('GET', '/repos/%s/commits/%s' % (args.repo, row['merge']), quiet=True)
@@ -260,15 +312,10 @@ def main():
                 raise
             api('POST', '/repos/%s/git/refs' % args.repo, {'ref': 'refs/tags/%s' % version, 'sha': commit_sha})
             api('DELETE', '/repos/%s/git/refs/heads/%s' % (args.repo, branch), quiet=True)
-            api('POST', '/repos/%s/actions/workflows/package-release.yml/dispatches' % args.repo,
-                {'ref': 'main', 'inputs': {'tag': version}})
-            release_id = ''
-            for _ in range(20):
-                time.sleep(15)
-                found = api('GET', '/repos/%s/releases/tags/%s' % (args.repo, version), quiet=True)
-                if not found.get('_http_error'):
-                    release_id = found.get('id')
-                    break
+            release_id = ensure_release(api, args.repo, version) or ''
+            if not release_id:
+                # the tag is cut and the release is owed: the row stays, with the reason, rather than being counted as done
+                raise RuntimeError('tag %s was cut and no Release appeared after %d dispatch(es)' % (version, RELEASE_TRIES))
             done.append((row, version, commit_sha, release_id))
             print('  %-9s -> %s commit %s tag %s release %s'
                   % (row['tag'], version, commit_sha[:9], version, release_id or 'not yet (workflow still running)'))
@@ -285,7 +332,8 @@ def main():
         print('  FAILED row %s (merge %s): %s' % (row['tag'], row['merge'][:8], why))
 
     if args.update_ledger and prune:
-        gone = {r['line'] for r in prune}
+        _owed = {r['line'] for r in release_owed}
+        gone = {r['line'] for r in prune if r['line'] not in _owed}
         kept = [line for number, line in enumerate(lines, 1) if number not in gone]
         api('PUT', '/repos/%s/contents/%s' % (args.repo, args.ledger),
             {'message': 'needs-tag: drop %d row(s) whose tag exists on origin' % len(prune),
