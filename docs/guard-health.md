@@ -1486,3 +1486,61 @@ Two that cannot run at all from a lane like this one, for the record:
 - `round16199-the-queue-share-names-the-queue` declares `GUARD-BUDGET: 150 s`. No call here gives a guard 150 s, so it is
   **needs a long window** rather than window-limited, and its colour is unknown until a lane with a longer window runs it.
 - `round12731` needed about 115 s and is being split into three guards that each fit (its own row above).
+
+## The ceiling table, read against the budget each guard declares
+
+The table above ranks measured seconds against 60 s, the default a browser guard gets when it declares nothing. Five of the
+six guards in it do declare a budget, and two of those declarations are far above the default, so the ranking it gives is not
+the ranking the sweep sees. Read against the number each guard writes in its own first line:
+
+| guard | measured | declared | share |
+| --- | --- | --- | --- |
+| `round13440-the-selection-says-how-big-each-file-is` | 28.4 s | 40 s | 0.71 |
+| `round13448-the-selection-survives-200-percent-zoom` | 31.0 s | 45 s | 0.69 |
+| `round12602-a-corpse-lock-is-broken-from-the-wait` (node) | 18.2 s | 40 s | 0.46 |
+| `round13429-library-speed-streaks` | 33.0 s | 105 s | 0.31 |
+| `round13435-car-seek-labels-stay-inside-their-buttons` | 56.9 s | 205 s | 0.28 |
+
+`round13435` was named in that table as the guard at 0.95, and it is not: it declares 205 s and spends a quarter of it. The
+0.95 came from dividing 56.9 s by the 60 s default, which is the one number a guard with a budget line is not measured
+against. A ratio computed from a default that the guard overrides is a ratio about the default.
+
+`docs/guard-costs.json` cannot answer this either, which is how the mistake got made. Its `budget_seconds` field is the kind
+default (60 s for a `.browser.cjs`, 30 s otherwise) written by `scripts/record-guard-costs.py`, not the budget the guard
+declares - so every share read straight out of the record is read against the wrong number for the guards that declare one.
+The record needs the declared number beside the measured one before it can rank anything; until it has it, read the guard's
+first line.
+
+## round13440: the two fixed waits were not the cost
+
+`round13440` was the guard the corrected table puts first, so it was measured alone on this box, one guard at a time, and
+its two `waitForTimeout` calls were replaced with signals: the 800 ms after the file loads became a wait for the two queue
+rows to exist and carry text, and the 500 ms after the resize to 320 px became two animation frames.
+
+| tree | measured alone | declared | verdict |
+| --- | --- | --- | --- |
+| before, fixed waits | 61.0 s | 40 s | green |
+| after, signal waits | 63.1 s | 40 s | green |
+
+The change is right and it saves nothing measurable: the two waits were 1.3 s of a 61 s run. A probe of the guard, printing
+the clock at each step, says where the time is:
+
+- 13.6 s before the first pass starts - the harness's own startup, browser launch and static server;
+- 13.8 s for pass one: `boot()` 6.3 s, `setInputFiles` 2.0 s, the ready wait and the rows 2.5 s, the 320 px rows 2.5 s;
+- 15.0 s between the passes - the harness relaunches the browser with a coarse pointer because the guard measured at 320 px;
+- 20.7 s for pass two: `boot()` 8.1 s, `setInputFiles` 2.5 s, the rows 7.1 s, the 320 px rows 2.4 s.
+
+So 28 of the 63 s are the harness's two launches, and the guard's own work is 35 s across the two passes it is made to run.
+The 40 s declaration was written for one pass of that work ("two files loaded, one row read, and the same row measured at
+320 px") and the harness makes it two. On this box, with 64 zombie processes and one CPU, the same guard reads 61 s against
+that 40 s declaration, and it read 28.4 s when the record was taken.
+
+That is not this guard's defect, and it is not only this guard: 1,421 of the 7,172 `.browser.cjs` files set a viewport, and a
+guard that sets one is run twice by the harness. For those guards a measured cost carries two boots and two launches, so the
+budget they declare has to cover both, and a ratio against a one-pass declaration overstates the guard's own weight. The
+honest next step for this family is a budget that counts the passes, or a harness that reports the passes it runs as part of
+the cost - not a hunt for fixed waits inside guards whose time is mostly not theirs.
+
+The red-first check for the new waits: with `app-3.d8e0cbfe90.js` painting no size in the row, the guard fails on its own
+sentence - `the first row does not say how big its file is: 01 Quiet-map demo.mp4 Remove` - so the wait does not swallow the
+diagnosis the guard exists to give.
