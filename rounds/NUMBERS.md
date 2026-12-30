@@ -3724,3 +3724,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16451 | w13 | 2026-12-30 | Round 16451: a guard reads its own fixture, not the live repository |
 | 16434 | w5 | 2026-12-30 | Round 16434 (w16): the pick bar's two bare buttons say what they act on |
 | 16453 | w12 | 2026-12-30 | Round 16453 (w12): round13440 waits for the rows, and the ceiling table is read against the declared budget |
+| 16455 | w4 | 2026-12-30 | Round 16455 (w4): the file-list save says what it did, not what it hopes |
