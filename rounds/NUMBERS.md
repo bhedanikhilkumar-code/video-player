@@ -3865,3 +3865,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16689 | w2 | 2026-12-31 | Round 16689 the top rated chip names the missing ratings |
 | 16692 | w15 | 2026-12-31 | Round 16692: cancelling the download a reloaded page is finishing stops the poll |
 | 16671 | w31 | 2026-12-31 | Round 16671 (w31): the Remove chip takes a set-aside row the search drew |
+| 16697 | w27 | 2026-12-31 | Round 16697 (w27): the rest of the Share and save row answers a local file in the same words |
