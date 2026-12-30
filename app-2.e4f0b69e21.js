@@ -2344,6 +2344,20 @@ function qNext() {
         ? T("Waiting for a free slot: {n} ahead.").replace("{n}", String(ahead)) : T("Waiting for a free slot.");
     }, function (id, ans) {
       it.taskId14189 = id;
+      /* Round 16527 (w15): the Cancel chip is drawn only when the list is rendered, and a running row is updated one progress
+         tick at a time - so a download that started after the last render offered no way to stop it until something else
+         repainted the list. The row gets its Cancel chip the moment the server names the task. */
+      if (it._st && it._st.isConnected && it._st.parentNode && it.status === "running" && !it._st.parentNode.querySelector('[data-qkind="cancel"]')) {
+        var cbq15 = document.createElement("button"); cbq15.className = "chip"; cbq15.type = "button";
+        cbq15.setAttribute("data-qkind", "cancel"); cbq15.textContent = T("Cancel"); cbq15.setAttribute("aria-label", T("Cancel the download"));
+        cbq15.addEventListener("click", function () {
+          var qid = it.taskId14189; dlQCancel14189[qid] = true;
+          api("/tasks/" + encodeURIComponent(qid), { method: "DELETE" }).then(function (r) {
+            if (r && r.ok === false) throw new Error("http");
+          }).catch(function () { it.cancelFailed15570 = true; qRender(); });
+        });
+        it._st.parentNode.appendChild(cbq15);
+      }
       /* Round 16070 (downloader): the server reuses the running task for an identical request and says so with "reused": true.
          This card never read it, so a second row for the same link said "Downloading N%" over one download, and a Cancel on
          either row ended both - the other row then said "You cancelled this download." about a row nobody had touched. */
