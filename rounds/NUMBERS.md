@@ -3712,3 +3712,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16428 | w3-storage | 2026-12-30 | Round 16428 (w3-storage): the select panel drops ticks whose rows are gone |
 | 16441 | w13 | 2026-12-30 | Round 16441: the index.html-reader guard becomes a ratchet |
 | 16442 | w13 | 2026-12-30 | Round 16442: two bundles for one number, and the build check asks it |
+| 16439 | w15 | 2026-12-30 | Round 16439: a batch download that was running is found again after a reload |

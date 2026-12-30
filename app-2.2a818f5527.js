@@ -2319,6 +2319,7 @@ function qNext() {
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
+    dlTaskSave13970({ body: it.body, kind: (it.body && it.body.kind) || "video", url: (it.body && it.body.url) || "", title: it.title || "", started: Date.now() });
     runTask(it.body, function (p, st) { clearWakeQ(); if (it.wake14610) { it.wake14610 = ""; queueLine9061(); } it.progress = p; it.phase = st && st.phase; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p, it); else qRender();
       // Round 12974 (w16): Finishing is a state, not a progress tick - it is said once for this row and never again, and
       // the ticks either side of it stay silent.
@@ -2331,6 +2332,7 @@ function qNext() {
       /* Round 16070 (downloader): the server reuses the running task for an identical request and says so with "reused": true.
          This card never read it, so a second row for the same link said "Downloading N%" over one download, and a Cancel on
          either row ended both - the other row then said "You cancelled this download." about a row nobody had touched. */
+      var rec13970 = dlTaskRead13970() || { body: it.body, kind: (it.body && it.body.kind) || "video", url: (it.body && it.body.url) || "", title: it.title || "", started: Date.now() }; rec13970.id = id; dlTaskSave13970(rec13970);
       if (ans && ans.reused) { it.shared = true; qRender(); }
     }).then(function (s) {
       /* Round 13837 (lane 13): "done" with no file is not a download. Measured with the task answering done and file "":
