@@ -3876,3 +3876,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16707 | w5 | 2026-12-31 | Round 16707 (w17): the alarm fade chips say their choice |
 | 16708 | w5 | 2026-12-31 | Round 16708 (w17): the quick-seek chips move a device file |
 | 16710 | w6 | 2026-12-31 | Round 16710 (w6): Play next keeps the picks, like the chips beside it |
+| 16713 | w22 | 2026-12-31 | Round 16713 (w22): Keep only picked says when there is nothing to remove |
+| 16704 | w16 | 2026-12-31 | Round 16704 (w26 kit): Remove on a Continue watching row takes the row off the card |

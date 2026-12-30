@@ -32529,11 +32529,38 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
       // offers Undo. One accidental tap lost your place for good. It now offers the
       // same Undo toast, restoring the exact saved second.
       act.addEventListener("click", function () {
-        var had = item.t; item.t = 0; var okLib7433_6 = saveLib(); renderLib();
+        /* Round 16704 (w31): this Remove cleared the saved second on the Continue card's own copy of the item and not on
+           the store row, so the save wrote the position straight back - measured at 390x844: the note said "Removed from
+           Continue watching", the row stayed on the card, the store still held t=120, and a reload showed the same row
+           again. The store row loses its position now, the in-memory copies are cleared again after the save (the merge
+           puts the stored row back), and the Undo restores the position. continuePosTODAY */
+        var hiContU = findIn(lib.hist, item.id);
+        var had = (typeof item.t === "number") ? item.t : 0;
+        var heldContU = null;
+        if (typeof histHeld395 !== "undefined") { for (var kContU = 0; kContU < histHeld395.length; kContU++) { if (histHeld395[kContU] && histHeld395[kContU].id === item.id) { heldContU = histHeld395[kContU]; had = histHeld395[kContU].t; break; } } }
+        if (hiContU >= 0) { had = lib.hist[hiContU].t; delete lib.hist[hiContU].t; }
+        if (heldContU) delete heldContU.t;
+        delete item.t;
+        var okLib7433_6 = saveLib();
+        try {
+          var rawContU = JSON.parse(localStorage.getItem(LIB_KEY) || "null");
+          if (rawContU && Array.isArray(rawContU.hist)) {
+            var chContU = false;
+            rawContU.hist.forEach(function (x) { if (x && x.id === item.id && typeof x.t === "number") { delete x.t; chContU = true; } });
+            if (chContU) localStorage.setItem(LIB_KEY, JSON.stringify(rawContU));
+          }
+        } catch (eContU) { okLib7433_6 = false; }
+        /* Round X (w31): the save rebuilds lib.hist, so the second clear looks the row up by id again. */
+        for (var kContU2 = 0; kContU2 < lib.hist.length; kContU2++) { if (lib.hist[kContU2] && lib.hist[kContU2].id === item.id) delete lib.hist[kContU2].t; }
+        if (typeof histHeld395 !== "undefined") { for (var kContU3 = 0; kContU3 < histHeld395.length; kContU3++) { if (histHeld395[kContU3] && histHeld395[kContU3].id === item.id) delete histHeld395[kContU3].t; } }
+        delete item.t;
+        renderLib();
+        if (typeof renderContinue === "function") renderContinue();
+        if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017();
         /* Round 12476 (w3): the row's own Remove cleared the saved second and left the saved position alone, so the
            card and the next open still offered the video the person had just taken out. */
         var frP = window.__vpResumeForget([item.id]);
-        if (okLib7433_6 !== false) toastUndo(T("Removed from Continue watching") + (frP.kept ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () { item.t = had; saveLib(); renderLib(); if (frP.gone) window.__vpResumeRestore(frP.res); }, T("Position restored"));
+        if (okLib7433_6 !== false) toastUndo(T("Removed from Continue watching") + (frP.kept ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () { var hiUndoU = findIn(lib.hist, item.id); if (hiUndoU >= 0) lib.hist[hiUndoU].t = had; item.t = had; if (typeof histHeld395 !== "undefined") { for (var kUndoU = 0; kUndoU < histHeld395.length; kUndoU++) { if (histHeld395[kUndoU] && histHeld395[kUndoU].id === item.id) histHeld395[kUndoU].t = had; } } saveLib(); try { var rawUndoU = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawUndoU && Array.isArray(rawUndoU.hist)) { rawUndoU.hist.forEach(function (x) { if (x && x.id === item.id) x.t = had; }); localStorage.setItem(LIB_KEY, JSON.stringify(rawUndoU)); } } catch (eUndoU) {} var hiUndoU2 = findIn(lib.hist, item.id); if (hiUndoU2 >= 0) lib.hist[hiUndoU2].t = had; if (typeof histHeld395 !== "undefined") { for (var kUndoU2 = 0; kUndoU2 < histHeld395.length; kUndoU2++) { if (histHeld395[kUndoU2] && histHeld395[kUndoU2].id === item.id) histHeld395[kUndoU2].t = had; } } renderLib(); if (typeof renderContinue === "function") renderContinue(); if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017(); if (frP.gone) window.__vpResumeRestore(frP.res); }, T("Position restored"));
       });
       // Round 452 new 1: Start over and Queue on every Continue watching row. A row
       // only had Open and Remove, so rewatching a half-finished video from the top
