@@ -34069,12 +34069,29 @@ $("plPasteAdd").addEventListener("click", function () {
     noteFlush();
     var id = curId, note = typeof notes[id] === "string" ? notes[id].trim() : "";
     var moments = (Array.isArray(marks[id]) ? marks[id] : []).filter(function (m) { return m && typeof m.t === "number" && isFinite(m.t) && m.t >= 0; }).slice().sort(function (a,b) { return a.t-b.t; });
-    if (!note && !moments.length) { window.toastFail9064(T("Add a note or save a moment for this video first.")); return; }
+    /* Round 16617 (w9-notes): the sheet is called a study sheet and joins "this video's own notes and
+       moments", but the timed notes - the ones a person writes at 12:40 for the formula at 12:40 - were
+       left out: measured on a video holding two of them (0:05 and 1:05) and one written note, the file
+       carried the note and the moment and not the timings. Read here with the store's own rule
+       (__vpNoteUsable8217), sorted, and written as a section of their own. */
+    var tns16417 = [];
+    try {
+      var tnMap16417 = JSON.parse(localStorage.getItem("vp-tnotes306.v1") || "null");
+      var tnArr16417 = tnMap16417 && Array.isArray(tnMap16417[id]) ? tnMap16417[id] : [];
+      tnArr16417.forEach(function (n) { var ok = window.__vpNoteUsable8217 ? window.__vpNoteUsable8217(n) : null; if (ok && typeof ok.x === "string" && ok.x.trim()) tns16417.push(ok); });
+      tns16417.sort(function (a,b) { return a.t - b.t; });
+    } catch (e16417) {}
+    if (!note && !moments.length && !tns16417.length) { window.toastFail9064(T("Add a note or save a moment for this video first.")); return; }
     var out = ["# " + studyEscape202(titleFor(id) || id), "", "https://www.youtube.com/watch?v=" + id, ""];
     if (note) out.push("## " + T("My notes"), "", studyEscape202(note), "");
     if (moments.length) {
       out.push("## " + T("My saved moments"), "");
       moments.forEach(function (m) { var sec = Math.floor(m.t); out.push("- [" + fmt(sec) + "](https://www.youtube.com/watch?v=" + id + "&t=" + sec + "s)" + (m.name ? " " + studyEscape202(m.name) : "")); });
+    }
+    if (tns16417.length) {
+      out.push("## " + T("Timed notes"), "");
+      tns16417.forEach(function (n) { var sec = Math.floor(n.t); out.push("- [" + fmt(sec) + "](https://www.youtube.com/watch?v=" + id + "&t=" + sec + "s)" + " " + studyEscape202(n.x)); });
+      out.push("");
     }
     try {
       var url = URL.createObjectURL(new Blob([out.join("\n") + "\n"], {type:"text/markdown;charset=utf-8"}));
