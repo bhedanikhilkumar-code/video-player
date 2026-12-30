@@ -74114,7 +74114,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       var byAll432 = 0; try { byAll432 = rows.filter(function (x) { return x.usable437; }).reduce(function (n, x) { return n + x.size; }, 0); } catch (eAll432) { byAll432 = 0; }
       try { window.__vpShelfBytes432 = byAll432; } catch (ePub432) {}
       $("offlineCount432").hidden = !hasRows12528;
-      $("offlineCount432").textContent=hasRows12528?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);try{window.__vpShelfBytes432=by10510;}catch(e){}return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"));})():"";
+      $("offlineCount432").textContent=hasRows12528?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);try{window.__vpShelfBytes432=by10510;}catch(e){}return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"))+((rows.length>ok10510.length)?" \u00b7 "+window.__vpCountLine("1 broken copy needs saving again.","{n} broken copies need saving again.",rows.length-ok10510.length,{n:rows.length-ok10510.length}):"");})():"";
       if (bundleBox437) bundleBox437.hidden = !hasRows12528;
       if (sessionCard) sessionCard.hidden = !hasRows12528;
       if (savedCard435) savedCard435.hidden = !hasRows12528;
@@ -74154,8 +74154,22 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         var health=document.createElement('p');health.className='hint offline-health437';health.hidden=!!row.usable437;health.textContent=T('Saved copy is missing or incomplete. Re-save the original file to repair it.');actions.append(open,download,del);article.append(name,size,health,label,actions);list.appendChild(article);
       });paintStatus();paintSession435();paintSaved435();
     }
+    /* Round 16454 (w14): the two removals beside this chip both ask first - "Remove offline copy" and "Remove all offline
+       copies" - and this one removed every broken row on the first press with no question, though each row it takes away is
+       the app's own record of which file needs saving again. It asks now, with the count and with what stays. And with the
+       shelf's only copy broken, the line above the row read "Offline files: 0 - 0.0 KB of 250 MB" while the row and this
+       chip both counted one broken copy - one card, two numbers for one fact. The line keeps counting the playable copies,
+       because that is what the 250 MB limit is about, and now names the ones it is not counting. */
+    Object.assign(TR_MSG, {
+      "1 broken copy needs saving again.": ["1 अधूरी कॉपी फिर से सेव करनी है.", "1 અધૂરી નકલ ફરી સેવ કરવી છે."],
+      "{n} broken copies need saving again.": ["{n} अधूरी कॉपियां फिर से सेव करनी हैं.", "{n} અધૂરી નકલો ફરી સેવ કરવી છે."],
+      "Remove the broken copy? Its saved bytes are already gone and the healthy copies stay.": ["अधूरी कॉपी हटाएं? उसकी सेव बाइट्स पहले ही जा चुकी हैं और सही कॉपियां रहती हैं.", "અધૂરી નકલ દૂર કરો? તેના સેવ કરેલા બાઇટ્સ પહેલેથી જ ગયા છે અને સાચી નકલો રહે છે."],
+      "Remove all {n} broken copies? Their saved bytes are already gone and the healthy copies stay.": ["सारी {n} अधूरी कॉपियां हटाएं? उनकी सेव बाइट्स पहले ही जा चुकी हैं और सही कॉपियां रहती हैं.", "બધી {n} અધૂરી નકલો દૂર કરો? તેમના સેવ કરેલા બાઇટ્સ પહેલેથી જ ગયા છે અને સાચી નકલો રહે છે."]
+    });
     brokenBtn10511.addEventListener('click',async function(){
       if(busy)return;var gone=rows.filter(function(x){return !x.usable437;}).map(function(x){return x.id;});if(!gone.length)return;
+      if(!window.vpConfirm||!await window.vpConfirm(window.__vpCountLine("Remove the broken copy? Its saved bytes are already gone and the healthy copies stay.","Remove all {n} broken copies? Their saved bytes are already gone and the healthy copies stay.",gone.length,{n:gone.length}),T("Remove the broken copies")))return;
+      if(busy)return;
       busy=true;paint();
       try{for(var i10511=0;i10511<gone.length;i10511++)await remove(gone[i10511]);session435=session435.filter(function(x){return gone.indexOf(x.id)<0;});status("Broken copies removed.");await refresh();}
       catch(e10511){status("The offline copy could not be removed. Try again; nothing was reported as deleted.");}
