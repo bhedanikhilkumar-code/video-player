@@ -20,8 +20,13 @@ require('./round445-harness.cjs')(async({p,origin})=>{
  await p.click('#lpLinkGo303');
  await p.waitForFunction(()=>{const v=document.getElementById('lpVideo');return !!v&&!!v.currentSrc&&v.readyState>=2;},null,{timeout:20000});
  // the file at 60%, the level a driver would have left it on
- await p.evaluate(()=>{const v=document.getElementById('lpVideo');v.volume=0.6;const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});});
- await p.waitForTimeout(1000);
+ /* Round 16827 (lane w17): this set the element's own volume, and the app's volume is the one that owns it - the local
+    player opens at its stored level (80 here) and a mute or a re-apply puts that level back, so the guard's own premise
+    ("sets the file to 60% first") failed with 80. The level is set the way a person sets it: on the volume slider. */
+ await p.evaluate(()=>{const v=document.getElementById('lpVideo');const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{});});
+ await p.waitForTimeout(400);
+ await p.evaluate(()=>{const vol=document.getElementById('vol');vol.value=60;vol.dispatchEvent(new Event('input',{bubbles:true}));});
+ await p.waitForTimeout(800);
  // mute through the app's own key, which runs the Mute chip (round 14566: with a file open it toggles the file)
  await p.keyboard.press('m');await p.waitForTimeout(600);
  await p.click('#carBtn287');await p.waitForTimeout(1200);
