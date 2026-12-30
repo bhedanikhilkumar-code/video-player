@@ -746,6 +746,20 @@ def graphql(query, variables, tok):
     if stub is not None:
         return stub.api('POST', '/graphql', body={'query': query, 'variables': variables}, tok=tok)
     refuse_a_real_call_with_a_stub('api.github.com/graphql')
+    # Round 16812 (w4), from w21's KIT62: the same commit that land.py's mutation was refused for came back 200 by hand, so the
+    # difference is in the request land.py builds, not in the commit. Every GraphQL request is written to a file now - URL, query
+    # and variables, the variables being where expectedHeadOid and the deletions live - so two attempts can be diffed instead of
+    # guessed at. The files are small and they are the evidence a refusal otherwise destroys.
+    globals()['_GQL_SEQ'] = int(globals().get('_GQL_SEQ') or 0) + 1
+    _dump = '/tmp/land-gql-%s-%d.json' % (globals().get('_LANDING_NUMBER') or os.getpid(), globals()['_GQL_SEQ'])
+    try:
+        with open(_dump, 'w', encoding='utf-8') as _fh:
+            json.dump({'url': 'https://api.github.com/graphql', 'query': query, 'variables': variables}, _fh, indent=1)
+        print('land: the GraphQL request is written to %s (%d addition(s), %d deletion(s))'
+              % (_dump, len((((variables or {}).get('input') or {}).get('fileChanges') or {}).get('additions') or []),
+                 len((((variables or {}).get('input') or {}).get('fileChanges') or {}).get('deletions') or [])), flush=True)
+    except Exception as _exc:
+        print('land: the GraphQL request could not be written down (%s), so the call goes as it is' % _exc, flush=True)
     req = urllib.request.Request('https://api.github.com/graphql',
                                  data=json.dumps({'query': query, 'variables': variables}).encode(),
                                  method='POST',

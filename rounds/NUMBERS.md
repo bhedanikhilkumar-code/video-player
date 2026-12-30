@@ -3948,3 +3948,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16772 | w9-notes | 2026-12-31 | Round 16772: Copy moments counts the moments it copied |
 | 16810 | w4 | 2026-12-31 | Round 16810 (w4): a refused GraphQL call prints GitHub's message whole |
 | 16800 | w5 | 2026-12-31 | Round 16800 (w13): guard-spread keeps its skip list across calls and names the lane |
+| 16812 | w4 | 2026-12-31 | Round 16812 (w4): every GraphQL request land.py sends is written down |
