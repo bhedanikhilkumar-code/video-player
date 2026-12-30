@@ -98,3 +98,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v377.5 | 377.5.0 | 993ce20b | the tag could not be published (http 422) | 2026-12-30 | w14 | 16494 |
 | v378.1 | 378.1.0 | 9c55320e | the tag could not be published (http 422) | 2026-12-30 |  |  |
 | v414.9 | 414.9.0 | 0856da63 | the landing was given v415.0 and the merge carries 414.9.0, so the version it was given never reached the commit | 2026-12-30 | w14 | 16519 |
+| v416.6 | 416.6.0 | 7aa24165 | the landing was given v417.0 and the merge carries 416.6.0, so the version it was given never reached the commit | 2026-12-30 | w6 | 16550 |
