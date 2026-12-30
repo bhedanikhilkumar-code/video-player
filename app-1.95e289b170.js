@@ -64530,6 +64530,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   // feature finder included.
   Object.assign(TR_MSG, {
     "Volume steps": ["\u0935\u0949\u0932\u094d\u092f\u0942\u092e \u0938\u094d\u091f\u0947\u092a", "\u0ab5\u0ac9\u0ab2\u0acd\u0aaf\u0ac1\u0aae \u0ab8\u0acd\u0a9f\u0ac7\u0aaa"],
+    "Volume step: {n}": ["वॉल्यूम स्टेप: {n}", "વૉલ્યુમ સ્ટેપ: {n}"],
     "One key press, swipe or scroll moves the volume by this much.": ["\u090f\u0915 \u0915\u0940\u092c\u094b\u0930\u094d\u0921 \u0926\u092c\u093e\u0935, \u0938\u094d\u0935\u093e\u0907\u092a \u092f\u093e \u0938\u094d\u0915\u094d\u0930\u0949\u0932 \u0935\u0949\u0932\u094d\u092f\u0942\u092e \u0907\u0924\u0928\u093e \u092c\u0926\u0932\u0924\u093e \u0939\u0948.", "\u0a8f\u0a95 \u0a95\u0ac0 \u0aa6\u0aac\u0abe\u0ab5, \u0ab8\u0acd\u0ab5\u0abe\u0a87\u0aaa \u0a95\u0ac7 \u0ab8\u0acd\u0a95\u0acd\u0ab0\u0acb\u0ab2 \u0ab5\u0ac9\u0ab2\u0acd\u0aaf\u0ac1\u0aae \u0a86\u0a9f\u0ab2\u0ac1\u0a82 \u0aac\u0aa6\u0ab2\u0abe\u0aaf."]
   });
   function volStep297() { return prefs.volStep297 || 5; }
@@ -64556,7 +64557,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         b.className = "chip" + (volStep297() === n ? " active" : "");
         b.setAttribute("aria-pressed", String(volStep297() === n));
         b.textContent = String(n);
-        b.addEventListener("click", function () { prefs.volStep297 = n; savePrefs(); paint297v(); });
+        b.addEventListener("click", function () { prefs.volStep297 = n; savePrefs(); paint297v(); /* Round 16685 (lane w17): the press changed the step in silence and the repaint threw the keyboard back to the
+   page body, while the grid row, the quality chips and the auto-dim chips all say their change. It says the step it
+   set and puts the keyboard back on the same chip. */
+toast(T("Volume step: {n}").replace("{n}", String(n))); var kept297 = null; Array.prototype.forEach.call(chips.querySelectorAll("button"), function (x) { if (x.textContent === String(n)) kept297 = x; }); if (kept297) kept297.focus(); });
         chips.appendChild(b);
       });
     }
