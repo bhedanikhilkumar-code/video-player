@@ -1990,3 +1990,10 @@ beside it said "This needs a saved video, not a file opened from this device." (
 clip loaded through the file picker: the player showed it, both chips were drawn, the store stayed at zero
 rows). Both chips in that row answer a local file in the same words now; with nothing loaded the park chip
 still asks for a video first.
+
+## Round 16631 (lane w27): the favourites chip answers a local file
+
+A local file has no id to save under, so "Add to favourites" was drawn and enabled and did nothing at
+all: pressing it on a 12 second clip loaded through the file picker wrote nothing to the library and
+said nothing, while the Watch later chip beside it answered. It names the reason now, in the same
+voice as the Watch later chip.
