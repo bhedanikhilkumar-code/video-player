@@ -62972,6 +62972,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
   // What's new and the feature finder included.
   Object.assign(TR_MSG, {
     "Tempo trainer": ["\u091f\u0947\u092e\u094d\u092a\u094b \u091f\u094d\u0930\u0947\u0928\u0930", "\u0a9f\u0ac7\u0aae\u0acd\u0aaa\u0acb \u0a9f\u0acd\u0ab0\u0ac7\u0aa8\u0ab0"],
+    "Tempo trainer: {n}": ["टेम्पो ट्रेनर: {n}", "ટેમ્પો ટ્રેનર: {n}"],
     "Faster each loop": ["\u0939\u0930 \u0932\u0942\u092a \u0924\u0947\u091c\u093c", "\u0aa6\u0ab0 \u0ab2\u0ac2\u0aaa \u0a9d\u0ab3\u0ac0"],
     "Slower each loop": ["\u0939\u0930 \u0932\u0942\u092a \u0927\u0940\u092e\u093e", "\u0aa6\u0ab0 \u0ab2\u0ac2\u0aaa \u0aa7\u0ac0\u0aae\u0ac1\u0a82"],
     "Each pass steps the speed one notch. The last speed stays when the loop stops.": ["\u0939\u0930 \u092a\u093e\u0938 \u0938\u094d\u092a\u0940\u0921 \u090f\u0915 \u092a\u093e\u092f\u0926\u093e\u0928 \u092c\u0926\u0932\u0924\u093e \u0939\u0948. \u0932\u0942\u092a \u0930\u0941\u0915\u0928\u0947 \u092a\u0930 \u0906\u0916\u093f\u0930\u0940 \u0938\u094d\u092a\u0940\u0921 \u092c\u0928\u0940 \u0930\u0939\u0924\u0940 \u0939\u0948.", "\u0aa6\u0ab0 \u0aaa\u0abe\u0ab8 \u0ab8\u0acd\u0aaa\u0abf\u0aa1 \u0a8f\u0a95 \u0aaa\u0a9a\u0ab2\u0acb \u0aac\u0aa6\u0ab2\u0abe\u0aaf. \u0ab2\u0ac2\u0aaa \u0aac\u0a82\u0aa7 \u0aa5\u0abe\u0aaf \u0a8f\u0a9f\u0ab2\u0ac7 \u0a9b\u0ac7\u0ab2\u0acd\u0ab2\u0ac0 \u0ab8\u0acd\u0aaa\u0abf\u0aa1 \u0ab0\u0ab9\u0ac7."]
@@ -62992,7 +62993,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         b.className = "chip" + (tStep() === p[0] ? " active" : "");
         b.setAttribute("aria-pressed", String(tStep() === p[0]));
         b.textContent = T(p[1]);
-        b.addEventListener("click", function () { prefs.tempoAB297 = p[0]; savePrefs(); paint297(); });
+        b.addEventListener("click", function () { prefs.tempoAB297 = p[0]; savePrefs(); paint297(); /* Round 16690 (lane w17): the press changed the trainer in silence and the repaint threw the keyboard back to the
+   page body, while the grid row, the quality chips and the auto-dim chips all say their change. It says the choice it
+   set and puts the keyboard back on the same chip. */
+toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Array.prototype.forEach.call(chips.querySelectorAll("button"), function (x) { if (x.textContent === T(p[1])) kept297 = x; }); if (kept297) kept297.focus(); });
         chips.appendChild(b);
       });
     }
