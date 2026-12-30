@@ -3775,3 +3775,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16520 | w29 | 2026-12-30 | Round 16520 (w29): a saved playlist file keeps a name that is not in Latin letters |
 | 16522 | w13 | 2026-12-30 | Round 16522: the sweep dispatches the Release a tag never got |
 | 16514 | w5 | 2026-12-30 | Round 16514 (w27): the search line counts playlists as playlists |
+| 16512 | w4 | 2026-12-30 | Round 16512 (w4): the resume offer's undo says where it put the playhead |
+| 16526 | w13 | 2026-12-30 | Round 16526: a call whose round the merge train landed says so instead of ABORT |
+| 16521 | w3-storage | 2026-12-30 | Round 16521 (w31): Save day as playlist holds the rows the size set aside |
