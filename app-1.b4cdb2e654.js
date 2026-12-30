@@ -5365,7 +5365,22 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
     // the dead name is deliberately not written here, because a grep for it found this comment and was read as the call
     // coming back.
     fillList(histList, histView(), histEmptyMsg5607(), function (item) { return favRowById12510()[item.id] ? T("★ Saved") : T("☆ Save"); }, function (item) { /* Round 15344 (lane w17): this chip said "\u2605 Saved" once the video was saved and then did nothing at all when pressed - a button that shows a state and answers a press with silence. The guard that made it add-only is gone, so one chip saves and unsaves, and the label it already carries says which. toggleFav splices, saves, repaints and notes the removal, and binTrack puts it in the bin, so it can be brought back from there. */ var w17FavToggle = 1; toggleFav(item.id, function () { paintFavs10014(); if (!(window.__vpHistRow13238 && window.__vpHistRow13238(item.id))) paintHistAndFavs11372(); }); }, null, [{ label: function (item) { return item.keep320 === true ? "\u{1F4CC}" : "\u{1F4CD}"; }, aria: function (item) { return item.keep320 === true ? T("Kept in history - tap to stop keeping") : T("Keep this row in history - the tidy-up chips will not remove it"); }, cls: "pin-chip", on: function (item) { return item.keep320 === true; }, fn: function (item) {
-      var hi320 = findIn(lib.hist, item.id); if (hi320 < 0) return;
+      var hi320 = findIn(lib.hist, item.id);
+      /* Round 16712 (w31): same hole, same rows - Keep on an "older entry" the search drew did nothing, because the
+         row lives in the store and not in lib.hist. The store row is turned over, and the chip says so. */
+      if (hi320 < 0) {
+        var heldKeepTODAY = null;
+        if (typeof histHeld395 !== "undefined") { for (var kKeepTODAY = 0; kKeepTODAY < histHeld395.length; kKeepTODAY++) { if (histHeld395[kKeepTODAY] && histHeld395[kKeepTODAY].id === item.id) { heldKeepTODAY = histHeld395[kKeepTODAY]; break; } } }
+        if (!heldKeepTODAY) return;
+        var turnOnTODAY = heldKeepTODAY.keep320 !== true;
+        if (turnOnTODAY) heldKeepTODAY.keep320 = true; else delete heldKeepTODAY.keep320;
+        var okKeepTODAY = true;
+        try { var rawKeepTODAY = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawKeepTODAY && Array.isArray(rawKeepTODAY.hist)) { rawKeepTODAY.hist.forEach(function (x) { if (x && x.id === item.id) { if (turnOnTODAY) x.keep320 = true; else delete x.keep320; } }); localStorage.setItem(LIB_KEY, JSON.stringify(rawKeepTODAY)); } } catch (eKeepTODAY) { okKeepTODAY = false; }
+        if (!okKeepTODAY) { if (turnOnTODAY) delete heldKeepTODAY.keep320; else heldKeepTODAY.keep320 = true; window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); renderLib(); return; }
+        renderLib();
+        toast(turnOnTODAY ? T("Kept in history") : T("No longer kept"));
+        return;
+      } /* heldKeepRoundTODAY */
       if (lib.hist[hi320].keep320 === true) delete lib.hist[hi320].keep320; else lib.hist[hi320].keep320 = true;
       var okLib7432_9 = saveLib(); renderLib();
       if (okLib7432_9 !== false) toast(lib.hist[hi320].keep320 === true ? T("Kept in history") : T("No longer kept"));
@@ -5424,6 +5439,42 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
         }
       }
       /* heldRemoveTODAY */
+      /* Round X (w31): the rows the search's "Show them" chip draws are in the store but not in lib.hist, and this
+         Remove chip only looked in lib.hist - pressing it on an "older entry" did nothing at all, with no message
+         (measured at 390x844, size 20, 25 rows, 5 set aside). The store row goes, with the same note and Undo the
+         drawn rows get, and the Undo puts it back. */
+      if (findIn(lib.hist, item.id) < 0 && typeof histHeld395 !== "undefined") {
+        var hiHeldTODAY = -1;
+        for (var kHeldTODAY = 0; kHeldTODAY < histHeld395.length; kHeldTODAY++) { if (histHeld395[kHeldTODAY] && histHeld395[kHeldTODAY].id === item.id) { hiHeldTODAY = kHeldTODAY; break; } }
+        if (hiHeldTODAY >= 0) {
+          var heldRowTODAY = histHeld395[hiHeldTODAY];
+          histHeld395.splice(hiHeldTODAY, 1);
+          if (typeof libDropMark7472 === "function") libDropMark7472([item.id]);
+          /* Round X (w31): the drawn rows take vp-resume.v1 with them (round 9443); a row the search drew from the
+             store must too - measured: removing the older entry the resume box pointed at left the box still offering
+             the deleted video. The record goes with the row and the Undo puts it back. */
+          var resHeldTODAY = null, resGoneHeldTODAY = false;
+          try { resHeldTODAY = localStorage.getItem("vp-resume.v1"); } catch (eHeldRes) {}
+          try { var rkHeldTODAY = JSON.parse(resHeldTODAY || "null"); if (rkHeldTODAY && rkHeldTODAY.id === item.id) { try { localStorage.removeItem("vp-resume.v1"); } catch (eHeldRes2) {} resGoneHeldTODAY = true; var rbHeldTODAY = $("resumeBox"); if (rbHeldTODAY) rbHeldTODAY.hidden = true; } } catch (eHeldRes3) {}
+          var okHeldTODAY = saveLib(); renderHistOnly13380();
+          /* Round 16712 (w31): the drawn rows refresh the search summary above the list after they go (round 15017); a
+             row the search drew from the store must too - measured: with "zebra" in the box the line still read
+             "Showing 5 of 25 videos" over four matches. */
+          setTimeout(function () { if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017(); }, 0);
+          if (okHeldTODAY !== false) {
+            if (typeof libSay === "function") libSay(T("Removed from history."));
+            window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
+            toastUndo(T("Removed from history."), function () {
+              if (typeof libDropClear7472 === "function") libDropClear7472([item.id]);
+              if (typeof libRevive7472 === "function") libRevive7472([item.id]);
+              if (findIn(lib.hist, item.id) < 0) lib.hist.push(heldRowTODAY);
+              if (resGoneHeldTODAY && resHeldTODAY) { try { localStorage.setItem("vp-resume.v1", resHeldTODAY); } catch (eHeldRes4) {} var rbBackTODAY = $("resumeBox"); if (rbBackTODAY) rbBackTODAY.hidden = false; }
+              saveLib(); renderLib();
+            });
+          }
+          return;
+        }
+      }
       var i = findIn(lib.hist, item.id);
       // Round 7457: this row chip said "Removed from history." from the row it had just taken out of
       // memory, whatever saveLib() returned, so on a full device the row was back at the next open and
