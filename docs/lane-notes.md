@@ -33,7 +33,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [w17.md](lane-notes/w17.md) | 200 | Long strings and mixed direction: a number inside a sentence (the count-of-a-set audit and the Getting started line that ignored its count), the two sites that still shorten a name by UTF-16 units, and the placeholder audit that came back clean. |
 | [playlists.md](lane-notes/playlists.md) | 113 | The playlists card: create, rename, playlist order, row order, the .m3u import, and what a row that is unavailable does. |
 | [w11.md](lane-notes/w11.md) | 224 | The channel chips, the ratings, and the feed stop rule: what the surfaces promise at 390 wide, the round that found the Feed limit describing two of its five feeds, and the traps this lane paid for. |
-| [w13.md](lane-notes/w13.md) | 184 | Full screen, picture-in-picture and the media session: what the OS is handed, what each surface promises, and the file that had no picture to float. |
+| [w13.md](lane-notes/w13.md) | 185 | Full screen, picture-in-picture and the media session: what the OS is handed, what each surface promises, and the file that had no picture to float. |
 | [w14.md](lane-notes/w14.md) | 119 | Offline and update: the service worker, the cache, the update prompt, what a person sees with no network, and the round that found the update check claiming the latest version with the network down. |
 | [w15.md](lane-notes/w15.md) | 134 | Performance and long sessions: big stores, 200+ rows, scroll and render cost, memory over an hour of use, and the clear that a no-op guard turned into nothing. |
 | [w18.md](lane-notes/w18.md) | 30 | Multi-tab and data integrity: two tabs writing the same store, stale state in one tab, the backup round trip, and the storage card that did not follow another tab. |
@@ -55,7 +55,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [message-hosts.md](lane-notes/message-hosts.md) | 3 | Every element the app writes a sentence into: the announcing elements in index.html and the hosts the bundle writes, so a guard can ask the right one. |
 | [wait-for-the-signal.md](lane-notes/wait-for-the-signal.md) | 3 | The rule this lane paid for five times in one day: no fixed sleep before a read - wait for the reload, the settling line, the debounced store or the panel's own flag - the five measurements that decided those rounds (16083, 16132, 16135, w11's 12955/12963/12964, 16068), and how to settle the next red guard with a 400 ms poll and a written timeline. |
 | [translation-gaps.md](lane-notes/translation-gaps.md) | 3 | sentences passed to T() with no Hindi/Gujarati row, recomputed by round16143 |
-The rows above sum to 3042 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 3043 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
@@ -163,3 +163,10 @@ banner, not the markup in `index.html`.
 So a mutation has to remove the words the assertion looks for: rewrite the sentence, or cut the fragment a regex matches,
 rather than putting a tag in front of it. A guard whose regex only matches part of a sentence needs that part changed, and
 a mutation that leaves the matched text intact measures nothing at all - the same nothing as mutating the wrong file.
+
+## Guard and tooling rounds go in a batch (from main, through w13's 16442)
+
+A guard or tooling round costs the same pull request, gate and merge as an app round, and that fixed part is most of a
+landing's API calls. 16442 landed two guard rounds as one pull request with two commits for 34 calls - 17 per commit, against
+34-43 for a single landing the same night. The plan format, the one-`--files` rule and the shared-version rule are in
+[w13.md](lane-notes/w13.md), under "One pull request, several commits".
