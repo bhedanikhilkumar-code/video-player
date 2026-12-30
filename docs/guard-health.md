@@ -1803,3 +1803,17 @@ rhythm.
 None of the three declares a `GUARD-BUDGET`, so a sweep gives each the 60 s default and kills it - the round13053 and 16510
 shape, three times over. They need re-forming, not a bigger budget: a budget that covers nine minutes of clock is a budget no
 sweep will ever give them.
+
+## The 30-second rule gets a guard that runs
+
+`round12729-a-pin-that-the-rewind-waits-for-the-30-second-pause` pins "After a pause of 30 seconds or more, Play goes back a
+few seconds" through the fake player. It does not finish here: killed at 120 s, then alone at 300 s with no verdict and no
+output. So the rule has had no guard that runs, which is the state this register keeps calling a promise with no colour.
+
+`round16774-the-rewind-waits-for-the-30-second-pause-on-a-file` measures the same rule on the real path with real seconds: with
+the row set to 5 s, a 31 s pause comes back 5 s earlier and a 20 s pause does not go back at all. It passes in 80 s and
+declares 120 s. Red-first: with the row set to 10 s instead of 5, the same guard fails - "a 31 s pause goes back the 5 s the
+row has picked (paused at 8.58, played on at 8.95)".
+
+It is a second guard for a rule that already has one, and that is the point: the first one cannot run, so the rule had nothing
+behind it. If round12729 is ever re-formed the way round16647 was, this one can go.

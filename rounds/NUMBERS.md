@@ -3924,3 +3924,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16766 | w29 | 2026-12-31 | Round 16766 (w29): a guard for the queue row's swipe - 100 px removes, a shorter one springs back |
 | 16770 | w2 | 2026-12-31 | Round 16770 the sort-order reset guard seeds a library the store accepts |
 | 16773 | w5 | 2026-12-31 | Round 16773 (w17): the percent chips move a device file and say where they went |
+| 16774 | w12 | 2026-12-31 | Round 16774 (w12): the 30-second rewind rule gets a guard that runs |
