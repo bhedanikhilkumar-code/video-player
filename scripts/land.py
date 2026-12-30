@@ -11444,6 +11444,17 @@ def record_needs_tag(tok, version, merge_sha, why, lane=None, number=None):
     nothing names, and the backfill reads this file instead of walking the first-parent line from memory.
     """
     import base64
+# Round 16652's rule, from w16's 16681 and w19's 16628: a row is only a row if the tag is really absent. Every caller here
+    # arrives from an HTTPError - a 422 on the tag POST means the reference already exists, not that the tag is missing - so the
+    # tag is read once before anything is written, and a merge whose tag is on origin is not recorded as owing one.
+    _tag = tag_name_for(version) or ('v' + str(version))
+    try:
+        _seen = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, _tag), tok=tok, quiet=True)
+    except Exception as e:
+        _seen = {'_http_error': str(e)}
+    if isinstance(_seen, dict) and not _seen.get('_http_error'):
+        print('land: %s is on origin already, so %s is not recorded in %s' % (_tag, merge_sha[:8], NEEDS_TAG), flush=True)
+        return
     # Round 16035 (w13), from main's identity audit: the row named the tag and the merge and not the lane or the round that owe it, so the desk
     # said a tag was owed without saying whose work was missing. The columns are appended, so a reader that takes the first five still reads what
     # it always read and an older row still parses with these two empty.
