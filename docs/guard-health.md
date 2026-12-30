@@ -1674,3 +1674,36 @@ which it did not declare at all before.
 
 The row matters because of what the guard was doing before: it was not red about the app, and it was not green about it
 either. A guard whose first act is to open a file nothing writes measures the box's history, not the page.
+
+## Thirteen more, and a budget my own instrument read from the wrong line
+
+| guard | measured | declared | share |
+| --- | --- | --- | --- |
+| `round16534-w17-the-look-reset-says-so` | 51.4 s | 60 s | 0.86 |
+| `round16520-playlist-files-keep-a-non-latin-name` | 51.4 s | 60 s | 0.86 |
+| `round16512-the-resumes-undo-says-where-it-went` | 48.4 s | 60 s | 0.81 |
+| `round16514-the-search-line-counts-playlists-as-playlists` | 42.6 s | 60 s | 0.71 |
+| `round16518-a-loop-that-stops-stops-on-b` | 37.3 s | 60 s | 0.62 |
+| `round16513-the-word-drives-the-offer-and-the-drawn-rows` | 33.1 s | 60 s | 0.55 |
+| `round16525-the-two-workbench-sections-say-their-names` | 64.6 s | 120 s | 0.54 |
+| `round16484-done-leaves-pick-mode-and-says-so` | 75.9 s | 150 s | 0.51 |
+| `round16523-remove-quick-opens-reaches-the-rows-the-size-set-aside` | 120.0 s | 240 s | 0.50 |
+| `round16429-the-link-error-fits-both-buttons` | 90.0 s | 180 s | 0.50 |
+| `round16532-w17-the-preset-save-hands-the-field-the-focus` | 21.5 s | 60 s | 0.36 |
+| `round16528-w17-the-imports-answer-a-reader-too` | 16.2 s | 60 s | 0.27 |
+| `round16527-a-running-queue-row-offers-cancel-at-once` | 15.3 s | 60 s | 0.26 |
+
+Three of these sit close to their ceiling without crossing it: `round16534-w17-the-look-reset-says-so` and
+`round16520-playlist-files-keep-a-non-latin-name` at 0.86 of 60 s, `round16512-the-resumes-undo-says-where-it-went` at 0.81.
+They are the next candidates for a signal-based pass, and none of them needs a budget change yet.
+
+The row to read is `round16523-remove-quick-opens-reaches-the-rows-the-size-set-aside`. The batch recorded it as `rc=124` at
+60.2 s - a guard that cannot finish - and alone with a longer window it passes in 120 s against the 240 s it declares. The
+declaration is on line 10 of the guard, inside its leading comment block, and my measuring loop read `head -1`. So the loop
+gave a 240 s guard the 60 s default and killed it, and the record would have said the guard was the problem.
+
+Both readers in the repository already do this right: `scripts/sweep-guards.py` searches the first 4000 characters of the
+guard and `scripts/record-guard-costs.py` reads the leading comment block, which is why the record that came out of this batch
+carries 240 s for that guard rather than 60. The instrument that was wrong is the loop this lane runs by hand, and it reads
+the leading lines now. The lesson is the one this register keeps repeating from the other direction: a number is only worth
+the instrument that took it, and the instrument is not the repository.

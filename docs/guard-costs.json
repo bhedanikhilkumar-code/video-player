@@ -300,6 +300,14 @@
       "budget_seconds": 60.0
     },
     {
+      "guard": "tests/round16429-the-link-error-fits-both-buttons.browser.cjs",
+      "seconds": 90.0,
+      "ok": true,
+      "declared_seconds": 180.0,
+      "declared": true,
+      "budget_seconds": 180.0
+    },
+    {
       "guard": "tests/round16454-the-broken-copies-chip-asks-first.browser.cjs",
       "seconds": 35.0,
       "ok": true,
@@ -402,6 +410,14 @@
       "declared_seconds": null,
       "declared": false,
       "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16484-done-leaves-pick-mode-and-says-so.browser.cjs",
+      "seconds": 75.9,
+      "ok": true,
+      "declared_seconds": 150.0,
+      "declared": true,
+      "budget_seconds": 150.0
     },
     {
       "guard": "tests/round16485-a-history-row-removed-in-one-tab-stays-removed.browser.cjs",
@@ -514,6 +530,94 @@
       "declared_seconds": 200.0,
       "declared": true,
       "budget_seconds": 200.0
+    },
+    {
+      "guard": "tests/round16512-the-resumes-undo-says-where-it-went.browser.cjs",
+      "seconds": 48.4,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16513-the-word-drives-the-offer-and-the-drawn-rows.browser.cjs",
+      "seconds": 33.1,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16514-the-search-line-counts-playlists-as-playlists.browser.cjs",
+      "seconds": 42.6,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16518-a-loop-that-stops-stops-on-b.browser.cjs",
+      "seconds": 37.3,
+      "ok": true,
+      "declared_seconds": 100.0,
+      "declared": true,
+      "budget_seconds": 100.0
+    },
+    {
+      "guard": "tests/round16520-playlist-files-keep-a-non-latin-name.browser.cjs",
+      "seconds": 51.4,
+      "ok": true,
+      "declared_seconds": 90.0,
+      "declared": true,
+      "budget_seconds": 90.0
+    },
+    {
+      "guard": "tests/round16523-remove-quick-opens-reaches-the-rows-the-size-set-aside.browser.cjs",
+      "seconds": 120.0,
+      "ok": true,
+      "declared_seconds": 240.0,
+      "declared": true,
+      "budget_seconds": 240.0
+    },
+    {
+      "guard": "tests/round16525-the-two-workbench-sections-say-their-names.browser.cjs",
+      "seconds": 64.6,
+      "ok": true,
+      "declared_seconds": 120.0,
+      "declared": true,
+      "budget_seconds": 120.0
+    },
+    {
+      "guard": "tests/round16527-a-running-queue-row-offers-cancel-at-once.browser.cjs",
+      "seconds": 15.3,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16528-w17-the-imports-answer-a-reader-too.browser.cjs",
+      "seconds": 16.2,
+      "ok": true,
+      "declared_seconds": 120.0,
+      "declared": true,
+      "budget_seconds": 120.0
+    },
+    {
+      "guard": "tests/round16532-w17-the-preset-save-hands-the-field-the-focus.browser.cjs",
+      "seconds": 21.5,
+      "ok": true,
+      "declared_seconds": 150.0,
+      "declared": true,
+      "budget_seconds": 150.0
+    },
+    {
+      "guard": "tests/round16534-w17-the-look-reset-says-so.browser.cjs",
+      "seconds": 51.4,
+      "ok": true,
+      "declared_seconds": 150.0,
+      "declared": true,
+      "budget_seconds": 150.0
     },
     {
       "guard": "tests/round8739-land-refuses-a-stale-patch-and-a-lost-marker.test.cjs",
