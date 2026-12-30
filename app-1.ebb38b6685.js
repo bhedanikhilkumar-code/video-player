@@ -64660,6 +64660,7 @@ toast(T("Volume step: {n}").replace("{n}", String(n))); var kept297 = null; Arra
   // Hindi and Gujarati text in the main closure; What's new and feature finder included.
   Object.assign(TR_MSG, {
     "Alarm fade-in": ["\u0905\u0932\u093e\u0930\u094d\u092e \u092b\u093c\u0947\u0921-\u0907\u0928", "\u0a85\u0ab2\u0abe\u0ab0\u0acd\u0aae \u0aab\u0ac7\u0aa1-\u0a87\u0aa8"],
+    "Alarm fade-in: {n}": ["अलार्म फ़ेड-इन: {n}", "અલાર્મ ફેડ-ઇન: {n}"],
     "3 min": ["3 \u092e\u093f\u0928\u091f", "3 \u0aae\u0abf\u0aa8\u0abf\u0a9f"],
     "The alarm starts soft and rises to the ring volume over this long.": ["\u0905\u0932\u093e\u0930\u094d\u092e \u0927\u0940\u092e\u0947 \u0936\u0941\u0930\u0942 \u0939\u094b\u0915\u0930 \u0907\u0924\u0928\u0947 \u0938\u092e\u092f \u092e\u0947\u0902 \u0930\u093f\u0902\u0917 \u0935\u0949\u0932\u094d\u092f\u0942\u092e \u0924\u0915 \u092a\u0939\u0941\u0901\u091a\u0924\u093e \u0939\u0948.", "\u0a85\u0ab2\u0abe\u0ab0\u0acd\u0aae \u0aa7\u0ac0\u0aae\u0ac7 \u0ab6\u0ab0\u0ac2 \u0aa5\u0a88 \u0a86\u0a9f\u0ab2\u0abe \u0ab8\u0aae\u0aaf\u0aae\u0abe\u0a82 \u0ab0\u0abf\u0a82\u0a97 \u0ab5\u0ac9\u0ab2\u0acd\u0aaf\u0ac1\u0aae \u0ab8\u0ac1\u0aa7\u0ac0 \u0aaa\u0ab9\u0acb\u0a9a\u0ac7."]
   });
@@ -64680,7 +64681,10 @@ toast(T("Volume step: {n}").replace("{n}", String(n))); var kept297 = null; Arra
         b.className = "chip" + (fade297() === p[0] ? " active" : "");
         b.setAttribute("aria-pressed", String(fade297() === p[0]));
         b.textContent = T(p[1]);
-        b.addEventListener("click", function () { prefs.alarm290 = prefs.alarm290 || {}; prefs.alarm290.fade = p[0]; savePrefs(); paint297f(); });
+        b.addEventListener("click", function () { prefs.alarm290 = prefs.alarm290 || {}; prefs.alarm290.fade = p[0]; savePrefs(); paint297f(); /* Round 16707 (lane w17): the press changed the fade in silence and the repaint threw the keyboard back to the
+   page body, while the grid row, the quality chips and the auto-dim chips all say their change. It says the choice it
+   set and puts the keyboard back on the same chip. */
+toast(T("Alarm fade-in: {n}").replace("{n}", T(p[1]))); var kept297 = null; Array.prototype.forEach.call(chips.querySelectorAll("button"), function (x) { if (x.textContent === T(p[1])) kept297 = x; }); if (kept297) kept297.focus(); });
         chips.appendChild(b);
       });
     }
