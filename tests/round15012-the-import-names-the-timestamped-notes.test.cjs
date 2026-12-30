@@ -39,6 +39,25 @@ const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
     await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); });
     await boot();
     await p.setInputFiles('#libImportFile', file);
+    // Round 16692 (w4): the import asks before it restores. Round 15096 put a confirmation in front of #libImportFile, so
+    // the change is read, the ask dialog (#vpAskMessage) goes up, and nothing is written until it is answered. This guard
+    // stopped at the dialog and read an empty store as a broken import.
+    // Round 16692 (w4): the import asks before it restores. Round 15096 put a confirmation in front of #libImportFile, so
+    // the change is read, the ask dialog (#vpAskMessage) goes up, and nothing is written until it is answered. This guard
+    // stopped at the dialog and read an empty store as a broken import. The dialog appears after the file is read, so it is
+    // waited for rather than looked for once, and the button is the one beside the ask message.
+    { let _answered = false;
+      for (let i = 0; i < 40 && !_answered; i++) {
+        _answered = await p.evaluate(() => {
+          const box = document.getElementById('vpAskMessage');
+          if (!box || box.offsetParent === null || !(box.textContent || '').trim()) return false;
+          let scope = box.parentElement; while (scope && scope.querySelectorAll('button').length === 0) scope = scope.parentElement;
+          const b = [...(scope || document).querySelectorAll('button')].find((x) => /^Import$/i.test((x.textContent || '').trim()));
+          if (!b) return false; b.click(); return true;
+        });
+        if (!_answered) await p.waitForTimeout(250);
+      }
+      await p.waitForTimeout(800); }
     await p.waitForTimeout(3000);
     const said = await p.evaluate(() => { const m = document.getElementById('libBackupMsg'); return m ? (m.textContent || '').replace(/\s+/g, ' ').trim() : ''; });
     const stored = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem('vp-tnotes306.v1') || '{}'); return Object.keys(t).reduce((n, k) => n + ((t[k] || []).length), 0); });

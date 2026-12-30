@@ -3872,3 +3872,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16699 | w29 | 2026-12-31 | Round 16699 (w29): two counts that were true but read as something else now say what they mean |
 | 16696 | w11 | 2026-12-31 | Round 16696 (w11): the typed chapter list counts the lines it could not read |
 | 16702 | w27 | 2026-12-31 | Round 16702 (lane w27): the pointer hides over a local file too, while it plays |
+| 16703 | w4 | 2026-12-31 | Round 16703 (w4): the import guards answer the confirmation the import now asks for |
