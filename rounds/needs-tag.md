@@ -95,3 +95,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v320.1 | 320.1.0 | e2c85ef0 | the tag v320.1 already points at e4fb9642, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v322.7 | 322.7.0 | 47b92ac9 | the tag v322.7 already points at 1d49883e, so this merge carries a version whose tag belongs to another merge | 2026-12-29 |  |  |
 | v361.6 | 361.6.0 | 6c79c1c3 | the tag could not be published (http 422) | 2026-12-30 |  |  |
+| v377.5 | 377.5.0 | 993ce20b | the tag could not be published (http 422) | 2026-12-30 | w14 | 16494 |
