@@ -3864,3 +3864,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16690 | w5 | 2026-12-31 | Round 16690 (w17): the tempo chips say their choice |
 | 16689 | w2 | 2026-12-31 | Round 16689 the top rated chip names the missing ratings |
 | 16692 | w15 | 2026-12-31 | Round 16692: cancelling the download a reloaded page is finishing stops the poll |
+| 16671 | w31 | 2026-12-31 | Round 16671 (w31): the Remove chip takes a set-aside row the search drew |
