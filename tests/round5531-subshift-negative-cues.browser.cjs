@@ -12,7 +12,12 @@ require('./round445-harness.cjs')(async({p,pick,files})=>{
  await p.locator('#lpSubMinus05').click();
  const dropped=await p.locator('#lpSubSyncMsg').textContent();
  assert.match(dropped,/Cues removed before the start: 1/,'the message says how many cues the shift dropped, got: '+dropped);
- const wait=p.waitForEvent('download');await p.locator('#lpSubSaveBtn').click();const d=await wait,text=fs.readFileSync(await d.path(),'utf8');
+ const wait=p.waitForEvent('download');await p.locator('#lpSubSaveBtn').click();const d=await wait;
+ // Round 16792 (w11): this guard read the saved file through d.path(), and against this box's browser that throws
+ // "Path is not available when connecting remotely. Use saveAs() to save a local copy." - so the guard went red on
+ // every tree before it checked a single cue. The download is saved to a local path first, which is what a remote
+ // connection supports, and the assertions below are unchanged.
+ const saved16792='/tmp/r5531-'+Date.now()+'.vtt';await d.saveAs(saved16792);const text=fs.readFileSync(saved16792,'utf8');
  assert.doesNotMatch(text,/00:00:00\.000 --> 00:00:00\.000/,'a cue pushed before zero must be dropped, not saved as a zero-length cue:\n'+text);
  assert.doesNotMatch(text,/Early cue/,'the cue that ended before zero is gone from the saved file:\n'+text);
  assert.match(text,/00:00:01\.000 --> 00:00:03\.000/,'the later cue is shifted by -1.0 s:\n'+text);
