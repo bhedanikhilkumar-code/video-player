@@ -24250,6 +24250,8 @@ var repl124149 = vpAddedSincePEND(snap415);
     "Write title and artist tags": ["टाइटल और कलाकार के टैग लिखें", "ટાઇટલ અને કલાકારના ટૅગ લખો"],
     "That format was not available, so the file came as {f}.": ["वह फ़ॉर्मैट उपलब्ध नहीं था, इसलिए फ़ाइल {f} में आई.", "તે ફોર્મેટ ઉપલબ્ધ નહોતું, તેથી ફાઇલ {f} માં આવી."],
     "Queue links as": ["लिंक कतार में किस रूप में जोड़ें", "લિંક કતારમાં કયા રૂપમાં ઉમેરવી"],
+    "Audio file (no conversion)": ["ऑडियो फ़ाइल (बिना बदली)", "ઑડિયો ફાઇલ"],
+    "Video, no sound": ["वीडियो, बिना आवाज़", "વીડિયો, અવાજ બંધ"],
     "Filename pattern": ["फ़ाइल नाम का ढाँचा", "ફાઇલ નામની રચના"],
     "Leave it empty to use the video's title. {title}, {site} and {date} are filled in.": ["खाली छोड़ें तो वीडियो का शीर्षक इस्तेमाल होगा। {title}, {site} और {date} भर दिए जाते हैं।", "ખાલી છોડો તો વિડિયોનું શીર્ષક વપરાશે. {title}, {site} અને {date} ભરી દેવામાં આવે છે."]
   });
