@@ -3174,3 +3174,15 @@ synced - lines now follow the song exactly." - while the count still read "9 / 4
 timings. The card made two claims and only one of them knew about the save.
 
 `lyrSyncStop` now recounts, so the count names the lines the save just timed. The store, the toast and the bar are unchanged.
+
+## Round 16437: the restore names the lyrics timings
+
+The import line names every kind a person builds (History, Restore points, Notes, the shelf,
+the bin) except the line-by-line lyrics timings, which came back as "One more kind of saved
+data restored." They are named now, in the same shape as the others.
+
+Guard lesson from the same measurement: after an import the page reloads ("Reloading to
+apply…"), so a read taken straight after the import throws "Execution context was destroyed"
+and the queue list is briefly empty - a click then opens nothing and a read looks like "the
+note did not restore". Wait for the load state and for `#queueList .lib-open` rows before
+reading anything back.

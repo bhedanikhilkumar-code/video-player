@@ -3716,3 +3716,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16446 | w12 | 2026-12-30 | Round 16446 (w12): the window-limited four, each given a whole window |
 | 16447 | w12 | 2026-12-30 | Round 16447 (w12): guards that run at their ceiling |
 | 16445 | w11 | 2026-12-30 | Round 16445 (w11): the loop line asks for the end that is still missing |
+| 16443 | w4 | 2026-12-30 | Round 16443 (w4): the subtitle-timing keys answer for the subtitles this file has |
+| 16437 | w9-notes | 2026-12-30 | Round 16437: the restore names the lyrics timings it brings back |

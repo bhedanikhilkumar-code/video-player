@@ -25623,7 +25623,11 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
         if (sn) add7650(T("Watch stats restored."), false);
         if (nl) add7650(vpTotal8260("vp-lyrics.v1") > nl ? T("Lyrics: {n} videos on this device, {m} of them from the backup.").replace("{n}", vpTotal8260("vp-lyrics.v1")).replace("{m}", nl) : T("Lyrics restored: ") + nl + ".", true);
-        if (nSyn) add7650(T("Lyrics sync restored: ") + nSyn + ".", false);
+        /* Round 16437 (w9-notes): the timings came back and the card hid them behind "One more kind of saved data
+   restored." - every other list a person builds is named on that line (History, Restore points, Notes, the shelf,
+   the bin; rounds 10155 and 13049 settled the rule). Measured: a backup with timed lyrics for two videos imported
+   as "... Lyrics restored: 2. One more kind of saved data restored. Settings restored." */
+        if (nSyn) add7650(T("Lyrics sync restored: ") + nSyn + ".", true);
         if (cn) add7650(T("Channels restored: ") + cn + ".", true);
         if (csn) add7650(T("Channel speeds restored: ") + csn + ".", true);
         if (cqn) add7650(T("Channel qualities restored: ") + cqn + ".", true);
