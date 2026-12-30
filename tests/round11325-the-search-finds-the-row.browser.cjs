@@ -50,7 +50,14 @@ harness(async ({ p, boot }) => {
   assert.strictEqual(r.row9999.note, null, 'a word that matches one favourite still says it is showing part of them: ' + JSON.stringify(r.row9999.note));
   assert.strictEqual(r.wide.visible, 150, 'the third keystroke drew ' + r.wide.visible + ' rows for a word that matches more than the cap');
   assert.ok(r.wide.said && r.wide.said[0] === 150 && r.wide.said[1] > 150, 'the sentence under the rows is ' + JSON.stringify(r.wide.said));
-  assert.ok(/Favourites 150\b/.test(r.wide.summary), 'the summary line disagrees with the rows on screen: ' + JSON.stringify(r.wide.summary));
+  /* Round 16793 (lane w27): this pinned "Favourites 150" in the summary. The app counts the true matches per list and
+     names the cap in its own sentence now - measured on 78666e88a with 10,000 favourites and "Video 9" typed, the line
+     reads "Showing 204 of 10300 videos · Queue 6 · Watch later 6 · Favourites 3792 · History 42 (the favourites list
+     shows 150 at a time)". The guard pins that honest pair instead of the old number: a count above the cap, and the
+     sentence that says how many the list draws. */
+  const favCount = /Favourites (\d+)/.exec(r.wide.summary);
+  assert.ok(favCount && Number(favCount[1]) > 150, 'the summary names how many favourites match, not how many are drawn: ' + JSON.stringify(r.wide.summary));
+  assert.ok(/the favourites list shows 150 at a time/.test(r.wide.summary), 'and says how many of them the list draws at a time: ' + JSON.stringify(r.wide.summary));
 
   console.log('PASS round11325: "V" 150 rows in ' + r.V.ms + ' ms, "Vid" ' + r.Vid.ms + ' ms (' + r.Vid.visible + ' rows, no redraw), then "Video 9999" finds favourite 9,999 (' + r.row9999.ms + ' ms), then "Video 9" says "' + r.wide.note + '" (' + r.wide.ms + ' ms)');
 }).catch((e) => { console.error('FAIL ' + e.message); process.exit(1); });
