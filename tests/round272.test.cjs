@@ -52,7 +52,10 @@ assert.ok(!html.includes('window.addEventListener("pagehide", saveStats);'));
 // and a tab with unsaved watch time keeps its own numbers.
 console.log('round272 fix2 ok');
 // Fix 3: changing blocked channels keeps the title words.
-assert.ok(html.includes('function put(arr) { var o = cleanR271(prefs.r271); o.block = cleanR271({ block: arr }).block; prefs.r271 = o; savePrefs(); }'));
+// Round 16790 (w2): this pinned the exact line, and the line now ends `return savePrefs();` - the save's verdict is handed
+// back instead of dropped, which is the stronger form of the same contract. The pin is the shape that matters: the block
+// goes through cleanR271 into prefs.r271 and the write goes through savePrefs.
+assert.ok(/function put\(arr\) \{ var o = cleanR271\(prefs\.r271\); o\.block = cleanR271\(\{ block: arr \}\)\.block; prefs\.r271 = o; (return )?savePrefs\(\); \}/.test(html), 'put(arr) cleans the block into prefs.r271 and saves');
 assert.ok(!html.includes('prefs.r271 = cleanR271({ block: arr })'));
 console.log('round272 fix3 ok');
 // New 1: Favourites feed pick rule (least recently played favourite, never-played first, not queued, not playing).
