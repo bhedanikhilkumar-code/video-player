@@ -1153,6 +1153,10 @@ function render() {
   // only a cancel the person asked for: a plain reload must leave the download running, because that is what round 13990 exists
   // for, and a pagehide that cancelled every time would undo it.
   var dlCancelAsked14017 = null;
+  /* Round 16692 (w15): the id whose resumed poll the person ended with Cancel. Measured: the DELETE went out and the
+     error line said the download was cancelled, while the boot poll kept asking for the task and repainted "Finishing
+     the download you started before the page reloaded... 40%" over it every tick. */
+  var dlResumeOver13970 = null;
   // Round 14189 (downloader): the queue rows a person stopped, so a page that closes mid-cancel still tells the server - the same
   // beacon the single card has carried since 14017.
   var dlQCancel14189 = {};
@@ -1160,7 +1164,7 @@ function render() {
     var rec = dlTaskRead13970();
     if (!rec || !rec.id) return;
     var id = rec.id;
-    dlCancelAsked14017 = id;
+    dlCancelAsked14017 = id; dlResumeOver13970 = id;
     dlTaskClear13970();
     /* Round w17: cancelling hides the Cancel chip, and the chip held the keyboard - focus fell to the page body, so a
        keyboard user had to tab in from the top again. The card's own error line takes the keyboard once the cancel has
@@ -1308,7 +1312,9 @@ function render() {
     setBusy(true, "Finishing the download you started before the page reloaded...");
     var misses = 0;
     (function poll() {
+      if (dlResumeOver13970 === rec.id) return;
       api("/tasks/" + rec.id).then(function (s) {
+        if (dlResumeOver13970 === rec.id) return;
         misses = 0;
         if (s.status === "done") return dlTaskFinish13970(rec, s);
         if (s.status === "error") return dlTaskLost13970(rec, "stalled");
@@ -1317,6 +1323,7 @@ function render() {
         statusEl.textContent = T("Finishing the download you started before the page reloaded...") + " " + p + "%";
         setTimeout(poll, 1500);
       }).catch(function (e) {
+        if (dlResumeOver13970 === rec.id) return;
         // no_task is the server saying it does not hold this id; asking again cannot change that, so the line says what the
         // person can do instead of polling a task that is gone.
         if (e && e.code === "no_task") return dlTaskLost13970(rec, "no_task");

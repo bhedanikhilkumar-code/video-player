@@ -3863,3 +3863,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16684 | w6 | 2026-12-31 | Round 16684 (w27): one pick does two jobs - the Watch later bulk chip keeps the pick set |
 | 16690 | w5 | 2026-12-31 | Round 16690 (w17): the tempo chips say their choice |
 | 16689 | w2 | 2026-12-31 | Round 16689 the top rated chip names the missing ratings |
+| 16692 | w15 | 2026-12-31 | Round 16692: cancelling the download a reloaded page is finishing stops the poll |
