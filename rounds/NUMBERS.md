@@ -3756,3 +3756,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16493 | w19 | 2026-12-30 | Round 16493 (w19): the continue-watching export says the download started, not that the file was saved |
 | 16496 | w11 | 2026-12-30 | Round 16496 (w11): four local-player areas measured clean |
 | 16465 | w2 | 2026-12-30 | Round 16465 (w2): a playlist's dedupe no longer reads a video's id as an object key |
+| 16497 | w13 | 2026-12-30 | Round 16497: the post-merge bundle check runs on every file it reads |
