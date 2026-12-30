@@ -1,5 +1,7 @@
-// GUARD-BUDGET: 110 s - measured 103 s alone on 2026-12-30 (two boots, one compare press, the panel read). It
-// declared nothing before this, so a sweep gave it the 60 s kind default and killed it mid-run at 60.1 s.
+// GUARD-BUDGET: 150 s - measured 103, 103 and 99 s alone on 2026-12-30 (two boots, one compare press, the panel
+// read). It declared nothing at all before that, so a sweep gave it the 60 s kind default and killed it at 60.1 s.
+// 110 s was the first budget written here and it left under a tenth of headroom: the same guard on a busy box has
+// read twice its quiet cost in this register, so the budget has to cover the box, not the best run.
 // Round 16510 (lane w27): the Compare panel names the playlists that exist now.
 //
 // The panel read the playlist it was opened from once, and kept that object. Another tab that renamed or deleted that

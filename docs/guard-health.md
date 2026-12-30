@@ -1707,3 +1707,22 @@ guard and `scripts/record-guard-costs.py` reads the leading comment block, which
 carries 240 s for that guard rather than 60. The instrument that was wrong is the loop this lane runs by hand, and it reads
 the leading lines now. The lesson is the one this register keeps repeating from the other direction: a number is only worth
 the instrument that took it, and the instrument is not the repository.
+
+## The budget I set was the tightest thing in the record
+
+`round16510-the-compare-panel-names-the-playlists-that-exist` got its first budget last round: 110 s, from one 103 s
+measurement. That is 0.94 of the budget on the best run, which is the defect this register names in round13053 - a guard the
+sweep kills on any box that is not quiet.
+
+Measured alone three times: 103 s, 103 s, 99 s. The guard is steady, so the number is right and the headroom was wrong. It
+declares 150 s now, the same declaration `round16534-w17-the-look-reset-says-so` carries for its own two boots, and the
+reasoning is in the line.
+
+The mistake behind it is worth its own row because I made it twice. The batch table in the previous round ranked guards by
+measured seconds over the budget the loop killed them at, and the loop read `head -1`, so every guard that declares its budget
+further down the file was ranked against the 60 s default. Two of them - `round16534` at 51.4 s of 150 s and `round16520` at
+51.4 s of 90 s - were reported as near their ceiling when they are at 0.34 and 0.57. The record itself was right the whole
+time, because the recorder reads the leading comment block; the table I read to the register was not.
+
+The rule: a share is measured against the number the guard declares, and that number is read the way the record reads it -
+never against the budget an instrument happened to use.
