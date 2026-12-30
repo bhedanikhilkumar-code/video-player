@@ -2041,3 +2041,19 @@ rows were already the last two and the order did not change at all - and both re
 pick set, so the line read "Tap videos to pick them." with the rows still on screen (measured on
 a06fe0eeb). The picks stay now, the way the Watch later chip on this bar keeps them (round 16684), and a
 reorder that leaves the order as it was says "Already at the start." / "Already at the end."
+
+## Round 16702 (lane w27): the pointer hides over a local file too, while it plays
+
+The settings row says "Hide the mouse pointer over the video while it plays". The rule that hides it and the idle
+timer that arms it were both scoped to `#frameBox`, the YouTube frame box. A local file plays in `#lpViewWrap`,
+outside that box, so with the setting on and a local video playing, the pointer stayed visible over the picture
+for as long as it sat still. Measured on the base: the file played and no element ever carried `vp-hidecur286`,
+and the picture kept `cursor: auto`.
+
+The same class now covers `#lpViewWrap`, and the timer arms from a pointer move anywhere in the page as well as
+over the frame box - a move over the YouTube iframe never reaches the frame box, because the iframe keeps its
+own pointer events. The setting, its words and what it stores are unchanged.
+
+Guard: `tests/round16702-the-pointer-hides-over-a-local-file-too.browser.cjs` - with the setting on and a local file playing, the picture goes `cursor: none` after the
+pointer sits still; a pointer move brings it back; with the setting off it never hides. Red on the base at the
+first case, green with the fix.
