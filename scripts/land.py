@@ -11447,6 +11447,32 @@ def needs_tag_row(root, tag, version, merge, why, day, lane=None, number=None):
     return '| %s | %s | %s | %s | %s |' % (tag, version, merge, (why or '').strip().replace('|', '/'), day)
 
 
+def needs_tag_row_is_owed(tok, merge_sha):
+    """Whether this merge owes a tag at all - and so whether a needs-tag row is honest.
+
+    Round w13, from the fleet and the backfill run: a row was written from the tag POST's HTTPError for every merge whose tag POST
+    failed, including the merges that never owed a version. A round that publishes nothing carries its base's version; when several
+    land in a row they share one number, one of them takes the tag, and the rest became rows - 116 of them, every one false. A merge
+    owes a tag only when it carries a version its first parent does not.
+    """
+    try:
+        # version_the_merge_introduces returns (introduced, mine, parent) - the reader at the tag check unpacks it the same
+        # way. Reading the whole tuple as the version made every merge look like it introduced one, which is the defect this
+        # helper exists to stop.
+        introduced, _mine, _parent = version_the_merge_introduces(tok, merge_sha)
+    except Exception as _exc:
+        print('land: this merge could not be read for the version it introduces (%s), so a needs-tag row is written as before'
+              % _exc, flush=True)
+        return True
+    if introduced is None:
+        return True
+    if not introduced:
+        print('land: merge %s carries the same version as its first parent, so it publishes nothing and no needs-tag row is '
+              'written for it' % str(merge_sha)[:9], flush=True)
+        return False
+    return True
+
+
 def record_needs_tag(tok, version, merge_sha, why, lane=None, number=None):
     """Write the version this landing could not tag into the repository, not into a report.
 
@@ -11454,6 +11480,8 @@ def record_needs_tag(tok, version, merge_sha, why, lane=None, number=None):
     nothing anywhere in the repo said so, so the only record was a lane remembering. A row here is a merge whose version
     nothing names, and the backfill reads this file instead of walking the first-parent line from memory.
     """
+    if merge_sha is not None and not needs_tag_row_is_owed(tok, merge_sha):
+        return None
     import base64
 # Round 16652's rule, from w16's 16681 and w19's 16628: a row is only a row if the tag is really absent. Every caller here
     # arrives from an HTTPError - a 422 on the tag POST means the reference already exists, not that the tag is missing - so the

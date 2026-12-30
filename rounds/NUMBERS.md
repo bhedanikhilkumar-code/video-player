@@ -3900,3 +3900,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16733 | w2 | 2026-12-31 | Round 16733 the reset confirm speaks the app language |
 | 16742 | w2 | 2026-12-31 | Round 16742 the reset guard seeds a library the store accepts |
 | 16743 | w27 | 2026-12-31 | Round 16743 (w27): the pick-later guard reads the empty line, not the count of its rows |
+| 16744 | w4 | 2026-12-31 | Round 16744 (w4): a needs-tag row is written only for a merge that owes a version |
