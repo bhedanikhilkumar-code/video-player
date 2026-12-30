@@ -4934,6 +4934,9 @@
     if(window.__vpSyncSpeedChips3325) window.__vpSyncSpeedChips3325(r);
   }
   function lpLadderTick(){
+    /* Round 16780 (w19): the tempo trainer steps a device file here - this loop is the file's own, so the rung
+       app-1 keeps for the saved video is asked for and applied through the player's own rate setter. */
+    if (window.__vpTempoStep16780) { var tR16780 = window.__vpTempoStep16780(vid.playbackRate); if (tR16780) { lpLadderApply(tR16780); lpLadderPaint(); return; } }
     if(!lpLadder)return;
     if(lpLadderBase===null)lpLadderBase=vid.playbackRate||1;
     lpLadderPass++;
