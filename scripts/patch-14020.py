@@ -1,0 +1,63 @@
+# Written by scripts/mkpatch.py - declarations for land.py; a file that removes a line carries the hash pair that authorises the removal.
+import base64, io, os
+WHOLEFILE_0 = "tests/round14020-the-caption-review-announces-its-name.browser.cjs absent e89be73d651b8bca7d46f10e59369d83fd565a4c182d429e71731e7a39b92d7c"
+BASEFILE_1 = "docs/lane-notes/w16.md 5f7b843371bbec8ff84e1191a33bb570ac5c5696a7a52a956a151c75d5d0b2b2"
+HUNKS_1 = "docs/lane-notes/w16.md 1 2161"
+WHOLEFILE_2 = "docs/lane-notes.md b33b3d118cb023365069d66fa91a0669dd66ecae29372f99a05a5fa002e48363 b47b318cd1455bba93fd0def361ff8c46df8ae20510c6b98db8207694d354c73"
+HUNKS_2 = "docs/lane-notes.md 1 1572"
+BASEFILE_3 = "rounds/NUMBERS.md 58b7dc72c3802b955109312241454672443c7d7e6104e4c7169cb0dd0a9587e4"
+HUNK_1 = r"""
+diff --git a/docs/lane-notes/w16.md b/docs/lane-notes/w16.md
+index fdaf7d5fb..b35f6b200 100644
+--- a/docs/lane-notes/w16.md
++++ b/docs/lane-notes/w16.md
+@@ -1486,3 +1486,27 @@ knowing for any guard that drives the player:
+ 
+ The caption review (`ccReview501`) is the other half of this subject and is not in this round: it has no staging hook, so a
+ guard has to load caption lines and select them through `ccBuild501` before `ccPlan501` exists. That is its own harness.
++
++## The caption review panel says what it is, and the harness that reaches it
++
++`ccReview501` is where a person decides whether the caption clips they picked are appended to the itinerary. Like the
++itinerary review it only appears after work is staged - captions read, lines selected, the review built - so nothing had
++ever read it either. It carries `aria-labelledby="ccReviewTitle501"` to the `h4` it opens with, and that heading is written
++in the same pass that unhides the section.
++
++Measured through the browser's accessibility tree: `role=region`,
++`name="Review 1 caption clips. Existing itinerary clips will be kept."`, not ignored. Blanking the heading's text leaves the
++same region with `name=""` and reddens the guard, which is what proves the name comes from that heading.
++
++Reaching the panel is most of the work, and the route is the app's own:
++
++1. A clip recorded in the page (MediaRecorder, webm - this Chromium has no H.264) opened through `vpOpenFiles`.
++2. A `track kind="captions"` attached to `#lpVideo` with a small WebVTT blob, its cues loaded before the app will take
++   them: the app reads the video's own primary track.
++3. Both cards the controls live in start collapsed - `#clipItinerary500` and `#captionClips501` - so they are opened before
++   any control is clicked, or the click lands on something that is not on screen.
++4. `#ccRead501` reads the cues into the caption list, one line is checked, `#ccBuild501` builds the review and unhides the
++   panel.
++
++The two review panels are now both measured. Neither needed an app change: both were already named correctly, and what was
++missing was anything that would notice if they stopped being.
+"""
+HUNK_2 = r"""
+diff --git a/docs/lane-notes.md b/docs/lane-notes.md
+index 40d39f20d..b1f189123 100644
+--- a/docs/lane-notes.md
++++ b/docs/lane-notes.md
+@@ -42,7 +42,7 @@ got it wrong first, with that round named beside it so the sentence can be check
+ | [launching.md](lane-notes/launching.md) | 33 | Launching a landing and knowing it finished: the 120-second call cap, `VP_CALL_BUDGET`, the detached process question, and how a lane reads what its landing did. |
+ | [stacks.md](lane-notes/stacks.md) | 7 | Stacks: two rounds in one landing - the shapes that landed, and the three gates that stopped the fleet's first lane stack. |
+ | [timers.md](lane-notes/timers.md) | 46 | The timers and reminders: the sleep timer, the break reminder, the Take a break chip, the stall watch and the snooze - what each one does when the time it promises arrives. |
+-| [w16.md](lane-notes/w16.md) | 81 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
++| [w16.md](lane-notes/w16.md) | 82 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
+ | [w21.md](lane-notes/w21.md) | 1 | The landing tool's own rounds: the stack clean-check that refused work no commit can carry. |
+ | [empty-states.md](lane-notes/empty-states.md) | 1 | Empty states across the app: what each surface says when it holds nothing, and whether it offers the control it asks for. |
+ | [w22.md](lane-notes/w22.md) | 3 | The landing path's own bytes: what a patch module carried before this lane, what it costs now, and the rule a round here follows. |
+"""
+F0 = base64.b64decode(r'''Ly8gVGhlIGNhcHRpb24gcmV2aWV3IHBhbmVsIChjY1JldmlldzUwMSkgb25seSBhcHBlYXJzIGFmdGVyIGNhcHRpb24gbGluZXMgYXJlIHJlYWQgYW5kIHNlbGVjdGVkOiBpdCBpcyB3aGVyZSBhIHBlcnNvbgovLyBkZWNpZGVzIHdoZXRoZXIgdGhlIGNhcHRpb24gY2xpcHMgdGhleSBwaWNrZWQgYXJlIGFwcGVuZGVkIHRvIHRoZSBpdGluZXJhcnkuIEEgcmVhZGVyIGFycml2aW5nIGluIGl0IGhhcyB0byBoZWFyIHdoYXQgaXQKLy8gaXMsIHNvIHRoZSBwYW5lbCBpcyBuYW1lZCBieSB0aGUgaDQgaXQgb3BlbnMgd2l0aCwgdGhyb3VnaCBhcmlhLWxhYmVsbGVkYnkuIFRoaXMgZ3VhcmQgb3BlbnMgYSByZWFsIGNsaXAsIGdpdmVzIGl0Ci8vIGNhcHRpb25zLCByZWFkcyB0aGVtIHRocm91Z2ggdGhlIGFwcCdzIG93biBjb250cm9sLCBzZWxlY3RzIGEgbGluZSBhbmQgYnVpbGRzIHRoZSByZXZpZXcsIHRoZW4gcmVhZHMgdGhlIHBhbmVsJ3MgbmFtZQovLyBvdXQgb2YgdGhlIGJyb3dzZXIncyBhY2Nlc3NpYmlsaXR5IHRyZWUgLSB0aGUgbmFtZSBhIHJlYWRlciBnZXRzLCBub3QgdGhlIGF0dHJpYnV0ZS4KY29uc3QgYXNzZXJ0ID0gcmVxdWlyZSgnbm9kZTphc3NlcnQvc3RyaWN0Jyk7CnJlcXVpcmUoJy4vcm91bmQ1MzgtaGFybmVzcy5janMnKShhc3luYyAoeyBwLCBib290IH0pID0+IHsKICBhd2FpdCBib290KCk7CgogIGNvbnN0IG9wZW5lZCA9IGF3YWl0IHAuZXZhbHVhdGUoYXN5bmMgKCkgPT4gewogICAgaWYgKCF3aW5kb3cudnBPcGVuRmlsZXMpIHJldHVybiAnbm8gdnBPcGVuRmlsZXMnOwogICAgaWYgKHR5cGVvZiBNZWRpYVJlY29yZGVyID09PSAndW5kZWZpbmVkJykgcmV0dXJuICdubyBNZWRpYVJlY29yZGVyJzsKICAgIGNvbnN0IGMgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdjYW52YXMnKTsKICAgIGMud2lkdGggPSAxNjA7IGMuaGVpZ2h0ID0gOTA7CiAgICBjb25zdCBnID0gYy5nZXRDb250ZXh0KCcyZCcpOwogICAgY29uc3Qgc3RyZWFtID0gYy5jYXB0dXJlU3RyZWFtKDI1KTsKICAgIGNvbnN0IHJlYyA9IG5ldyBNZWRpYVJlY29yZGVyKHN0cmVhbSwgeyBtaW1lVHlwZTogJ3ZpZGVvL3dlYm07Y29kZWNzPXZwOCcgfSk7CiAgICBjb25zdCBwYXJ0cyA9IFtdOwogICAgcmVjLm9uZGF0YWF2YWlsYWJsZSA9IChlKSA9PiB7IGlmIChlLmRhdGEgJiYgZS5kYXRhLnNpemUpIHBhcnRzLnB1c2goZS5kYXRhKTsgfTsKICAgIGNvbnN0IGRvbmUgPSBuZXcgUHJvbWlzZSgocmVzKSA9PiB7IHJlYy5vbnN0b3AgPSByZXM7IH0pOwogICAgcmVjLnN0YXJ0KCk7CiAgICBjb25zdCB0MCA9IHBlcmZvcm1hbmNlLm5vdygpOwogICAgYXdhaXQgbmV3IFByb21pc2UoKHJlcykgPT4gewogICAgICBjb25zdCBkcmF3ID0gKCkgPT4gewogICAgICAgIGcuZmlsbFN0eWxlID0gKHBlcmZvcm1hbmNlLm5vdygpIC0gdDApICUgNDAwIDwgMjAwID8gJyMwMDAnIDogJyNmZmYnOwogICAgICAgIGcuZmlsbFJlY3QoMCwgMCwgMTYwLCA5MCk7CiAgICAgICAgaWYgKHBlcmZvcm1hbmNlLm5vdygpIC0gdDAgPCAyNTAwKSByZXF1ZXN0QW5pbWF0aW9uRnJhbWUoZHJhdyk7IGVsc2UgcmVzKCk7CiAgICAgIH07CiAgICAgIGRyYXcoKTsKICAgIH0pOwogICAgcmVjLnN0b3AoKTsKICAgIGF3YWl0IGRvbmU7CiAgICBzdHJlYW0uZ2V0VHJhY2tzKCkuZm9yRWFjaCgodCkgPT4gdC5zdG9wKCkpOwogICAgY29uc3QgYmxvYiA9IG5ldyBCbG9iKHBhcnRzLCB7IHR5cGU6ICd2aWRlby93ZWJtJyB9KTsKICAgIGlmICghYmxvYi5zaXplKSByZXR1cm4gJ3JlY29yZGVkIG5vdGhpbmcnOwogICAgcmV0dXJuIHdpbmRvdy52cE9wZW5GaWxlcyhbbmV3IEZpbGUoW2Jsb2JdLCAnY2xpcC53ZWJtJywgeyB0eXBlOiAndmlkZW8vd2VibScgfSldKSA/ICdvcGVuZWQnIDogJ3JlZnVzZWQnOwogIH0pOwogIGFzc2VydC5lcXVhbChvcGVuZWQsICdvcGVuZWQnLCAndGhlIGFwcCBvcGVucyBhIHJlY29yZGVkIGNsaXAgdGhyb3VnaCBpdHMgb3duIGVudHJ5IHBvaW50Jyk7CiAgYXdhaXQgcC53YWl0Rm9yRnVuY3Rpb24oKCkgPT4gewogICAgY29uc3QgdiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdscFZpZGVvJyk7CiAgICByZXR1cm4gISF2ICYmIHYucmVhZHlTdGF0ZSA+PSAxICYmIGlzRmluaXRlKHYuZHVyYXRpb24pICYmIHYuZHVyYXRpb24gPiAwOwogIH0sIG51bGwsIHsgdGltZW91dDogNjAwMDAgfSk7CgogIC8vIFRoZSBhcHAgcmVhZHMgdGhlIHZpZGVvJ3Mgb3duIGNhcHRpb25zLCBzbyB0aGUgY2xpcCBnZXRzIGEgdHJhY2suIFRoZSBjdWVzIGhhdmUgdG8gYmUgbG9hZGVkIGJlZm9yZSB0aGUgYXBwJ3MKICAvLyAiUmVhZCBwcmltYXJ5IGNhcHRpb25zIiBjb250cm9sIHdpbGwgdGFrZSB0aGVtLCBhbmQgdGhlIGFwcCBrZXlzIGl0cyBjYXB0aW9uIHN0YXRlIG9uIHRoZSB0cmFjaydzIHNyYy4KICBjb25zdCB0cmFjayA9IGF3YWl0IHAuZXZhbHVhdGUoYXN5bmMgKCkgPT4gewogICAgY29uc3QgdiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdscFZpZGVvJyk7CiAgICBjb25zdCB2dHQgPSAnV0VCVlRUXG5cbjFcbjAwOjAwOjAwLjAwMCAtLT4gMDA6MDA6MDAuNjAwXG5maXJzdCBsaW5lXG5cbjJcbjAwOjAwOjAwLjgwMCAtLT4gMDA6MDA6MDEuNDAwXG5zZWNvbmQgbGluZVxuXG4zXG4wMDowMDowMS42MDAgLS0+IDAwOjAwOjAyLjIwMFxudGhpcmQgbGluZVxuJzsKICAgIGNvbnN0IHVybCA9IFVSTC5jcmVhdGVPYmplY3RVUkwobmV3IEJsb2IoW3Z0dF0sIHsgdHlwZTogJ3RleHQvdnR0JyB9KSk7CiAgICBjb25zdCB0ciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ3RyYWNrJyk7CiAgICB0ci5raW5kID0gJ2NhcHRpb25zJzsgdHIubGFiZWwgPSAnRW5nbGlzaCc7IHRyLnNyY2xhbmcgPSAnZW4nOyB0ci5kZWZhdWx0ID0gdHJ1ZTsgdHIuc3JjID0gdXJsOwogICAgdi5hcHBlbmRDaGlsZCh0cik7CiAgICBmb3IgKGxldCBpID0gMDsgaSA8IDEwMDsgaSsrKSB7CiAgICAgIGlmICh0ci50cmFjayAmJiB0ci50cmFjay5jdWVzICYmIHRyLnRyYWNrLmN1ZXMubGVuZ3RoKSB7IHRyLnRyYWNrLm1vZGUgPSAnaGlkZGVuJzsgcmV0dXJuIHRyLnRyYWNrLmN1ZXMubGVuZ3RoOyB9CiAgICAgIGF3YWl0IG5ldyBQcm9taXNlKChyKSA9PiBzZXRUaW1lb3V0KHIsIDUwKSk7CiAgICB9CiAgICByZXR1cm4gMDsKICB9KTsKICBhc3NlcnQub2sodHJhY2sgPj0gMywgJ3RoZSBjbGlwIGNhcnJpZXMgY2FwdGlvbiBjdWVzIHRoZSBhcHAgY2FuIHJlYWQsIGdvdCAnICsgdHJhY2spOwoKICAvLyBCb3RoIGNhcmRzIHRoZSBjYXB0aW9uIGNvbnRyb2xzIGxpdmUgaW4gc3RhcnQgY29sbGFwc2VkOiB0aGUgaXRpbmVyYXJ5IGNhcmQgYW5kIHRoZSBjYXB0aW9uLWNsaXBzIGNhcmQuIEEgcmVhZGVyCiAgLy8gb3BlbnMgdGhlbSB0byByZWFjaCB0aGUgY29udHJvbHMsIHNvIHRoZSBndWFyZCBkb2VzIHRoZSBzYW1lIHJhdGhlciB0aGFuIGNsaWNraW5nIGEgY29udHJvbCB0aGF0IGlzIG5vdCBvbiBzY3JlZW4uCiAgYXdhaXQgcC5ldmFsdWF0ZSgoKSA9PiB7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2xpcEl0aW5lcmFyeTUwMCcpLm9wZW4gPSB0cnVlOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2NhcHRpb25DbGlwczUwMScpLm9wZW4gPSB0cnVlOwogIH0pOwogIGF3YWl0IHAuY2xpY2soJyNjY1JlYWQ1MDEnKTsKICBhd2FpdCBwLndhaXRGb3JGdW5jdGlvbigoKSA9PiBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjY2NSb3dzNTAxIGlucHV0W3R5cGU9Y2hlY2tib3hdJykubGVuZ3RoID4gMCwgbnVsbCwgeyB0aW1lb3V0OiAzMDAwMCB9KTsKICBhd2FpdCBwLmxvY2F0b3IoJyNjY1Jvd3M1MDEgaW5wdXRbdHlwZT1jaGVja2JveF0nKS5maXJzdCgpLmNoZWNrKCk7CiAgYXdhaXQgcC5jbGljaygnI2NjQnVpbGQ1MDEnKTsKICBhd2FpdCBwLndhaXRGb3JGdW5jdGlvbigoKSA9PiAhZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2NjUmV2aWV3NTAxJykuaGlkZGVuLCBudWxsLCB7IHRpbWVvdXQ6IDMwMDAwIH0pOwoKICBjb25zdCBjZHAgPSBhd2FpdCBwLmNvbnRleHQoKS5uZXdDRFBTZXNzaW9uKHApOwogIGF3YWl0IGNkcC5zZW5kKCdBY2Nlc3NpYmlsaXR5LmVuYWJsZScpOwogIGNvbnN0IGF4ID0gYXN5bmMgKCkgPT4gewogICAgY29uc3QgZG9jID0gYXdhaXQgY2RwLnNlbmQoJ0RPTS5nZXREb2N1bWVudCcsIHsgZGVwdGg6IC0xIH0pOwogICAgY29uc3Qgbm9kZSA9IGF3YWl0IGNkcC5zZW5kKCdET00ucXVlcnlTZWxlY3RvcicsIHsgbm9kZUlkOiBkb2Mucm9vdC5ub2RlSWQsIHNlbGVjdG9yOiAnI2NjUmV2aWV3NTAxJyB9KTsKICAgIGNvbnN0IHRyZWUgPSBhd2FpdCBjZHAuc2VuZCgnQWNjZXNzaWJpbGl0eS5nZXRQYXJ0aWFsQVhUcmVlJywgeyBub2RlSWQ6IG5vZGUubm9kZUlkLCBmZXRjaFJlbGF0aXZlczogZmFsc2UgfSk7CiAgICBjb25zdCBuID0gKHRyZWUubm9kZXMgfHwgW10pWzBdIHx8IHt9OwogICAgcmV0dXJuIHsgaWdub3JlZDogISFuLmlnbm9yZWQsIHJvbGU6IG4ucm9sZSAmJiBuLnJvbGUudmFsdWUsIG5hbWU6IG4ubmFtZSAmJiBuLm5hbWUudmFsdWUgfTsKICB9OwogIGNvbnN0IG9wZW4gPSBhd2FpdCBheCgpOwogIGFzc2VydC5lcXVhbChvcGVuLmlnbm9yZWQsIGZhbHNlLCAndGhlIG9wZW4gY2FwdGlvbiByZXZpZXcgaXMgaW4gdGhlIGFjY2Vzc2liaWxpdHkgdHJlZScpOwogIGFzc2VydC5lcXVhbChvcGVuLnJvbGUsICdyZWdpb24nLCAndGhlIG9wZW4gY2FwdGlvbiByZXZpZXcgaXMgYSByZWdpb24gYSByZWFkZXIgY2FuIGxhbmQgaW4sIGdvdCAnICsgSlNPTi5zdHJpbmdpZnkob3BlbikpOwogIGFzc2VydC5vayhvcGVuLm5hbWUgJiYgb3Blbi5uYW1lLnRyaW0oKS5sZW5ndGggPiAwLCAndGhlIG9wZW4gY2FwdGlvbiByZXZpZXcgaGFzIGFuIGFjY2Vzc2libGUgbmFtZSwgZ290ICcgKyBKU09OLnN0cmluZ2lmeShvcGVuKSk7CiAgYXNzZXJ0Lm9rKG9wZW4ubmFtZS5pbmNsdWRlcygnUmV2aWV3IDEgY2FwdGlvbiBjbGlwcycpLCAndGhlIG5hbWUgc2F5cyBob3cgbWFueSBjbGlwcyBpdCByZXZpZXdlZCwgZ290ICcgKyBKU09OLnN0cmluZ2lmeShvcGVuLm5hbWUpKTsKICBhc3NlcnQub2sob3Blbi5uYW1lLmluY2x1ZGVzKCdFeGlzdGluZyBpdGluZXJhcnkgY2xpcHMgd2lsbCBiZSBrZXB0JyksICd0aGUgbmFtZSBzYXlzIHdoYXQgaGFwcGVucyB0byB0aGUgaXRpbmVyYXJ5LCBnb3QgJyArIEpTT04uc3RyaW5naWZ5KG9wZW4ubmFtZSkpOwogIGNvbnNvbGUubG9nKCdvcGVuOiAnICsgSlNPTi5zdHJpbmdpZnkob3BlbikpOwogIGNvbnNvbGUubG9nKCdQQVNTIHRoZSBjYXB0aW9uIHJldmlldyBwYW5lbCBhbm5vdW5jZXMgd2hhdCBpdCBpcywgaW4gdGhlIHdvcmRzIGl0IG9wZW5zIHdpdGgnKTsKfSk7Cg==''').decode('utf-8')
+os.makedirs(os.path.dirname('tests/round14020-the-caption-review-announces-its-name.browser.cjs') or '.', exist_ok=True)
+io.open('tests/round14020-the-caption-review-announces-its-name.browser.cjs', 'w', encoding='utf-8', newline='\n').write(F0)
+REMOVED = r"""
+| [w16.md](lane-notes/w16.md) | 81 | Screen-reader semantics and live regions: roles, labels, announcements and focus order. |
+"""
