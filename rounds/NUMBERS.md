@@ -3783,3 +3783,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16429 | w16 | 2026-12-30 | Round 16429 (w16): the link error is one sentence, and it fits both buttons |
 | 16528 | w5 | 2026-12-30 | Round 16528 (w17): the import answers a reader too |
 | 16532 | w5 | 2026-12-30 | Round 16532 (w17): the preset save hands the field the focus |
+| 16531 | w3-storage | 2026-12-30 | Round 16531 (w31): Save day as playlist holds the rows the size set aside |
