@@ -3842,3 +3842,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16631 | w2 | 2026-12-30 | Round 16631 the favourites chip answers a local file |
 | 16635 | w5 | 2026-12-30 | Round 16635 (w27): the smart list sees the rows Watch later marks |
 | 16641 | w13 | 2026-12-30 | Round 16641 (w13): the version a landing was given survives a re-apply |
+| 16646 | w4 | 2026-12-30 | Round 16646 (w4): the prep-help guard holds the claims, not one wording of them |
