@@ -18,7 +18,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const openBox = async () => {
     await p.evaluate(() => {
       const b = Array.prototype.slice.call(document.querySelectorAll('#plList button'))
-        .filter(x => /^Show the videos in this playlist: Mix$/.test((x.getAttribute('aria-label') || '').trim()))[0];
+        .filter(x => /Show the videos in this playlist: Mix/.test((x.getAttribute('aria-label') || '').trim()))[0];
       if (b) b.click();
     });
     await p.waitForFunction(() => document.querySelectorAll('#plList .plv-box .plv-row[data-vid]').length > 0, null, { timeout: 5000 });
