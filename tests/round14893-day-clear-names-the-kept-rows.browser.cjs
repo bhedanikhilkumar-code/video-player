@@ -97,7 +97,12 @@ const pressDay = (p) => p.evaluate(async () => {
   const pressed2 = await pressDay(p);
   const after2 = await state(p);
   assert.deepEqual(after2.hist.map((x) => x.id), [C], 'the day is gone: ' + JSON.stringify(after2.hist));
-  assert.equal(String(pressed2), 'Day removed from history.', 'and nothing is said about kept rows: ' + JSON.stringify(pressed2));
+  /* Round W16: this case is about the note saying nothing about kept rows when none were kept - not about the note's
+     exact wording. It pinned the whole sentence, so the undo hint a later round added to every toast ("Day removed from
+     history - press Alt+Z to undo.") turned it red for a reason it does not test, and it failed on any landing that
+     touches index.html. It holds the property now: the note still says what it did, and it counts no kept row. eW16staleguard */
+  assert.match(String(pressed2), /^Day removed from history\b/, 'and it still says what it did: ' + JSON.stringify(pressed2));
+  assert.doesNotMatch(String(pressed2), /\d+ pinned video/, 'and nothing is said about kept rows: ' + JSON.stringify(pressed2));
   await ctx.close();
 
   await browser.close(); srv.close();
