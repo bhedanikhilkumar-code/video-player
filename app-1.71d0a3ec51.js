@@ -8088,6 +8088,10 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     // the same thing whatever the list is filtered to.
     var total = lib.hist.length, done = 0;
     lib.hist.forEach(function (h) { if (h && h.done === true) done++; });
+    /* Round 16515 (w31): the line counts "the history itself", and the rows the size sets aside are history too -
+       measured at 390x844, size 20, the store holding 25 rows with 5 finished drawn and 5 finished set aside, it read
+       "5 / at least 20 finished" over a device holding ten of twenty-five. The set-aside rows are counted here too. */
+    if (typeof histHeldNow395 === "function") histHeldNow395().forEach(function (h) { if (h && h.id) { total++; if (h.done === true) done++; } }); /* heldFinCountTODAY */
     histFinLine.hidden = total < 2;
     // Round 7630 fix: the denominator named the rows still held as every video started, and that
     // list has a cap - so a device that had already dropped videos read "2 / 20 finished" as if
