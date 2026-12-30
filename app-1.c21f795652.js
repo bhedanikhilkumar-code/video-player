@@ -62707,7 +62707,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     var btn = $("parkBtn296"); if (!btn) return;
     function paint296() { btn.textContent = T("🅿 Park this video"); btn.setAttribute("aria-label", T("Park this video in Watch later and play the next one")); }
     btn.addEventListener("click", function () {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      /* Round 16628 (lane w27): with a file playing from this device the park chip answered "Load a video first." -
+       a request for a video already on screen. Round 10490 gave that state its own words and the watched chip
+       asks for them; this chip asks the same way now. */
+      if (!curId) { window.toastFail9064(window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first.") : T("Load a video first.")); return; }
       var i = findIn(lib.later, curId);
       if (i < 0) {
         if (lib.later.length >= LATER_CAP) { window.toastFail9064(T("Watch later is full (" + LATER_CAP + " videos). Remove one first.")); return; }
