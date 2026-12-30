@@ -13895,7 +13895,15 @@ summary{min-height:28px;box-sizing:border-box}
     // carries a variation selector (the ✂ and ⬆ chips) kept that selector and eight accessible names
     // began with an invisible character - "\uFE0F Keep next 10 - Keep next 10 in the queue". A mark
     // can never start a word, so the strip now takes it with the symbol it follows.
-    return t.replace(/^[^\p{L}\p{N}]+/u, "").replace(/[^\p{L}\p{M}\p{N}%+\-.]+$/u, "");
+    var wordW6 = t.replace(/^[^\p{L}\p{N}]+/u, "").replace(/[^\p{L}\p{M}\p{N}%+\-.]+$/u, "");
+    /* Round 16830 (w6): the trailing strip took a closing bracket along with the other punctuation, so a
+       count in brackets went into the accessible name with its bracket left open - measured at 390x844 on the
+       playlist card's Videos chip: "Videos (2 - Show the videos in this playlist: Mix". A closing bracket that
+       closes one the visible words open is part of the words, so it stays. */
+    var openW6 = (wordW6.match(/\(/g) || []).length, closeW6 = (wordW6.match(/\)/g) || []).length;
+    var seenW6 = (t.match(/\)/g) || []).length;
+    while (closeW6 < openW6 && closeW6 < seenW6) { wordW6 += ")"; closeW6++; }
+    return wordW6;
   }
   function fix(b) {
     var al = b.getAttribute("aria-label"); if (!al) return;
