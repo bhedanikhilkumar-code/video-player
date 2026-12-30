@@ -63353,6 +63353,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         // tells the person to export a backup first - which does not carry it.
         var corrupt12660 = it[0].indexOf("vp-corrupt-") === 0;
         cl.textContent = armed ? ((listStore12473 || rpStore12487 || corrupt12660) ? T("Tap again to clear for good") : T("Tap again to clear")) : T("Clear");
+        cl.setAttribute("data-store298", it[0]);
         // Round 358 fix 1: every row's chip read the same bare "Clear" with no accessible
         // name of its own (found in a live Hindi pass: seven identical unnamed buttons in
         // this card), so a screen-reader user could not tell which entry each chip wipes -
@@ -63361,6 +63362,17 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
         cl.addEventListener("click", function () {
           if (arm298 !== it[0]) {
             arm298 = it[0]; paint298s();
+            /* w30-armedfocus: the armed Clear chip keeps focus */
+            /* Round 16473 (w30): the first press repaints the whole list, and the chip that was pressed is a new
+               element - so focus fell back to the summary and nothing said the chip was armed. Measured at 390x844 with
+               seeded rows: Tab to "Clear Local file history (vp-lphist.v1)", Enter, and focus lands on #storageSum298;
+               the armed chip is two Tabs away and its new name is never read out, so a keyboard or screen-reader user
+               presses once, hears nothing, and the entry is never cleared. The armed chip takes focus back, so the second
+               press lands on the control that is waiting for it, and the chip's own name is the sentence. */
+            try {
+              var back298W30 = rows.querySelector('[data-store298="' + String(it[0]).replace(/"/g, '\\"') + '"]');
+              if (back298W30) back298W30.focus();
+            } catch (eF298W30) {}
             if (corrupt12660 && hint) hint.textContent = T("This is the only copy of data the app could not read, and a backup does not include it - copy it out first if you want to keep it.");
             else if (rpStore12487 && hint) hint.textContent = T("Clearing this removes every restore point - the copies that make a restore undoable - and the app writes a new automatic point when it next loads, so the space comes back.");
             else if (listStore12473 && hint) hint.textContent = T("Clearing this cannot be undone. Restore points can keep a copy - save one first.");
