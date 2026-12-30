@@ -3608,6 +3608,44 @@ def derived_version_rule():
         return True
 
 
+def tooling_keeps_the_base_version(root, base):
+    """Put the base's version back into package.json after a prep, for a round that publishes nothing.
+
+    Round 16535 (w13), from main and 16533: a tooling round publishes nothing - it cuts no tag and no release - so a version it
+    carries is a number spent with nothing behind it. 16533 came through the "files" prune exception with its prep's 403.6.0 over
+    a base of 401.8.0, cut no tag, and main has carried an unreleased version ever since. Every prep run is followed by this, so
+    whatever the prep wrote, the commit carries the base's version.
+    """
+    if not _TOOLING or not base:
+        return None
+    try:
+        _shown = subprocess.run(['git', 'show', '%s:package.json' % base], cwd=root, capture_output=True, text=True)
+    except Exception:
+        return None
+    if _shown.returncode != 0:
+        return None
+    _found = re.search(r'"version"\s*:\s*"([^"]+)"', _shown.stdout or '')
+    _base_full = _found.group(1) if _found else None
+    if not _base_full:
+        return None
+    _pj = os.path.join(root, 'package.json')
+    try:
+        _pj_text = open(_pj, encoding='utf-8').read()
+    except OSError:
+        return None
+    _pj_fresh, _pj_count = re.subn(r'("version"\s*:\s*)"[^"]*"',
+                                   lambda m: m.group(1) + '"' + _base_full + '"', _pj_text, count=1)
+    if _pj_count and _pj_fresh != _pj_text:
+        try:
+            open(_pj, 'w', encoding='utf-8', newline='').write(_pj_fresh)
+        except OSError:
+            return None
+        print('land: this round is tooling (--tooling), so it publishes nothing and spends no number - its prep wrote a '
+              'version of its own and the base carries %s, so the base version is written back and the commit carries it'
+              % _base_full, flush=True)
+    return _base_full
+
+
 def put_version_in_tree(root, base):
     """Put the version this round was given into package.json, after the prep has had its turn.
 
@@ -10834,6 +10872,7 @@ def retry_the_reprep(root, base, prep, files, delete):
         subprocess.run(['git', 'reset', '--hard', '-q', base], cwd=root, capture_output=True, text=True)
         ran = subprocess.run(['sh', '-c', prep], cwd=root, capture_output=True, text=True,
                              env=prep_env('', ''))
+        tooling_keeps_the_base_version(root, args.base)
         if ran.returncode != 0:
             return False
         return not named_files_back_at_base(root, base, files, delete)
@@ -13977,6 +14016,7 @@ def run_reapply(cmd, root, env, budget, files=()):
     started = time.time()
     try:
         r = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True, env=env, timeout=budget)
+        tooling_keeps_the_base_version(root, args.base)
     except subprocess.TimeoutExpired:
         return (None, time.time() - started,
                 'the --reapply script was still running at %d s and was killed - this round declares %d app bundle(s) and a bundle '
@@ -15389,6 +15429,7 @@ def main():
         subprocess.run(['git', 'reset', '--hard', '-q', _stale[0]], cwd=root, check=False)
         _again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
                                 env=prep_env(_title, _message_text))
+        tooling_keeps_the_base_version(root, args.base)
         if _again.returncode != 0:
             stop(2, 'the base moved in files this round does not touch, so it could be re-applied, but the prep failed on the '
                     'new tip: %s' % ((_again.stderr or _again.stdout).strip()[-300:] or 'no output'))
@@ -15593,6 +15634,7 @@ def main():
         print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
         prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
                                     env=prep_env(_title, _message_text))
+        tooling_keeps_the_base_version(root, args.base)
         if prep_first.returncode != 0:
             stop(5, 'the --prep command failed (exit %d), so the round was not applied and nothing was committed. '
                     'Its last lines:' % prep_first.returncode,
@@ -15686,6 +15728,7 @@ def main():
                 # resetting for itself and wiping the round below it.
                 run = subprocess.run(['sh', '-c', cmd], cwd=root, capture_output=True, text=True,
                                      env=dict(os.environ, VP_STACK='1', VP_STACK_ROUND=str(n)))
+                tooling_keeps_the_base_version(root, args.base)
                 if run.returncode != 0:
                     stop(5, 'round %d of the stack: its prep failed (exit %d), so nothing was committed. Its last lines:'
                          % (n, run.returncode), prep_failure_lines(run))
@@ -16249,6 +16292,7 @@ def main():
         def _run_prep_locked():
             again = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
                                    env=prep_env(_title, _message_text))
+            tooling_keeps_the_base_version(root, args.base)
             if again.returncode != 0:
                 stop(5, 'the --prep command failed inside the lock (exit %d), so the round was not re-applied and nothing '
                         'was committed. Its last lines:' % again.returncode,
@@ -17212,6 +17256,7 @@ def main():
                                                'prep applies onto the base this retry would commit on')
                 prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
                                       env=prep_env(_title, _message_text, env))
+                tooling_keeps_the_base_version(root, args.base)
                 if prep.returncode != 0:
                     stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
                          % prep.returncode, prep_failure_lines(prep))

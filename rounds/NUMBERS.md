@@ -3786,3 +3786,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16533 | w4 | 2026-12-30 | Round 16533 (w4, tooling): the two guards the sweep found red read a wording the page no longer carries |
 | 16523 | w31 | 2026-12-30 | Round 16523 (w31): Remove quick opens reaches the rows the size set aside |
 | 16484 | w16 | 2026-12-30 | Round 16484 (w16): Done leaves pick mode and says so |
+| 16535 | w13 | 2026-12-30 | Round 16535 (w13): a tooling round that declares package.json spends no version |
