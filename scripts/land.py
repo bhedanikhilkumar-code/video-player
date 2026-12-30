@@ -258,6 +258,32 @@ _API_LOG_SAID = False
 _API_LOG_TOTAL = 0
 
 
+_TRAIL = {'405': 0, 'reapply': 0}
+
+
+def record_the_landing_trail(tok, number, commit, merge_sha, version):
+    """Write what this landing cost onto its pull request body, where the whole fleet can read it.
+
+    Round 16544 (w13), from main: a landing's 405 count, its re-apply cycles and its API calls were recorded nowhere durable - the ledger
+    carries number, lane, date and title, and the LANDED line lives in the lane's own scratch log. One PATCH after the merge leaves the
+    numbers on a pull request that outlives the call, so the fleet's fail rate can be counted instead of estimated.
+    """
+    if not number:
+        return None
+    try:
+        pull = api('GET', '/repos/%s/pulls/%s' % (REPO, number), tok=tok, quiet=True) or {}
+        body = str(pull.get('body') or '').rstrip()
+        line = ('landing cost: %d API call(s), %d re-apply cycle(s), %d 405(s), lock wait %s s, version %s, merge %s, commit %s'
+                % (calls_so_far(), _TRAIL.get('reapply', 0), _TRAIL.get('405', 0), (_LOCK_WAIT.get('seconds') if isinstance(_LOCK_WAIT, dict) else None),
+                   version or 'none', str(merge_sha or '')[:8], str(commit or '')[:8]))
+        api('PATCH', '/repos/%s/pulls/%s' % (REPO, number), {'body': (body + '\n\n' + line).strip()}, tok=tok)
+        print('land: recorded this landing\'s cost on PR #%s - %s' % (number, line), flush=True)
+        return line
+    except Exception as _exc:
+        print('land: this landing\'s cost could not be recorded on PR #%s (%s), and the merge stands' % (number, _exc), flush=True)
+        return None
+
+
 def calls_so_far():
     """How many API calls this landing has made - printed on the LANDED line.
 
@@ -10425,6 +10451,7 @@ def resume(pr_number):
     print('LANDED commit=%s merge=%s version=%s, %s, %d API call(s) so far'
           % (the_landed_commit(sha, parents), merge['sha'], landed_version_line(tok, merge['sha']), churn_note(),
              calls_so_far()))
+    record_the_landing_trail(tok, pr_number, the_landed_commit(sha, parents), merge['sha'], landed_version_line(tok, merge['sha']))
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     # Round 11236: same here. The merge path clears the claim in main(); a resume merges by another route and used to leave
@@ -12312,6 +12339,8 @@ def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5,
         try:
             return merge_once(pull, pr_title)
         except urllib.error.HTTPError as e:
+            if e.code == 405:
+                _TRAIL['405'] += 1
             if e.code != 405 or attempt == attempts:
                 raise
             # Round 16046 (w13), from w2's 16180: a 405 is the base moving, and GitHub answers mergeable=null while it recomputes whether this
@@ -17338,6 +17367,7 @@ def main():
         # Only a conflict re-applies the round. A wait either merged it or stopped with the check named, and
         # falling into this block after a successful wait ran the prep with nothing to run.
         if verdict == 'retry':
+            _TRAIL['reapply'] += 1
             # Round 8496: two attempts, not one. A re-apply that commits at once can still lose the merge to the next
             # lane's landing. The window is small, but sixteen lanes land through it and worker 3 lost the same round
             # twice with an edit that applied cleanly both times. So the prep runs again against the newer tip and the
@@ -17499,6 +17529,10 @@ def main():
     print('  note: keep package.json out of the module\'s whole-file declarations - the landing writes the version line, so let --fix-version do it')
     print('  proof: on GitHub, and a parent of the merge (%s)' % ', '.join(p[:8] for p in parents))
     print('  PR #%s %s' % (pr['number'], pr['html_url']))
+    # Round 16746 (w4), from w13's kit and its own known issue: this is the STACK path's LANDED print, and it is the one a
+    # scratch landing reaches - the primary print the kit hooks is not on this route, so the guard read "patched 0 time(s)" on a
+    # patched tree. The merge is proved above it, so the cost line is written here too, with this scope's own variables.
+    record_the_landing_trail(tok, pr['number'], _carried, merge['sha'], landed_version_line(tok, merge['sha']))
     # Round 16043 (w13): the merge is the last thing that needs the lock. Everything after it - the branch delete, the tag, the Release, the Pages
     # read - ran inside the lock and made the serial half of a landing minutes long, with every other lane waiting on work that no longer needs
     # exclusivity: the merge moved the tip, and nothing after it can be undone by another lane landing. So the work that is still owed is written
