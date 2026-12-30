@@ -3784,3 +3784,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16528 | w5 | 2026-12-30 | Round 16528 (w17): the import answers a reader too |
 | 16532 | w5 | 2026-12-30 | Round 16532 (w17): the preset save hands the field the focus |
 | 16533 | w4 | 2026-12-30 | Round 16533 (w4, tooling): the two guards the sweep found red read a wording the page no longer carries |
+| 16531 | w3-storage | 2026-12-30 | Round 16531 (w31): Save day as playlist holds the rows the size set aside |
