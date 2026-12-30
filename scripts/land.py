@@ -17373,6 +17373,13 @@ def main():
                               % _number)
                     if LEDGER not in files2:
                         files2 = list(files2) + [LEDGER]
+                # Round 16570 (w13), from main and the whole needs-tag list: the re-apply moves the tree onto the new base, and package.json
+                # goes with it - so the commit that follows carries the BASE's bump, not the version this landing was given. The row is
+                # written again for this commit; the version has to be too, or the tag cut for the given version names a number no commit has.
+                _rewritten = put_version_in_tree(root, plan['base'])
+                if _rewritten:
+                    print('land: wrote %s into package.json again after the re-apply, so the retry commit carries the version this landing '
+                          'was given rather than the base\'s bump' % _rewritten, flush=True)
                 sha, pr, title, _stack_shas = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
                     merge = merge_with_ledger_refresh(merge_once, pr, title, refresh_ledger_at_merge)
