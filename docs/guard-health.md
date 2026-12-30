@@ -1778,3 +1778,28 @@ round did not carry, and both were found by running `round16512-the-resumes-undo
 The rule this is the second instance of in this lane: a round that changes what a control does has to run the guards that pin
 that control, not only its own new guard. The landing gate runs the guards that name the files a round touches, and a bundle
 round touches one bundle - so the guards that pin the behaviour inside it are exactly the ones nobody runs.
+
+## Three guards that simulate time, and none of them can run here
+
+The rewind promise is the one this lane has been measuring by hand, so the guards that pin it were run on the tip that carries
+round 16720. None of them finishes:
+
+| guard | declares | measured alone here |
+| --- | --- | --- |
+| `round10700-the-rewind-after-a-long-pause` | nothing (60 s default) | killed at 90 s, then at 240 s, no verdict |
+| `round12729-a-pin-that-the-rewind-waits-for-the-30-second-pause` | nothing (60 s default) | killed at 120 s, no verdict |
+| `round10718-the-long-break-comes-every-fourth-round` | nothing | ~9-10 minutes of wall clock (round 16647's row) |
+
+The reason is the same in all three: they drive the app's own clock forward with a fake timer, and that card costs about 7 s of
+wall time per simulated minute - measured directly, 60 simulated seconds in 7.1 s and 180 in 20.3 s. A thirty-second pause is
+cheap; the guards around it are not, because each also boots the page, picks a file and reads the result twice.
+
+So the promise these three guards exist to protect has had no colour in this fleet. What it has instead is a measurement:
+the 30 s threshold holds (a 20 s pause does not rewind, a 32 s pause rewinds by the chosen number), the chips write and paint,
+and the file path now rewinds with the exact-place Undo (rounds 16673 and 16720, with `round16673` as the guard that runs in
+46 s). `round16647` is the model for the other three: seed the state the app reads and measure one step instead of the whole
+rhythm.
+
+None of the three declares a `GUARD-BUDGET`, so a sweep gives each the 60 s default and kills it - the round13053 and 16510
+shape, three times over. They need re-forming, not a bigger budget: a budget that covers nine minutes of clock is a budget no
+sweep will ever give them.
