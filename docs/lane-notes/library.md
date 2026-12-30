@@ -2022,3 +2022,14 @@ threw the pick set away - the line read "Tap videos to pick them." and every row
 "Favourite picked" beside it kept the same picks (measured on c8f86a11a). The same three rows could be
 favourited and then saved for later in one order, and not in the other. The picks stay after Watch later
 now, so one pick does both jobs; a row that actually leaves the queue still takes its pick with it.
+
+## Round 16697 (lane w27): the share row answers a local file in the same words
+
+With a local file playing, six chips in the Share and save row asked for a video that was already on
+screen: Never suggest this, Copy embed code and Copy as Markdown link said "Load a video first."; QR code
+said "Load a video first, then make its QR code."; Open in YouTube said "Load a video first, then open it
+on YouTube."; Video card said "Load a video first, then make its card." (measured on 409de1096 with a 12
+second clip loaded through the file picker, the player showing it, every chip drawn and enabled, and the
+store at zero rows). All six ask the same helper the park and watched chips use now, so a file from this
+device gets "This needs a saved video, not a file opened from this device." and a YouTube video keeps the
+sentence it had.

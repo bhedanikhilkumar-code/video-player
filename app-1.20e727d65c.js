@@ -7322,7 +7322,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
   };
   var ytOpenBtn = $("ytOpenBtn");
   if (ytOpenBtn) ytOpenBtn.addEventListener("click", function () {
-    if (!curId) { shareMsg.textContent = T("Load a video first, then open it on YouTube."); return; }
+    if (!curId) { shareMsg.textContent = window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first, then open it on YouTube.") : T("Load a video first, then open it on YouTube."); return; }
     window.open(window.__vpYtUrl8143(curId, curTime), "_blank", "noopener");
   });
   (window.__relang = window.__relang || []).push(function () { if (ytOpenBtn) ytOpenBtn.textContent = T("Open in YouTube"); });
@@ -18496,7 +18496,7 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
   }
   var qrBtn = $("qrBtn"), qrBox = $("qrBox"), qrImg = $("qrImg");
   if (qrBtn) qrBtn.addEventListener("click", function () {
-    if (!curId) { shareMsg.textContent = T("Load a video first, then make its QR code."); return; }
+    if (!curId) { shareMsg.textContent = window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first, then make its QR code.") : T("Load a video first, then make its QR code."); return; }
     if (!qrBox.hidden) { qrBox.hidden = true; shareMsg.textContent = ""; return; }
     qrImg.textContent = "";
     try {
@@ -41479,7 +41479,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     function lab() { b.textContent = "</> " + T("Copy embed code"); }
     (window.__relang = window.__relang || []).push(lab); lab();
     b.addEventListener("click", function () {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first.") : T("Load a video first.")); return; }
       var title = String(infoTitle.textContent || "YouTube video").replace(/[<>"&]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100) || "YouTube video";
       var src = "https://www.youtube-nocookie.com/embed/" + curId + (curTime >= 5 ? "?start=" + Math.floor(curTime) : "");
       var text = '<iframe width="560" height="315" src="' + src + '" title="' + title + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
@@ -41497,7 +41497,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     function lab() { b.textContent = "[ ] " + T("Copy as Markdown link"); }
     (window.__relang = window.__relang || []).push(lab); lab();
     b.addEventListener("click", function () {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!curId) { window.toastFail9064(window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first.") : T("Load a video first.")); return; }
       var title = String(infoTitle.textContent || "YouTube video").replace(/\s+/g, " ").trim().replace(/([\\\[\]])/g, "\\$1") || "YouTube video";
       var text = "[" + title + (curTime >= 1 ? " (" + fmt(curTime) + ")" : "") + "](https://youtu.be/" + curId + (curTime >= 1 ? "?t=" + Math.floor(curTime) : "") + ")";
       function ok() { toast(T("Markdown link copied")); shareMsg.textContent = T("Copied. A Markdown link: the title and the moment it is at."); }
@@ -63316,7 +63316,7 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
       } catch (e) { window.toastFail9064(T("Could not make the share card - this browser could not save the picture. Share the link instead.")); }
     }
     btn.addEventListener("click", function () {
-      if (!curId) { toastFail9064(T("Load a video first, then make its card.")); return; }
+      if (!curId) { toastFail9064(window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first, then make its card.") : T("Load a video first, then make its card.")); return; }
       var img = new Image(); img.crossOrigin = "anonymous";
       var done = false;
       function fin(t) { if (done) return; done = true; draw298c(t); }
@@ -67531,7 +67531,7 @@ toast(T("Volume step: {n}").replace("{n}", String(n))); var kept297 = null; Arra
     }
   }
   if (neverBtn316) neverBtn316.addEventListener("click", function () {
-    if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+    if (!curId) { window.toastFail9064(window.__vpNoVideo10490 ? window.__vpNoVideo10490("Load a video first.") : T("Load a video first.")); return; }
     if (!Array.isArray(prefs.never316)) prefs.never316 = [];
     var ix = prefs.never316.indexOf(curId);
     if (ix >= 0) { prefs.never316.splice(ix, 1); toast(T("This video can be suggested again.")); }
