@@ -22,3 +22,4 @@ tests/round16771-needs-tag-rows-are-real.browser.cjs now fails the moment a fals
 | tag | version | merge | why | day |
 | --- | --- | --- | --- | --- |
 | v528.7 | 528.7.0 | c6ff7302 | the landing was given v528.9 and the merge carries 528.7.0, so the version it was given never reached the commit | 2026-12-30 | w5 | 16778 |
+| v536.8 | 536.8.0 | 727a766c | the landing was given v536.9 and the merge carries 536.8.0, so the version it was given never reached the commit | 2026-12-30 | w19 | 16780 |
