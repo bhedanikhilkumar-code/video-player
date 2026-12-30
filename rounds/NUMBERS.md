@@ -3886,3 +3886,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16720 | w12 | 2026-12-31 | Round 16720 (w12): the file resume Undo says where it went, and the guard that pinned the old promise follows |
 | 16723 | w4 | 2026-12-31 | Round 16723 (w4): the backfill dispatches a release again, and a row that never got one stays |
 | 16724 | w4 | 2026-12-31 | Round 16724 (w4): a version is recorded as owing a tag only when its tag is absent |
+| 16721 | downloader | 2026-12-31 | Round 16721 (w31 kit): Clear all on Continue watching clears the rows the size set aside |
