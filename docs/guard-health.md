@@ -1561,3 +1561,37 @@ twenty-six rows declare their own budget.
 disagree - the record would be ranking that guard against the wrong budget, which is the defect this field exists to stop.
 Checked with the record made to say 60 s for `round13435`: the guard fails with
 `the record and these guards disagree about the budget they declare`, and passes again with the record restored.
+
+## Eleven measured guards, and a writer that only half read the header
+
+The record held 26 of the 6,841 `.browser.cjs` files, so the next batch measured eleven more: the newest guards that were not
+in it, one at a time on this box, each killed at the budget its own first line declares. All eleven are green.
+
+| guard | measured | declared | share |
+| --- | --- | --- | --- |
+| `round16411-an-already-lined-up-playlist-says-so` | 45.2 s | 60 s | 0.75 |
+| `round16426-a-dead-connection-is-named-at-once` | 76.4 s | 110 s | 0.69 |
+| `round16403-clear-this-day-leaves-the-other-day` | 75.9 s | 110 s | 0.69 |
+| `round16425-a-repeat-limit-belongs-to-its-loop` | 39.0 s | 60 s | 0.65 |
+| `round16424-a-removed-waiting-row-still-says-what-waits` | 28.4 s | 60 s | 0.47 |
+| `round16428-the-select-panel-drops-ticks-whose-rows-are-gone` | 27.5 s | 60 s | 0.46 |
+| `round16396-the-subscriptions-import-names-the-rows-it-skipped` | 24.2 s | 60 s | 0.40 |
+| `round16394-the-empty-shelf-names-the-chip-it-means` | 22.5 s | 60 s | 0.38 |
+| `round16419-notes-stay-with-their-video` | 41.4 s | 120 s | 0.34 |
+| `round16412-the-language-card-takes-the-mouse-too` | 13.2 s | 60 s | 0.22 |
+| `round16397-the-five-remaining-keys-say-youtube-in-the-sheet` | 7.6 s | 60 s | 0.13 |
+
+None is over 0.8 of its declared budget, so none is next. The batch was asked for twelve and measured eleven: the loop that
+read the list used `while read`, the list was written without a trailing newline, and the last line was dropped without a
+word. A batch that says how many it will measure and then measures one fewer is the same silence this register keeps
+finding - the count is the check.
+
+The row above says the recorder writes the declared budget beside the measured cost. It did that on `--backfill` and not on
+the sweep path, which is the path a night's measurement actually takes: the first run of this batch wrote eleven rows with
+`budget_seconds: 60` and reported two guards over budget that are not over it - `round16403` at 75.9 s and `round16426` at
+76.4 s, each declaring 110 s. Both paths read the header now, and the same sweep document writes 110 for both and leaves the
+over-budget list empty.
+
+The check that was missing is the plain one: a writer has more than one path, and a round that changes what a writer records
+has to run every path that writes before it calls the change done. The carry check in that round tested `--backfill`, which
+is the path the round happened to use.

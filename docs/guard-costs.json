@@ -1,6 +1,6 @@
 {
   "recorded_at": "2026-12-26T00:30+05:30",
-  "source": "round 14403 measured the guards a bundle landing drives, one at a time on the landing box",
+  "source": "./.w12-sweep.json",
   "note": "costs measured on this box; a guard over its effective budget must declare a GUARD-BUDGET at or above its measured cost",
   "guards": [
     {
@@ -202,6 +202,94 @@
       "budget_seconds": 5.0,
       "declared": true,
       "declared_seconds": 5.0
+    },
+    {
+      "guard": "tests/round16394-the-empty-shelf-names-the-chip-it-means.browser.cjs",
+      "seconds": 22.5,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16396-the-subscriptions-import-names-the-rows-it-skipped.browser.cjs",
+      "seconds": 24.2,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16397-the-five-remaining-keys-say-youtube-in-the-sheet.browser.cjs",
+      "seconds": 7.6,
+      "ok": true,
+      "declared_seconds": 60.0,
+      "declared": true,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16403-clear-this-day-leaves-the-other-day.browser.cjs",
+      "seconds": 75.9,
+      "ok": true,
+      "declared_seconds": 110.0,
+      "declared": true,
+      "budget_seconds": 110.0
+    },
+    {
+      "guard": "tests/round16411-an-already-lined-up-playlist-says-so.browser.cjs",
+      "seconds": 45.2,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16412-the-language-card-takes-the-mouse-too.browser.cjs",
+      "seconds": 13.2,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16419-notes-stay-with-their-video.browser.cjs",
+      "seconds": 41.4,
+      "ok": true,
+      "declared_seconds": 120.0,
+      "declared": true,
+      "budget_seconds": 120.0
+    },
+    {
+      "guard": "tests/round16424-a-removed-waiting-row-still-says-what-waits.browser.cjs",
+      "seconds": 28.4,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16425-a-repeat-limit-belongs-to-its-loop.browser.cjs",
+      "seconds": 39.0,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
+    },
+    {
+      "guard": "tests/round16426-a-dead-connection-is-named-at-once.browser.cjs",
+      "seconds": 76.4,
+      "ok": true,
+      "declared_seconds": 110.0,
+      "declared": true,
+      "budget_seconds": 110.0
+    },
+    {
+      "guard": "tests/round16428-the-select-panel-drops-ticks-whose-rows-are-gone.browser.cjs",
+      "seconds": 27.5,
+      "ok": true,
+      "declared_seconds": null,
+      "declared": false,
+      "budget_seconds": 60.0
     },
     {
       "guard": "tests/round8739-land-refuses-a-stale-patch-and-a-lost-marker.test.cjs",
