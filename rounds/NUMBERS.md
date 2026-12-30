@@ -3717,3 +3717,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16447 | w12 | 2026-12-30 | Round 16447 (w12): guards that run at their ceiling |
 | 16445 | w11 | 2026-12-30 | Round 16445 (w11): the loop line asks for the end that is still missing |
 | 16443 | w4 | 2026-12-30 | Round 16443 (w4): the subtitle-timing keys answer for the subtitles this file has |
+| 16450 | w13 | 2026-12-30 | Round 16450: the 405 route is driven, and guard rounds go in a batch |
