@@ -3845,3 +3845,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16646 | w4 | 2026-12-30 | Round 16646 (w4): the prep-help guard holds the claims, not one wording of them |
 | 16583 | w8-16583-keyshortcut-pass | 2026-12-30 | Round 16583 (worker 8): the key-shortcut pass reads what changed instead of the whole document on every mutation |
 | 16647 | w12 | 2026-12-30 | Round 16647 (w12): the long break gets a guard that can run in this fleet |
+| 16648 | w3-storage | 2026-12-30 | Round 16648 (w31): the Today chip queues the rows the size set aside too |

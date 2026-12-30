@@ -49050,7 +49050,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var d0 = new Date(); d0.setHours(0, 0, 0, 0);
       var start = d0.getTime(), end = Date.now();
       var snap = lib.queue.slice(), sp = qPos, add = [];
-      lib.hist.filter(function (h) { return h && h.id && typeof h.ts === "number" && h.ts >= start && h.ts <= end; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (h) {
+      /* Round 16648 (w31): the chip walked the rows the list draws, and the rows the size sets aside are in the device's
+         history too - so "Today" queued 20 of today's 25 videos and the other five were left out (measured at 390x844,
+         size 20, 25 rows all from today). The day's set-aside rows join the pool, inside the same 50-video cap. */
+      (function () { var poolQTODAY = lib.hist.slice(); if (typeof histHeldNow395 === "function") { histHeldNow395().forEach(function (x) { if (x && x.id && typeof x.ts === "number" && x.ts >= start && x.ts <= end) poolQTODAY.push(x); }); } return poolQTODAY; })().filter(function (h) { return h && h.id && typeof h.ts === "number" && h.ts >= start && h.ts <= end; }).sort(function (a, b) { return a.ts - b.ts; }).forEach(function (h) {
         if (h.id === curId || findIn(lib.queue, h.id) >= 0 || lib.queue.length + add.length >= 50) return;
         add.push({ id: h.id, title: h.title || titleFor(h.id) || "" });
       });
