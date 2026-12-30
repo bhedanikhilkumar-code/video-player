@@ -32197,6 +32197,10 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
     var blockedC14035 = false; try { localStorage.getItem("vp-library.v1"); } catch (eC14035) { blockedC14035 = true; window.__vpReadBlocked13974 = true; }
     var ceTx14035 = $("continueEmptyTx"); if (ceTx14035) ceTx14035.textContent = T(blockedC14035 ? "Could not read this device's storage - the browser is blocking it." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here.");
     var items = lib.hist.filter(continueEligible266);
+    /* Round 16573 (w31): the card is the device's own rotation, and the rows the size sets aside are history too -
+       measured at 390x844, size 20, the store holding 20 finished rows from today and 5 half-watched rows from three
+       days ago: the card read "Nothing to continue yet" over five videos left in the middle. */
+    if (typeof histHeldNow395 === "function") histHeldNow395().filter(continueEligible266).forEach(function (x) { if (x && x.id) items.push(x); }); /* contHeldTODAY */
     // Round 253 new 3: the card's sort chip picks the order; Newest keeps the saved order.
     if (prefs.contSort === "left") items = items.slice().sort(function (a, b) { return (b.t / b.dur) - (a.t / a.dur); });
     else if (prefs.contSort === "started") items = items.slice().sort(function (a, b) { return (a.t / a.dur) - (b.t / b.dur); });
