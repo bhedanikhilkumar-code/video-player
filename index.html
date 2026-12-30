@@ -9431,7 +9431,16 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   function cleanUrl() { try { history.replaceState(null, "", location.pathname); } catch (e) {} }
   try {
     var added = sessionStorage.getItem("vp-plshare-added");
-    if (added) { sessionStorage.removeItem("vp-plshare-added"); if (plMsg) plMsg.textContent = T("Added the shared playlist {name}.").replace("{name}", "\"" + added + "\""); }
+    if (added) {
+      sessionStorage.removeItem("vp-plshare-added");
+      /* Round 16529 (w2): this line was written here, before the app's language pass, and that pass puts the
+         placeholder back into #plMsg - so the one moment the person needs to know the shared playlist landed said
+         nothing. Measured at 390x844: the store held ShareMix with 2 videos and the line read the placeholder. The
+         sentence is written once and again through the app's own relanguage hook, which every language change calls. */
+      var sayAdded37469 = function () { try { if (plMsg) plMsg.textContent = T("Added the shared playlist {name}.").replace("{name}", "\"" + added + "\""); } catch (eSay) {} };
+      sayAdded37469();
+      try { (window.__relang = window.__relang || []).push(sayAdded37469); } catch (eRel) {}
+    }
   } catch (e) {}
 
   var raw = null;
