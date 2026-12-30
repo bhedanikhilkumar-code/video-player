@@ -19,7 +19,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
 const fails = [];
 const say = (s) => console.log(s);
 function want(cond, msg) { if (cond) say('  ok   ' + msg); else { say('  FAIL ' + msg); fails.push(msg); } }
-const BACK = /back at the start|वापस शुरुआत|ફરી શરૂઆત/i;
+const BACK = /place you left this file/i;
 const OFFER = /place you left this file/i;
 const server = http.createServer((q, r) => {
   const u = decodeURIComponent((q.url || '/').split('?')[0]);
@@ -81,7 +81,10 @@ server.listen(0, '127.0.0.1', async () => {
     const afterPress = await state();
     const undoNotes = await notes(6000);
     const said = undoNotes.find((x) => BACK.test(x)) || '';
-    want(afterPress.t !== null && afterPress.t < 0.5, 'B: pressing Alt+Z puts the playhead back at the start (' + afterPress.t + ' s)');
+    // Round 16720 (w12): the file resume's Undo goes to the exact place the person left, not to the start - round 16673
+    // made the rewind safe by keeping that control, so the guard holds the app to the place it promises now.
+    want(afterPress.t !== null && resumed.t !== null && Math.abs(afterPress.t - resumed.t) <= 1.5,
+      'B: pressing Alt+Z puts the playhead at the exact place (' + afterPress.t + ' s, resumed at ' + resumed.t + ' s)');
     want(!!said, 'B: and says where it went (said: "' + undoNotes.filter((x) => x !== offer).join(' | ').slice(0, 140) + '")');
     // C: the offer is spent - a second press claims no second undo
     await p.keyboard.press('Alt+z');
