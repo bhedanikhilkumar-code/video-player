@@ -3927,3 +3927,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16774 | w12 | 2026-12-31 | Round 16774 (w12): the 30-second rewind rule gets a guard that runs |
 | 16776 | w4 | 2026-12-31 | Round 16776 (w4): a refused GraphQL mutation prints GitHub's own words |
 | 16778 | w5 | 2026-12-31 | Round 16778 (w22): the watched chip follows the stored mark when a video loads |
+| 16779 | w29 | 2026-12-31 | Round 16779 (w29): the import preview names a list it cannot read instead of dropping it from the dialog |

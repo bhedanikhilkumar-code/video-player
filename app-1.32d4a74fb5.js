@@ -45716,6 +45716,7 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
   // the normal import so its own messages still show. The preview sits in front of the existing
   // import, which is unchanged.
   Object.assign(TR_MSG, {
+    "Could not be read from this file: ": ["\u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u0938\u0947 \u092f\u0939 \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e: ", "\u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82\u0aa5\u0ac0 \u0a86 \u0ab5\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82: "],
     "This backup file would add": ["यह बैकअप फ़ाइल जोड़ेगी", "આ બૅકઅપ ફાઇલ ઉમેરશે"],
     "Nothing changes until you confirm.": ["पुष्टि करने तक कुछ नहीं बदलता.", "પુષ્ટિ સુધી કંઈ બદલાતું નથી."],
     "Import cancelled - nothing changed.": ["इम्पोर्ट रद्द - कुछ नहीं बदला.", "ઇમ્પોર્ટ રદ - કંઈ બદલાયું નથી."]
@@ -45759,6 +45760,18 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
       var archNew10158 = 0, seenA10158 = {};
       archRows10158.forEach(function (x) { if (!validItem(x) || seenA10158[x.id] || findIn(archData388, x.id) >= 0) return; seenA10158[x.id] = 1; archNew10158++; });
       var archShown10158 = Math.min(archNew10158, Math.max(0, 200 - archData388.length));/* Round 7336 fix: the preview trimmed the queue and Watch later counts to their 50-row caps but counted every history row, so a backup promised "History +3" on a device whose history was already at its cap and the import then dropped all three. The history count follows the cap now, like the import does. Round 8233: and a kept row is counted as one that arrives, because the import lets it past the cap. */
+      /* Round ROUND (w29): a list in the file that is present but is not a list - a hand-edited file, or one written
+         by a different version - was counted as 0 by news() and then simply left out of the sentence, so the dialog a
+         person approves never said that part would not come back. Measured on the base with a good export whose
+         "queue" was set to the string "not a list": the dialog read "would add: Favourites +1, Watch later +1,
+         Playlists +1, History +1, Restore points +1" and the queue was gone after Import, with no note. The preview
+         names it now, in the same words the backup check uses for the same damage. */
+      var unreadImp = [];
+      var impBadImp = function (v, label) { if (v !== undefined && v !== null && !Array.isArray(v)) unreadImp.push(T(label)); };
+      impBadImp(d.queue, 'Queue'); impBadImp(d.favourites, 'Favourites'); impBadImp(d.favs, 'Favourites');
+      impBadImp(d.later, 'Watch later'); impBadImp(d.history, 'History'); impBadImp(d.playlists, 'Playlists');
+      unreadImp = unreadImp.filter(function (x, i, arr) { return arr.indexOf(x) === i; });
+      if (unreadImp.length) parts.push(T('Could not be read from this file: ') + unreadImp.join(', '));
       if(a)parts.push(T('Queue')+' +'+a);if(b)parts.push(T('Favourites')+' +'+b);if(c)parts.push(T('Watch later')+' +'+c);if(pn)parts.push(T('Playlists')+' +'+pn);if(h2)parts.push(T('History')+' +'+h2);      /* Round 14209 (w3-storage): the preview counted the five lists and the archive and never the media shelf, so
          a file whose only content was shelf links imported with no dialog at all - the guard below found nothing
          to mention - while the sentence that dialog exists to say reads "Nothing changes until you confirm."
