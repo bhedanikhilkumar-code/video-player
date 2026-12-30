@@ -3831,3 +3831,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16621 | w16 | 2026-12-30 | Round 16621 (w16): a getting-started step wraps instead of being cut |
 | 16623 | w4 | 2026-12-30 | Round 16623 (w4): a download kind that has words in Hindi is not offered in English |
 | 16624 | w31 | 2026-12-30 | Round 16624 (w31): the Undo under "Removed from history" puts the row back in the store |
+| 16629 | w4 | 2026-12-30 | Round 16629 (w4): the module guard asks for the hash the machinery really declares |
+| 16622 | w3-storage | 2026-12-30 | Round 16622 (w31): Queue this day queues the rows the size set aside |
