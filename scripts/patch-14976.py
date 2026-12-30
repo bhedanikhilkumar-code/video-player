@@ -1,0 +1,55 @@
+# Written by scripts/mkpatch.py - declarations for land.py; a file that removes a line carries the hash pair that authorises the removal.
+import base64, io, os
+BASEFILE_0 = "index.html e34b560de6b58a5ae10cca0f69865c14648bda897f3aba12329936d50b00438e"
+HUNKS_0 = "index.html 1 1741"
+BASEFILE_1 = "docs/guard-discipline.md 471105c1e402af2fb32c3eb5c40866fee6efd2fd144dddc4269bf089cfa5d1f6"
+HUNKS_1 = "docs/guard-discipline.md 1 1324"
+WHOLEFILE_2 = "tests/round14976-simple-mode-stops-motion.browser.cjs absent a92049a2b38de5de32912872913b2b1f60bfccd3fa18e7459c3aa802c9587a72"
+HUNK_0 = r"""
+diff --git a/index.html b/index.html
+index 0a1a45934d..d8bfac8823 100644
+--- a/index.html
++++ b/index.html
+@@ -935,6 +935,16 @@ html.big-tap :is(#sleepPillGo,#sleepPillPlus,#sleepPillOff){min-height:44px;min-
+     .side section:first-child, .main section:first-child { margin-top: 0; }
+   }
+   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } .btn:active, .chip:active { transform: none; } }
++  /* Round 14976 (w4): Simple mode is the calmer page, so it stops motion the same way the system preference does. Measured before
++     this: with html.simple-mode on and no system preference, 79 visible elements still carried a transition (0.18s on a
++     chip, 0.6s on the logo) and a chip's press still moved it. The rule below is deliberately the same shape as the
++     reduced-motion one above - the app already proves that shape safe, so a control cannot end up parked mid-animation
++     by a new mechanism. Keyframe animations are shortened to one 0.01s pass rather than switched off, so an element
++     that animates itself into view still lands on its last keyframe instead of parking at its first. Layout, hidden
++     cards and the bigger text are untouched: this only takes the movement out. */
++  html.simple-mode * { transition: none !important; scroll-behavior: auto !important; animation-duration: 0.01s !important; animation-iteration-count: 1 !important; }
++  html.simple-mode .btn:active, html.simple-mode .chip:active { transform: none; }
++
+ /* Floating player keeps the original iframe alive. Controls never cover video. */
+ #playerSlot { position:relative; }
+ #miniTools { display:none; padding:8px; background:var(--bg); gap:8px; justify-content:flex-end; }
+"""
+HUNK_1 = r"""
+diff --git a/docs/guard-discipline.md b/docs/guard-discipline.md
+index 3937ff627f..f25fff9c28 100644
+--- a/docs/guard-discipline.md
++++ b/docs/guard-discipline.md
+@@ -2152,3 +2152,15 @@ What the prep does instead:
+ 
+ Rule 46 is the same mistake one step earlier: a glob answers about the directory, and every question here is about the
+ tree.
++
++## 85. Read the element the app builds, not the id you guessed
++
++A toast that is on screen under `#vpToast` reads as silence to a probe that looks for `#vp-toast`, `#vp-toast-text3391`
++or `[id^=vp-toast]`. Round 14974 was claimed on exactly that: with the store refusing `vp-library.v1`, the queue row's
++"Add to favourites" looked like a bare catch with nothing said, and the app had in fact said "Could not save: browser
++storage is full or blocked..." all along - the probe was reading an empty string from a selector that matches nothing.
++The id is set by the code that builds the element (`toastEl.id = "vpToast"`), so read it there before writing the
++selector, and require the element to be on screen (display, visibility, opacity, a box with width and height) rather
++than trusting that a matched node means a note a person can see. Two rounds died on this shape before it was written
++down: a "silent" save path and a "missing" badge, both of them the instrument.
++
+"""
+F2 = base64.b64decode(r'''Ly8gR3VhcmQ6IFNpbXBsZSBtb2RlIHN0b3BzIG1vdGlvbiwgYW5kIG5laXRoZXIgaXQgbm9yIHRoZSBzeXN0ZW0gcHJlZmVyZW5jZSBwYXJrcyBhIGNvbnRyb2wgbWlkLWFuaW1hdGlvbi4KLy8gUm91bmQgMTQ5NzYgKHc0KTogd2l0aCBodG1sLnNpbXBsZS1tb2RlIG9uIGFuZCBubyBzeXN0ZW0gcHJlZmVyZW5jZSwgNzkgdmlzaWJsZSBlbGVtZW50cyBzdGlsbCBjYXJyaWVkIGEgdHJhbnNpdGlvbgovLyBhbmQgYSBjaGlwJ3MgcHJlc3Mgc3RpbGwgbW92ZWQgaXQuIFRoZSBydWxlIHRoaXMgZ3VhcmQgaG9sZHMgaXMgdGhlIHNhbWUgc2hhcGUgYXMgdGhlIHJlZHVjZWQtbW90aW9uIG9uZSwgc28gdGhlIHR3bwovLyBwYXRocyBhcmUgbWVhc3VyZWQgdG9nZXRoZXI6IHNpbXBsZSBtb2RlIHN0b3BzIG1vdGlvbiwgdGhlIHN5c3RlbSBwcmVmZXJlbmNlIHN0aWxsIGRvZXMsIGFuZCBhIG5vdGUgYW5kIGFuIG9wZW4gY2FyZAovLyBlbmQgdXAgZnVsbHkgZHJhd24gcmF0aGVyIHRoYW4gcGFya2VkIGhhbGZ3YXkuCi8vIFJ1biB3aXRoOiBub2RlIHRlc3RzL3JvdW5kMTQ5NzYtc2ltcGxlLW1vZGUtc3RvcHMtbW90aW9uLnRlc3QuY2pzCi8vIEdVQVJELUJVREdFVCAxMjAKY29uc3QgYXNzZXJ0ID0gcmVxdWlyZSgnbm9kZTphc3NlcnQvc3RyaWN0Jyk7CnJlcXVpcmUoJy4vcm91bmQ1MzgtaGFybmVzcy5janMnKShhc3luYyAoeyBwIH0pID0+IHsKICBjb25zdCBvcmlnaW4gPSBhd2FpdCBwLmV2YWx1YXRlKCgpID0+IGxvY2F0aW9uLm9yaWdpbik7CiAgYXdhaXQgcC5zZXRWaWV3cG9ydFNpemUoeyB3aWR0aDogMzkwLCBoZWlnaHQ6IDkwMCB9KTsKCiAgLy8gZXZlcnkgdmlzaWJsZSBlbGVtZW50IHRoYXQgc3RpbGwgY2FycmllcyBhIHRyYW5zaXRpb24gb3IgYSBydW5uaW5nIGFuaW1hdGlvbgogIGNvbnN0IG1vdmluZyA9ICgpID0+IHAuZXZhbHVhdGUoKCkgPT4gewogICAgY29uc3Qgb3V0ID0gW107CiAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCdib2R5IConKS5mb3JFYWNoKChlbCkgPT4gewogICAgICBjb25zdCBjcyA9IGdldENvbXB1dGVkU3R5bGUoZWwpOwogICAgICBpZiAoY3MuZGlzcGxheSA9PT0gJ25vbmUnIHx8IGNzLnZpc2liaWxpdHkgPT09ICdoaWRkZW4nIHx8IHBhcnNlRmxvYXQoY3Mub3BhY2l0eSkgPT09IDApIHJldHVybjsKICAgICAgY29uc3QgYiA9IGVsLmdldEJvdW5kaW5nQ2xpZW50UmVjdCgpOwogICAgICBpZiAoYi53aWR0aCA8IDEgfHwgYi5oZWlnaHQgPCAxKSByZXR1cm47CiAgICAgIGNvbnN0IGR1ciA9IChjcy50cmFuc2l0aW9uRHVyYXRpb24gfHwgJzBzJykuc3BsaXQoJywnKS5tYXAoKHMpID0+IHBhcnNlRmxvYXQocykgfHwgMCk7CiAgICAgIGNvbnN0IGRlbCA9IChjcy50cmFuc2l0aW9uRGVsYXkgfHwgJzBzJykuc3BsaXQoJywnKS5tYXAoKHMpID0+IHBhcnNlRmxvYXQocykgfHwgMCk7CiAgICAgIGNvbnN0IGFkdXIgPSAoY3MuYW5pbWF0aW9uRHVyYXRpb24gfHwgJzBzJykuc3BsaXQoJywnKS5tYXAoKHMpID0+IHBhcnNlRmxvYXQocykgfHwgMCk7CiAgICAgIGNvbnN0IHQgPSBNYXRoLm1heCgwLCAuLi5kdXIubWFwKChkLCBpKSA9PiBkICsgKGRlbFtpXSB8fCAwKSkpOwogICAgICBjb25zdCBhID0gKGNzLmFuaW1hdGlvbk5hbWUgfHwgJ25vbmUnKSA9PT0gJ25vbmUnID8gMCA6IE1hdGgubWF4KDAsIC4uLmFkdXIpOwogICAgICBpZiAodCA+IDAuMDEgfHwgYSA+IDAuMDEpIG91dC5wdXNoKHsgaWQ6IGVsLmlkIHx8IGVsLnRhZ05hbWUudG9Mb3dlckNhc2UoKSArICcuJyArIChlbC5jbGFzc05hbWUgfHwgJycpLnRvU3RyaW5nKCkuc3BsaXQoJyAnKVswXSwgdDogTWF0aC5yb3VuZCh0ICogMTAwKSAvIDEwMCwgYSB9KTsKICAgIH0pOwogICAgcmV0dXJuIG91dDsKICB9KTsKCiAgY29uc3QgYm9vdCA9IGFzeW5jIChjYikgPT4gewogICAgYXdhaXQgcC5ldmFsdWF0ZSgoKSA9PiB7IGxvY2FsU3RvcmFnZS5zZXRJdGVtKCd2cC1wcmVmcy52MScsIEpTT04uc3RyaW5naWZ5KHsgbGFuZzogJ2VuJywgdGhlbWU6ICdsaWdodCcgfSkpOyBsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgndnAtbGlicmFyeS52MScsIEpTT04uc3RyaW5naWZ5KHsgZmF2czogW10sIHF1ZXVlOiBbeyBpZDogJ21tbW1tbW1tbW0xJywgdGl0bGU6ICdNb3Rpb24gb25lJywgdDogMCwgZHVyOiA2MCwgZG9uZTogZmFsc2UgfV0sIGhpc3Q6IFtdLCBsYXRlcjogW10sIHBsYXlsaXN0czogW10gfSkpOyBsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgndnAtcmVzdW1lLnYxJyk7IH0pOwogICAgYXdhaXQgcC5nb3RvKG9yaWdpbiArICcvP2NiPScgKyBjYiwgeyB3YWl0VW50aWw6ICdkb21jb250ZW50bG9hZGVkJywgdGltZW91dDogNjAwMDAgfSk7CiAgICBhd2FpdCBwLndhaXRGb3JUaW1lb3V0KDE1MDApOwogICAgYXdhaXQgcC5ldmFsdWF0ZSgoKSA9PiB7IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ2RldGFpbHMnKS5mb3JFYWNoKChkKSA9PiB7IGQub3BlbiA9IHRydWU7IH0pOyB9KTsKICAgIGF3YWl0IHAud2FpdEZvclRpbWVvdXQoMzAwKTsKICB9OwoKICAvLyAxLiB0aGUgc3dlZXAgY2FuIHNlZSBtb3Rpb24gYXQgYWxsOiB3aXRoIG5laXRoZXIgc2ltcGxlIG1vZGUgbm9yIHRoZSBzeXN0ZW0gcHJlZmVyZW5jZSwgdGhlIHBhZ2UgbW92ZXMKICBhd2FpdCBwLmVtdWxhdGVNZWRpYSh7IHJlZHVjZWRNb3Rpb246ICduby1wcmVmZXJlbmNlJyB9KTsKICBhd2FpdCBib290KCdzbS1tb3Rpb24nKTsKICBjb25zdCBwbGFpbiA9IGF3YWl0IG1vdmluZygpOwogIGFzc2VydC5vayhwbGFpbi5sZW5ndGggPj0gMjAsICd0aGUgc3dlZXAgY2FuIHNlZSBtb3Rpb24gb24gdGhlIG9yZGluYXJ5IHBhZ2U6ICcgKyBwbGFpbi5sZW5ndGggKyAnICcgKyBKU09OLnN0cmluZ2lmeShwbGFpbi5zbGljZSgwLCA0KSkpOwoKICAvLyAyLiBzaW1wbGUgbW9kZSBzdG9wcyBpdAogIGF3YWl0IHAuZXZhbHVhdGUoKCkgPT4geyBkb2N1bWVudC5kb2N1bWVudEVsZW1lbnQuY2xhc3NMaXN0LmFkZCgnc2ltcGxlLW1vZGUnKTsgfSk7CiAgYXdhaXQgcC53YWl0Rm9yVGltZW91dCgzMDApOwogIGNvbnN0IHNpbXBsZSA9IGF3YWl0IG1vdmluZygpOwogIGFzc2VydC5lcXVhbChzaW1wbGUubGVuZ3RoLCAwLCAnc2ltcGxlIG1vZGUgbGVhdmVzIG5vdGhpbmcgbW92aW5nOiAnICsgSlNPTi5zdHJpbmdpZnkoc2ltcGxlLnNsaWNlKDAsIDYpKSk7CgogIC8vIDMuIGFuZCB0aGUgc3lzdGVtIHByZWZlcmVuY2Ugc3RpbGwgZG9lcwogIGF3YWl0IHAuZW11bGF0ZU1lZGlhKHsgcmVkdWNlZE1vdGlvbjogJ3JlZHVjZScgfSk7CiAgYXdhaXQgYm9vdCgnc20tcmVkdWNlJyk7CiAgY29uc3QgcmVkdWNlID0gYXdhaXQgbW92aW5nKCk7CiAgYXNzZXJ0LmVxdWFsKHJlZHVjZS5sZW5ndGgsIDAsICd0aGUgc3lzdGVtIHByZWZlcmVuY2Ugc3RpbGwgbGVhdmVzIG5vdGhpbmcgbW92aW5nOiAnICsgSlNPTi5zdHJpbmdpZnkocmVkdWNlLnNsaWNlKDAsIDYpKSk7CgogIC8vIDQuIG5vdGhpbmcgaXMgcGFya2VkIGhhbGZ3YXk6IGEgbm90ZSBhbmQgYW4gb3BlbmVkIGNhcmQgZW5kIHVwIGZ1bGx5IGRyYXduIHVuZGVyIHNpbXBsZSBtb2RlCiAgYXdhaXQgcC5lbXVsYXRlTWVkaWEoeyByZWR1Y2VkTW90aW9uOiAnbm8tcHJlZmVyZW5jZScgfSk7CiAgYXdhaXQgYm9vdCgnc20tc3R1Y2snKTsKICBhd2FpdCBwLmV2YWx1YXRlKCgpID0+IHsgZG9jdW1lbnQuZG9jdW1lbnRFbGVtZW50LmNsYXNzTGlzdC5hZGQoJ3NpbXBsZS1tb2RlJyk7IH0pOwogIGF3YWl0IHAud2FpdEZvclRpbWVvdXQoMjAwKTsKICBhd2FpdCBwLmNsaWNrKCcjcXVldWVCdG4nKTsKICBhd2FpdCBwLndhaXRGb3JUaW1lb3V0KDcwMCk7CiAgY29uc3QgZHJhd24gPSBhd2FpdCBwLmV2YWx1YXRlKCgpID0+IHsKICAgIGNvbnN0IHQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndnBUb2FzdCcpOwogICAgY29uc3QgZCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoJ2RldGFpbHNbb3Blbl0nKTsKICAgIGNvbnN0IHRjcyA9IHQgPyBnZXRDb21wdXRlZFN0eWxlKHQpIDogbnVsbDsKICAgIGNvbnN0IHRiID0gdCA/IHQuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCkgOiBudWxsOwogICAgcmV0dXJuIHsgdG9hc3Q6IHQgPyB7IG9wYWNpdHk6IHRjcy5vcGFjaXR5LCB3OiBNYXRoLnJvdW5kKHRiLndpZHRoKSwgaDogTWF0aC5yb3VuZCh0Yi5oZWlnaHQpLCB4OiBNYXRoLnJvdW5kKHRiLngpIH0gOiBudWxsLAogICAgICAgICAgICAgZGV0YWlsczogZCA/IE1hdGgucm91bmQoZC5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKS5oZWlnaHQpIDogMCB9OwogIH0pOwogIGFzc2VydC5vayhkcmF3bi50b2FzdCAmJiBwYXJzZUZsb2F0KGRyYXduLnRvYXN0Lm9wYWNpdHkpID4gMC45NSAmJiBkcmF3bi50b2FzdC53ID4gNDAgJiYgZHJhd24udG9hc3QuaCA+IDEwLAogICAgJ3RoZSBub3RlIGVuZHMgdXAgZnVsbHkgZHJhd24gdW5kZXIgc2ltcGxlIG1vZGU6ICcgKyBKU09OLnN0cmluZ2lmeShkcmF3bi50b2FzdCkpOwogIGFzc2VydC5vayhkcmF3bi5kZXRhaWxzID4gMCwgJ2FuIG9wZW5lZCBjYXJkIGhhcyBpdHMgaGVpZ2h0OiAnICsgZHJhd24uZGV0YWlscyk7CiAgY29uc29sZS5sb2coJ29rIC0gc2ltcGxlIG1vZGUgc3RvcHMgbW90aW9uICgnICsgcGxhaW4ubGVuZ3RoICsgJyBtb3ZpbmcgZWxlbWVudHMgYmVmb3JlLCAwIGFmdGVyKSwgdGhlIHN5c3RlbSBwcmVmZXJlbmNlIHN0aWxsIHN0b3BzIGl0LCBhbmQgdGhlIG5vdGUgZHJhd3MgZnVsbHk6ICcgKyBKU09OLnN0cmluZ2lmeShkcmF3bikpOwp9KTsK''').decode('utf-8')
+os.makedirs(os.path.dirname('tests/round14976-simple-mode-stops-motion.browser.cjs') or '.', exist_ok=True)
+io.open('tests/round14976-simple-mode-stops-motion.browser.cjs', 'w', encoding='utf-8', newline='\n').write(F2)
