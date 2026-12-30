@@ -25480,6 +25480,17 @@ var repl124149 = vpAddedSincePEND(snap415);
            line, so the sentence survives the reload the settings restore forces. */
         if (typeof d.version === "number" && d.version > 2) libBackupMsg.textContent += " " + T("This file was written by a newer version of the app, so the parts this device does not know were left out.");
         if (impClearDrop7472) libBackupMsg.textContent += " " + (impClearDrop7472 === 1 ? T("1 row was cleared after this backup was taken, so it was not added back.") : T("{n} rows were cleared after this backup was taken, so they were not added back.").replace("{n}", impClearDrop7472));
+        /* Round 16486 (w14): the import line counts the queue, the favourites and the playlists, and a backup that brought a
+           named offline session said nothing about it - measured with a backup holding one session: the line read "Imported 0
+           queued, 0 favourites and 0 playlists." and the session appeared on the shelf card a screen away. It is named here,
+           with the same reminder the shelf gives: its copies stay on the device that saved them. */
+        var sess16486 = 0;
+        try { var ss16486 = d && d.settings && d.settings["vp-offline-sessions435.v1"]; if (Array.isArray(ss16486)) sess16486 = ss16486.length; } catch (eSess16486) { sess16486 = 0; }
+        if (sess16486 > 0) libBackupMsg.textContent += " " + (sess16486 === 1 ? T("1 saved offline session came with this backup. Its copies stay on the device that saved them.") : T("{n} saved offline sessions came with this backup. Their copies stay on the device that saved them.").replace("{n}", sess16486));
+        Object.assign(TR_MSG, {
+          "1 saved offline session came with this backup. Its copies stay on the device that saved them.": ["इस बैकअप के साथ 1 सेव किया ऑफ़लाइन सत्र आया. उसकी कॉपियाँ उसी डिवाइस पर रहती हैं जिसने उन्हें सेव किया.", "આ બૅકઅપ સાથે 1 સેવ કરેલું ઑફલાઇન સત્ર આવ્યું. તેની નકલો જે ડિવાઇસે સેવ કરી તેના પર જ રહે છે."],
+          "{n} saved offline sessions came with this backup. Their copies stay on the device that saved them.": ["इस बैकअप के साथ {n} सेव किए ऑफ़लाइन सत्र आए. उनकी कॉपियाँ उसी डिवाइस पर रहती हैं जिसने उन्हें सेव किया.", "આ બૅકઅપ સાથે {n} સેવ કરેલાં ઑફલાઇન સત્રો આવ્યાં. તેમની નકલો જે ડિવાઇસે સેવ કરી તેના પર જ રહે છે."]
+        });
         // Round 8228: one sentence for one rule - a list holds 50 rows - now including the videos a playlist
         // had to leave behind, so the number a person reads covers every list the import trimmed.
         var capAll8228 = capN + plItemDrop8228;
