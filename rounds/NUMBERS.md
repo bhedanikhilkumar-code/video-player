@@ -3833,3 +3833,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16624 | w31 | 2026-12-30 | Round 16624 (w31): the Undo under "Removed from history" puts the row back in the store |
 | 16629 | w4 | 2026-12-30 | Round 16629 (w4): the module guard asks for the hash the machinery really declares |
 | 16626 | w2 | 2026-12-30 | Round 16626 a local file is not told to load a video first |
+| 16627 | w9-notes | 2026-12-30 | Round 16627: the copy and save-notes chips count the notes they took |
+| 16625 | w29 | 2026-12-30 | Round 16625 (w29): the add-to-queue note is read back from the store, not from this tab's memory |
