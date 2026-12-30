@@ -22487,7 +22487,8 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
   // Compare without editing: membership uses unique video IDs, never titles or row indexes.
   Object.assign(TR_MSG, {
     "Compare": ["तुलना करें", "સરખાવો"],
-    "Choose another playlist": ["दूसरी प्लेलिस्ट चुनें", "બીજી પ્લેલિસ્ટ પસંદ કરો"],
+    "This playlist no longer exists.": ["यह प्लेलिस्ट अब नहीं है.", "આ પ્લેલિસ્ટ હવે નથી."],
+        "Choose another playlist": ["दूसरी प्लेलिस्ट चुनें", "બીજી પ્લેલિસ્ટ પસંદ કરો"],
     "Create another playlist first.": ["पहले दूसरी प्लेलिस्ट बनाएं.", "પહેલાં બીજી પ્લેલિસ્ટ બનાવો."],
     "In both": ["दोनों में", "બંનેમાં"],
     "Only in": ["सिर्फ़ इसमें", "ફક્ત આમાં"],
@@ -22516,10 +22517,33 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     // named one playlist and compared against another - measured: gym against hindi, the other tab saved news first,
     // and picking the option labelled news compared gym against hindi while the dropdown said news. The choice is the
     // playlist's name now, and the options are rebuilt from the list the panel is looking at.
+    /* Round 16449 (lane w27): this panel read the playlist it was opened from once, into pl, and painted from that
+       object for as long as it stayed open. Another tab renaming or deleting that playlist left the panel printing the
+       old name, offering the renamed playlist as the one to compare against, or listing rows of a playlist that was
+       gone. The panel resolves it from the list it is looking at on every paint: the object if it is still there, then
+       the name it had, then - when that name is gone - the rule the playlist merge already uses for a rename, a name
+       that is new here and shares a video with it. */
+    var openNames16449 = playlists.map(function (x) { return x.name; });
+    function origin16449() {
+      if (playlists.indexOf(pl) >= 0) return pl;
+      var byName16449 = playlists.filter(function (x) { return x.name === pl.name; })[0];
+      if (byName16449) { pl = byName16449; return pl; }
+      var mine16449 = {}, best16449 = null, bestShared16449 = 0;
+      unique(pl.items).forEach(function (x) { mine16449[x.id] = true; });
+      playlists.forEach(function (x) {
+        if (openNames16449.indexOf(x.name) >= 0) return;
+        var shared16449 = 0;
+        unique(x.items).forEach(function (y) { if (mine16449[y.id]) shared16449++; });
+        if (shared16449 > bestShared16449) { bestShared16449 = shared16449; best16449 = x; }
+      });
+      if (best16449) { pl = best16449; return pl; }
+      return null;
+    }
     function fillOptions() {
       var keep = select.value;
       select.textContent = "";
-      playlists.forEach(function (other) { if (other === pl) return; var op = document.createElement("option"); op.value = other.name; op.textContent = other.name; select.appendChild(op); });
+      var me16449 = origin16449();
+      playlists.forEach(function (other) { if (other === me16449) return; var op = document.createElement("option"); op.value = other.name; op.textContent = other.name; select.appendChild(op); });
       var still = Array.prototype.some.call(select.options, function (o) { return o.value === keep; });
       if (still) select.value = keep; else if (select.options.length) select.value = select.options[0].value;
     }
@@ -22531,8 +22555,13 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
     function unique(items) { var seen = {}; return items.filter(function (x) { if (!x || !x.id || seen[x.id]) return false; seen[x.id] = true; return true; }); }
     function paint() {
       title.textContent = T("Compare playlists"); lab.textContent = T("Choose another playlist"); hint.textContent = T("Unique videos only. Neither playlist is changed."); close.textContent = T("Close comparison");
-      var other = playlists.filter(function (x) { return x.name === select.value; })[0]; results.textContent = ""; if (!other) return;
-      var aa = unique(pl.items), bb = unique(other.items), aid = {}, bid = {};
+      /* Round 16449 (lane w27): either side of this comparison can be renamed or deleted in another tab while the
+         panel is open. Rows are drawn only for the playlists that are here now, and a side that is gone is named
+         instead of being left as a blank panel or answered with rows of a playlist that no longer exists. */
+      var me16449 = origin16449();
+      var other = playlists.filter(function (x) { return x.name === select.value; })[0]; results.textContent = "";
+      if (!me16449 || !other) { var gone16449 = document.createElement("p"); gone16449.className = "hint"; gone16449.textContent = T("This playlist no longer exists."); results.appendChild(gone16449); return; }
+      var aa = unique(me16449.items), bb = unique(other.items), aid = {}, bid = {};
       aa.forEach(function(x){aid[x.id]=true;}); bb.forEach(function(x){bid[x.id]=true;});
       function group(name, items) {
         var h = document.createElement("h3"); h.textContent = name + " (" + items.length + ")"; results.appendChild(h);
@@ -22543,7 +22572,7 @@ plMoreSt.textContent += ".pl-note{font-size:0.8125rem;color:var(--ink2);margin:2
         items.forEach(function (x) { var li = document.createElement("li"); li.textContent = customName480(x.id) || x.title || titleFor(x.id) || x.id; ul.appendChild(li); }); results.appendChild(ul);
       }
       group(T("In both"), aa.filter(function(x){return bid[x.id];}));
-      group(T("Only in") + " " + pl.name, aa.filter(function(x){return !bid[x.id];}));
+      group(T("Only in") + " " + me16449.name, aa.filter(function(x){return !bid[x.id];}));
       group(T("Only in") + " " + other.name, bb.filter(function(x){return !aid[x.id];}));
     }
     select.addEventListener("change", paint); close.addEventListener("click", function(){dlg.close();});

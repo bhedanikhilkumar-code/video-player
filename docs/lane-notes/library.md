@@ -1935,3 +1935,24 @@ words: the two rows this sentence already had are the ones it uses.
 Guard: `tests/round16424-a-removed-waiting-row-still-says-what-waits.browser.cjs` - one of two waiting rows removed (the card names the one still waiting and does not fall
 back to the opening line, one row left on screen and in the store), then the last row removed (the empty
 sentence comes back, nothing left anywhere). Red on the base at the first case, green with the fix.
+
+## Round 16449 (lane w27): the Compare panel names the playlists that exist now
+
+The panel read the playlist it was opened from once, into `pl`, and painted from that object for as long as it
+stayed open. Another tab that renamed or deleted that playlist left the panel printing the old name, offering the
+renamed playlist in its own dropdown as the one to compare against, or listing rows of a playlist that was gone;
+a deleted playlist on the other side emptied the panel to nothing, with no word. Measured on the base: gym renamed
+to gym2 in another tab and the panel still said "Only in gym (1)" with gym2 offered as the comparison; gym deleted
+and all three groups still listed its rows; hindi deleted and the panel went blank - no groups, no line.
+
+The panel resolves its own playlist from the list it is looking at on every paint: the object if it is still
+there, then the name it had, then - when that name is gone - the rule the playlist merge already uses for a
+rename, a name that is new here and shares a video with it. The dropdown skips whichever playlist that resolves
+to, and when either side is gone the panel says "This playlist no longer exists." instead of drawing rows for it
+or standing empty. The words are the app own shape for a thing that is gone ("This circuit preset no longer
+exists."), carried in Hindi and Gujarati with the rest.
+
+Guard: `tests/round16449-the-compare-panel-names-the-playlists-that-exist.browser.cjs` - control (the other side renamed: the panel follows the new name and keeps its rows), then
+the opened playlist renamed (the new name is printed, the old one is not, and it is not offered in the dropdown),
+the other playlist deleted (no group is drawn and the panel says it is gone), the opened playlist deleted (no
+group is drawn and the panel says it is gone). Red on the base at the rename case, green with the fix.
