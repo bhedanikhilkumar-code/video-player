@@ -44784,13 +44784,25 @@ Object.assign(TR_MSG, {"Remove quick opens (under 30 s)": ["बस खोले 
 (function(){var row=$('histTidy');if(!row)return;
 var b=document.createElement('button');b.type='button';b.className='chip';b.id='histQuickBtn';row.appendChild(b);
 function paint(){b.textContent=T('Remove quick opens (under 30 s)');}
-b.addEventListener('click',function(){var snap=lib.hist.slice();
+b.addEventListener('click',function(){
+/* Round 16523 (w31): the chip walked the rows the list draws, and the rows the size sets aside are in the device's
+   history too - so five quick opens sat in the store while the note said "No quick opens in history." (measured at
+   390x844, size 20: store 25, 5 of them opened under 30 s, nothing removed). They go into the list first and that
+   list is written down, so the filter below takes them with the rest. */
+var quickHeldIdsTODAY=[];
+if (typeof histHeldNow395 === "function") { var quickHeldTODAY=histHeldNow395().filter(function(x){return x && x.keep320!==true && x.done!==true && (x.t||0)<30 && !x.fav;}); if (quickHeldTODAY.length) { quickHeldIdsTODAY=quickHeldTODAY.map(function(x){return x.id;}); lib.hist=lib.hist.concat(quickHeldTODAY); saveLib(); } }
+var snap=lib.hist.slice();
 // Round 7368 fix: a pinned (kept) history row was removed by this clean-up too, while Clear this day and the
 // history cap never touch one ("That day only has kept rows - unpin them first."). Pinned rows stay now.
 function quick7368(x){return x.keep320!==true&&x.done!==true&&(x.t||0)<30&&!x.fav;}
 var keep=snap.filter(function(x){return x.keep320===true||!(x.done!==true&&(x.t||0)<30&&!x.fav);}),gone=snap.length-keep.length;
 if(!gone){toast(snap.some(function(x){return x.keep320===true&&x.done!==true&&(x.t||0)<30&&!x.fav;})?T('The quick opens are all pinned - unpin them first.'):T('No quick opens in history.'));return;}
-lib.hist=keep;var okLib7440_4 = saveLib();renderLib();
+lib.hist=keep;
+/* Round 16523 (w31): the set-aside rows this chip wrote down a moment ago are removed on purpose now - without this the
+   save keeps a row this tab wrote in the same breath and the five quick opens stayed in the store after the note said
+   they were gone. */
+if (quickHeldIdsTODAY.length && typeof libWroteDrop7472 === "function") libWroteDrop7472(quickHeldIdsTODAY);
+var okLib7440_4 = saveLib();renderLib();
 var pinKept7368=snap.filter(function(x){return x.keep320===true&&x.done!==true&&(x.t||0)<30&&!x.fav;}).length;
 if (okLib7440_4 !== false) toastUndo(T('Removed quick opens:')+' '+gone+(pinKept7368?' · '+pinKept7368+' '+(pinKept7368===1?T('pinned video was kept'):T('pinned videos were kept')):''),function(){lib.hist=snap;saveLib();renderLib();},T('History restored'));});
 (window.__relang=window.__relang||[]).push(paint);paint();})();
