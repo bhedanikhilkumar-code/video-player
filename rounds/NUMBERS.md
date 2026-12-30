@@ -3714,3 +3714,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16442 | w13 | 2026-12-30 | Round 16442: two bundles for one number, and the build check asks it |
 | 16439 | w15 | 2026-12-30 | Round 16439: a batch download that was running is found again after a reload |
 | 16446 | w12 | 2026-12-30 | Round 16446 (w12): the window-limited four, each given a whole window |
+| 16447 | w12 | 2026-12-30 | Round 16447 (w12): guards that run at their ceiling |
