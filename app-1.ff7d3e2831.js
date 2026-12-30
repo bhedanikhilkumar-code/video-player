@@ -7680,7 +7680,17 @@ var favQueueUnwBtn = $("favQueueUnwBtn");
         if (lib.queue.length + add.length >= 50) { leftOut++; leftOutItems.push(x.it); return; }
         add.push(qRow7382(x.it));
       });
-    if (!add.length) { var favRows14728c = favList && favList.querySelectorAll ? favList.querySelectorAll("li[data-vid]").length : 0; showLibErr(T(eligible && leftOut ? "The queue is full at " + QUEUE_CAP + " videos." : favRows14728c ? "The filters hide every video - nothing to save." : "No favourites rated 4 or 5 stars to add.")); return; }
+    if (!add.length) {
+      /* Round 16689 (w2): this line named the filters whenever the favourites card had rows drawn, so three
+         favourites with no ratings got "The filters hide every video - nothing to save." over a card no search was
+         narrowing - measured at 390x844, and the honest sentence it already had ("No favourites rated 4 or 5 stars to
+         add.") was reachable only when the card drew no rows at all. The filters line now needs a search that really
+         hides a favourite. */
+      var hidden5638 = false;
+      if (shown5638) { for (var hi5638 = 0; hi5638 < lib.favs.length; hi5638++) { if (!shown5638[lib.favs[hi5638].id]) { hidden5638 = true; break; } } }
+      showLibErr(T(eligible && leftOut ? "The queue is full at " + QUEUE_CAP + " videos." : hidden5638 ? "The filters hide every video - nothing to save." : "No favourites rated 4 or 5 stars to add."));
+      return;
+    }
     showLibErr("");
     add.forEach(function (x) { lib.queue.push(x); });
     var okLib7436_4 = saveLib(); renderLib();
