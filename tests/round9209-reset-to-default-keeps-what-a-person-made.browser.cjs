@@ -1,5 +1,9 @@
 // Round 9209: Reset to default clears the settings and keeps what the person made.
 //
+// Round 16742 (w2): the seed for vp-library.v1 was a JSON array, and since round 14370 the boot copies an array-shaped
+// library to vp-corrupt-vp-library.v1 and drops the key before any reset is pressed - so this guard was red on a shape the
+// store no longer accepts, not on the reset. The seed is the shape a library really has now; the assertions are unchanged.
+//
 // The dialog says it covers volume, speed, loop, theme, language, queue modes, the sleep timer and the rest of
 // the choices, and it tells the reader their lists, history and stats stay. That second half is the one that
 // matters most: a reset that clears a setting is an annoyance, a reset that clears somebody's library is a loss.
@@ -11,7 +15,7 @@
 const assert = require('node:assert/strict');
 
 const CONTENT = {
-  'vp-library.v1': JSON.stringify([{ t: 'Saved video', u: 'https://example.com/v' }]),
+  'vp-library.v1': JSON.stringify({ queue: [{ t: 'Saved video', u: 'https://example.com/v' }], favs: [], later: [], hist: [] }),
   'vp-notes.v1': JSON.stringify([{ t: 'my note' }]),
   'vp-stats.v1': JSON.stringify({ plays: 12 }),
   'vp-tags.v1': JSON.stringify({ a: ['tag1'] }),
