@@ -3785,3 +3785,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16532 | w5 | 2026-12-30 | Round 16532 (w17): the preset save hands the field the focus |
 | 16533 | w4 | 2026-12-30 | Round 16533 (w4, tooling): the two guards the sweep found red read a wording the page no longer carries |
 | 16523 | w31 | 2026-12-30 | Round 16523 (w31): Remove quick opens reaches the rows the size set aside |
+| 16484 | w16 | 2026-12-30 | Round 16484 (w16): Done leaves pick mode and says so |
+| 16531 | w3-storage | 2026-12-30 | Round 16531 (w31): Save day as playlist holds the rows the size set aside |
