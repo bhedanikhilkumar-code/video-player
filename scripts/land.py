@@ -11615,6 +11615,22 @@ def publish_release(tok, merge_sha):
     if not version:
         stop(7, 'the merge %s carries no package.json version, so this landing cannot cut the tag its release needs'
              % merge_sha[:8])
+    # Round 16652's other half, from w19's six landings tonight (460.3, 486.6, 492.1, 496.8, 509.8, 510.5): each merge carried
+    # a version another lane had claimed, because the version written into the tree was the base's rather than the landing's,
+    # and the tag was then cut for whatever the merge said - so a round's own version never got a tag or a Release, and another
+    # lane's version was tagged twice. A tag is cut only where the merge carries the version this landing was given; anything
+    # else is recorded for the backfill instead of being published under the wrong round.
+    _claimed_tag = globals().get('_CLAIMED_VERSION')
+    if _claimed_tag:
+        _want = str(_claimed_tag)[1:] if str(_claimed_tag).startswith('v') else str(_claimed_tag)
+        if not (str(version) == _want or str(version).startswith(_want + '.')):
+            record_needs_tag(tok, version, merge_sha,
+                             'this merge carries %s and the landing was given %s, so the tag for %s is not this merge\'s to cut'
+                             % (version, _claimed_tag, version))
+            print('land: MERGED-NOT-TAGGED - the merge %s carries %s and this landing was given %s, so the tag for %s belongs to '
+                  'another merge and is not cut here. The merge stands, the version is recorded in %s, and the backfill owns it.'
+                  % (merge_sha[:8], version, _claimed_tag, version, NEEDS_TAG), flush=True)
+            return None
     # Round 16251 (w13), from the fleet: v207.7 was cut on 16242's merge, which carries the same version as its first parent, while 16233
     # was the round that bumped it. A tag names the merge that published the version, so it is cut only where the version is introduced.
     if tag_introduces_version_rule():
