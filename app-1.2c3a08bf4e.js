@@ -18770,9 +18770,19 @@ function decorateQueue() {
       return;
     }
     var drop = {}; ids.forEach(function (id) { drop[id] = 1; });
+    /* Round X (w31): the day's set-aside rows belong to this day too, so the resume record that points at one of
+       them goes with the day - measured at 390x844, size 20, 25 rows all today with the resume box on a set-aside
+       row: "Day removed from history", store 0, and the box still offering the deleted video. */
+    var labDropTODAY = this._lab;
+    var dayHeldRowsTODAY = [];
+    if (labDropTODAY && typeof histHeldNow395 === "function" && typeof histDayLabel === "function") histHeldNow395().forEach(function (x) { if (x && x.id && typeof x.ts === "number" && histDayLabel(x.ts) === labDropTODAY) { drop[x.id] = 1; if (x.keep320 !== true) dayHeldRowsTODAY.push(x); } });
     var snapH = lib.hist.slice();
     lib.hist = lib.hist.filter(function (x) { return (x && x.keep320 === true) || !(x && x.id && drop[x.id]); });
-    if (lib.hist.length === snapH.length) { window.toastFail9064(T("That day only has kept rows - unpin them first.")); return; }
+    /* Round 16536 (w31): the refusal counted only the rows the list draws, so a day whose drawn rows are all pinned was
+       refused with "That day only has kept rows" while unpinned rows of that same day sat in the store (measured at
+       390x844, size 20, 20 pinned drawn + 5 unpinned set aside: nothing removed, the note naming a reason that was
+       not true). The day's removable set-aside rows count here too. */
+    if (lib.hist.length === snapH.length && !(dayHeldRowsTODAY && dayHeldRowsTODAY.length)) { window.toastFail9064(T("That day only has kept rows - unpin them first.")); return; }
     window.__vpRemoveArm14416 = Date.now(); window.__vpRemoveMoved14416 = false;
     var line14839 = document.getElementById("libListMsg");
     if (line14839 && typeof libSay === "function" && line14839.textContent === T("Just removed a day from history - wait a moment, then press again for the next one.")) libSay("");
@@ -18811,13 +18821,30 @@ function decorateQueue() {
       var raw16305 = null; try { raw16305 = localStorage.getItem(LIB_KEY); } catch (e16305) {}
       if (raw16305) { try { var st16305 = JSON.parse(raw16305); setAside16305 = !!(st16305 && st16305.hist && st16305.hist.length); } catch (e16305b) {} }
     }
+    /* Round {N} (w31): the rows the size set aside that belong to the day being cleared go with it, and only the other
+       days' set-aside rows stay - 16305 stopped this chip wiping them all, which left the day itself behind when every
+       set-aside row was from that day (measured at 390x844, size 20, 25 rows all from today: "Day removed from
+       history", 20 removed, the other 5 of the same day still in the store and back under the same heading). The rows
+       are marked as removed on purpose, so the save drops exactly them and keeps the other days'. The chip carries the
+       heading's own label now, which is the label histDayLabel gives every row of that day. */
+    if (this._lab && typeof histHeldNow395 === "function" && typeof histDayLabel === "function" && typeof libDropMark7472 === "function") {
+      var labTODAY = this._lab;
+      var dayHeldTODAY = histHeldNow395().filter(function (x) { return x && x.id && typeof x.ts === "number" && histDayLabel(x.ts) === labTODAY; }).map(function (x) { return x.id; });
+      if (dayHeldTODAY.length) libDropMark7472(dayHeldTODAY);
+    }
     if (setAside16305) window.__vpKeepSetAside395 = true;
     var okLib7437_6 = saveLib();
     window.__vpKeepSetAside395 = false;
     renderLib();
     if (okLib7437_6 !== false) toastUndo(T("Day removed from history.") + pinSuffix14893 + (resKeptH ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
       var ok13105 = true;
+      /* Round 16536 (w31): the undo put back the rows the list drew and left the day's set-aside rows gone - measured
+         at 390x844, size 20, 25 rows all today: Clear this day, store 0, Undo, store 20 and the other five never came
+         back. They are revived and put back here, with the same save. */
+      var backHeldTODAY = (typeof dayHeldRowsTODAY !== "undefined" && dayHeldRowsTODAY) ? dayHeldRowsTODAY : [];
+      if (backHeldTODAY.length) { var backIdsTODAY = backHeldTODAY.map(function (x) { return x && x.id; }); if (typeof libDropClear7472 === "function") libDropClear7472(backIdsTODAY); if (typeof libRevive7472 === "function") libRevive7472(backIdsTODAY); }
       lib.hist = snapH; saveLib(); renderLib();
+      if (backHeldTODAY.length) { backHeldTODAY.forEach(function (x) { if (x && x.id && findIn(lib.hist, x.id) < 0) lib.hist.push(x); }); saveLib(); renderLib(); }
       if (resGoneH) { try { if (resH != null) localStorage.setItem("vp-resume.v1", resH); } catch (e) { ok13105 = false; } if (typeof window.__vpResumeCardSync === "function") window.__vpResumeCardSync(); else { if (typeof renderContinue === "function") renderContinue(); if (typeof resumeRender === "function") resumeRender(); } }
       return window.__vpUndoVerdict13105(ok13105);
     }, T("History restored"));
@@ -18894,7 +18921,7 @@ function decorateQueue() {
       var hb = document.createElement("button"); hb.type = "button"; hb.className = "chip hist-day-q"; hb.textContent = T("Queue this day");
       hb.setAttribute("aria-label", T("Queue this day") + ": " + labN); hb._ids = idsN2; hb.addEventListener("click", histDayQueue); h.appendChild(hb);
       var hc = document.createElement("button"); hc.type = "button"; hc.className = "chip hist-day-x"; hc.textContent = T("Clear this day");
-      hc.setAttribute("aria-label", T("Clear this day") + ": " + labN); hc._ids = idsN2; hc.addEventListener("click", histDayClear); h.appendChild(hc);
+      hc.setAttribute("aria-label", T("Clear this day") + ": " + labN); hc._ids = idsN2; hc._lab = labN; hc.addEventListener("click", histDayClear); h.appendChild(hc);
       var hcp = document.createElement("button"); hcp.type = "button"; hcp.className = "chip hist-day-c"; hcp.textContent = T("Copy this day");
       hcp.setAttribute("aria-label", T("Copy this day") + ": " + labN); hcp._ids = idsN2; hcp.addEventListener("click", histDayCopy); h.appendChild(hcp);
       var hpl = document.createElement("button"); hpl.type = "button"; hpl.className = "chip hist-day-p"; hpl.textContent = T("Save day as playlist");
