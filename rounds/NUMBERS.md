@@ -3870,3 +3870,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16698 | w2 | 2026-12-31 | Round 16698 a reorder keeps the picks and a move that changed nothing says so |
 | 16695 | downloader | 2026-12-31 | Round 16695 (downloader): a failed queue row says the error it was given |
 | 16699 | w29 | 2026-12-31 | Round 16699 (w29): two counts that were true but read as something else now say what they mean |
+| 16696 | w11 | 2026-12-31 | Round 16696 (w11): the typed chapter list counts the lines it could not read |
