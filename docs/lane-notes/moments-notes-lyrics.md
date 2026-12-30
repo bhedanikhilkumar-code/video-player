@@ -3196,3 +3196,18 @@ twice and 5:00: one moment added, three lines gone in silence.
 It now names each reason, reusing the strings the paste path already carries: "skipped: past
 the end of the video.", "skipped: already in the list.", "skipped: a video keeps up to 30
 moments." - so no new Hindi or Gujarati rows were needed.
+
+## Round 16616 - the study sheet chip names the video whose sheet it saved
+
+The notes card's study sheet chip builds a markdown file named `study-<id>.md` whose first line is the video's
+own title, and then answered the press with "Study sheet saved" alone. Measured on the tree at 16610 with one
+library video titled `fixture` open and a written note saved: the toast read exactly "Study sheet saved", so a
+person saving sheets from several videos had no way to tell which one had just landed. The chip's own handler
+already holds `titleFor(id)` - it is what the sheet is titled with - so the toast now says
+"Study sheet saved - fixture".
+
+Red first: on the bundle without this round, `tests/round16616-the-study-sheet-names-the-video.browser.cjs`
+fails at "the toast names the video whose sheet it saved", reading "Study sheet saved".
+
+The sheet's refusal path is unchanged and still right: with no note and no moment for the open video it says
+"Add a note or save a moment for this video first." and writes nothing.
