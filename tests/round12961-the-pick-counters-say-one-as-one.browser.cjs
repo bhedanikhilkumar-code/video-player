@@ -91,8 +91,19 @@ const TWO_GU = '2 \u0aaa\u0ab8\u0a82\u0aa6';
     const bundle = fs.readFileSync(path.join(root, named[1]), 'utf8');
     const calls = (bundle.match(/pickCountN\(/g) || []).length;
     assert.equal(calls, 8, 'the seven pick counters ask one helper (one definition, seven calls), found ' + calls);
-    const glue = (bundle.match(/\+ " " \+ T\("picked"\)/g) || []).length;
-    assert.equal(glue, 1, 'no counter glues a number to the plural word outside the helper, found ' + glue);
+    /* Round 12961 (lane w27): this counted every place the plural word is glued after a space, and a button's own
+       label is not a counter - "None picked" on the pick bar's None chip (round 16434's aria-labels) read as a second
+       glue and turned the whole guard red on a tip where every counter was right. Only a glue that is not a label
+       counts now, so a real counter that bypasses pickCountN still fails here by name. */
+    const glues = [];
+    for (let at = bundle.indexOf('+ " " + T("picked")'); at >= 0; at = bundle.indexOf('+ " " + T("picked")', at + 1)) {
+      const before = bundle.slice(Math.max(0, at - 140), at);
+      if (/T\("None"\)\s*$/.test(before) || /T\("All"\)\s*$/.test(before)) continue; // a chip's label, not a count
+      glues.push(before.slice(-70));
+    }
+    const glue = glues.length;
+    assert.equal(glue, 1, 'no counter glues a number to the plural word outside the helper, found ' + glue
+      + (glues.length ? ' - ' + JSON.stringify(glues) : ''));
 
     console.log('ok: en one/two/one, hi ' + JSON.stringify(ONE_HI) + ' / ' + JSON.stringify(TWO_HI) + ' / back, gu ' + JSON.stringify(ONE_GU)
       + ' / ' + JSON.stringify(TWO_GU) + ' / back | pickCountN calls ' + calls + ' | glue lines ' + glue);
