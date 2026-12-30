@@ -3186,3 +3186,13 @@ apply…"), so a read taken straight after the import throws "Execution context 
 and the queue list is briefly empty - a click then opens nothing and a read looks like "the
 note did not restore". Wait for the load state and for `#queueList .lib-open` rows before
 reading anything back.
+
+## Round 16489: the note-to-moments press names what it skipped
+
+"Times to moments" answered only "Moments added from the note: 1" - the lines it left behind
+were never named. Measured on a 100 s video with a note timed 0:05 (already a moment), 0:09
+twice and 5:00: one moment added, three lines gone in silence.
+
+It now names each reason, reusing the strings the paste path already carries: "skipped: past
+the end of the video.", "skipped: already in the list.", "skipped: a video keeps up to 30
+moments." - so no new Hindi or Gujarati rows were needed.

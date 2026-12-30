@@ -34032,10 +34032,16 @@ $("plPasteAdd").addEventListener("click", function () {
       noteFlush();
       var id = curId, arr = marks[id] = marks[id] || [], have = {}, add = [], left = 30 - arr.length;
       arr.forEach(function (x) { have[x.t] = 1; });
+      /* Round 16489 (w9-notes): the press answered only "Moments added from the note: 1" and the lines it left
+         behind were never named - one already a moment, one past the end of the video, one over the cap. Measured on
+         a 100 s video with a note timed 0:05 (already a moment), 0:09 twice and 5:00. Rounds 12831 and 12855 settled
+         the rule on the paste path: a skipped line is named with its reason. */
+      var pastN16489 = 0, dupeN16489 = 0, capN16489 = 0;
       noteMomentTimes3307(nb.value).forEach(function (e) {
         var sec = e.sec;
-        if (have[sec] || (duration > 0 && sec >= duration)) return;
-        if (add.length >= left) return;
+        if (have[sec]) { dupeN16489++; return; }
+        if (duration > 0 && sec >= duration) { pastN16489++; return; }
+        if (add.length >= left) { capN16489++; return; }
         have[sec] = 1;
         add.push({ t: sec, name: e.rest.replace(/^[\s\-\u2013:.,;)\]]+/, "").trim().slice(0, 40) || fmt(sec) });
       });
@@ -34047,7 +34053,10 @@ $("plPasteAdd").addEventListener("click", function () {
       // Round 11521 (w17): the count is a claim about the device. On a refusal nothing was stored, so it says so
       // instead of counting moments the person will not find after a reload.
       if (okNoteMoments11521 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
-      toastUndo(T("Moments added from the note: ") + add.length, function () {
+      toastUndo(T("Moments added from the note: ") + add.length
+        + (pastN16489 ? " " + pastN16489 + " " + T("skipped: past the end of the video.") : "")
+        + (dupeN16489 ? " " + dupeN16489 + " " + T("skipped: already in the list.") : "")
+        + (capN16489 ? " " + capN16489 + " " + T("skipped: a video keeps up to 30 moments.") : ""), function () {
         var a2 = marks[id] || [], ts = {}; add.forEach(function (x) { ts[x.t] = x.name; });
         marks[id] = a2.filter(function (x) { return !(x.t in ts && ts[x.t] === x.name); });
         if (!marks[id].length) delete marks[id];
