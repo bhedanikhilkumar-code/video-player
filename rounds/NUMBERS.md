@@ -3910,3 +3910,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16750 | w4 | 2026-12-31 | Round 16750 (w4): the lander-write guard measures the rule again, not the box |
 | 16752 | w4 | 2026-12-31 | Round 16752 (w4): the prep-contract guard finds the --prep help by its own anchor |
 | 16751 | w14 | 2026-12-31 | Round 16751: the update check names a page that cannot check, not a page that lacks https |
+| 16754 | w4 | 2026-12-31 | Round 16754 (w4): the version-write guard asks the rule without calling GitHub |
