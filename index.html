@@ -5439,7 +5439,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.83ec468899.js"></script>
+<script src="app-1.1a05d1372a.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -7893,8 +7893,23 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       localStorage.setItem("vp-prefs.v1", JSON.stringify(p));
     } catch (e) {}
     ["vp-look.v1", "vp-cvd.v1", "vp-sublook.v1", "vp-dim.v1", "vp-grid.v1", "vp-zoom.v1", "vp-flip.v1", "vp-lpview.v1", "vp-wallpaper.v1"].forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+    /* Round 16534 (lane w17): the reset reloads the page, so the page it comes back as is the only place that can say
+       what happened - a note set here and said once at the boot that follows, the shape the queue handoff already uses. */
+    try { sessionStorage.setItem("vp-lookResetSaid1700", "1"); } catch (e) {}
     location.reload();
   });
+})();
+</script>
+<script id="round-lookreset-said-w17">
+/* Round 16534 (lane w17): the boot after a look reset says it once. Nothing else reads this record, and it is removed
+   the first time it is read, so a later visit never repeats it. */
+(function () {
+  var KEY = "vp-lookResetSaid1700";
+  try { if (sessionStorage.getItem(KEY) !== "1") return; sessionStorage.removeItem(KEY); } catch (e) { return; }
+  function tr(s) { return (typeof window.T === "function") ? window.T(s) : s; }
+  function say() { try { if (window.toast) window.toast(tr("Look reset to default.")); } catch (e) {} }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(say, 700); });
+  else setTimeout(say, 700);
 })();
 </script>
 <style id="subtitle-sync">
