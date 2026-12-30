@@ -157,12 +157,20 @@ function fixtureRepo(options = {}) {
     // playwright. A lane's landing inherits the lane's NODE_PATH and passes; the same guard on a quiet tree - the sweep, or a
     // pass like w12's - aborted with "Cannot find module 'playwright'" and read as red on main. The same directories a landing
     // resolves, so the guard means one thing however it is run.
+    // Round 16826 (w4), from the sweep and 15040: the candidate list named three directories that this desk does not have, so the
+    // fixture handed a landing no NODE_PATH at all and every fixture landing aborted "the tree does not load cleanly". The list
+    // is the directories a landing actually resolves now - VP_NODE_PATH when the desk sets it, then the tree's own install and
+    // the pool the desk's landings use - and it is filtered by playwright being there, because that is what the load needs.
     NODE_PATH: [
+      ...String(process.env.VP_NODE_PATH || '').split(path.delimiter),
+      ...String(process.env.NODE_PATH || '').split(path.delimiter),
       path.join(ROOT, 'node_modules'),
+      '/tmp/deps4/node_modules',
       '/tmp/pw/node_modules',
       '/downloads/pw/node_modules',
       path.join(process.env.HOME || '/root', 'node_modules'),
-    ].filter((p) => { try { return fs.existsSync(p); } catch (e) { return false; } }).join(path.delimiter) || undefined,
+    ].filter((p) => { try { return p && fs.existsSync(path.join(p, 'playwright')); } catch (e) { return false; } })
+      .filter((p, i, all) => all.indexOf(p) === i).join(path.delimiter) || undefined,
     // the identity the gate reads, so a landing here commits as the owner on any box
     GIT_AUTHOR_NAME: ownerName,
     GIT_AUTHOR_EMAIL: ownerEmail,
