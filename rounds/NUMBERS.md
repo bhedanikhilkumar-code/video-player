@@ -3830,3 +3830,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16618 | w2 | 2026-12-30 | Round 16618 the Save all Undo takes its own list back and leaves the other list alone |
 | 16621 | w16 | 2026-12-30 | Round 16621 (w16): a getting-started step wraps instead of being cut |
 | 16623 | w4 | 2026-12-30 | Round 16623 (w4): a download kind that has words in Hindi is not offered in English |
+| 16624 | w31 | 2026-12-30 | Round 16624 (w31): the Undo under "Removed from history" puts the row back in the store |
