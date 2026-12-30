@@ -3907,3 +3907,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16746 | w4 | 2026-12-31 | Round 16746 (w4): a landing records its own cost on its pull request body |
 | 16748 | w12 | 2026-12-31 | Round 16748 (w12): three guards that simulate time, and none of them can run here |
 | 16747 | w4 | 2026-12-31 | Round 16747 (w4): the re-apply path writes the base version back without crashing |
+| 16750 | w4 | 2026-12-31 | Round 16750 (w4): the lander-write guard measures the rule again, not the box |
