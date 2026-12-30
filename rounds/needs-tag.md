@@ -104,3 +104,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v423.9 | 423.9.0 | 209ec84a | the landing was given v424.0 and the merge carries 423.9.0, so the version it was given never reached the commit | 2026-12-30 | w2 | 16529 |
 | v424.7 | 424.7.0 | f2a332be | the landing was given v424.8 and the merge carries 424.7.0, so the version it was given never reached the commit | 2026-12-30 | w3-storage | 16563 |
 | v425.4 | 425.4.0 | e4c70374 | the landing was given v425.6 and the merge carries 425.4.0, so the version it was given never reached the commit | 2026-12-30 | w2 | 16562 |
+| v428.9 | 428.9.0 | c24dbff3 | the landing was given v429.0 and the merge carries 428.9.0, so the version it was given never reached the commit | 2026-12-30 | w31 | 16568 |
