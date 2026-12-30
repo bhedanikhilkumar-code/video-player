@@ -3788,3 +3788,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16484 | w16 | 2026-12-30 | Round 16484 (w16): Done leaves pick mode and says so |
 | 16535 | w13 | 2026-12-30 | Round 16535 (w13): a tooling round that declares package.json spends no version |
 | 16534 | w5 | 2026-12-30 | Round 16534 (w17): the look reset says so |
+| 16537 | w13 | 2026-12-30 | Round 16537 (w13): a merge derives no version for a round that publishes nothing |
+| 16529 | w2 | 2026-12-30 | Round 16529 (w2): the line after a shared playlist is added says it was added |
