@@ -19524,6 +19524,10 @@ function decorateQueue() {
     Array.prototype.splice.apply(lib.queue, [at, 0].concat(sel));
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = at;
+    /* Round 16762 (lane w27): with nothing playing and the picked rows already at the top this moved
+       nothing and still said "moved N to the top" with an Undo for a no-op. Its sibling reorder chips say
+       "Already at the start." in that state (round 16698); this one says it too. */
+    if (lib.queue.every(function (it, i) { return it === snapQ[i]; })) { renderLib(); toast(T("Already at the start.")); return; }
     /* Round 16710 (w6): this chip cleared the pick set after moving the rows, while Watch later and Favourite
        picked keep it - measured: three rows picked, "Play next" moved them and the line fell back to "Tap videos to
        pick them." with every mark gone, over rows that never left the queue. The picks stay; a row that leaves the

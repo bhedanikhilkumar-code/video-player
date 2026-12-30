@@ -3916,3 +3916,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16756 | w14 | 2026-12-31 | Round 16756: a different file under the same name is saved, not called "already saved" |
 | 16758 | w5 | 2026-12-31 | Round 16758 (w17): the fade-in starts from silence |
 | 16761 | w3-storage | 2026-12-31 | Round 16761 (w31): the closed-seams table carries today's rounds and the quota result |
+| 16762 | w5 | 2026-12-31 | Round 16762 (w22): Play next says when the picked rows are already there |
