@@ -6,17 +6,36 @@
 # merges in two or three minutes without racing the bundle rounds on index.html. A red that is really about the
 # product is a bundle round. This script tells the two apart instead of leaving a lane to guess.
 #
+# Round 16787 (w5), from the first spread this tool ran: the eight oldest guards by git history were all fast unit
+# tests and all eight were green, which says nothing about stale pins - those live in the browser guards, which
+# boot the page and carry a fixture and a seed. --browser picks those, --unit picks the others, and --list prints
+# the selection without running it so the choice itself can be checked.
+#
 # Usage
 #   scripts/guard-spread.sh                 # 8 guards, the oldest by git history first
 #   scripts/guard-spread.sh 12              # 12 guards
+#   scripts/guard-spread.sh 40 --browser    # 40 browser guards - where the stale pins are
 #   scripts/guard-spread.sh 8 --all         # ignore the "recently run" skip list, take the oldest overall
+#   scripts/guard-spread.sh 8 --browser --list   # print what it would run, run nothing
 #
 # It never changes the tree, never runs a guard twice in one call, and prints one line per guard plus a summary
 # at the end. Exit code is 0 even when guards are red - the reds are the output, not a failure of the script.
 set -u
 
-COUNT="${1:-8}"
-MODE="${2:-}"
+COUNT=8
+MODE=""
+LIST_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --all) MODE=all ;;
+    --browser) MODE=browser ;;
+    --unit) MODE=unit ;;
+    --list) LIST_ONLY=1 ;;
+    ''|*[!0-9]*) echo "guard-spread: ignoring unknown argument '$arg'" >&2 ;;
+    *) COUNT="$arg" ;;
+  esac
+done
+
 cd "$(dirname "$0")/.." || exit 2
 
 if [ ! -d tests ]; then
@@ -24,20 +43,32 @@ if [ ! -d tests ]; then
   exit 2
 fi
 
+case "$MODE" in
+  browser) PATTERN='tests/*.browser.cjs' ;;
+  unit) PATTERN='tests/*.test.cjs' ;;
+  *) PATTERN='tests/*.test.cjs' ;;
+esac
+
 LIST=$(mktemp)
 OUT=$(mktemp)
 trap 'rm -f "$LIST" "$OUT"' EXIT
 
 # The oldest guards by the commit that last touched them: the ones most likely to carry a stale pin.
-git log --format='%ct %H' --name-only -- 'tests/*.test.cjs' 2>/dev/null \
-  | awk '/^[0-9]+ / {ts=$1; next} /^tests\/.*\.test\.cjs$/ {print ts, $0}' \
+git log --format='%ct %H' --name-only -- "$PATTERN" 2>/dev/null \
+  | awk '/^[0-9]+ / {ts=$1; next} /^tests\/.*\.(browser|test)\.cjs$/ {print ts, $0}' \
   | sort -k1,1n \
   | awk '!seen[$2]++ {print $2}' \
   | head -n "$COUNT" > "$LIST"
 
 if [ ! -s "$LIST" ]; then
   echo "guard-spread: git could not list the guard files; falling back to directory order"
-  ls tests/*.test.cjs 2>/dev/null | head -n "$COUNT" > "$LIST"
+  ls $PATTERN 2>/dev/null | head -n "$COUNT" > "$LIST"
+fi
+
+if [ "$LIST_ONLY" -eq 1 ]; then
+  echo "guard-spread: would run $(wc -l < "$LIST" | tr -d ' ') guard(s) matching $PATTERN at $(git rev-parse --short HEAD 2>/dev/null || echo 'this tree')"
+  cat "$LIST"
+  exit 0
 fi
 
 TOTAL=$(wc -l < "$LIST" | tr -d ' ')
@@ -73,5 +104,8 @@ echo
 echo "guard-spread: $PASS passed, $FAIL red ($STALE stale pin(s) -> test-only repair, $REAL to check against the product)"
 if [ "$STALE" -gt 0 ]; then
   echo "  a stale-pin repair is tests/ only: fix the fixture or the seed, land it, and it merges without racing the bundles"
+fi
+if [ "$MODE" != "browser" ] && [ "$PASS" -eq "$TOTAL" ] && [ "$TOTAL" -gt 0 ]; then
+  echo "  every guard here passed, and the stale pins live in the browser guards: run this with --browser"
 fi
 exit 0
