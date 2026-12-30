@@ -15922,6 +15922,47 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
       e.setAttribute("data-r15461", "1");
     }
   }
+  /* Round 16583 (worker 8): the observer below used to hand every mutation to the same pass that runs on load, and that
+     pass reads the whole document - 431,865 elements in a 5 s window while a link plays, because the player reports its
+     position four times a second and every report mutates the page. The observer's calls now read only what changed: the
+     nodes a childList record added, the control a characterData change landed in, and the control that owns either of
+     them. The load-time scan is untouched, so every control that names a key still ends up with the same attribute. */
+  var SEL15461 = "button, [role='button'], a[href]";
+  var fullMark15461 = mark;
+  function one15461(e) {
+    if (!e || e.nodeType !== 1 || !e.getAttribute) return;
+    var name = (e.getAttribute("aria-label") || e.innerText || e.getAttribute("title") || "").trim();
+    if (!name) return;
+    var k = keyFrom(name);
+    if (!k) return;
+    if (e.getAttribute("aria-keyshortcuts") !== k) e.setAttribute("aria-keyshortcuts", k);
+    e.setAttribute("data-r15461", "1");
+  }
+  function owner15461(node) {
+    var el = node && (node.nodeType === 1 ? node : node.parentNode);
+    return el && el.closest ? el.closest(SEL15461) : null;
+  }
+  function in15461(root) {
+    if (!root) return;
+    if (root.nodeType !== 1) root = root.parentNode;
+    if (!root) return;
+    if (root.matches && root.matches(SEL15461)) one15461(root);
+    if (!root.querySelectorAll) return;
+    var els = root.querySelectorAll(SEL15461);
+    for (var i = 0; i < els.length; i++) one15461(els[i]);
+  }
+  mark = function (records) {
+    // Called by the observer it gets the mutation records; called by watch() and by the load event it gets nothing or an
+    // event, and that is the full scan the page has always run on load.
+    if (!records || typeof records.length !== "number" || records.target) { fullMark15461(); return; }
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (r.type === "characterData") { one15461(owner15461(r.target)); continue; }
+      var owner = owner15461(r.target);
+      if (owner) one15461(owner);
+      for (var j = 0; j < r.addedNodes.length; j++) in15461(r.addedNodes[j]);
+    }
+  };
   function watch() {
     mark();
     if (window.MutationObserver) new MutationObserver(mark).observe(document.body, { childList: true, subtree: true, characterData: true });
