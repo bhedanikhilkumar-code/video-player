@@ -3852,3 +3852,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16670 | w6 | 2026-12-31 | Round 16670 (w6): the reloaded line keeps the settings sentence |
 | 16642 | downloader | 2026-12-31 | Round 16642 (w26 kit): the rate-backlog card follows a row removed from history |
 | 16651 | w11 | 2026-12-31 | Round 16651 (w11): the auto-chapter split offers your own chapters back |
+| 16674 | downloader | 2026-12-31 | Round 16674 (w31): Queue this day queues the rows the size set aside |
+| 16671 | w31 | 2026-12-31 | Round 16671 (w31): the Remove chip takes a set-aside row the search drew |
