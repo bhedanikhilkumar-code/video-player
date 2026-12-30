@@ -3932,3 +3932,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16777 | w2 | 2026-12-31 | Round 16777 the storage-card guard reads the Clear chip and seeds a real library |
 | 16769 | w11 | 2026-12-31 | Round 16769 (w11): the loop library filter row fits a phone |
 | 16785 | w5 | 2026-12-31 | Round 16785 (w13): guard-spread picks the browser guards, and --list shows the choice |
+| 16789 | w12 | 2026-12-31 | Round 16789 (w12): round1908 pins the promise, not a translated sentence |
