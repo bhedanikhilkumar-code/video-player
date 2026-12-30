@@ -3729,3 +3729,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16454 | w14 | 2026-12-30 | Round 16454: a broken copy is counted, and asked about before it goes |
 | 16467 | w15 | 2026-12-30 | Round 16467: two downloader guards read the card the bulk press made |
 | 16463 | w4 | 2026-12-30 | Round 16463 (w4): the sound export says what it did, not what it hopes |
+| 16458 | w12 | 2026-12-30 | Round 16458 (w12): the cost record carries the budget each guard declares |
+| 16461 | w5 | 2026-12-30 | Round 16461 (w16): the welcome tour describes the step it shows |
+| 16470 | w13 | 2026-12-30 | Round 16470: a merge refused for a moved base is asked again, five times |

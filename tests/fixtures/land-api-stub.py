@@ -198,6 +198,19 @@ def api(method, path, body=None, tok=None):
         # Round 14846 (w13): a guard that proves the retry path needs a stub that can lose one merge. The marker is a FILE,
         # because each API call runs this script as its own process: a flag in STATE lives for one call, and every merge would
         # be lost - a landing that never retries.
+        # Round 16470 (w13), from main and w5's 16388: a guard that proves the ask-again schedule needs the stand-in to lose MORE
+        # than one merge - the landing is asked again on each refusal, and the question is how many refusals it survives before it
+        # gives the round back. The counter is a file because each API call is its own process.
+        _times = os.environ.get('VP_LAND_API_STUB_CONFLICT_TIMES')
+        if _times:
+            import io as _io
+            _counter = (os.environ.get('VP_LAND_API_STUB_CONFLICT_COUNTER')
+                        or (os.environ.get('VP_LAND_API_STUB_CONFLICT_ONCE') or os.path.join(os.environ.get('TMPDIR') or '/tmp', 'vp-stub-lost-merges'))) + '.count'
+            _n = int(_io.open(_counter).read().strip() or '0') if os.path.exists(_counter) else 0
+            if _n < int(_times):
+                with _io.open(_counter, 'w') as _fh:
+                    _fh.write(str(_n + 1))
+                raise urllib.error.HTTPError(path, 405, 'Base branch was modified. Review and try the merge again.', {}, None)
         _once = os.environ.get('VP_LAND_API_STUB_CONFLICT_ONCE')
         if _once and not os.path.exists(_once):
             import io as _io
