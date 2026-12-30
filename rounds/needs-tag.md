@@ -1,0 +1,23 @@
+# Versions a landing merged without a tag
+
+A row here is a merge whose version nothing named: the landing could not publish its tag. The tag is
+cut later from this file rather than reconstructed from reports.
+
+A row is only a row if the tag is really absent. Check `git tag -l <tag>` (or `git ls-remote --tags origin`) before
+writing one: land.py records a row from the HTTPError of its tag POST, and a 422 there means the reference already exists,
+not that the tag is missing. Round 16116 (w19) cleared the fifteen rows this file carried, because every one of those tags is
+on origin and every one has a GitHub Release - the check was a per-tag `GET /releases/tags/<tag>`, not one releases
+listing: this repository has 786 releases, so a single `per_page=100` listing answers "missing" for anything old.
+
+Round 16652 (w4), 31 December 2026: every row this file carried was checked against origin, one tag at a time, and 116 of them were
+false - the tag is there, so the landing published after all and the row was only the HTTPError of its tag POST. They
+were dropped for that reason, not because the rule changed; the rule text above stands. The one row that was real, a
+merge another lane tagged while this backfill ran, is gone from here the same way: its tag exists.
+
+| tag | version | merge | why | day |
+| --- | --- | --- | --- | --- |
+| v477.2 | 477.2.0 | 3aa9363a | the landing was given v477.3 and the merge carries 477.2.0, so the version it was given never reached the commit | 2026-12-30 | w15 | 16682 |
+| v479.6 | 479.6.0 | 29f96968 | the landing was given v479.8 and the merge carries 479.6.0, so the version it was given never reached the commit | 2026-12-30 | w16 | 16681 |
+| v481.9 | 481.9.0 | 9d0be2a9 | the landing was given v482.0 and the merge carries 481.9.0, so the version it was given never reached the commit | 2026-12-30 | w6 | 16684 |
+| v484.4 | 484.4.0 | 9b914336 | the landing was given v484.5 and the merge carries 484.4.0, so the version it was given never reached the commit | 2026-12-30 | w2 | 16689 |
+| v485.5 | 485.5.0 | ccaa5686 | the landing was given v485.7 and the merge carries 485.5.0, so the version it was given never reached the commit | 2026-12-30 | w15 | 16692 |
