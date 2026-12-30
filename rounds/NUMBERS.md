@@ -3823,3 +3823,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16611 | w11 | 2026-12-30 | Round 16611 (w11): eight local-player measurements, and a correction to 16496 |
 | 16591 | w2 | 2026-12-30 | Round 16591 the Save all to Watch later Undo takes the saved rows back out of the store |
 | 16616 | w9-notes | 2026-12-30 | Round 16616: the study sheet chip says which video's sheet it saved |
+| 16619 | w15 | 2026-12-30 | Round 16619: the age-warning guard follows the check the row now makes |
+| 16615 | w4 | 2026-12-30 | Round 16615 (w4): two controls in one card may not share a name |
