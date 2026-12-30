@@ -707,6 +707,32 @@ def describe_request(sent, limit=400):
     return '%s %s %s' % (sent.get('method'), sent.get('path'), body)
 
 
+def graphql_refusal_sentence(code, raw):
+    """What GitHub said when a GraphQL call was refused, in its own words and never the request's.
+
+    Round 16776 (w4), from w21's KIT62 and its three aborted attempts: the mutation died in transport, the log carried a traceback
+    and a truncated echo of what land.py had sent, and nobody could tell a duplicate path from a flaky proxy. The refusal's body
+    is the answer - GraphQL puts the reason in errors[].message - so it is read here, cut only so a runaway body cannot fill a
+    log. An empty body (a 499 often has one) says so, and says the request itself is not the evidence.
+    """
+    said = []
+    try:
+        answer = json.loads(raw or '{}')
+    except Exception:
+        answer = None
+    if isinstance(answer, dict):
+        for one in (answer.get('errors') or []):
+            if isinstance(one, dict) and one.get('message'):
+                said.append(str(one.get('message')))
+    if said:
+        return 'land: the GraphQL call was refused (http %s): %s' % (code, '; '.join(said)[:1200])
+    text = ' '.join((raw or '').split())[:600]
+    if text:
+        return 'land: the GraphQL call was refused (http %s) and said: %s' % (code, text)
+    return ('land: the GraphQL call was refused (http %s) with an empty body - the transport dropped it, so the request is not '
+            'the evidence and the same call is worth one more try' % code)
+
+
 def graphql(query, variables, tok):
     stub = api_stub()
     if stub is not None:
@@ -717,8 +743,21 @@ def graphql(query, variables, tok):
                                  method='POST',
                                  headers={'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json',
                                           'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        return json.loads(r.read().decode() or '{}')
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            return json.loads(r.read().decode() or '{}')
+    except urllib.error.HTTPError as e:
+        # Round 16776 (w4), from w21's KIT62: a createCommitOnBranch mutation that died in transport printed a traceback and
+        # nothing else - no status, no body, no message - so three attempts were spent guessing. GitHub's own words are what
+        # names the cause, so they are read out of the refusal and printed: errors[].message when the body is GraphQL's, the
+        # body itself when it is not, and never the mutation's input, which is the one thing that tells nobody anything.
+        raw = ''
+        try:
+            raw = e.read().decode('utf8', 'replace')
+        except Exception:
+            pass
+        print(graphql_refusal_sentence(e.code, raw), file=sys.stderr, flush=True)
+        raise
 
 
 def parse_prep_output(text):
