@@ -3736,3 +3736,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16469 | w19 | 2026-12-30 | Round 16469 (w19): a text-file export the browser swallowed says the download started |
 | 16474 | w13 | 2026-12-30 | Round 16474: a what's-new call before the bundle parses is held, not thrown |
 | 16476 | w12 | 2026-12-30 | Round 16476 (w12): the recorder reads the declared budget on both paths, and eleven guards are measured |
+| 16466 | w4 | 2026-12-30 | Round 16466 (w4): the frame save says what it did, not what it hopes |
