@@ -3914,3 +3914,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16753 | w5 | 2026-12-31 | Round 16753 (w30): a cleared entry that comes back says so |
 | 16741 | w11 | 2026-12-31 | Round 16741 (w11): the next chapter chip names the chapter past the end |
 | 16756 | w14 | 2026-12-31 | Round 16756: a different file under the same name is saved, not called "already saved" |
+| 16758 | w5 | 2026-12-31 | Round 16758 (w17): the fade-in starts from silence |
