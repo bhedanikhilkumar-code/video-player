@@ -74047,6 +74047,13 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
        they hit. save() now says which one stopped it and the arithmetic behind it, and the status line prints that instead. */
     var why437 = "";
     function shelfSize437(b){ return (typeof window.__vpSize9485 === "function") ? window.__vpSize9485(b) : ((b / 1048576).toFixed(1) + " MB"); }
+    /* Round 16444 (w14): save() named the limit that stopped a file for each of the three limits, and had nothing to
+       say when the write itself failed - so a full device answered a 2 MB file with "Choose audio or video files within
+       the shelf limits." Measured on the base with the shelf's own store refusing: the file was inside every limit and
+       the sentence blamed the file. A failed write is the device, not the file, and it says so now. */
+    var STORE_FAILED_16444 = "This device could not store the copy. Free some room on this device or try a smaller file.";
+    function storeFailed16444(){ why437 = T(STORE_FAILED_16444); }
+    Object.assign(TR_MSG, { "This device could not store the copy. Free some room on this device or try a smaller file.": ["\u092f\u0939 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0949\u092a\u0940 \u0928\u0939\u0940\u0902 \u0930\u0916 \u0938\u0915\u093e. \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u091c\u0917\u0939 \u0916\u093e\u0932\u0940 \u0915\u0930\u0947\u0902 \u092f\u093e \u091b\u094b\u091f\u0940 \u095e\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902.", "\u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aa8\u0a95\u0ab2 \u0ab0\u0abe\u0a96\u0ac0 \u0ab6\u0a95\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82. \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a96\u0abe\u0ab2\u0ac0 \u0a95\u0ab0\u0acb \u0a85\u0aa5\u0ab5\u0abe \u0aa8\u0abe\u0aa8\u0ac0 \u0aab\u0abe\u0a87\u0ab2 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."] });
     async function save(f){
       if(!f||!f.size){ why437 = T("That file is empty, so there is nothing to copy."); return 'failed'; }
       if(!(/^(audio|video)\//.test(f.type)||/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(f.name))){ why437 = T("Only audio and video files can be copied to the shelf."); return 'failed'; }
@@ -74057,15 +74064,17 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       var by10510=ok10510.reduce(function(n,x){return n+x.size;},0);
       if(ok10510.length>=20){ why437 = T("The shelf holds {n} files at most and it already holds {have}.").replace("{n}", 20).replace("{have}", ok10510.length); return 'failed'; }
       if(by10510+f.size>250*1048576){ why437 = T("That file is {need} and the shelf has {free} free of its 250 MB.").replace("{need}", shelfSize437(f.size)).replace("{free}", shelfSize437(Math.max(0, 250*1048576 - by10510))); return 'failed'; }
-      var d=await db();return new Promise(function(resolve,reject){
-        var tx=d.transaction(['meta','files'],'readwrite'),m=tx.objectStore('meta'),r=m.getAll(),result='failed',id=JSON.stringify([f.name,f.size,f.lastModified]);
+      var d;try{d=await db();}catch(eDb437){storeFailed16444();return 'failed';}
+      return new Promise(function(resolve,reject){
+        var tx;try{tx=d.transaction(['meta','files'],'readwrite');}catch(eTx437){storeFailed16444();reject(eTx437);return;}
+        var m=tx.objectStore('meta'),r=m.getAll(),result='failed',id=JSON.stringify([f.name,f.size,f.lastModified]);
         r.onsuccess=function(){try{var old=r.result||[],existing=old.find(function(x){return x.id===id;});if(existing){
           // Metadata alone is not proof of a usable copy. Browser eviction or an
           // interrupted store migration can leave an entry without its bytes.
           var stored=tx.objectStore('files').get(id);stored.onsuccess=function(){try{if(stored.result instanceof Blob&&stored.result.size===f.size&&existing.size===f.size){result='same';return;}m.put({id:id,name:f.name,size:f.size,type:f.type,modified:f.lastModified,added:existing.added||Date.now()});tx.objectStore('files').put(f,id);result='saved';}catch(e){tx.abort();}};return;
         }/* Round 11243: the cap is decided above, on usable copies. */
           m.put({id:id,name:f.name,size:f.size,type:f.type,modified:f.lastModified,added:Date.now()});tx.objectStore('files').put(f,id);result='saved';}catch(e){tx.abort();}};
-        tx.oncomplete=function(){resolve(result);};tx.onerror=tx.onabort=function(){reject(tx.error||Error('write'));};
+        tx.oncomplete=function(){resolve(result);};tx.onerror=tx.onabort=function(){storeFailed16444();reject(tx.error||Error('write'));};
       });
     }
     async function fileFor(id){var d=await db();return new Promise(function(resolve,reject){var tx=d.transaction('files','readonly'),r=tx.objectStore('files').get(id);tx.oncomplete=function(){resolve(r.result);};tx.onerror=tx.onabort=function(){reject(tx.error||Error('read'));};});}
