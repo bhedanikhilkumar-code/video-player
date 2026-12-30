@@ -1819,6 +1819,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
   'Saved {n} videos to Watch later.': ['{n} वीडियो बाद में देखें में सेव हुए.', '{n} વીડિયો પછી જુઓમાં સેવ થયા.'],
 });
   Object.assign(TR_MSG, {
+  'Nothing to remove - every row is picked, playing or locked.': ["हटाने को कुछ नहीं - हर पंक्ति चुनी हुई, चल रही या लॉक है.", "દૂર કરવા જેવું કંઈ નથી - દરેક પંક્તિ પસંદ કરેલી, ચાલુ કે લૉક છે."],
+  'Nothing to remove - every row is picked, playing or locked.': ["हटाने को कुछ नहीं - हर पंक्ति चुनी हुई, चल रही या लॉक है.", "દૂર કરવા જેવું કંઈ નથી - દરેક પંક્તિ પસંદ કરેલી, ચાલુ કે લૉક છે."],
   '({n} hidden by the filter)': ['({n} फ़़िल्टर में छिपे)', '({n} ફિલ્ટરમાં છુપાયેલા)']
 });
   Object.assign(TR_MSG, {
@@ -19633,6 +19635,12 @@ function decorateQueue() {
     lib.queue = lib.queue.filter(function (it) { return qPickHas(it) >= 0 || it === cur || it.pin === true; });
     qPos = cur ? lib.queue.indexOf(cur) : -1;
     if (qPos < 0 && sa >= 0) qAfter = Math.max(0, sa - goneBeforeAfter);
+    /* Round 16713 (lane w27): with every row picked - or the rest playing or locked - this removed nothing and
+       still said "removed 0" with an Undo for a no-op. It says there is nothing to remove, and the picks stay. */
+    if (lib.queue.length === snapQ.length) { toast(T("Nothing to remove - every row is picked, playing or locked.")); renderLib(); return; }
+    /* Round 16713 (lane w27): with every row picked - or the rest playing or locked - this removed nothing and
+       still said "removed 0" with an Undo for a no-op. It says there is nothing to remove, and the picks stay. */
+    if (lib.queue.length === snapQ.length) { toast(T("Nothing to remove - every row is picked, playing or locked.")); renderLib(); return; }
     qPicked = []; resetShuffle(); var okLib7437_9 = saveLib(); renderLib();
     if (okLib7437_9 !== false) toastUndo((function () {
         var qKeepCount5839 = snapQ.length - lib.queue.length;
