@@ -3763,3 +3763,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16499 | w12 | 2026-12-30 | Round 16499 (w12): fourteen more guards measured alone, and the box the first measurement ran on |
 | 16503 | w13 | 2026-12-30 | Round 16503: a tag on origin with no Release is named by the sweep |
 | 16502 | w14 | 2026-12-30 | Round 16502: a row whose saved copy is gone has no live chips, and says why |
+| 16500 | downloader | 2026-12-30 | Round 16500 (downloader): a copied error names the link that failed, not the one pasted after it |
