@@ -35362,7 +35362,19 @@ $("plPasteAdd").addEventListener("click", function () {
   try { var lsIn = JSON.parse(localStorage.getItem(LYR_SYNC_KEY) || "null"); if (lsIn && typeof lsIn === "object" && !Array.isArray(lsIn)) lyrSync = lsIn; } catch (e) {}
   var lyrSyncBase467 = vpSnap467(lyrSync);
   /* Round 10413: this save answered nothing, so a refused write could not be told from a stored one. */
-  function lyrSyncSave() { try { lyrSync = vpMergeSave467(LYR_SYNC_KEY, lyrSync, lyrSyncBase467, 0); lyrSyncBase467 = vpSnap467(lyrSync); return true; } catch (e) { storageWarn(); return false; } }
+  function lyrSyncSave() {
+    /* Round 16813 (w31): this answered true whenever the merge did not throw, and the merge swallows a refused write - so
+       an import over a device whose storage was blocked said "Lyrics sync restored: 1." and then "Could not store the
+       saved rows from that file", two sentences about one file that cannot both be true. It answers whether the store
+       really holds the copy now, which is what the caller's rollback reads. */
+    try {
+      lyrSync = vpMergeSave467(LYR_SYNC_KEY, lyrSync, lyrSyncBase467, 0);
+      lyrSyncBase467 = vpSnap467(lyrSync);
+      var syncWrote467 = null;
+      try { syncWrote467 = localStorage.getItem(LYR_SYNC_KEY); } catch (eRead467) { syncWrote467 = null; }
+      return syncWrote467 !== null && typeof syncWrote467 !== "undefined";
+    } catch (e) { storageWarn(); return false; }
+  }
   /* Round 12505: the Remembered videos card lists every per-video memory by reading and writing its store directly, and it could
      not list this one - the copy kept here is merged on every save, so a row deleted behind its back would be written straight
      back by the next save. This is the removal path it calls instead, in the shape the Continue card published in 12476: it

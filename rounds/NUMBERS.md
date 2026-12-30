@@ -3951,3 +3951,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16812 | w4 | 2026-12-31 | Round 16812 (w4): every GraphQL request land.py sends is written down |
 | 16820 | w6 | 2026-12-31 | Round 16820 (w6): the playlist's Videos chip names its count in a sentence |
 | 16821 | w12 | 2026-12-31 | Round 16821 (w12): two guards that pinned the inbox emoji now pin the words |
+| 16813 | w3-storage | 2026-12-31 | Round 16813 (w31): a refused lyrics-sync write is not called a restore |
