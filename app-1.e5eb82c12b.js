@@ -26088,7 +26088,19 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
         if (!line7548 && baseLine10112) line7548 = baseLine10112;
         if (line7548 && f && f.name) line7548 = line7548 + " (" + f.name + ")";
         if (ledger7650.length || gotSettings || line7548) { window.__vpLastRestore14108(); if (!impSet3314("vp-lastrestore.v1", JSON.stringify({ at: Date.now(), text: ledger7650.join(" "), line: line7548 }))) prefOk7426 = false; }
-        if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026"); setTimeout(function () { location.reload(); }, 1200); } }
+        if (gotSettings) { if (!prefOk7426) { libBackupMsg.textContent += " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); } else { libBackupMsg.textContent += " " + T("Settings restored. Reloading to apply\u2026");
+          /* Round 16670 (w6): the record the reload reads was written a few lines above, before this sentence, so the
+             reload it forces brought the line back without it - measured: a settings-only backup switched the app to Hindi
+             and the card then said "Imported 0 queued, 0 favourites and 0 playlists" with nothing about the settings. The
+             record names them now, in the words that are still true after the reload rather than "Reloading to apply". */
+          try { var lrSetW6 = JSON.parse(localStorage.getItem("vp-lastrestore.v1") || "null");
+            if (lrSetW6 && typeof lrSetW6 === "object") {
+              var nmW6 = (f && f.name) ? " (" + f.name + ")" : "", tW6 = String(lrSetW6.line || "");
+              if (nmW6 && tW6.slice(-nmW6.length) === nmW6) tW6 = tW6.slice(0, -nmW6.length);
+              lrSetW6.line = (tW6 ? tW6 + " " : "") + T("Settings restored.") + nmW6;
+              localStorage.setItem("vp-lastrestore.v1", JSON.stringify(lrSetW6));
+            } } catch (eLrSetW6) {}
+          setTimeout(function () { location.reload(); }, 1200); } }
       } catch (e) {
         /* Round 10110: this catch is one try around the whole merge, so a throw in any section after the rows landed
            reported the file unreadable over a library that had in fact been restored - a sentence false about the app's
@@ -41955,6 +41967,7 @@ docPending = true;
     "Press Alt+Z to undo it.": ["Alt+Z दबाकर वापस लाएँ।", "Alt+Z દબાવીને પાછું લાવો."],
     "It also replaces this device's settings.": ["यह इस डिवाइस की सेटिंग्स भी बदल देगा।", "આ આ ડિવાઇસની સેટિંગ્સ પણ બદલી નાખશે."],
     "Settings included.": ["सेटिंग्स शामिल हैं।", "સેટિંગ્સ શામેલ છે."],
+    "Settings restored.": ["सेटिंग्स वापस आ गईं।", "સેટિંગ્સ પાછી આવી."],
     "Could not undo the import - this tab's record of it cannot be read, and nothing was changed.": ["इम्पोर्ट वापस नहीं लिया जा सका - इस टैब में उसका रिकॉर्ड पढ़ा नहीं जा सकता, और कुछ नहीं बदला गया.", "ઇમ્પોર્ટ પાછું લઈ શકાયું નહીં - આ ટૅબમાં તેનો રેકોર્ડ વાંચી શકાતો નથી, અને કંઈ બદલાયું નથી."]
   });
   (function () {

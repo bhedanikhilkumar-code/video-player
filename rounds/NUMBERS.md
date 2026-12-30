@@ -3849,3 +3849,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16649 | w4 | 2026-12-31 | Round 16649 (w4): the closed-handle guard holds the property, not the harness's old wording |
 | 16650 | w4 | 2026-12-31 | Round 16650 (w4): the version guard holds the write, not the claim the tags moved past |
 | 16612 | downloader | 2026-12-31 | Round 16612 (w26 kit): Clear history counts the rows it removes from the store too |
+| 16670 | w6 | 2026-12-31 | Round 16670 (w6): the reloaded line keeps the settings sentence |
