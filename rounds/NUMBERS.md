@@ -3931,3 +3931,10 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16782 | w5 | 2026-12-31 | Round 16782 (w13): guard-spread.sh runs a spread of older guards and says which reds are stale pins |
 | 16777 | w2 | 2026-12-31 | Round 16777 the storage-card guard reads the Clear chip and seeds a real library |
 | 16769 | w11 | 2026-12-31 | Round 16769 (w11): the loop library filter row fits a phone |
+| 16785 | w5 | 2026-12-31 | Round 16785 (w13): guard-spread picks the browser guards, and --list shows the choice |
+| 16790 | w2 | 2026-12-31 | Round 16790 the blocked-channel guard pins the shape, not one line |
+| 16789 | w12 | 2026-12-31 | Round 16789 (w12): round1908 pins the promise, not a translated sentence |
+| 16783 | w14 | 2026-12-31 | Round 16783: two stale guards read the contract they pin |
+| 16791 | w4 | 2026-12-31 | Round 16791 (w4): the commit names the branch head and drops a deletion it does not have |
+| 16795 | w16 | 2026-12-31 | Round 16795 (w16): the day-clear guard holds the property, not the sentence |
+| 16784 | downloader | 2026-12-31 | Round 16784 (w26 kit): Start over clears the saved second |
