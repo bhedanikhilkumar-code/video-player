@@ -11106,7 +11106,10 @@ var repl124144 = vpAddedSincePEND(snap415);
     var b = document.createElement("button");
     b.className = "chip"; b.textContent = q.label; b.dataset.value = q.value;
     b.type = "button"; b.setAttribute("aria-pressed", "false");
-    b.addEventListener("click", function () { send("setPlaybackQuality", [q.value]); markActive(qualityChips, q.value); prefs.quality = q.value; savePrefs(); if (window.__vpChQualNote) window.__vpChQualNote(q.value); if (window.__vpQualNote299) window.__vpQualNote299(q.value); });
+    b.addEventListener("click", function () { send("setPlaybackQuality", [q.value]); markActive(qualityChips, q.value); prefs.quality = q.value; savePrefs(); if (window.__vpChQualNote) window.__vpChQualNote(q.value); if (window.__vpQualNote299) window.__vpQualNote299(q.value); /* Round 16580 (lane w17): the press changed the quality in silence - the two note hooks it calls are never defined
+   anywhere in the tree - while the grid row, the speed chips and the A-B chips all say their change. It says it in the
+   same shape the grid row uses. */
+toast(T("Quality: {q}").replace("{q}", q.label)); });
     qualityChips.appendChild(b);
   });
   // Quality lock (round 204): a picked quality used to hold for one video only - the
@@ -16930,6 +16933,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     "Mono sound on": ["मोनो आवाज़ चालू", "મોનો અવાજ ચાલુ"],
     "Mono sound off": ["मोनो आवाज़ बंद", "મોનો અવાજ બંધ"],
     "Quality lock": ["क्वालिटी लॉक", "ક્વોલિટી લૉક"],
+    "Quality: {q}": ["क्वालिटी: {q}", "ક્વૉલિટી: {q}"],
     "Quality lock on": ["क्वालिटी लॉक चालू", "ક્વોલિટી લૉક ચાલુ"],
     "Quality lock off": ["क्वालिटी लॉक बंद", "ક્વોલિટી લૉક બંધ"],
     "Every video plays at your chosen quality. Data saver still wins while it is on.": ["हर वीडियो आपकी चुनी क्वालिटी पर चलेगा. डेटा सेवर चालू रहने पर वही लागू रहेगा.", "દરેક વીડિયો તમારી પસંદ કરેલી ક્વોલિટી પર ચાલશે. ડેટા સેવર ચાલુ હોય તો તે જ લાગુ રહેશે."],
