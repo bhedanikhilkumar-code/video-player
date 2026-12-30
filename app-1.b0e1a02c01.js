@@ -58901,6 +58901,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
   Object.assign(TR_MSG, {
     "Auto-dim when idle": ["बिना छुए स्क्रीन डिम", "છોયા વગર સ્ક્રીન ડિમ"],
     "Auto-dim": ["ऑटो-डिम", "ઓટો-ડિમ"],
+    "Auto-dim: {n}": ["ऑटो-डिम: {n}", "ઓટો-ડિમ: {n}"],
     "While a video plays and you stop touching the screen, the light slowly sinks after the time you pick; any touch or key brings it back. Pairs well with the sleep timer at night.": ["वीडियो चलते समय जब आप स्क्रीन छूना बंद कर देते हैं, तो चुने गए समय बाद रोशनी धीरे-धीरे बुझ जाती है; कोई भी स्पर्श या बटन उसे वापस ला देता है. रात में स्लीप टाइमर के साथ अच्छा जोड़.", "વીડિઓ ચાલતી વખતે તમે સ્ક્રીન છૂવાનું બંધ કરો એટલે પસંદ કરેલા સમય પછી અજ્વાળું ધીમે ઓસડ થાય છે; કોઈપણ સ્પર્શ કે બટન તેને પાછું લાવે છે. રાત્રે સ્લીપ ટાઇમર સાથે સરસ જોડ."],
     "30 s": ["30 सेकंड", "30 સેકંડ"]
   });
@@ -58948,7 +58949,10 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
         b.type = "button"; b.className = "chip" + (prefs.autoDim285 === d[0] ? " active" : "");
         b.textContent = T(d[1]);
         b.setAttribute("aria-pressed", prefs.autoDim285 === d[0] ? "true" : "false");
-        b.addEventListener("click", function () { prefs.autoDim285 = d[0]; savePrefs(); wake(); paint(); });
+        b.addEventListener("click", function () { prefs.autoDim285 = d[0]; savePrefs(); wake(); paint(); /* Round 16687 (lane w17): the press changed the wait in silence and the repaint threw the keyboard back to the
+   page body, while the grid row, the quality chips and the speed chips all say their change. It says the time it set
+   and puts the keyboard back on the same chip. */
+toast(T("Auto-dim: {n}").replace("{n}", T(d[1]))); var kept = null; Array.prototype.forEach.call(chipsBox.querySelectorAll("button"), function (x) { if (x.textContent === T(d[1])) kept = x; }); if (kept) kept.focus(); });
         chipsBox.appendChild(b);
       });
     }
