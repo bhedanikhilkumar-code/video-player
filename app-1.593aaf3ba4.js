@@ -49532,6 +49532,8 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       /* Round 14663 (w11): the list draws five rows and the counter counts them all, so the five read as the whole
          backlog. The line names the rest, in the words the downloads and bin caps already use. */
       $("rbCount").textContent = (rbBack ? (rbFav ? rbBack + " \u00b7 " + rbFav : rbBack) : rbFav) + (rbCap14663 ? " \u00b7 " + rbCap14663 : "");
+      /* Round 16660 (w29): the number is true of history and favourites, not of every list, and the line did not say so. */
+      if (rbBack) $("rbCount").textContent += " \u00b7 " + T("Counts history and favourites only.");
       var ul = $("rbList"); ul.textContent = "";
       if (!todo.length) { var li0 = document.createElement("li"); li0.className = "hint"; li0.textContent = T("Everything in your favourites and history is rated."); ul.appendChild(li0); return; }
       todo.slice(0, 5).forEach(function (x) {
@@ -56493,6 +56495,8 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     Object.assign(TR_MSG, {
       "{n} unwatched": ["{n} \u0928 \u0926\u0947\u0916\u0947", "{n} \u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe"],
       "unwatched in this list": ["\u0907\u0938 \u0932\u093f\u0938\u094d\u091f \u092e\u0947\u0902 \u0928 \u0926\u0947\u0916\u0947", "\u0a86 \u0aaf\u0abe\u0aa6\u0ac0\u0aae\u0abe\u0a82 \u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe"],
+      "in total": ["कुल मिलाकर", "કુਲ મટીને"],
+      "Counts history and favourites only.": ["सिर्फ़़ इतिहास और पसंदीदा गिनता है.", "ફક્ત ઇતિહાસ અને મનપસંદ ગણે છે."],
       "Unwatched badges": ["\u0928 \u0926\u0947\u0916\u0947 \u0915\u0947 \u092c\u0948\u091c", "\u0aa8 \u0a9c\u0acb\u0aaf\u0ac7\u0ab2\u0abe\u0aa8\u0abe \u0aac\u0ac7\u0a9c"]
     });
     /* Round 12569 (w15): the smart pool asked the same question the same way - findIn over Recently watched per row it drew,
@@ -56511,7 +56515,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
       });
       if (!n) { b.hidden = true; return; }
       var txt = T("{n} unwatched").replace("{n}", n);
-      if (allKnown && secs > 0) txt += " \u00b7 " + fmtWatch(secs);
+      if (allKnown && secs > 0) txt += " \u00b7 " + fmtWatch(secs) + " " + T("in total");
       b.textContent = txt;
       b.setAttribute("aria-label", txt + " " + T("unwatched in this list"));
       b.hidden = false;
