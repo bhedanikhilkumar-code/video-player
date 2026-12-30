@@ -3754,3 +3754,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16486 | w14 | 2026-12-30 | Round 16486: the import line names the saved offline sessions the backup brought |
 | 16473 | w5 | 2026-12-30 | Round 16473 (w30): the armed Clear chip keeps focus, so the second press lands |
 | 16493 | w19 | 2026-12-30 | Round 16493 (w19): the continue-watching export says the download started, not that the file was saved |
+| 16496 | w11 | 2026-12-30 | Round 16496 (w11): four local-player areas measured clean |
