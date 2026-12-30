@@ -74613,7 +74613,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     }
     var bundleMagic437=new TextEncoder().encode('VP-OFFLINE-1\n'),bundleLimit437=250*1048576,bundleManifestLimit437=131072;
     async function digestBundle437(blob){var value=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return Array.from(new Uint8Array(value)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}
-    function validBundleMeta437(r){return !!r&&typeof r.name==='string'&&r.name.length>0&&r.name.length<=512&&Number.isSafeInteger(r.size)&&r.size>0&&r.size<=100*1048576&&Number.isSafeInteger(r.modified)&&r.modified>=0&&typeof r.type==='string'&&r.type.length<=100&&(/^(audio|video)\//.test(r.type)||/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(r.name))&&r.id===JSON.stringify([r.name,r.size,r.modified]);}
+    function validBundleMeta437(r){return !!r&&typeof r.name==='string'&&r.name.length>0&&r.name.length<=512&&Number.isSafeInteger(r.size)&&r.size>0&&r.size<=100*1048576&&Number.isSafeInteger(r.modified)&&r.modified>=0&&typeof r.type==='string'&&r.type.length<=100&&(/^(audio|video)\//.test(r.type)||/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(r.name))&&(function(){var base=JSON.stringify([r.name,r.size,r.modified]);return r.id===base||(r.id.length>base.length&&r.id.slice(0,base.length)===base&&/^#[0-9]+$/.test(r.id.slice(base.length)));})();}
     $('offlineBundleExport437').addEventListener('click',async function(){
       if(busy)return;if(!window.crypto||!crypto.subtle){bundleStatus437('This browser cannot verify bundle checksums. Use a secure browser with Web Crypto support.');return;}
       busy=true;bundleStatus437('Preparing offline file bundle...');paint();var url=null;
@@ -74879,6 +74879,15 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     var STORE_FAILED_16444 = "This device could not store the copy. Free some room on this device or try a smaller file.";
     function storeFailed16444(){ why437 = T(STORE_FAILED_16444); }
     Object.assign(TR_MSG, { "This device could not store the copy. Free some room on this device or try a smaller file.": ["\u092f\u0939 \u0921\u093f\u0935\u093e\u0907\u0938 \u0915\u0949\u092a\u0940 \u0928\u0939\u0940\u0902 \u0930\u0916 \u0938\u0915\u093e. \u0907\u0938 \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u091c\u0917\u0939 \u0916\u093e\u0932\u0940 \u0915\u0930\u0947\u0902 \u092f\u093e \u091b\u094b\u091f\u0940 \u095e\u093c\u093e\u0907\u0932 \u091a\u0941\u0928\u0947\u0902.", "\u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aa8\u0a95\u0ab2 \u0ab0\u0abe\u0a96\u0ac0 \u0ab6\u0a95\u0acd\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82. \u0a86 \u0aa1\u0abf\u0ab5\u0abe\u0a87\u0ab8 \u0aaa\u0ab0 \u0a9c\u0a97\u0acd\u0aaf\u0abe \u0a96\u0abe\u0ab2\u0ac0 \u0a95\u0ab0\u0acb \u0a85\u0aa5\u0ab5\u0abe \u0aa8\u0abe\u0aa8\u0ac0 \u0aab\u0abe\u0a87\u0ab2 \u0aaa\u0ab8\u0a82\u0aa6 \u0a95\u0ab0\u0acb."] });
+    async function finishSame437(blob437,f437){ /* sameKeyDigestTODAY */
+      var a437=await digestBundle437(blob437),b437=await digestBundle437(f437);
+      if(a437===b437)return 'same';
+      var d437=await db(),base437=JSON.stringify([f437.name,f437.size,f437.modified]),taken437=[];
+      await new Promise(function(res437,rej437){var t437=d437.transaction('meta','readonly'),k437=t437.objectStore('meta').getAllKeys();k437.onsuccess=function(){taken437=k437.result||[];};t437.oncomplete=function(){res437();};t437.onerror=t437.onabort=function(){rej437(t437.error||Error('read'));};});
+      var n437=2,id437=base437+'#'+n437;while(taken437.indexOf(id437)>=0){n437++;id437=base437+'#'+n437;}
+      await new Promise(function(res437,rej437){var t437=d437.transaction(['meta','files'],'readwrite');t437.objectStore('meta').put({id:id437,name:f437.name,size:f437.size,type:f437.type,modified:f437.modified,added:Date.now()});t437.objectStore('files').put(f437,id437);t437.oncomplete=function(){res437();};t437.onerror=t437.onabort=function(){storeFailed16444();rej437(t437.error||Error('write'));};});
+      return 'saved';
+    }
     async function save(f){
       if(!f||!f.size){ why437 = T("That file is empty, so there is nothing to copy."); return 'failed'; }
       if(!(/^(audio|video)\//.test(f.type)||/\.(mp4|webm|mkv|mov|m4v|mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i.test(f.name))){ why437 = T("Only audio and video files can be copied to the shelf."); return 'failed'; }
@@ -74892,14 +74901,14 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       var d;try{d=await db();}catch(eDb437){storeFailed16444();return 'failed';}
       return new Promise(function(resolve,reject){
         var tx;try{tx=d.transaction(['meta','files'],'readwrite');}catch(eTx437){storeFailed16444();reject(eTx437);return;}
-        var m=tx.objectStore('meta'),r=m.getAll(),result='failed',id=JSON.stringify([f.name,f.size,f.lastModified]);
+        var m=tx.objectStore('meta'),r=m.getAll(),result='failed',id=JSON.stringify([f.name,f.size,f.lastModified]),sameCheck437=null;
         r.onsuccess=function(){try{var old=r.result||[],existing=old.find(function(x){return x.id===id;});if(existing){
           // Metadata alone is not proof of a usable copy. Browser eviction or an
           // interrupted store migration can leave an entry without its bytes.
-          var stored=tx.objectStore('files').get(id);stored.onsuccess=function(){try{if(stored.result instanceof Blob&&stored.result.size===f.size&&existing.size===f.size){result='same';return;}m.put({id:id,name:f.name,size:f.size,type:f.type,modified:f.lastModified,added:existing.added||Date.now()});tx.objectStore('files').put(f,id);result='saved';}catch(e){tx.abort();}};return;
+          var stored=tx.objectStore('files').get(id);stored.onsuccess=function(){try{/* Round 16756 (w14): the key match is where two different files can look like one - a size match is not a content match. The stored blob and the new file are hashed after this transaction, and different bytes are stored under the same key plus '#2'. */ if(stored.result instanceof Blob&&stored.result.size===f.size&&existing.size===f.size){sameCheck437=stored.result;result='check';return;}m.put({id:id,name:f.name,size:f.size,type:f.type,modified:f.lastModified,added:existing.added||Date.now()});tx.objectStore('files').put(f,id);result='saved';}catch(e){tx.abort();}};return;
         }/* Round 11243: the cap is decided above, on usable copies. */
           m.put({id:id,name:f.name,size:f.size,type:f.type,modified:f.lastModified,added:Date.now()});tx.objectStore('files').put(f,id);result='saved';}catch(e){tx.abort();}};
-        tx.oncomplete=function(){resolve(result);};tx.onerror=tx.onabort=function(){storeFailed16444();reject(tx.error||Error('write'));};
+        tx.oncomplete=function(){if(result!=='check'||!sameCheck437){resolve(result);return;}finishSame437(sameCheck437,f).then(resolve,function(eSame437){storeFailed16444();reject(eSame437);});};tx.onerror=tx.onabort=function(){storeFailed16444();reject(tx.error||Error('write'));};
       });
     }
     async function fileFor(id){var d=await db();return new Promise(function(resolve,reject){var tx=d.transaction('files','readonly'),r=tx.objectStore('files').get(id);tx.oncomplete=function(){resolve(r.result);};tx.onerror=tx.onabort=function(){reject(tx.error||Error('read'));};});}
