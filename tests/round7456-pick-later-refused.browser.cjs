@@ -39,7 +39,14 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     var lib = {}; try { lib = JSON.parse(localStorage.getItem('vp-library.v1') || '{}'); } catch (e) {}
     var rows = Array.prototype.slice.call(document.querySelectorAll('#laterList li'));
     var real = rows.filter(function (li) { return li.getAttribute('data-vid'); }).length;
-    return { seen: seen, rows: rows.length, real: real, empty: rows.length === 1 && !rows[0].getAttribute('data-vid'), stored: (lib.later || []).length };
+    /* Round 7456 (lane w27): the empty list draws two <li>s - the sentence and the "Paste a link" action under it -
+       so counting them (rows === 1) called a correct empty state not-empty and turned this guard red on a tip where the
+       app was right. What the guard is about is a row for a pick that did not land, so it reads the rows and the
+       sentence instead of the count. */
+    var emptyLine = document.querySelector('#laterList .lib-empty');
+    var emptyText = emptyLine ? (emptyLine.textContent || '').replace(/\s+/g, ' ').trim() : '';
+    return { seen: seen, rows: rows.length, real: real, emptyText: emptyText,
+             empty: real === 0 && /Nothing saved for later/.test(emptyText), stored: (lib.later || []).length };
   });
   assert.ok(!out.err, out.err);
   assert.equal(out.stored, 0, 'the store took none of the picks: ' + JSON.stringify(out));
