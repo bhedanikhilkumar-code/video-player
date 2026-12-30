@@ -3799,3 +3799,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16545 | w5 | 2026-12-30 | Round 16545 (w17): the picture reset says so |
 | 16561 | w16 | 2026-12-30 | Round 16561 (w16): the lane note carries the five landing lessons |
 | 16564 | w15 | 2026-12-30 | Round 16564: the expired-Save guard reads the check the row now makes |
+| 16529 | w2 | 2026-12-30 | Round 16529 (w2): the line after a shared playlist is added says it was added |
+| 16563 | w3-storage | 2026-12-30 | Round 16563 (w31): Save day as playlist holds the rows the size set aside |
