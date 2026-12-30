@@ -2073,3 +2073,11 @@ queue - moved 1 video to the top - press Alt+Z to undo." (measured on 2502b1e29)
 and the Undo had nothing to undo. Its sibling chips Move to top and Move to end say "Already at the start." /
 "Already at the end." in that state (round 16698), and this one says "Already at the start." too. A real
 move still names what it did and still offers its Undo.
+
+## Round 16778 (lane w27): the watched chip follows the stored mark
+
+A video already marked watched opened with the chip reading "Mark as watched" and aria-pressed="false",
+and the press that followed cleared the mark ("Marked as not watched") - measured on 2502b1e29 with a
+stored done row, the label unchanged for four seconds. The chip was painted before the load set curId and
+nothing repainted it; it is repainted when the video loads now, so its label and aria-pressed match the
+store. round8268, red on this tip, is the guard for it and goes green with this round.

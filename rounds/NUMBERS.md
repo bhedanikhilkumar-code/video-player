@@ -3926,3 +3926,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16773 | w5 | 2026-12-31 | Round 16773 (w17): the percent chips move a device file and say where they went |
 | 16774 | w12 | 2026-12-31 | Round 16774 (w12): the 30-second rewind rule gets a guard that runs |
 | 16776 | w4 | 2026-12-31 | Round 16776 (w4): a refused GraphQL mutation prints GitHub's own words |
+| 16778 | w5 | 2026-12-31 | Round 16778 (w22): the watched chip follows the stored mark when a video loads |
