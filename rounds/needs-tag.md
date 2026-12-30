@@ -9,7 +9,7 @@ not that the tag is missing. Round 16116 (w19) cleared the fifteen rows this fil
 on origin and every one has a GitHub Release - the check was a per-tag `GET /releases/tags/<tag>`, not one releases
 listing: this repository has 786 releases, so a single `per_page=100` listing answers "missing" for anything old.
 
-Round 16652 (w4), 31 December 2026: every row below was checked against origin one tag at a time and 116 of them were
+Round 16652 (w4), 31 December 2026: every row this file carried was checked against origin, one tag at a time, and 116 of them were
 false - the tag is there, so the landing published after all and the row was only the HTTPError of its tag POST. They
 were dropped for that reason, not because the rule changed; the rule text above stands. The one row that was real, a
 merge another lane tagged while this backfill ran, is gone from here the same way: its tag exists.
