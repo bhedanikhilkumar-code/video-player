@@ -340,8 +340,18 @@
   }
   function runTask(body, onProg, onWake, onPost, onWait, onStart) {
     var tries = 0, answered = false;
+    /* Round 16452 (w15): the queue started its row without asking whether the page already held that task. After a reload the card
+       resumes the download the record names and the same link sits in the queue as Waiting - pressing Start posted a second start
+       for one link, so the server ran two downloads of it. The row takes the task the record names instead. */
+    function dlTaskAdopt13970(b) {
+      var rec = dlTaskRead13970();
+      if (!rec || !rec.id || !b || !b.url || rec.url !== b.url) return null;
+      if (!rec.started || Date.now() - rec.started > 20 * 60 * 1000) return null;
+      return { id: rec.id, resumed: true };
+    }
     function post() {
       if (onPost) onPost();
+      var adopted13970 = dlTaskAdopt13970(body); if (adopted13970) return Promise.resolve(adopted13970);
       return api("/tasks", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
         .catch(function (e) {
           // Round 11945 (w2): a rate-limited answer is the server asking for a minute, not a dropped connection - asking
@@ -2319,8 +2329,11 @@ function qNext() {
     // Round 204 fix: progress ticks rebuilt the whole queue list many times a second - churning
     // the DOM, dropping keyboard focus and re-reading every row to screen-reader users. Now only
     // the running row's status text updates between full renders (state changes still render fully).
-    dlTaskSave13970({ body: it.body, kind: (it.body && it.body.kind) || "video", url: (it.body && it.body.url) || "", title: it.title || "", started: Date.now() });
-    runTask(it.body, function (p, st) { clearWakeQ(); if (it.wake14610) { it.wake14610 = ""; queueLine9061(); } it.progress = p; it.phase = st && st.phase; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = dlPct11950(p, it); else qRender();
+    var held13970 = dlTaskRead13970();
+    /* Round 16452 (w15): a record the page already holds for this same link is the task the card is finishing
+       after a reload - overwriting it here dropped its id before the start could see it. */
+    dlTaskSave13970(held13970 && held13970.url === ((it.body && it.body.url) || "") ? held13970 : { body: it.body, kind: (it.body && it.body.kind) || "video", url: (it.body && it.body.url) || "", title: it.title || "", started: Date.now() });
+    runTask(it.body, function (p, st) { clearWakeQ(); if (it.wake14610) { it.wake14610 = ""; queueLine9061(); } it.progress = p; it.phase = st && st.phase; if (it._st && it._st.isConnected && it.status === "running") it._st.textContent = it.resumed13970 ? (T("Finishing the download you started before the page reloaded...") + " " + p + "%") : dlPct11950(p, it); else qRender();
       // Round 12974 (w16): Finishing is a state, not a progress tick - it is said once for this row and never again, and
       // the ticks either side of it stay silent.
       if (p >= 100 && !it.saidFin12974) { it.saidFin12974 = 1; qSr(T("Finishing - the server is packing the file.")); } }, function () { if (it._st && it._st.isConnected) dlWakeMsg(it._st, true); }, function () { it.started8878 = Date.now(); it.saveOk8878 = 0; }, function (ahead) {
@@ -2333,6 +2346,7 @@ function qNext() {
          This card never read it, so a second row for the same link said "Downloading N%" over one download, and a Cancel on
          either row ended both - the other row then said "You cancelled this download." about a row nobody had touched. */
       var rec13970 = dlTaskRead13970() || { body: it.body, kind: (it.body && it.body.kind) || "video", url: (it.body && it.body.url) || "", title: it.title || "", started: Date.now() }; rec13970.id = id; dlTaskSave13970(rec13970);
+      if (ans && ans.resumed) it.resumed13970 = true;
       if (ans && ans.reused) { it.shared = true; qRender(); }
     }).then(function (s) {
       /* Round 13837 (lane 13): "done" with no file is not a download. Measured with the task answering done and file "":

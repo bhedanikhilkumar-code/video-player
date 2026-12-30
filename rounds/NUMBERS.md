@@ -3720,3 +3720,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16450 | w13 | 2026-12-30 | Round 16450: the 405 route is driven, and guard rounds go in a batch |
 | 16437 | w9-notes | 2026-12-30 | Round 16437: the restore names the lyrics timings it brings back |
 | 16444 | w14 | 2026-12-30 | Round 16444: a copy the device could not store says so |
+| 16452 | w15 | 2026-12-30 | Round 16452: the queue reuses the task a reloaded page is already finishing |
