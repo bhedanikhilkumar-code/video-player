@@ -5403,6 +5403,7 @@
     // Round 7577: at the half-second floor Halve and Halve here did nothing and said nothing, so pressing
     // them again and again looked broken. They say the loop is as small as it can get.
     function tooSmall7577(){ toast(T("The loop is already as small as it can get.")); }
+    function tooLong16471(){ toast(T("The loop already runs to the end of the video.")); }
     function rnd7562(v){return Math.round(v*100)/100;}
     // Round 7562: drilling a trouble spot means making the loop smaller and smaller around the same place.
     // Both chips keep the centre of the loop where it is, never let an end pass the other, and never go
@@ -5434,6 +5435,10 @@
       if(next>dur-0.1)next=dur-0.1;
       var a=Math.max(0,rnd7562(c-next/2)), b=Math.min(rnd7562(dur-0.05),rnd7562(c+next/2));
       if(b-a<GAP7562){ tooSmall7577(); return; }
+      /* Round 16471 (w11): near the end of the file Double cannot keep its promise - it clamps to the file, so
+         the loop grows by a fraction and then stops growing at all, and that last press did nothing and said nothing
+         while the chip stayed live. Halve has had its own sentence for its limit since 7577; Double has one now. */
+      if(b-a<=len+0.01){ tooLong16471(); return; }
       loopA=a; loopB=b; lpLoopCount=0;
       loopText(); if(window.__vpLoopTypedSync7550)window.__vpLoopTypedSync7550();
     }
