@@ -414,6 +414,11 @@
             // other miss keeps the blip tolerance it had, and when it runs out the sentence names the answer that
             // came back rather than blaming the connection for a server that answered.
             if (e && e.code === "no_task") return rej(e);
+            /* Round 16700 (downloader): queueErrRow16700 - an answer that carries the server's own error code is an
+               answer, not a miss. Measured: a queued task whose poll answered HTTP 400 {code:"server_error"} every time
+               was counted as a miss, so the row kept polling under "Waking up the free server" and never named the
+               failure the server had already given it. */
+            if (e && e.code && e.status) return rej(e);
             // Round 12801 (w2): ten misses at 2.5 s is about thirty-six seconds, and the line above promises a
             // minute. A free server waking from sleep takes about fifty seconds, so this abandoned requests that would
             // have answered. The budget now lasts the minute the app asked the person to wait.
@@ -1948,6 +1953,9 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
       var st = document.createElement("span"); st.className = "st";
       if (it.status === "waiting") st.textContent = T("Waiting");
       else if (it.status === "running") st.textContent = dlPct11950(it.progress, it);
+      /* Round 16700 (downloader): a failed row had no line at all - it kept the row, its Retry chip and nothing else, so
+         the reason the server gave was stored on the row (it.err) and never shown. It says it now. */
+      else if (it.status === "error") st.textContent = T(it.err || "The download failed.");
       else if (it.status === "done") {
         it._saveAge8878 = null;
         if (it.saveState8878 === "gone") st.textContent = T("Save link is no longer available. Download again from this row.");
@@ -2151,8 +2159,8 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
   function qSave922() {
     var keep = [];
     try {
-      keep = Q.filter(function (it) { return it.status === "waiting" || it.status === "running"; })
-        .map(function (it) { return { body: it.body, title: it.title || "" }; });
+      keep = Q.filter(function (it) { return it.status === "waiting" || it.status === "running" || it.status === "error"; })
+        .map(function (it) { return { body: it.body, title: it.title || "", err: it.status === "error" ? (it.err || "") : "" }; });
       if (keep.length) localStorage.setItem(qKey922, JSON.stringify(keep));
       else localStorage.removeItem(qKey922);
     } catch (e922) {
@@ -2177,7 +2185,8 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
     if (!saved || !saved.length || Q.length) return;
     saved.forEach(function (row) {
       if (!row || !row.body || typeof row.body !== "object" || !row.body.url) return;
-      qAddRow16311({ id: ++qSeq, body: row.body, title: row.title || "", status: "waiting", progress: 0 });
+      qAddRow16311(row && row.err ? { id: ++qSeq, body: row.body, title: row.title || "", status: "error", progress: 0, err: row.err }
+        : { id: ++qSeq, body: row.body, title: row.title || "", status: "waiting", progress: 0 });
     });
     if (!Q.length) return;
     qRender();
