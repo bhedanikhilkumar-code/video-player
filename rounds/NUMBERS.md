@@ -3847,3 +3847,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16647 | w12 | 2026-12-30 | Round 16647 (w12): the long break gets a guard that can run in this fleet |
 | 16648 | w3-storage | 2026-12-30 | Round 16648 (w31): the Today chip queues the rows the size set aside too |
 | 16649 | w4 | 2026-12-31 | Round 16649 (w4): the closed-handle guard holds the property, not the harness's old wording |
+| 16650 | w4 | 2026-12-31 | Round 16650 (w4): the version guard holds the write, not the claim the tags moved past |

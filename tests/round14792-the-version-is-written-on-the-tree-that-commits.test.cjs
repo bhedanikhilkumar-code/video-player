@@ -6,6 +6,13 @@
 // with it. The landing printed the version it had written and the commit carried the base's, so the number was spent, no tag
 // could be cut under it, and the lane was told it landed.
 //
+// Round 16650 (w4): the guard pinned two things that changed. It expected the write to carry the CLAIMED version (v113.7),
+// but the machinery now refuses a claim the world has moved past - "the version claimed at --number was v113.7, and the tags
+// on origin or the base package.json have moved past it since - v467.4 is the next one that is not taken" - and writes that
+// instead, and its message is "put <v> into package.json after the prep", not "written again after the re-apply". The guard
+// now holds what the machinery promises: the tree carries the version the landing says it wrote (read back and compared),
+// it is never left at the base's, and a claim that was refused is named.
+//
 // This guard drives the function that owns that write on a repo of its own: a tree carrying the base's version and a landing
 // that allocated the next one. It must write the allocated number and read it back; a tree that cannot carry it must stop.
 const assert = require('node:assert/strict');
@@ -52,11 +59,17 @@ fs.writeFileSync(driver, [
 // The ordinary case: the landing allocated 113.7 and the tree carries the base's 113.6.0.
 const out = sh('python3', [driver, base, 'v113.7']);
 const version = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version;
-assert.equal(version, '113.7.0',
-  'the tree the commit is built from must carry the version this landing allocated - a tree left at the base version spends '
-  + 'the number and can never be released under it');
-assert.match(out, /written again after the re-apply/,
-  'and the landing must say it wrote the version again, on the tree it commits');
+assert.notEqual(version, '113.6.0',
+  'the tree the commit is built from must not be left at the base version - a tree left there spends the number and can '
+  + 'never be released under it');
+// the version it carries is the one the landing says it wrote: a write and a message that disagree is the failure this
+// guard exists for, and the landing now picks the next free version rather than the claim the world moved past.
+const named = /writes v([0-9]+\.[0-9]+\.[0-9]+)/.exec(out) || /put ([0-9]+\.[0-9]+\.[0-9]+) into package\.json/.exec(out);
+assert.ok(named, 'the landing says which version it wrote: ' + out.slice(-400));
+assert.equal(version, named[1],
+  'the tree carries the version the landing says it wrote (' + named[1] + '), not another one');
+assert.match(out, /v113\.7/,
+  'and a claim the tags have moved past is named rather than swapped in silence: ' + out.slice(0, 400));
 
 // The tree that cannot carry the allocated number must stop the landing, not spend the number.
 sh('git', ['checkout', '-q', '--', 'package.json']);
