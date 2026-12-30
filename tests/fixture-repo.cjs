@@ -100,13 +100,33 @@ function fixtureRepo(options = {}) {
   // its own promisor remote, so a missing blob is fetched here, and it checks out only the text a landing touches - the media
   // fixtures and the 981 MB of scripts/patch-*.py stay unfetched. That is 106 MB and 0.65 s instead of a failed reset; a full
   // clone has nothing missing, so the whole block is a no-op there.
+  // Round 16451 (w13), from main: the fixture keeps its own origin. It used to point `origin` at this repository, which is a
+  // read a guard does not get to make: a landing driven here read the live claims, versions and tags, so a guard's verdict
+  // could turn on what another lane claimed a minute before it ran. `origin` is a bare repository inside the fixture's work
+  // directory now, seeded with main and with the claims a guard asks for (options.claims); the real repository stays as a
+  // promisor READ remote under another name, because the objects here are borrowed through alternates and a missing blob still
+  // has to come from somewhere.
+  const realOrigin = (() => { try { return execFileSync('git', ['config', '--get', 'remote.origin.url'], { cwd: ROOT, encoding: 'utf8' }).trim(); } catch (e) { return ''; } })();
+  const originDir = path.join(work, 'origin.git');
+  fs.mkdirSync(path.join(originDir, 'objects', 'info'), { recursive: true });
+  execFileSync('git', ['init', '-q', '--bare', originDir]);
+  fs.writeFileSync(path.join(originDir, 'objects', 'info', 'alternates'), objects + '\n');
+  execFileSync('git', ['update-ref', 'refs/heads/main', head], { cwd: originDir });
+  for (const claim of options.claims || []) {
+    const sha = execFileSync('git', ['commit-tree', head + '^{tree}', '-m',
+      'number ' + claim.number + ' claimed by ' + (claim.lane || 'a guard') + ' - ' + (claim.why || 'seeded by a guard')],
+      { cwd: originDir, encoding: 'utf8' }).trim();
+    execFileSync('git', ['update-ref', 'refs/claims/' + claim.number, sha], { cwd: originDir });
+  }
+  git('config', 'remote.origin.url', originDir);
+  git('config', 'remote.origin.fetch', '+refs/heads/*:refs/remotes/origin/*');
   try {
-    const originUrl = execFileSync('git', ['config', '--get', 'remote.origin.url'], { cwd: ROOT, encoding: 'utf8' }).trim();
+    const originUrl = realOrigin;
     if (originUrl) {
-      git('config', 'remote.origin.url', originUrl);
-      git('config', 'remote.origin.promisor', 'true');
-      git('config', 'remote.origin.partialclonefilter', 'blob:none');
-      git('config', 'extensions.partialClone', 'origin');
+      git('remote', 'add', 'upstream', originUrl);
+      git('config', 'remote.upstream.promisor', 'true');
+      git('config', 'remote.upstream.partialclonefilter', 'blob:none');
+      git('config', 'extensions.partialClone', 'upstream');
       git('sparse-checkout', 'init', '--no-cone');
       git('sparse-checkout', 'set', '--no-cone', '/*', '!/scripts/patch-*.py', '!/tests/*.mp4', '!/tests/*.wav',
         '!/tests/*.webm', '!/tests/*.png', '!/tests/*.jpg');
@@ -115,6 +135,14 @@ function fixtureRepo(options = {}) {
   retryBusy(() => git('reset', '-q', '--hard', 'main'));
   git('update-ref', 'refs/remotes/origin/main', head);
 
+  // Round 16451 (w13): the stand-in answered a hardcoded 44.4.0 base version, and the real refs the fixture used to read hid it.
+  // With the fixture's own origin there is nothing to hide it, so the version this fixture's package.json carries is handed to
+  // the stub - the landing allocates the next one, and the merge carries what the commit carries, which is what those guards are
+  // about. A guard that wants the 44.x shape still passes its own value through options.env.
+  const pkgVersion = (() => {
+    try { return String(JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version || ''); } catch (e) { return ''; }
+  })();
+  const nextVersion = pkgVersion.replace(/^(\d+)\.(\d+)\.\d+$/, (m, a, b) => a + '.' + (Number(b) + 1) + '.0');
   const callsPath = path.join(work, 'calls.json');
   const env = {
     ...process.env,
@@ -124,6 +152,7 @@ function fixtureRepo(options = {}) {
     VP_LAND_API_STUB: STUB,
     VP_LAND_API_STUB_LOG: callsPath,
     VP_LAND_API_STUB_MAIN: head,
+    ...(pkgVersion ? { VP_LAND_API_STUB_BASE_VERSION: pkgVersion, VP_LAND_API_STUB_MERGE_VERSION: nextVersion } : {}),
     // Round w13, from main and w12's fourth pass: a landing driven in a fixture loads the page, and the load guard needs
     // playwright. A lane's landing inherits the lane's NODE_PATH and passes; the same guard on a quiet tree - the sweep, or a
     // pass like w12's - aborted with "Cannot find module 'playwright'" and read as red on main. The same directories a landing
@@ -146,6 +175,7 @@ function fixtureRepo(options = {}) {
   const fx = {
     dir,
     work,
+    origin: originDir,
     env,
     head,
     calls,

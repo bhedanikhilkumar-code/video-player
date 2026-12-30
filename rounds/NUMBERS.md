@@ -3721,3 +3721,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16437 | w9-notes | 2026-12-30 | Round 16437: the restore names the lyrics timings it brings back |
 | 16444 | w14 | 2026-12-30 | Round 16444: a copy the device could not store says so |
 | 16452 | w15 | 2026-12-30 | Round 16452: the queue reuses the task a reloaded page is already finishing |
+| 16451 | w13 | 2026-12-30 | Round 16451: a guard reads its own fixture, not the live repository |
