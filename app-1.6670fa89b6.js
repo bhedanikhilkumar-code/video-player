@@ -18878,14 +18878,21 @@ function decorateQueue() {
   // one tap. It adds that day's videos to the end of the queue (duplicates skipped, 50 at most) and says how
   // many were added and how many were skipped. Nothing else changes.
   function histDayQueue() {
-    var ids = this._ids || [], added = 0, skipped = 0, full7414 = 0;
+    var ids = (this._ids || []).slice(), added = 0, skipped = 0, full7414 = 0;
+    /* Round 16674 (w31): the chip queued only the rows the list draws, and the rows the size sets aside are in the
+       device's history too - so "Queue this day" left five of the day's videos out (measured at 390x844, size 20,
+       25 rows all from today: 20 queued, the other 5 of the same day not). The day's set-aside rows are found by the
+       label this chip now carries and join the queue with their own titles, inside the same 50-video cap. */
+    var labQTODAY = this._lab || "";
+    var heldTitleQTODAY = {};
+    if (labQTODAY && typeof histHeldNow395 === "function" && typeof histDayLabel === "function") { var seenQTODAY = {}; ids.forEach(function (id) { seenQTODAY[id] = 1; }); histHeldNow395().forEach(function (x) { if (!x || !x.id || typeof x.ts !== "number" || histDayLabel(x.ts) !== labQTODAY) return; heldTitleQTODAY[x.id] = x.title || ""; if (!seenQTODAY[x.id]) { seenQTODAY[x.id] = 1; ids.push(x.id); } }); }
     // Round 7414: videos kept out by the 50-video queue cap were counted as "skipped", the same word used for
     // duplicates, so a full queue read as "already queued". The two are counted apart and the cap is named now.
     ids.forEach(function (id) {
       if (findIn(lib.queue, id) >= 0) { skipped++; return; }
       if (lib.queue.length >= QUEUE_CAP) { full7414++; return; }
       var hi = findIn(lib.hist, id);
-      lib.queue.push({ id: id, title: (hi >= 0 && lib.hist[hi].title) || titleFor(id) }); added++;
+      lib.queue.push({ id: id, title: (hi >= 0 && lib.hist[hi].title) || heldTitleQTODAY[id] || titleFor(id) }); added++;
     });
     if (added) { resetShuffle(); var okDay7454 = saveLib(); renderLib(); if (okDay7454 === false) return; }
     toast(added ? (added === 1 ? T("1 video added to queue") : added + " " + T("videos added to queue")) + (full7414 ? " - " + full7414 + " " + T("left out - the queue holds " + QUEUE_CAP + " videos.") : "") + (skipped ? " - " + skipped + " " + T("skipped") : "") : (full7414 ? T("The queue is full at " + QUEUE_CAP + " videos.") : T("Already in the queue, or the queue is full at " + QUEUE_CAP + ".")));
@@ -19068,7 +19075,7 @@ function decorateQueue() {
       var h = document.createElement("li"); h.className = "hist-day"; h.setAttribute("role", "presentation");
       var hl = document.createElement("span"); hl.textContent = labN; h.appendChild(hl);
       var hb = document.createElement("button"); hb.type = "button"; hb.className = "chip hist-day-q"; hb.textContent = T("Queue this day");
-      hb.setAttribute("aria-label", T("Queue this day") + ": " + labN); hb._ids = idsN2; hb.addEventListener("click", histDayQueue); h.appendChild(hb);
+      hb.setAttribute("aria-label", T("Queue this day") + ": " + labN); hb._ids = idsN2; hb._lab = labN; hb.addEventListener("click", histDayQueue); h.appendChild(hb);
       var hc = document.createElement("button"); hc.type = "button"; hc.className = "chip hist-day-x"; hc.textContent = T("Clear this day");
       hc.setAttribute("aria-label", T("Clear this day") + ": " + labN); hc._ids = idsN2; hc._lab = labN; hc.addEventListener("click", histDayClear); h.appendChild(hc);
       var hcp = document.createElement("button"); hcp.type = "button"; hcp.className = "chip hist-day-c"; hcp.textContent = T("Copy this day");
