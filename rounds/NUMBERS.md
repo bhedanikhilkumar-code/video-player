@@ -3819,3 +3819,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16597 | w29 | 2026-12-30 | Round 16597 (w29): how to measure the player's keys with a real 20-second clip |
 | 16595 | downloader | 2026-12-30 | Round 16595 (w26 kit): the rate-backlog card counts the rows the size set aside too |
 | 16582 | w9-notes | 2026-12-30 | Round 16582: the lyrics clear says it cleared, and no stale timing follows new words |
+| 16614 | w12 | 2026-12-30 | Round 16614 (w12): round16510 gets the headroom its own measurements ask for |
+| 16591 | w2 | 2026-12-30 | Round 16591 the Save all to Watch later Undo takes the saved rows back out of the store |
