@@ -4298,7 +4298,7 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
     <span class="offline-detail12528" id="offlineDetail">Your library and settings stay on this device. Device files and saved offline copies can play without internet. YouTube, streaming links and online downloads need a connection.</span>
   </div>
 
-  <div class="install-help" id="installHelp" role="status" hidden>
+  <div class="install-help" id="installHelp" role="region" aria-labelledby="installHelpTitle" tabindex="-1" hidden>
     <div>
       <strong id="installHelpTitle">Add this app to your home screen</strong>
       <p id="installHelpIos">On this iPhone: tap the Share button in Safari, then choose "Add to Home Screen".</p>
@@ -15290,6 +15290,33 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   // route that answers the box - Load, Add to queue, Paste, and the Clear chip that hides the sentence.
   if (window.MutationObserver) new MutationObserver(sync).observe(e, { attributes: true, attributeFilter: ["hidden", "role"], childList: true, characterData: true, subtree: true });
   window.addEventListener("load", sync);
+})();
+</script>
+<script id="r16681-installfocus">
+/* Round 16681 (w16): the install help card opens where the person is, so it takes the focus.
+   Pressing "Install app" where the browser offers no prompt opens a help card. Measured on the base: focus stayed on the
+   chip, and the card's only control, "Got it", sat 28 Tab presses away (index 29 of the page's 823 focusables), so a
+   keyboard or screen-reader user was told nothing and had to walk the header to dismiss a panel that had opened for them.
+   The card was a role="status" region holding a button, which is not what a status region is for - Chrome's accessibility
+   tree exposed its words as loose text and nothing took the reading. It is a named region now, and when a press opens it
+   the card itself takes the focus: its heading and instructions are read from where the person is and one Tab reaches
+   "Got it". Closing still returns the focus to the chip. eW16installfocus */
+(function () {
+  "use strict";
+  var card = document.getElementById("installHelp");
+  var btn = document.getElementById("installBtn");
+  if (!card || !btn) return;
+  var armed = 0;
+  btn.addEventListener("click", function () { armed = Date.now(); }, true);
+  function take() {
+    if (card.hidden || !armed || Date.now() - armed > 2000) return;
+    armed = 0;
+    if (!card.hasAttribute("tabindex")) card.setAttribute("tabindex", "-1");
+    try { card.focus({ preventScroll: true }); } catch (e) { card.focus(); }
+  }
+  if (window.MutationObserver) new MutationObserver(take).observe(card, { attributes: true, attributeFilter: ["hidden"] });
+  // The card is shown on the press's own task; a card that is already open when this script arrives takes the focus here.
+  take();
 })();
 </script>
 <script id="r14133-dl-why">
