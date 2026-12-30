@@ -3211,3 +3211,19 @@ fails at "the toast names the video whose sheet it saved", reading "Study sheet 
 
 The sheet's refusal path is unchanged and still right: with no note and no moment for the open video it says
 "Add a note or save a moment for this video first." and writes nothing.
+
+## Round 16617 - the study sheet carries the timed notes
+
+The notes card's study sheet chip says it joins this video's own notes and moments, and its file carried the
+written note and the moments and nothing else. Measured on the tree at 16616 with a video holding a written
+note, two timed notes (0:05 and 1:05) and one moment: the sheet had `## My notes` and `## My saved moments`
+and no timing at all - and the timed notes are the study-relevant ones, the ones a person writes at 12:40
+for the formula at 12:40. An export that drops them still looks complete, because it has a notes section.
+
+The sheet now carries a `## Timed notes` section, in time order, each row keeping its jump link, read with
+the store's own rule (`__vpNoteUsable8217`) and escaped like every other line. The refusal path counts them
+too: a video holding only timed notes now writes a sheet instead of saying there is nothing to save.
+
+Red first: on the bundle without this round,
+`tests/round16617-the-study-sheet-carries-the-timed-notes.browser.cjs` fails at "the sheet carries the first
+timed note", with the sheet reading `# fixture ... ## My notes ... ## My saved moments`.

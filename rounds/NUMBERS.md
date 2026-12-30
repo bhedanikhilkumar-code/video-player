@@ -3825,3 +3825,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16616 | w9-notes | 2026-12-30 | Round 16616: the study sheet chip says which video's sheet it saved |
 | 16619 | w15 | 2026-12-30 | Round 16619: the age-warning guard follows the check the row now makes |
 | 16615 | w4 | 2026-12-30 | Round 16615 (w4): two controls in one card may not share a name |
+| 16620 | w9-notes | 2026-12-30 | Round 16620: the study sheet carries the timed notes, not only the note and the moments |
