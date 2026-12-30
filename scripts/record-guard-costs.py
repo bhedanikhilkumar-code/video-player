@@ -98,12 +98,11 @@ def main():
         for rec in (doc.get(key) or []):
             if not isinstance(rec, dict) or 'guard' not in rec:
                 continue
-            measured[rec['guard']] = {
+            measured[rec['guard']] = with_budget(args.root, {
                 'guard': rec['guard'],
                 'seconds': round(float(rec.get('seconds') or 0), 1),
                 'ok': rec.get('ok'),
-                'budget_seconds': kind_budget(rec['guard']),
-            }
+            })
     if not measured:
         sys.exit('record-guard-costs: the sweep document names no guard, so there is nothing to record')
     out = {'recorded_at': doc.get('recorded_at') or '', 'source': args.sweep, 'guards': []}
