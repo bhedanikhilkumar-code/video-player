@@ -3226,6 +3226,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     "Could not undo the clear - the list changed since.": ["\u0938\u093e\u092b\u093c \u0915\u0930\u0928\u093e \u092a\u0939\u0932\u0947 \u091c\u0948\u0938\u093e \u0928\u0939\u0940\u0902 \u0915\u093f\u092f\u093e \u091c\u093e \u0938\u0915\u093e - \u0938\u0942\u091a\u0940 \u092c\u093e\u0926 \u092e\u0947\u0902 \u092c\u0926\u0932 \u0917\u0908 \u0939\u0948.", "\u0ab8\u0abe\u0aab \u0a95\u0ab0\u0ab5\u0abe\u0aa8\u0ac1\u0a82 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0a95\u0ab0\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 - \u0aaf\u0abe\u0aa6\u0ac0 \u0aaa\u0a9b\u0ac0 \u0aac\u0aa6\u0ab2\u0abe\u0a88 \u0a97\u0a88 \u0a9b\u0ac7."],
     "Undo (Alt+Z)": ["पहले जैसा करें (Alt+Z)", "પાછું લાવો (Alt+Z)"],
     // Round w30: the undo note names the key in its own sentence, so the live region says it too.
+    /* w30-undosay: a touch device is told to tap Undo */
+    "tap Undo to put it back": ["पहले जैसा करने के लिए Undo दबाएं", "પાછું લાવવા Undo દબાવો"],
     "press Alt+Z to undo": ["Alt+Z दबाकर पहले जैसा करें", "Alt+Z દબાવીને પાછું લાવો"]
   });
   // A toast with an Undo button for destructive clears; stays up longer so the button is reachable.
@@ -3238,9 +3240,16 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
      the body that Tab does not reach - so a screen reader heard "Removed from queue" and never learned that an undo
      existed or that Alt+Z reaches it. The sentence names the key now, in one write, the way the app already names it in
      its own notes ("...press Alt+Z to bring it back"). The chip keeps its label and its click. */
+  function vpUndoIsTouchW30() {
+    try { return !!(window.matchMedia && window.matchMedia("(pointer:coarse)").matches); } catch (e) { return false; }
+  }
   function vpUndoKeySaid(msg) {
     var said = String(msg || "");
-    var hint = T("press Alt+Z to undo");
+    /* Round 16530 (w30): the undo note named a keyboard key to every device. Measured on a coarse-pointer
+       phone at 390x844: remove a queued video and the line says "Removed from queue - press Alt+Z to undo", with
+       an Undo chip on screen and no key to press. The sentence asks for a tap where the pointer is a finger, and
+       keeps the key where there is one. */
+    var hint = T(vpUndoIsTouchW30() ? "tap Undo to put it back" : "press Alt+Z to undo");
     if (said.indexOf(hint) >= 0) return said;
     return said.replace(/[.\u00b7]\s*$/, "") + " - " + hint + ".";
   }
@@ -3276,11 +3285,12 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     Array.prototype.forEach.call(toastEl.querySelectorAll(".vp-undo"), function (old) { old.remove(); });
     var b = document.createElement("button");
     b.type = "button"; b.className = "chip vp-undo";
-    b.textContent = T("Undo (Alt+Z)");
+    var undoNameW30 = T(vpUndoIsTouchW30() ? "Undo" : "Undo (Alt+Z)");
+    b.textContent = undoNameW30;
     b.setAttribute("data-vp-undomsg", msg);
     // A carried Undo can share a toast with another, so each names what it undoes.
-    b.title = T("Undo (Alt+Z)") + ": " + msg;
-    b.setAttribute("aria-label", T("Undo (Alt+Z)") + ": " + msg);
+    b.title = undoNameW30 + ": " + msg;
+    b.setAttribute("aria-label", undoNameW30 + ": " + msg);
     b.addEventListener("click", function () {
       clearTimeout(toastTimer);
       if (toastEl) toastEl.classList.remove("show");
