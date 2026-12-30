@@ -47,15 +47,19 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     + JSON.stringify(toast.hostText));
   assert.ok(toast.regionId, 'the note carries a live region inside it, got ' + JSON.stringify(toast));
   assert.ok(toast.undoLabel, 'the note carries its Undo button, got ' + JSON.stringify(toast));
-  assert.ok(!/undo/i.test(toast.regionText || ''),
-    'the live region holds the words only, not the Undo button label, got ' + JSON.stringify(toast.regionText));
+  // Round 16825 (w2): this used to refuse the word "undo" anywhere in the region, written when the sentence stopped at the
+  // count and the only undo words on screen were the button's. The sentence carries its own hint now - "Queue cleared ·
+  // 1 video - press Alt+Z to undo." - which is the app telling the reader the shortcut, and a screen reader reads it as
+  // one sentence. What has to hold is that the button's own label is not repeated into the region: the words are the
+  // sentence, the button is named separately.
+  assert.match(toast.regionText || '', /^Queue cleared/, 'the live region holds the sentence, got ' + JSON.stringify(toast.regionText));
+  assert.ok(!(toast.regionText || '').includes(toast.undoLabel), 'the live region does not repeat the Undo button label, got ' + JSON.stringify(toast.regionText));
   // A live region's name comes from author labels, not from its words, so what a reader hears is the region's own text
   // inside the tree. The check is the one that matters: the region holds the sentence, and the button is not inside it.
   const region = await axOf('#vpToast [role=status], #vpToast [aria-live]');
   assert.ok(region && region.role === 'status', 'the note carries a status region, got ' + JSON.stringify(region));
   assert.equal(region.ignored, false, 'the note\'s status region is in the accessibility tree, got ' + JSON.stringify(region));
-  assert.ok(!/undo/i.test(toast.regionText || ''),
-    'the status region holds the words only, not the Undo button label, got ' + JSON.stringify(toast.regionText));
+  assert.ok(!(toast.regionText || '').includes(toast.undoLabel), 'the status region does not repeat the Undo button label, got ' + JSON.stringify(toast.regionText));
   const undo = await axOf('#vpToast .vp-undo');
   assert.ok(undo && undo.name && /undo/i.test(undo.name), 'the Undo button is still there and still named, got ' + JSON.stringify(undo));
   console.log('region=' + JSON.stringify(region) + ' text=' + JSON.stringify(toast.regionText) + ' undo=' + JSON.stringify(undo));
