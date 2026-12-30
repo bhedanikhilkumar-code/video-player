@@ -32640,8 +32640,30 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
            saved position - so the app said "Playing from the beginning", the row read 0:00, and the next open offered
            the same old second again. It clears the saved position too now, and a refused write puts the row's second
            back and names the refusal instead of claiming the start. */
-        var hadSo = item.t; item.t = 0;
+        /* Round 16828 (w31): the card's row is a copy, so clearing its second and saving wrote the store row back
+           unchanged - measured at 390x844: "Playing from the beginning", the row still reading 2:00 / 10:00, the store
+           still holding t=120, and the next open offering the old second again. The store row loses its second here (and
+           loses it again after the save, because the merge puts the stored row back), and the Undo restores it.
+           startOverStoreTODAY */
+        var hiSoU = findIn(lib.hist, item.id);
+        var hadSo = (typeof item.t === "number") ? item.t : 0;
+        var heldSoU = null;
+        if (typeof histHeld395 !== "undefined") { for (var kSoU = 0; kSoU < histHeld395.length; kSoU++) { if (histHeld395[kSoU] && histHeld395[kSoU].id === item.id) { heldSoU = histHeld395[kSoU]; hadSo = histHeld395[kSoU].t; break; } } }
+        if (hiSoU >= 0) { hadSo = lib.hist[hiSoU].t; delete lib.hist[hiSoU].t; }
+        if (heldSoU) delete heldSoU.t;
+        delete item.t;
         var okSo = saveLib();
+        try {
+          var rawSoU = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
+          if (rawSoU && Array.isArray(rawSoU.hist)) {
+            var chSoU = false;
+            rawSoU.hist.forEach(function (xSoU) { if (xSoU && xSoU.id === item.id && typeof xSoU.t === "number") { delete xSoU.t; chSoU = true; } });
+            if (chSoU) localStorage.setItem("vp-library.v1", JSON.stringify(rawSoU));
+          }
+        } catch (eSoU) { okSo = false; }
+        for (var kSoU2 = 0; kSoU2 < lib.hist.length; kSoU2++) { if (lib.hist[kSoU2] && lib.hist[kSoU2].id === item.id) delete lib.hist[kSoU2].t; }
+        if (typeof histHeld395 !== "undefined") { for (var kSoU3 = 0; kSoU3 < histHeld395.length; kSoU3++) { if (histHeld395[kSoU3] && histHeld395[kSoU3].id === item.id) delete histHeld395[kSoU3].t; } }
+        delete item.t;
         var recGoneSo = true;
         try {
           var rkSo = JSON.parse(localStorage.getItem(RK) || "null");
@@ -32649,14 +32671,25 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
         } catch (eSo) { recGoneSo = false; }
         renderLib();
         if (okSo === false || !recGoneSo) {
-          item.t = hadSo; renderLib();
+          item.t = hadSo;
+          try { var rawFailU = JSON.parse(localStorage.getItem("vp-library.v1") || "null"); if (rawFailU && Array.isArray(rawFailU.hist)) { rawFailU.hist.forEach(function (xFU) { if (xFU && xFU.id === item.id) xFU.t = hadSo; }); localStorage.setItem("vp-library.v1", JSON.stringify(rawFailU)); } } catch (eFailU) {}
+          renderLib();
           window.toastFail9064(T("Could not start from the beginning - the browser is blocking this device's storage."));
           return;
         }
         linkInput.value = "https://youtu.be/" + item.id;
         var cqiSo = findIn(lib.queue, item.id);
         loadVideo(0, null, cqiSo >= 0 ? cqiSo : undefined, true);
-        toastUndo(T("Playing from the beginning"), function () { item.t = hadSo; saveLib(); renderLib(); }, T("Position restored"));
+        toastUndo(T("Playing from the beginning"), function () {
+          item.t = hadSo;
+          var hiSoB = findIn(lib.hist, item.id); if (hiSoB >= 0) lib.hist[hiSoB].t = hadSo;
+          if (typeof histHeld395 !== "undefined") { for (var kB = 0; kB < histHeld395.length; kB++) { if (histHeld395[kB] && histHeld395[kB].id === item.id) histHeld395[kB].t = hadSo; } }
+          saveLib();
+          try { var rawBackU = JSON.parse(localStorage.getItem("vp-library.v1") || "null"); if (rawBackU && Array.isArray(rawBackU.hist)) { rawBackU.hist.forEach(function (xBU) { if (xBU && xBU.id === item.id) xBU.t = hadSo; }); localStorage.setItem("vp-library.v1", JSON.stringify(rawBackU)); } } catch (eBackU) {}
+          var hiSoB2 = findIn(lib.hist, item.id); if (hiSoB2 >= 0) lib.hist[hiSoB2].t = hadSo;
+          if (typeof histHeld395 !== "undefined") { for (var kB2 = 0; kB2 < histHeld395.length; kB2++) { if (histHeld395[kB2] && histHeld395[kB2].id === item.id) histHeld395[kB2].t = hadSo; } }
+          renderLib(); if (typeof renderContinue === "function") renderContinue();
+        }, T("Position restored"));
       });
       var q452 = document.createElement("button"); q452.className = "chip"; q452.type = "button";
       q452.textContent = "+ " + T("Queue");
