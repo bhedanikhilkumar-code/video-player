@@ -39971,7 +39971,12 @@ $("plPasteAdd").addEventListener("click", function () {
       var isOpen = !!plvOpen[pl.name.toLowerCase()];
       chip.textContent = "🎬 " + T("Videos") + " (" + pl.items.length + ")";
       chip.setAttribute("aria-expanded", isOpen ? "true" : "false");
-      chip.setAttribute("aria-label", (isOpen ? T("Hide the videos in this playlist") : T("Show the videos in this playlist")) + ": " + pl.name);
+      /* Round 16820 (w6): this label never carried the count the chip shows, so the app's own name pass glued the
+         visible words onto it - measured at 390x844 on a playlist "Mix" with two videos: "Videos (2 - Show the videos in
+         this playlist: Mix", the bracket left open and the count dropped in front of the sentence. The label leads with
+         the words on screen and the count, so the pass finds them already there and leaves it alone. */
+      var plvNameW6 = T("Videos") + " (" + pl.items.length + "): " + (isOpen ? T("Hide the videos in this playlist") : T("Show the videos in this playlist")) + ": " + pl.name;
+      chip.setAttribute("aria-label", plvNameW6);
       if (!isOpen) return;
       var box = document.createElement("div");
       box.className = "plv-box";
