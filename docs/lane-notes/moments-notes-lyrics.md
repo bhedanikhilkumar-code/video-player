@@ -3290,3 +3290,15 @@ in it, or a success sentence over a file that was never written.
 `tests/round16768-the-study-sheet-refusals-name-what-they-need.browser.cjs` counts `URL.createObjectURL` calls in
 both states and asserts zero, so a future change that writes a file on a refusal fails here rather than in a bug
 report.
+
+## Round 16798 - round 466's guard presses the voice-note delete twice
+
+Test-only. Round 16706 made the voice note's delete take two taps (the first arms it, the second deletes). Round
+466's guard, written when one tap deleted, still pressed once and then asserted the other tabs' notes survived -
+measured on the tree at 16790: it failed with all three keys still in the store, which is the product doing what
+16706 asked and the pin reading the old contract.
+
+The guard now presses twice, 400 ms apart, and keeps its own subject (the two notes another tab saved survive this
+video's delete). Found by the parent's spread of eight old guards at the tip; the other seven were green.
+
+Nothing in the app changed, so this round is tooling: no version, no tag.
