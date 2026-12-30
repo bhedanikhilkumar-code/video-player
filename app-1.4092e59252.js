@@ -23051,7 +23051,11 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         // Round 304 fix 5: the lock guarded Rename, Delete and row-remove only, so one
         // stray tap here still rewrote a locked list - the exact accident the lock exists for.
         if (pl.lock === true) { plSay(T("This playlist is locked.") + " " + T("Unlock it with the Lock chip on the playlist.")); return; }
-        var seen = {}, snap = pl.items.slice(), keep = [];
+        /* Round 16465 (w2): this seen-map was a plain object, so a video whose id is an Object.prototype key counted as
+       already seen - "constructor" is 11 characters, a legal video id. Measured at 390x844: a playlist holding exactly two
+       different videos, "constructor" and "abcdefghijk", lost the first and said "Duplicates removed: 1" on a list with no
+       duplicate. A map with no prototype only ever holds ids this loop put there. */
+        var seen = Object.create(null), snap = pl.items.slice(), keep = [];
         snap.forEach(function (x) { if (!seen[x.id]) { seen[x.id] = true; keep.push(x); } });
         var gone = snap.length - keep.length;
         if (!gone) { plSay(T("No duplicate videos in this playlist.")); return; }
@@ -23907,7 +23911,9 @@ var repl124149 = vpAddedSincePEND(snap415);
        playlist with that video twice - "Videos (3)" over two videos - while Add to queue, Add to playlist, Merge playlists
        and the player's own add all refuse a video the list already has, and the card ships a Remove duplicates button for
        lists built this way. The first copy keeps its place and the later ones are left out, the shape Merge uses. */
-    var seenPlN = {}, items = [];
+    /* Round 16465 (w2): same plain-object map, so the same id was read as already saved and a video the person picked was
+       left out of the playlist they asked for. */
+    var seenPlN = Object.create(null), items = [];
     list.forEach(function (xPlN) {
       if (items.length >= PL_VID_CAP) return;
       if (!xPlN || !xPlN.id || seenPlN[xPlN.id]) return;
