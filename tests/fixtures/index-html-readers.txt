@@ -1,0 +1,24 @@
+# Round w13: the source readers tests/round9351 found on the day it became a ratchet.
+# Each line is <file>:<line>. Converting one means making it read the page through tests/page-source.cjs and then deleting
+# its line here - the guard fails on a NEW reader, so this list may only shrink.
+
+tests/guard-a-check-that-could-not-read-does-not-call-it-dead.cjs:8
+tests/guard-a-request-that-waits-has-a-deadline.cjs:9
+tests/guard-a-second-bundle-stops-before-the-merge.cjs:39
+tests/pin-a-translated-row-carries-every-number.test.cjs:15
+tests/round10809-over-budget-is-a-failure.test.cjs:37
+tests/round15183-a-dropped-poll-does-not-blame-the-sleeping-server.browser.cjs:110
+tests/round15368-the-missing-key-guard-builds-its-own-list.browser.cjs:11
+tests/round15552-one-app-1-bundle.test.cjs:12
+tests/round16067-a-clear-chip-names-what-it-clears.test.cjs:10
+tests/round16119-the-message-host-list-names-every-announcing-element.test.cjs:11
+tests/round16179-hindi-and-gujarati-rows-are-written.test.cjs:17
+tests/round16261-every-control-has-a-name-and-readable-contrast.browser.cjs:56
+tests/round16268-every-control-has-a-name-and-readable-contrast.browser.cjs:79
+tests/round16283-whats-new-rows-name-the-control-they-open.browser.cjs:103
+tests/round16286-two-surfaces-the-card-points-at-have-a-name.browser.cjs:40
+tests/round16333-the-keys-that-need-youtube-say-so-in-the-sheet.browser.cjs:28
+tests/round16361-the-media-shelf-says-what-it-needs.browser.cjs:24
+tests/round16397-the-five-remaining-keys-say-youtube-in-the-sheet.browser.cjs:27
+tests/round16402-the-after-finish-rating-card-reports-its-star.test.cjs:11
+tests/round9351-no-test-reads-index-html-directly.test.cjs:82
