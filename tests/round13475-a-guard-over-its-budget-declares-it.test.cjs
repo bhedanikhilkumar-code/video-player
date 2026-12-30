@@ -39,6 +39,7 @@ function leadingComment(src) {
 
 const missing = [];
 const over = [];
+const stale = [];
 for (const rec of doc.guards) {
   const file = path.join(ROOT, rec.guard);
   if (!fs.existsSync(file)) { missing.push(rec.guard); continue; }
@@ -46,12 +47,21 @@ for (const rec of doc.guards) {
   const m = head.match(/^\s*\/\/\s*GUARD-BUDGET:\s*([0-9]+(?:\.[0-9]+)?)\s*s/m);
   const declared = m ? parseFloat(m[1]) : null;
   const kind = rec.guard.endsWith('.browser.cjs') ? 60 : 30;
-  const budget = declared === null ? kind : declared;
+  // Round 16458 (w12): the record carries the budget each guard declares now, so this reads the number the record holds
+  // instead of re-deriving it. A record that disagrees with the guard's own header is a record that would rank the guard
+  // against the wrong number, which is the mistake this field exists to stop.
+  const budget = typeof rec.budget_seconds === 'number' ? rec.budget_seconds : (declared === null ? kind : declared);
+  if (typeof rec.declared_seconds === 'number' && declared !== null && rec.declared_seconds !== declared) {
+    stale.push(rec.guard + ': the record says ' + rec.declared_seconds + ' s, the guard declares ' + declared + ' s');
+  }
   if (rec.seconds > budget) over.push({ guard: rec.guard, seconds: rec.seconds, budget, declared });
 }
 
 assert.deepEqual(missing, [],
   'the record names guards that no longer exist, so it is stale and measuring nothing: ' + missing.join(', '));
+assert.deepEqual(stale, [],
+  'the record and these guards disagree about the budget they declare, so the record ranks them against the wrong number: '
+  + JSON.stringify(stale));
 assert.deepEqual(over, [],
   'these guards ran past the budget they have and declare nothing, so a kill at their budget would read as nothing: '
   + JSON.stringify(over));

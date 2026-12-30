@@ -1544,3 +1544,20 @@ the cost - not a hunt for fixed waits inside guards whose time is mostly not the
 The red-first check for the new waits: with `app-3.d8e0cbfe90.js` painting no size in the row, the guard fails on its own
 sentence - `the first row does not say how big its file is: 01 Quiet-map demo.mp4 Remove` - so the wait does not swallow the
 diagnosis the guard exists to give.
+
+## The record says which budget it measured against
+
+`docs/guard-costs.json` carried `budget_seconds` as the kind default - 60 s for a `.browser.cjs`, 30 s otherwise - for every
+row, whether or not the guard declared its own. Twenty-three of the twenty-six rows name a guard that declares a budget, so
+for those rows the number in the record was not the number the guard is measured against. That is how the ceiling table
+above ranked `round13435` at 0.95: 56.9 s against a default it overrides with 205 s.
+
+`scripts/record-guard-costs.py` writes `declared_seconds` beside the measured cost now, and `budget_seconds` is the budget the
+guard is actually measured against - the declared number when there is one, the kind default when there is not. `--backfill`
+fills the rows a record already holds, without a sweep, and the record in this round was backfilled: twenty-three of the
+twenty-six rows declare their own budget.
+
+`tests/round13475` reads the record's own number instead of re-deriving it, and fails when the record and a guard's header
+disagree - the record would be ranking that guard against the wrong budget, which is the defect this field exists to stop.
+Checked with the record made to say 60 s for `round13435`: the guard fails with
+`the record and these guards disagree about the budget they declare`, and passes again with the record restored.
