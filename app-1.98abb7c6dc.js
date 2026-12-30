@@ -1834,6 +1834,12 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
      say which it counts - "Showing 3 of 5" sat over five drawn rows and read as a row count that did not add up. */
   "Showing {a} of {m} videos": ["{m} में से {a} वीडियो", "{m} માંથી {a} વીડિયો"],
   "Showing {a} of {m} video": ["{m} में से {a} वीडियो", "{m} માંથી {a} વીડિયો"],
+   "Showing {a} of {m} playlists": ["{m} में से {a} प्लेलिस्ट", "{m} માંથી {a} પ્લેલિસ્ટ"],
+   "Showing {a} of {m} playlist": ["{m} में से {a} प्लेलिस्ट", "{m} માંથી {a} પ્લેલિસ્ટ"],
+   "Showing {a} of {m} videos and {p} of {q} playlists": ["{m} में से {a} वीडियो और {q} में से {p} प्लेलिस्ट", "{m} માંથી {a} વીડિયો અને {q} માંથી {p} પ્લેલિસ્ટ"],
+   "Showing {a} of {m} video and {p} of {q} playlists": ["{m} में से {a} वीडियो और {q} में से {p} प्लेलिस्ट", "{m} માંથી {a} વીડિયો અને {q} માંથી {p} પ્લેલિસ્ટ"],
+   "Showing {a} of {m} videos and {p} of {q} playlist": ["{m} में से {a} वीडियो और {q} में से {p} प्लेलिस्ट", "{m} માંથી {a} વીડિયો અને {q} માંથી {p} પ્લેલિસ્ટ"],
+   "Showing {a} of {m} video and {p} of {q} playlist": ["{m} में से {a} वीडियो और {q} में से {p} प्लेलिस्ट", "{m} માંથી {a} વીડિયો અને {q} માંથી {p} પ્લેલિસ્ટ"],
 });
   Object.assign(TR_MSG, {
   "{n} video in queue": ["कतार में {n} वीडियो", "કતારમાં {n} વીડિયો"],
@@ -20438,6 +20444,10 @@ function decorateQueue() {
     // searching their library was told they had sixteen. The two headline numbers count videos now, keyed by id;
     // the parts beside them still count rows per list, because each list's own count is true.
     var shownIds9872 = {}, totalIds9872 = {}, idN9872 = 0;
+    /* Round 16514 (lane w27): the playlists card draws playlist rows, and the headline counted each of them as
+       one video - two playlists holding three videos read "Showing 1 of 2 videos" over rows that say "1 video" and
+       "2 videos". Playlist rows are counted as playlists now, in their own two maps. */
+    var plShown9872 = {}, plTotal9872 = {};
     function countId9872(map, x) { var k = (x && typeof x.id === "string" && x.id) ? "i:" + x.id : "r:" + (++idN9872); map[k] = 1; }
     // Round 5557 fix: the "Search all lists" chip (round 5551) appeared whenever a scope was
     // picked and nothing showed in it, even when the word matched nothing in any list - it
@@ -20632,7 +20642,7 @@ function decorateQueue() {
         var plIndex = Number(li.dataset.playlistIndex);
         var pl = Number.isInteger(plIndex) ? playlists[plIndex] : null;
         if (!pl) return;
-        if (scoped) { total++; plTotal5635++; countId9872(totalIds9872, pl); }
+        if (scoped) { total++; plTotal5635++; plTotal9872["p:" + (pl.id || pl.name || plTotal5635)] = 1; }
         var hay = pl.name.toLowerCase();
         pl.items.forEach(function (x) { hay += " " + (x.title || "").toLowerCase() + " " + x.id + " " + customName480(x.id).toLowerCase(); if (libSearchNotes202 && typeof notes !== "undefined" && notes && typeof notes[x.id] === "string") hay += " " + notes[x.id].toLowerCase(); });
         var sp259 = q ? sqParse259(q) : null;
@@ -20651,7 +20661,7 @@ function decorateQueue() {
         // card's find box counted a card the search had hidden as visible and its "both boxes" line
         // could never appear from the search side.
         if (li.dataset) li.dataset.libhide = hit5557 ? "" : "1";
-        if (ok) { shown++; n++; countId9872(shownIds9872, pl); }
+        if (ok) { shown++; n++; plShown9872["p:" + (pl.id || pl.name || n)] = 1; }
       });
       // Round 5635 fix: the playlists card keeps its heading and its tools while the search box
       // has text (round 5631), so a search that matched no playlist left "Saved playlists (1)"
@@ -21056,16 +21066,29 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
       }
       return "";
     }
+    /* Round 16514 (lane w27): one sentence per kind of row, so a playlist is never called a video. */
+    function libCountLine9872() {
+      var vS9872 = Object.keys(shownIds9872).length, vT9872 = Object.keys(totalIds9872).length;
+      var pS9872 = Object.keys(plShown9872).length, pT9872 = Object.keys(plTotal9872).length;
+      var vTxt9872 = vT9872 ? T(vT9872 === 1 ? "Showing {a} of {m} video" : "Showing {a} of {m} videos").replace("{a}", String(vS9872)).replace("{m}", String(vT9872)) : "";
+      var pTxt9872 = pT9872 ? T(pT9872 === 1 ? "Showing {a} of {m} playlist" : "Showing {a} of {m} playlists").replace("{a}", String(pS9872)).replace("{m}", String(pT9872)) : "";
+      if (vTxt9872 && pTxt9872) {
+        var bothKey9872 = vT9872 === 1 ? (pT9872 === 1 ? "Showing {a} of {m} video and {p} of {q} playlist" : "Showing {a} of {m} video and {p} of {q} playlists")
+                                     : (pT9872 === 1 ? "Showing {a} of {m} videos and {p} of {q} playlist" : "Showing {a} of {m} videos and {p} of {q} playlists");
+        return T(bothKey9872).replace("{a}", String(vS9872)).replace("{m}", String(vT9872)).replace("{p}", String(pS9872)).replace("{q}", String(pT9872));
+      }
+      return vTxt9872 || pTxt9872;
+    }
     var tagMiss8974 = (q && !shown) ? libTagMissHint8974(q) : "";
     var sq5636 = q ? sqParse259(q) : null;
     var wordless5636 = !!(sq5636 && !(sq5636.words && sq5636.words.length));
-    libSearchMsg.textContent = q ? (shown ? showCountOrder(T(Object.keys(totalIds9872).length === 1 ? "Showing {a} of {m} video" : "Showing {a} of {m} videos").replace("{a}", String(Object.keys(shownIds9872).length)).replace("{m}", String(Object.keys(totalIds9872).length))) + /* Round 14486 (w4): the parts are rows per list and the headline is distinct videos, so with one video in three
+    libSearchMsg.textContent = q ? (shown ? showCountOrder(libCountLine9872()) + /* Round 14486 (w4): the parts are rows per list and the headline is distinct videos, so with one video in three
        lists a reader who adds them up gets more than the headline says and the line looks like a bad sum. It says why
        now, in brackets at the end, and only when the parts really do add up to more than the headline - a scoped search
        and a query that matches rows in one list only already agree, and get no note. */
       (parts.length ? " · " + parts.slice().sort(pageOrder5555).map(function (x) { return x.s; }).join(" · ") : "")
       + (function () { var rows5555 = 0; for (var i5555 = 0; i5555 < parts.length; i5555++) rows5555 += (parts[i5555].n || 0);
-           if (rows5555 <= Object.keys(shownIds9872).length) return "";
+           if (rows5555 <= Object.keys(shownIds9872).length + Object.keys(plShown9872).length) return "";
            /* Round 14992 (w31): the note gave one reason for the parts adding up to more than the headline, and with the
               favourites part now counting every match it has a second one: that list draws at most FAV_MATCH_CAP10014
               rows, so a word matching 400 favourites reads "Favourites 400" beside "Showing 150". Saying "a video can be
