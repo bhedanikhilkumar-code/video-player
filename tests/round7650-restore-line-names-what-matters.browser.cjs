@@ -49,14 +49,22 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.match(said, /Chapters restored: 1/, 'chapters are named; it said ' + JSON.stringify(said));
   assert.match(said, /Video tags restored: 1/, 'tags are named; it said ' + JSON.stringify(said));
   // the rest is one clause with a count: speed per file and the bin came back, so two kinds
-  assert.match(said, /2 more kinds of saved data restored\./, 'the rest is one clause with a count; it said ' + JSON.stringify(said));
+  /* Round 16797 (lane w17): the bin is named on the line now - round 13049 made its clause matter, because hiding it put the
+    Recently removed rows back in the panel under a line that did not mention them. One unnamed kind is left (the per-file speed). */
+ assert.match(said, /One more kind of saved data restored\./, 'the rest is one clause with a count; it said ' + JSON.stringify(said));
   assert.ok(!/Speed per file restored/.test(said), 'the per-file speed is not spelled out; it said ' + JSON.stringify(said));
-  assert.ok(!/Recently removed restored/.test(said), 'nor the bin; it said ' + JSON.stringify(said));
+  assert.match(said, /Recently removed restored: 1/, 'the bin is named since round 13049; it said ' + JSON.stringify(said));
   // the full ledger is kept and the storage card shows it
   const ledger = await p.evaluate(() => (JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null') || {}).text || '');
   assert.match(ledger, /Speed per file restored: 1/, 'the ledger keeps what the line leaves out; it holds ' + JSON.stringify(ledger));
   assert.match(ledger, /Recently removed restored: 1/, 'and the bin; it holds ' + JSON.stringify(ledger));
-  await p.evaluate(() => { const b = document.getElementById('storChkBtn'); if (b) b.click(); });
+  /* Round 16797 (lane w17): the storage panel is built once, when the app boots, and the restore record is
+    written after that build - so the Last restore line is only in a panel a reload builds. Reload, then open it. */
+ await p.reload({ waitUntil: 'domcontentloaded' });
+ await p.waitForTimeout(2000);
+ await p.evaluate(() => { const b = document.getElementById('storChkBtn'); const panel = document.getElementById('storChkPanel');
+   if (b && panel && panel.hidden) b.click(); });
+ await p.waitForTimeout(700);
   const card = await p.evaluate(() => (document.getElementById('lastRestore7650') || {}).textContent || '');
   assert.match(card, /Last restore: .*Speed per file restored: 1/, 'the storage card shows the ledger; it shows ' + JSON.stringify(card));
   assert.deepEqual(errors, []);
