@@ -5,13 +5,19 @@ require('./round538-harness.cjs')(async ({p,boot}) => {
   let release;
   const hold = new Promise(resolve => { release = resolve; });
   let polls = 0;
+  let infoN = 0;
   const json = (route, value) => route.fulfill({status:200, contentType:'application/json', body:JSON.stringify(value)});
   await p.route(API+'/**', async route => {
     const u = new URL(route.request().url());
     if (u.pathname === '/tasks') {
-      const name = new URL(route.request().postDataJSON().url).pathname;
+      const body = route.request().postDataJSON();
+      /* Round 13968 made the bulk press open each link before it queues the row, so the lookup has to answer: a lookup refused
+         here is a row that never reaches the download this guard is about. */
+      if (body && body.type === 'info') { infoN++; return json(route, {id:'info-' + infoN}); }
+      const name = new URL(body.url).pathname;
       return json(route, name === '/done.mp4' ? {id:'test-done'} : {error:{code:'extract_failed'}});
     }
+    if (u.pathname.indexOf('/tasks/info-') === 0) return json(route, {status:'done', progress:100, result:{title:'Clip', formats:[{kind:'video', url:'/file.mp4', label:'video'}], items:[]}, file:'/file.mp4', name:'file.mp4'});
     if (u.pathname === '/tasks/test-done') {
       if (++polls === 1) return json(route,{status:'running',progress:37});
       await hold;
@@ -41,7 +47,9 @@ require('./round538-harness.cjs')(async ({p,boot}) => {
     await p.waitForFunction(()=>window.batchAlerts8873.length===1);
     assert.deepEqual(await p.evaluate(()=>window.batchAlerts8873),[[1,1]],'the completion summary does not claim the earlier failure');
     const after=await status.allTextContents();
-    assert.deepEqual(after,[before[0],before[1],'Save']);
+    /* The finished row says Save and carries the fifteen-minute hint beside it now, so the state is the word, not the whole line. */
+    assert.deepEqual(after.slice(0,2),[before[0],before[1]]);
+    assert.match(after[2],/^Save\b/,'the finished row offers Save: ' + JSON.stringify(after[2]));
     console.log('PASS failed rows and download progress stay separate; the completion summary counts only this batch');
   } finally { release(); }
 }).catch(error=>{console.error(error);process.exitCode=1;});
