@@ -302,7 +302,7 @@
   urlIn.addEventListener("input", function () {
     if (!info || busy) return;
     var cur = urlIn.value.trim(), shown = info.url || "";
-    if (cur !== shown && "https://" + cur !== shown) { info = null; box.hidden = true; statusEl.textContent = T("Link changed. Tap Get formats to look it up again."); }
+    if (cur !== shown && "https://" + cur !== shown) { info = null; box.hidden = true; /* Round 16491 (downloader): retryChip16491 - the Retry chip from the last failure stayed on screen after the link changed, and its press wiped the failure sentence and the chip itself while sending nothing at all, because download() returns at once when info is null. Measured: posts ["info a","download a"] before the press and the same two after it, with the error line emptied. A link the card no longer holds is not a download it can retry, so the chip goes with the link; the line set here already says what to do next. */ retryFn = null; retryBtn.hidden = true; statusEl.textContent = T("Link changed. Tap Get formats to look it up again."); }
   });
 
   function api(path, opts) {
