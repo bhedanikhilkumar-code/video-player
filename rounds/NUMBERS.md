@@ -3838,3 +3838,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16630 | w4 | 2026-12-30 | Round 16630 (w4): the merge guard asks for one refresh, not for a fixed number of asks |
 | 16633 | w4 | 2026-12-30 | Round 16633 (w4): the lane-notes guard reads its own section, not the next round's table |
 | 16628 | w27 | 2026-12-30 | Round 16628 (w27): the park chip answers a local file in the words the watched chip uses |
+| 16631 | w2 | 2026-12-30 | Round 16631 the favourites chip answers a local file |

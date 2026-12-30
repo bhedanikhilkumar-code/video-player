@@ -1533,6 +1533,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "🕒 In watch later": ["🕒 बाद में देखने में है", "🕒 પછી જોવામાં છે"],
    "Nothing saved for later yet. Load a video and tap Watch later.": ["बाद के लिए कुछ सेव नहीं है. कोई वीडियो खोलें और \"बाद में देखें\" दबाएं.", "પછી માટે કંઈ સેવ નથી. વીડિયો ખોલો અને \"પછી જુઓ\" દબાવો."],
    "Load a video first, then save it for later.": ["पहले कोई वीडियो खोलें, फिर उसे बाद के लिए सेव करें.", "પહેલા વીડિયો ખોલો, પછી તેને પછી માટે સેવ કરો."],
+   "Local files stay on this device, so they cannot be added to favourites.": ["लोकल फ़ाइलें इसी डिवाइस पर रहती हैं, इसलिए उन्हें पसंदीदा में नहीं जोड़ा जा सकता.", "લોકલ ફાઇલો આ જ ડિવાઇસ પર રહે છે, એટલે તેને મનપસંદમાં ઉમેરી શકાતી નથી."],
+   "Load a video first, then save it to favourites.": ["पहले कोई वीडियो खोलें, फिर उसे पसंदीदा में सेव करें.", "પહેલા વીડિયો ખોલો, પછી તેને મનપસંદમાં સેવ કરો."],
    "Local files stay on this device, so there is nothing to save for later.": ["लोकल फ़ाइलें इसी डिवाइस पर रहती हैं, इसलिए बाद के लिए सेव करने को कुछ नहीं है.", "લોકલ ફાઇલો આ જ ડિવાઇસ પર રહે છે, એટલે પછી માટે સેવ કરવા જેવું કંઈ નથી."],
    "Saved to Watch later.": ["बाद में देखें में सेव हुआ.", "પછી જુઓમાં સેવ થયું."],
    "Removed from Watch later.": ["बाद में देखें से हटाया.", "પછી જુઓમાંથી કાઢ્યું."],
@@ -7240,7 +7242,25 @@ var repl124141 = vpAddedSincePEND(snapA475);
   function endedCardHide() { if (endedCard) endedCard.hidden = true; }
   (window.__relang = window.__relang || []).push(function () { if (endedCard && !endedCard.hidden) endedCardPaint(); });
 
-  favBtn.addEventListener("click", function () { if (curId) toggleFav(curId); });
+  /* Round 16631 (lane w27): a local file playing has no id to save under, so this chip was drawn, enabled and
+     silent - pressing "Add to favourites" on a 12 second clip loaded through the file picker wrote nothing and said
+     nothing, while the same row's Watch later chip at least answered. It names the reason now, the way the Watch
+     later chip does. */
+  favBtn.addEventListener("click", function () {
+    if (!curId) {
+      var file18399 = false;
+      try {
+        if (typeof localFiles !== "undefined" && Array.isArray(localFiles) && localFiles.length && typeof localIndex === "number" && localIndex >= 0) file18399 = true;
+      } catch (e18399) {}
+      if (!file18399) {
+        var lv18399 = $("lpVideo");
+        file18399 = !!(lv18399 && !lv18399.hidden && /^(blob:|file:)/.test(String(lv18399.currentSrc || "")));
+      }
+      shareMsg.textContent = file18399 ? T("Local files stay on this device, so they cannot be added to favourites.") : T("Load a video first, then save it to favourites.");
+      return;
+    }
+    toggleFav(curId);
+  });
   // Open the current video on YouTube itself, at the current time, in a new tab.
   // Round 8143 (w2): the URL was built inline in the click handler, so nothing could check the one rule
   // it has - when to add a time and how to round it - without opening a tab. It is a pure function of the
