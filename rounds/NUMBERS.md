@@ -3796,3 +3796,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16550 | w6 | 2026-12-30 | Round 16550 (w6): a settings-only backup asks before it changes the app |
 | 16544 | w4 | 2026-12-30 | Round 16544 (w4): a file that cannot be played is announced once, not three times |
 | 16560 | w29 | 2026-12-30 | Round 16560 (w29): the history size chip names the pinned rows it kept |
+| 16545 | w5 | 2026-12-30 | Round 16545 (w17): the picture reset says so |
