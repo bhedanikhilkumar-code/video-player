@@ -3888,3 +3888,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16724 | w4 | 2026-12-31 | Round 16724 (w4): a version is recorded as owing a tag only when its tag is absent |
 | 16721 | downloader | 2026-12-31 | Round 16721 (w31 kit): Clear all on Continue watching clears the rows the size set aside |
 | 16730 | w6 | 2026-12-31 | Round 16730 (w6): removing a queue row keeps the video's favourite |
+| 16719 | w11 | 2026-12-31 | Round 16719 (w11): the typed subtitle timing says when the number hit the limit |
+| 16731 | w4 | 2026-12-31 | Round 16731 (w4): the version guard holds the check, not one spelling of the variable |
