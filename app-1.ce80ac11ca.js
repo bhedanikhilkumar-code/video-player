@@ -5267,7 +5267,13 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
       // Round 118: removing a Watch later row offers Undo, like queue and history removals do.
       var lIdx = findIn(lib.later, item.id); if (lIdx < 0) return;
       var snapLat = lib.later.slice();
-      lib.later.splice(lIdx, 1); var okLib7434_1 = saveLib(); renderLib();
+      /* Round 16475 (w3-storage): the favourites remove wrote this tab's whole list without saying which row went, so the
+         other tab's save put it back - measured with two tabs and a restore point saved first: A removed "Fav two",
+         B removed "Fav one" straight after, the store ended ["Fav two"], A's removal undone while both tabs said
+         "Removed from favourites" and each still drew the row it had removed. The queue's remove has marked its
+         dropped row before the save since rounds w30/16061 so the merge hears it; this one marks it the same way. */
+      if (typeof libDropMark7472 === "function") libDropMark7472([item.id]);
+            lib.later.splice(lIdx, 1); var okLib7434_1 = saveLib(); renderLib();
       /* Round 15017 (w2): the row is gone, so the search summary above the list is refreshed with it. */
       if (window.__vpSearchAfterRemove15017) window.__vpSearchAfterRemove15017();
       if (okLib7434_1 !== false) toastUndo(T("Removed from Watch later."), function () { // Round 9914 (w18): this undo wrote the whole Watch later list back as it was when the row was removed, so a row
