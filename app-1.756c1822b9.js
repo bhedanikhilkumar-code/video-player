@@ -9374,7 +9374,19 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     });
     if (!added) { showLibErr(full7351 ? T("Watch later is full at " + LATER_CAP + " videos.") : T("Everything in the queue is already in Watch later.")); return; }
     var okLib7436_16 = saveLib(); renderLib(); showLibErr("");
-    if (okLib7436_16 !== false) toastUndo((added === 1 ? T("1 video saved to Watch later") : added + " " + T("videos saved to Watch later")) + (full7351 ? " " + full7351 + " " + T("left out - Watch later is full at " + LATER_CAP + ".") : ""), function () { laterRestore11000(snap); renderLib(); }, T("Watch later restored"));
+    if (okLib7436_16 !== false) toastUndo((added === 1 ? T("1 video saved to Watch later") : added + " " + T("videos saved to Watch later")) + (full7351 ? " " + full7351 + " " + T("left out - Watch later is full at " + LATER_CAP + ".") : ""), function () {
+          /* Round 16591 (w2): this Undo put the old list back in memory and said "Watch later restored", but the save
+             under it merged the two videos it had just added straight back in - this tab had written them a moment ago, so
+             the merge read them as another tab's rows. Measured at 390x844 on the base: after Undo Watch later still held
+             [vid01, vid00, vid02] and a reload showed the same three. The rows the Undo takes back are marked dropped
+             before the save, the shape every other library removal uses, and a refused save clears the marks again. */
+          var keepL16591 = {}; snap.forEach(function (xL) { keepL16591[xL.id] = 1; });
+          var goneL16591 = lib.later.filter(function (xL) { return !keepL16591[xL.id]; }).map(function (xL) { return xL.id; });
+          libDropMark7472(goneL16591);
+          var okL16591 = laterRestore11000(snap);
+          renderLib();
+          if (okL16591 === false) goneL16591.forEach(function (idL) { if (libDropped7472) delete libDropped7472[idL]; });
+        }, T("Watch later restored"));
   });
   // Round 210 new 3: Save all to favourites - the queue could be saved to Watch later, as a playlist or as a
   // text file, but not kept as favourites in one tap. Videos not yet favourites go to the top of Favourites
