@@ -5341,12 +5341,25 @@
     function rnd7558(v){return Math.round(v*100)/100;}
     // one end moves; it can never reach the other, and the ladder, the pass count and the remembered row
     // are left alone - trimming is the same session-only change as setting A or B by hand.
+    var refuseWhy16539="", refuseAt16539=0;
+    /* Round 16539 (w11): every trim chip refused in silence when its end could not move - measured on the base
+       with a 0:10-0:12 loop: A+ stopped at 0:11.5 (the 0.5 s the two ends must keep between them) and said nothing,
+       and A- at the start of the file and B+ at the end of the file did the same, with the chip live the whole time.
+       Halve and Double already say why they cannot go further; the four trim chips say it now, once per press rather
+       than once per 200 ms while the chip is held. */
+    function refuse16539(why){ var t16539=Date.now();
+      if(refuseWhy16539===why&&t16539-refuseAt16539<1200)return;
+      refuseWhy16539=why; refuseAt16539=t16539;
+      var say=why==="start"?T("The loop already starts at the beginning of the video.")
+        :why==="end"?T("The loop already runs to the end of the video.")
+        :T("The loop is already as small as it can get.");
+      try{ if(typeof toast==="function") toast(say); }catch(e){} }
     function step7558(d){
       if(lpCountTimer7566!==null)countInStop7566();
-      if(d==="a-"){ if(loopA===null)return; loopA=Math.max(0,rnd7558(loopA-trimStep7569)); }
-      else if(d==="a+"){ if(loopA===null||loopB===null)return; if(loopA+trimStep7569>loopB-GAP7558)return; loopA=rnd7558(loopA+trimStep7569); }
-      else if(d==="b-"){ if(loopA===null||loopB===null)return; if(loopB-trimStep7569<loopA+GAP7558)return; loopB=rnd7558(loopB-trimStep7569); }
-      else { if(loopB===null)return; var lim=Math.max(0,(loopLen8813()||loopB)-0.05); if(loopA!==null&&loopB+trimStep7569>lim)return; loopB=rnd7558(Math.min(lim,loopB+trimStep7569)); }
+      if(d==="a-"){ if(loopA===null)return; if(loopA<=0){ refuse16539("start"); return; } loopA=Math.max(0,rnd7558(loopA-trimStep7569)); }
+      else if(d==="a+"){ if(loopA===null||loopB===null)return; if(loopA+trimStep7569>loopB-GAP7558){ refuse16539("gap"); return; } loopA=rnd7558(loopA+trimStep7569); }
+      else if(d==="b-"){ if(loopA===null||loopB===null)return; if(loopB-trimStep7569<loopA+GAP7558){ refuse16539("gap"); return; } loopB=rnd7558(loopB-trimStep7569); }
+      else { if(loopB===null)return; var lim=Math.max(0,(loopLen8813()||loopB)-0.05); if(loopA!==null&&loopB+trimStep7569>lim){ refuse16539("end"); return; } loopB=rnd7558(Math.min(lim,loopB+trimStep7569)); }
       paint7558();
     }
     function stop7558(){ if(hold7558!==null){clearInterval(hold7558);hold7558=null;} }
