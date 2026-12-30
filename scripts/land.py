@@ -10590,6 +10590,17 @@ def recent_merge_shas(tok, limit=20):
     return [c.get('sha') for c in got if c.get('sha') and len(c.get('parents') or []) >= 2]
 
 
+def release_exists(tok, tag):
+    """Whether a Release names this tag. A 404 is the answer "no", and any other refusal is not."""
+    try:
+        api('GET', '/repos/%s/releases/tags/%s' % (REPO, tag), tok=tok, quiet=True)
+        return True
+    except urllib.error.HTTPError as e:
+        return e.code != 404
+    except Exception:
+        return True
+
+
 def sweep_untagged_merges(tok, limit=20, publish=True):
     """Publish the version of any recent merge on main that nothing has named.
 
@@ -10610,7 +10621,18 @@ def sweep_untagged_merges(tok, limit=20, publish=True):
         if not version:
             continue
         tag = tag_name_for(version)
-        if not tag or tag.lstrip('v') in named:
+        if not tag:
+            continue
+        if tag.lstrip('v') in named:
+            # Round 16503 (w13), from main and v378.2: a tag is not a Release. That version's tag was cut and its Release never
+            # arrived - fifteen package-release runs, every one a success, and no Release for the tag - and this sweep said nothing,
+            # because the only thing it asked was whether the tag existed. So "tag hai par Release nahi" stayed invisible for good.
+            # Every merge it considers is asked about its Release now, and one that is missing is named.
+            if release_exists(tok, tag):
+                continue
+            print('land: the tag %s is on origin and no Release names it - the merge %s carries %s, and a tag alone is not a '
+                  'release. Dispatch package-release.yml for %s, or read why its run published another version'
+                  % (tag, sha[:8], version, tag), flush=True)
             continue
         print('land: the merge %s carries %s and no tag names it - %s is owed to it'
               % (sha[:8], version, tag), flush=True)
