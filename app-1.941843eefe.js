@@ -49271,6 +49271,10 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       var m = ratings(), seen = {}, todo = [], favN = 0, favR = 0;
       lib.favs.forEach(function (x) { if (!x || !x.id) return; favN++; if (m[x.id] >= 1) favR++; });
       lib.favs.concat(lib.hist).forEach(function (x) { if (!x || !x.id || seen[x.id]) return; seen[x.id] = 1; if (!(m[x.id] >= 1)) todo.push(x); });
+      /* Round 16595 (w31): this counter and the list under it read favourites and the rows the list draws - the rows the
+         size sets aside are history too, and they ask for stars like any other (measured at 390x844, size 20, 25 rows
+         with 5 set aside, none rated: "20 videos have no rating yet" over twenty-five). They are counted here, once. */
+      if (typeof histHeldNow395 === "function") histHeldNow395().forEach(function (x) { if (!x || !x.id || seen[x.id]) return; seen[x.id] = 1; if (!(m[x.id] >= 1)) todo.push(x); }); /* rbHeldTODAY */
       // Round 13333 (w11): this counter counted favourites only, while the list under it draws favourites AND history -
       // so a card with one rated favourite and three unrated history videos read "1/1 of your favourite is rated" over three
       // videos asking for stars. That is a sentence saying the backlog is clear, printed above the backlog. It names the pile

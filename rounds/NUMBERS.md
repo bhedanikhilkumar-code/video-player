@@ -3817,3 +3817,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16573 | downloader | 2026-12-30 | Round 16573 (w26 kit): the Continue watching card reaches the rows the size set aside |
 | 16610 | w6 | 2026-12-30 | Round 16610 (w6): the Copy backup line says what it copied |
 | 16597 | w29 | 2026-12-30 | Round 16597 (w29): how to measure the player's keys with a real 20-second clip |
+| 16595 | downloader | 2026-12-30 | Round 16595 (w26 kit): the rate-backlog card counts the rows the size set aside too |
