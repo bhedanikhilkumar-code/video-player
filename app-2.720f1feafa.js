@@ -1272,11 +1272,31 @@ function render() {
     var fileOne13970 = dlFile8878(s.file);
     dlTaskClear13970();
     if (!fileOne13970) { setBusy(false); fail({ code: "extract_failed" }); return; }
-    fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file") + sizeSuffix15085(s.bytes));
+    /* Round 16682 (w15): the download the reloaded page was finishing is a row of the batch it came from. Measured: the card
+       said "Done! Your download will start: ...", every row stayed Waiting, the batch never moved on, and the next Start
+       posted the finished link a second time. The row is credited here the way the queue credits its own finish, and the
+       batch hands over. A row that is already running (the press adopted this task) keeps its own chain and is left alone. */
+    var rowOne16682 = null;
+    for (var qi16682 = 0; qi16682 < Q.length; qi16682++) {
+      var q16682 = Q[qi16682];
+      if (q16682.status === "waiting" && q16682.body && (q16682.body.url || "") === (rec.url || "")) { rowOne16682 = q16682; break; }
+    }
     lastFile = fileOne13970; $("dlPlayBtn").hidden = false; nameKept13204(s.name);
+    saveFrame15176(fileOne13970); saveAgain15176();
+    if (rowOne16682) {
+      rowOne16682.status = "done"; rowOne16682.file = fileOne13970; rowOne16682.name = s.name;
+      batchResults8873.set(rowOne16682.id, "done");
+      if (!dlDoneSave8878(rowOne16682)) qRender();
+      saveQueued8878(rowOne16682, true);
+      qSrWith(T("Done"), rowOne16682.name || rowOne16682.title || hostOf(rowOne16682.body.url));
+      histAdd({ url: rowOne16682.body.url, title: rowOne16682.title || hostOf(rowOne16682.body.url), kind: rowOne16682.body.kind, t: Date.now() });
+      toast(T("The download finished after the page reloaded, so it was saved now."));
+      qNext(); if (!qRun) queueResult9061();
+      return;
+    }
+    fill.style.width = "100%"; setBusy(false, T("Done! Your download will start: ") + (s.name || "file") + sizeSuffix15085(s.bytes));
     histAdd({ url: rec.url || "", title: rec.title || "", kind: rec.kind || "video", codec: (rec.body && rec.body.codec) || "", t: Date.now() });
     toast(T("The download finished after the page reloaded, so it was saved now."));
-    saveFrame15176(fileOne13970); saveAgain15176();
   }
   function dlTaskResume13970() {
     var rec = dlTaskRead13970();
