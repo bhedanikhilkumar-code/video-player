@@ -3812,3 +3812,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16530 | w30 | 2026-12-30 | Round 16530 (w30): a touch device is told to tap Undo, not to press Alt+Z |
 | 16580 | w2 | 2026-12-30 | Round 16580 (w17): the quality chips say the quality they set |
 | 16590 | w6 | 2026-12-30 | Round 16590 (w6): the backup's own line names the settings it carries |
+| 16579 | w16 | 2026-12-30 | Round 16579 (w16): the welcome tour says which step it is on |
