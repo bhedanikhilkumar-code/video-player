@@ -10,6 +10,11 @@ require('./round445-harness.cjs')(async({p})=>{
  await p.evaluate(n=>{const m=JSON.parse(localStorage.getItem('vp-vnotes.v1'));m.aaaaaaaaaaa=n;localStorage.setItem('vp-vnotes.v1',JSON.stringify(m));window.dispatchEvent(new StorageEvent('storage',{key:'vp-vnotes.v1'}));},note(5));
  // simulate a stale tab: no storage event reached it
  await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('vp-vnotes.v1'));m.bbbbbbbbbbb={d:'data:audio/webm;base64,BBBB',s:7,t:9};localStorage.setItem('vp-vnotes.v1',JSON.stringify(m));});
+ // Round 16798 (w9-notes): 16706 made this delete take two taps (the first arms it, the second deletes), so
+ // this guard presses twice. The product is right and the pin was stale: measured on the tree at 16790 the
+ // guard failed with the two other tabs' notes still in the store and this video's note still there too.
+ await p.locator('#vnoteDel294').click();
+ await p.waitForTimeout(400);
  await p.locator('#vnoteDel294').click();
  const keys=await p.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('vp-vnotes.v1')||'{}')).sort());
  assert.deepEqual(keys,['aaaaaaaaaaa','bbbbbbbbbbb']);
