@@ -39515,6 +39515,8 @@ $("plPasteAdd").addEventListener("click", function () {
     "That file is one exported playlist, not a full backup - import it with Import playlist in Saved playlists.": ["वह फ़ाइल सिर्फ़ एक एक्सपोर्ट की हुई प्लेलिस्ट है, पूरी बैकअप नहीं - उसे 'सेव की गई प्लेलिस्ट' में प्लेलिस्ट इम्पोर्ट करें से लाएं.", "તે ફાઇલ ફક્ત એક એક્સપોર્ટ કરેલી પ્લેલિસ્ટ છે, આખી બેકઅપ નહીં - તેને 'સેવ કરેલી પ્લેલિસ્ટ'માં પ્લેલિસ્ટ ઇમ્પોર્ટ કરો થી લાવો."],
     "These size, font, background and position settings style the video's own captions. Your own subtitle file keeps its own look in the row above.": ["\u092f\u0947 \u0906\u0915\u093e\u0930, \u092b\u093c\u0949\u0928\u094d\u091f, \u092c\u0948\u0915\u0917\u094d\u0930\u093e\u0909\u0902\u0921 \u0914\u0930 \u091c\u0917\u0939 \u0915\u0940 \u0938\u0947\u091f\u093f\u0902\u0917 \u0935\u0940\u0921\u093f\u092f\u094b \u0915\u0947 \u0905\u092a\u0928\u0947 \u0915\u0948\u092a\u094d\u0936\u0928 \u0915\u094b \u0938\u091c\u093e\u0924\u0940 \u0939\u0948\u0902. \u0906\u092a\u0915\u0940 \u0905\u092a\u0928\u0940 \u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u092b\u093c\u093e\u0907\u0932 \u0905\u092a\u0928\u093e \u0930\u0942\u092a \u090a\u092a\u0930 \u0935\u093e\u0932\u0940 \u092a\u0902\u0915\u094d\u0924\u093f \u092e\u0947\u0902 \u0930\u0916\u0924\u0940 \u0939\u0948.", "\u0a86 \u0a95\u0aa6, \u0aab\u0ac9\u0aa8\u0acd\u0a9f, \u0aac\u0ac5\u0a95\u0a97\u0acd\u0ab0\u0abe\u0a89\u0aa8\u0acd\u0aa1 \u0a85\u0aa8\u0ac7 \u0a9c\u0a97\u0acd\u0aaf\u0abe\u0aa8\u0ac0 \u0ab8\u0ac7\u0a9f\u0abf\u0a82\u0a97 \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb\u0aa8\u0abe \u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0abe \u0a95\u0ac5\u0aaa\u0acd\u0ab6\u0aa8\u0aa8\u0ac7 \u0ab8\u0a9c\u0abe\u0ab5\u0ac7 \u0a9b\u0ac7. \u0aa4\u0aae\u0abe\u0ab0\u0ac0 \u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac0 \u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0aab\u0abe\u0a87\u0ab2 \u0aaa\u0acb\u0aa4\u0abe\u0aa8\u0ac1\u0a82 \u0ab0\u0ac2\u0aaa \u0a89\u0aaa\u0ab0\u0aa8\u0ac0 \u0aaa\u0a82\u0a95\u0acd\u0aa4\u0abf\u0aae\u0abe\u0a82 \u0ab0\u0abe\u0a96\u0ac7 \u0a9b\u0ac7."],
    "Subtitle timing back to zero.": ["\u0938\u092c\u091f\u093e\u0907\u091f\u0932 \u091f\u093e\u0907\u092e\u093f\u0902\u0917 \u0935\u093e\u092a\u0938 \u0936\u0942\u0928\u094d\u092f.", "\u0ab8\u0aac\u0a9f\u0abe\u0a87\u0a9f\u0ab2 \u0a9f\u0abe\u0a87\u0aae\u0abf\u0a82\u0a97 \u0aaa\u0abe\u0a9b\u0ac1\u0a82 \u0ab6\u0ac2\u0aa8\u0acd\u0aaf."],
+    "Could not be read: ": ["\u092f\u0939 \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e: ", "\u0a86 \u0ab5\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82: "],
+    "This file is damaged - the parts named above will not come back. Import it only if you can lose them.": ["\u092f\u0939 \u092b\u093c\u093e\u0907\u0932 \u0916\u0930\u093e\u092c \u0939\u0948 - \u090a\u092a\u0930 \u0928\u093e\u092e \u0932\u093f\u090f \u0939\u093f\u0938\u094d\u0938\u0947 \u0935\u093e\u092a\u0938 \u0928\u0939\u0940\u0902 \u0906\u090f\u0902\u0917\u0947. \u0907\u0928\u094d\u0939\u0947\u0902 \u091b\u094b\u0921\u093c \u0938\u0915\u0924\u0947 \u0939\u094b\u0902 \u0924\u092d\u0940 \u0907\u092e\u094d\u092a\u094b\u0930\u094d\u091f \u0915\u0930\u0947\u0902.", "\u0a86 \u0aab\u0abe\u0a87\u0ab2 \u0aac\u0a97\u0aa1\u0abe\u0aaf\u0ac7\u0ab2 \u0a9b\u0ac7 - \u0a89\u0aaa\u0ab0 \u0aa8\u0abe\u0aae \u0a86\u0aaa\u0ac7\u0ab2\u0abe \u0aad\u0abe\u0a97 \u0aaa\u0abe\u0a9b\u0abe \u0aa8\u0ab9\u0ac0\u0a82 \u0a86\u0ab5\u0ac7. \u0a8f \u0a97\u0ac1\u0aae\u0abe\u0ab5\u0ac0 \u0ab6\u0a95\u0acb \u0aa4\u0acb \u0a9c \u0a87\u0aae\u0acd\u0aaa\u0acb\u0ab0\u0acd\u0a9f \u0a95\u0ab0\u0acb."],
     "Looks good - Import backup above merges it into this device.": ["सब ठीक है - ऊपर का बैकअप लाएं इसे इस डिवाइस में मिला देगा.", "બધું સારું છે - ઉપરનું બેકઅપ લાવો તેને આ ડિવાઇસમાં મર્જ કરશે."],
     "Moments": ["पल", "ક્ષણો"],
     "Notes": ["नोट्स", "નોટ્સ"],
@@ -39735,9 +39737,25 @@ $("plPasteAdd").addEventListener("click", function () {
       + nMom + nNotes + nVmChk7651 + nChChk7651 + nSpChk7651 + nVolChk7651 + nEqChk7651 + nTagChk7651 + nSsChk7651 + nScrChk7651 + nPalChk7651 + nRpChk7651 + nOffChk7651
       + ((d.stats && typeof d.stats === "object" && ((d.stats.total > 0) || (d.stats.plays > 0))) ? 1 : 0);
     var settings7652 = (d.settings && typeof d.settings === "object" && !Array.isArray(d.settings)) ? Object.keys(d.settings).length : 0;
-    var close7652 = (!content7652 && !settings7652)
-      ? T("Nothing in this file to restore.")
-      : T("Looks good - Import backup above merges it into this device.");
+    /* Round ROUND (w29): a list field that is present but is not a list - a hand-edited file, or one written by a
+       different version - was counted as 0 by the helpers above and the summary still closed with "Looks good".
+       Measured on the base with a good export whose "queue" was set to the string "not a list": the check said
+       "Queue 0 ... Looks good - Import backup above merges it into this device.", and the import that followed
+       dropped the queue without naming it. A section that cannot be read is named here, and a damaged file is
+       never called good. The label of each part is the same word the parts list already uses. */
+    var unreadChk = [];
+    var badListChk = function (v, label) { if (v !== undefined && v !== null && !Array.isArray(v)) unreadChk.push(T(label)); };
+    badListChk(d.queue, "Queue"); badListChk(d.favourites, "Favourites"); badListChk(d.favs, "Favourites");
+    badListChk(d.later, "Watch later"); badListChk(d.history, "History"); badListChk(d.playlists, "Playlists");
+    var badMapChk = function (v, label) { if (v !== undefined && v !== null && (typeof v !== "object" || Array.isArray(v))) unreadChk.push(T(label)); };
+    badMapChk(d.moments, "Moments"); badMapChk(d.notes, "Notes");
+    unreadChk = unreadChk.filter(function (x, i, a) { return a.indexOf(x) === i; });
+    if (unreadChk.length) parts.push(T("Could not be read: ") + unreadChk.join(", "));
+    var close7652 = unreadChk.length
+      ? T("This file is damaged - the parts named above will not come back. Import it only if you can lose them.")
+      : ((!content7652 && !settings7652)
+        ? T("Nothing in this file to restore.")
+        : T("Looks good - Import backup above merges it into this device."));
     return "✅ " + T("Backup from") + " " + (when || T("date unknown")) + " - " + parts.join(" · ") + ". " + close7652;
   }
   Object.assign(TR_MSG, {
