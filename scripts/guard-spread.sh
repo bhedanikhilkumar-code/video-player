@@ -1,0 +1,111 @@
+#!/bin/sh
+# guard-spread.sh - run a spread of the repository's older guards and classify what comes back red.
+#
+# The point (main, from w17's measurement): a red guard at the tip is usually a STALE PIN - an old fixture, an
+# old seed, a file the guard names that has since moved - and the repair for that is a test-only round, which
+# merges in two or three minutes without racing the bundle rounds on index.html. A red that is really about the
+# product is a bundle round. This script tells the two apart instead of leaving a lane to guess.
+#
+# Round 16787 (w5), from the first spread this tool ran: the eight oldest guards by git history were all fast unit
+# tests and all eight were green, which says nothing about stale pins - those live in the browser guards, which
+# boot the page and carry a fixture and a seed. --browser picks those, --unit picks the others, and --list prints
+# the selection without running it so the choice itself can be checked.
+#
+# Usage
+#   scripts/guard-spread.sh                 # 8 guards, the oldest by git history first
+#   scripts/guard-spread.sh 12              # 12 guards
+#   scripts/guard-spread.sh 40 --browser    # 40 browser guards - where the stale pins are
+#   scripts/guard-spread.sh 8 --all         # ignore the "recently run" skip list, take the oldest overall
+#   scripts/guard-spread.sh 8 --browser --list   # print what it would run, run nothing
+#
+# It never changes the tree, never runs a guard twice in one call, and prints one line per guard plus a summary
+# at the end. Exit code is 0 even when guards are red - the reds are the output, not a failure of the script.
+set -u
+
+COUNT=8
+MODE=""
+LIST_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --all) MODE=all ;;
+    --browser) MODE=browser ;;
+    --unit) MODE=unit ;;
+    --list) LIST_ONLY=1 ;;
+    ''|*[!0-9]*) echo "guard-spread: ignoring unknown argument '$arg'" >&2 ;;
+    *) COUNT="$arg" ;;
+  esac
+done
+
+cd "$(dirname "$0")/.." || exit 2
+
+if [ ! -d tests ]; then
+  echo "guard-spread: no tests/ directory here - run it from the repository root" >&2
+  exit 2
+fi
+
+case "$MODE" in
+  browser) PATTERN='tests/*.browser.cjs' ;;
+  unit) PATTERN='tests/*.test.cjs' ;;
+  *) PATTERN='tests/*.test.cjs' ;;
+esac
+
+LIST=$(mktemp)
+OUT=$(mktemp)
+trap 'rm -f "$LIST" "$OUT"' EXIT
+
+# The oldest guards by the commit that last touched them: the ones most likely to carry a stale pin.
+git log --format='%ct %H' --name-only -- "$PATTERN" 2>/dev/null \
+  | awk '/^[0-9]+ / {ts=$1; next} /^tests\/.*\.(browser|test)\.cjs$/ {print ts, $0}' \
+  | sort -k1,1n \
+  | awk '!seen[$2]++ {print $2}' \
+  | head -n "$COUNT" > "$LIST"
+
+if [ ! -s "$LIST" ]; then
+  echo "guard-spread: git could not list the guard files; falling back to directory order"
+  ls $PATTERN 2>/dev/null | head -n "$COUNT" > "$LIST"
+fi
+
+if [ "$LIST_ONLY" -eq 1 ]; then
+  echo "guard-spread: would run $(wc -l < "$LIST" | tr -d ' ') guard(s) matching $PATTERN at $(git rev-parse --short HEAD 2>/dev/null || echo 'this tree')"
+  cat "$LIST"
+  exit 0
+fi
+
+TOTAL=$(wc -l < "$LIST" | tr -d ' ')
+echo "guard-spread: running $TOTAL guard(s) at $(git rev-parse --short HEAD 2>/dev/null || echo 'this tree')"
+echo
+
+PASS=0; FAIL=0; STALE=0; REAL=0
+: > "$OUT"
+while IFS= read -r guard; do
+  [ -z "$guard" ] && continue
+  started=$(date +%s)
+  if node "$guard" > "$OUT" 2>&1; then
+    took=$(( $(date +%s) - started ))
+    printf 'PASS  %-58s %3ss\n' "$guard" "$took"
+    PASS=$((PASS + 1))
+    continue
+  fi
+  took=$(( $(date +%s) - started ))
+  # A stale pin names something that is no longer there, or a fixture that moved: the failure text says so.
+  if grep -qiE "cannot find module|no such file|ENOENT|not found|fixture|seed" "$OUT"; then
+    verdict="STALE PIN"
+    STALE=$((STALE + 1))
+  else
+    verdict="CHECK PRODUCT"
+    REAL=$((REAL + 1))
+  fi
+  FAIL=$((FAIL + 1))
+  printf 'RED   %-58s %3ss  %s\n' "$guard" "$took" "$verdict"
+  grep -m1 -E "AssertionError|Error:|expected|Cannot find" "$OUT" | cut -c1-150 | sed 's/^/        /'
+done < "$LIST"
+
+echo
+echo "guard-spread: $PASS passed, $FAIL red ($STALE stale pin(s) -> test-only repair, $REAL to check against the product)"
+if [ "$STALE" -gt 0 ]; then
+  echo "  a stale-pin repair is tests/ only: fix the fixture or the seed, land it, and it merges without racing the bundles"
+fi
+if [ "$MODE" != "browser" ] && [ "$PASS" -eq "$TOTAL" ] && [ "$TOTAL" -gt 0 ]; then
+  echo "  every guard here passed, and the stale pins live in the browser guards: run this with --browser"
+fi
+exit 0
