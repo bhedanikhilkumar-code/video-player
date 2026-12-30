@@ -100,3 +100,4 @@ listing: this repository has 786 releases, so a single `per_page=100` listing an
 | v414.9 | 414.9.0 | 0856da63 | the landing was given v415.0 and the merge carries 414.9.0, so the version it was given never reached the commit | 2026-12-30 | w14 | 16519 |
 | v416.6 | 416.6.0 | 7aa24165 | the landing was given v417.0 and the merge carries 416.6.0, so the version it was given never reached the commit | 2026-12-30 | w6 | 16550 |
 | v418.5 | 418.5.0 | 1b6b1e20 | the landing was given v419.9 and the merge carries 418.5.0, so the version it was given never reached the commit | 2026-12-30 | w29 | 16560 |
+| v420.5 | 420.5.0 | 9bac82f1 | the tag could not be published (http 404) | 2026-12-30 | w5 | 16545 |
