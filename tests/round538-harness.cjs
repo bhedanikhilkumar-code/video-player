@@ -84,7 +84,9 @@ module.exports=async function(test){
  if(global.__vpSpawnedUnderSubreaper)return new Promise(()=>{});   // Round 15453: the child owns the run; this process waits for its code
  const root=harnessRoot();
  console.log(boxState());zombiesAtStart=zombieCount();let origin=process.env.VP_TEST_ORIGIN||'http://localhost:8538';let s,b;
- if(!process.env.VP_TEST_ORIGIN){s=http.createServer((q,r)=>{try{const f=path.join(root,new URL(q.url,'http://local').pathname.replace(/^\//,'')||'index.html');r.setHeader('Content-Type',f.endsWith('.html')?'text/html':f.endsWith('.js')?'application/javascript':'application/octet-stream');r.end(fs.readFileSync(f.endsWith('/index.html') && process.env.VP_TEST_HTML ? process.env.VP_TEST_HTML : f));}catch{r.writeHead(404);r.end();}});await new Promise(function(res,rej){function bad(e){if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else{rej(e);}}s.once('error',bad);s.listen(8538,function(){s.removeListener('error',bad);res();});});origin='http://localhost:'+s.address().port;}
+ if(!process.env.VP_TEST_ORIGIN){// Round 16482 (w13), from main and w2: the handler is its own module now, and it names a file it does not have - the empty
+// 404 this line used to answer with is how one absent script became a boot failure with no reason in it.
+ s=http.createServer(require('./harness-serve.cjs').makeHandler(root,{html:process.env.VP_TEST_HTML}));await new Promise(function(res,rej){function bad(e){if(e&&e.code==='EADDRINUSE'){s.removeListener('error',bad);s.listen(0,res);}else{rej(e);}}s.once('error',bad);s.listen(8538,function(){s.removeListener('error',bad);res();});});origin='http://localhost:'+s.address().port;}
  // Round 9423: a run that cannot boot and a run that fails an assertion printed the same thing to a person reading the
  // log - often nothing at all, because a killed or timed-out process writes no last line. The phase is named now, and a
  // failure before the test callback ever ran says so: HARNESS-FAIL <file> phase=boot|test :: <first line of the error>.
