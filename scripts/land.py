@@ -12736,8 +12736,28 @@ def rebuild_head_on_branch(tok, branch, message, path, text):
                                                   'contents': base64.b64encode(text.encode('utf-8')).decode('ascii')}]},
                    'expectedHeadOid': head}}, tok)
     if commit_refused(res):
-        stop(4, 'the branch head could not be rebuilt with %s, so nothing was merged: %s'
-             % (path, commit_refusal_detail(res)))
+        # Round 16930 (w4), from 13041's own rule in the one place that did not have it: a createCommitOnBranch answer is not the
+        # repository. A refusal can arrive while the commit was created anyway - a retried request, a gateway that lost the answer -
+        # so the branch is read, and a commit sitting on the expected head is this rebuild's. Only a branch still on the head means
+        # the rebuild really did not happen.
+        _ref_now = None
+        try:
+            _ref_now = api('GET', '/repos/%s/git/ref/heads/%s' % (REPO, branch), tok=tok)['object']['sha']
+        except Exception as _e:
+            print('land: the branch could not be read after a refused rebuild answer (%s), so the answer decides' % _e)
+        _carried = None
+        if _ref_now and _ref_now != head:
+            try:
+                _carried = recovered_commit_sha(_ref_now, head, api('GET', '/repos/%s/commits/%s' % (REPO, _ref_now), tok=tok))
+            except Exception:
+                _carried = None
+        if _carried:
+            print('land: the rebuild answer was a refusal, but the branch carries %s on top of %s - the commit was made, so this '
+                  'landing carries on from it rather than dying with it made' % (_carried[:8], head[:8]), flush=True)
+            res = {'data': {'createCommitOnBranch': {'commit': {'oid': _carried}}}}
+        else:
+            stop(4, 'the branch head could not be rebuilt with %s, so nothing was merged: %s'
+                 % (path, commit_refusal_detail(res)))
     made = res['data']['createCommitOnBranch']['commit']['oid']
     # Round 16328 (w13), from 16324 and 16327: the merge carries this commit, so the proof and the report follow it, not the sha from before.
     globals()['_REBUILT_HEAD'] = made
