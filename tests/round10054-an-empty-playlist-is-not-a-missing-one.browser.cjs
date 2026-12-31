@@ -20,8 +20,17 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     const btn = document.getElementById('plAllTxtBtn');
     if (!btn) return { error: 'no save-all chip' };
     btn.click();
-    await new Promise((r) => setTimeout(r, 400));
-    return { msg: (document.getElementById('plMsg') || {}).textContent || '' };
+    /* Round 17221 (lane w27) repair: this read the card's line once, 400 ms after the press, so a loaded box that wrote it
+       later made the guard red on an app that was right. It now waits for that line, up to 3 s, and the assertion below is
+       unchanged. */
+    const until = Date.now() + 3000;
+    let msg = '';
+    do {
+      await new Promise((r) => setTimeout(r, 200));
+      msg = (document.getElementById('plMsg') || {}).textContent || '';
+      if (/No playlist has any videos yet/.test(msg)) break;
+    } while (Date.now() < until);
+    return { msg };
   });
   assert.equal(out.msg, 'No playlist has any videos yet.', 'the card names the reason that is true: ' + JSON.stringify(out.msg));
   assert.deepEqual(errors, []);
