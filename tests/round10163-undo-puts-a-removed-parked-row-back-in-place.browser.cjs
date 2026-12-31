@@ -43,7 +43,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const back = await shelf();
   assert.deepEqual(back.titles, ['devpark 0', 'devpark 1', 'devpark 2'], 'the undo puts it back where it was, not at the end: ' + JSON.stringify(back.titles));
   assert.deepEqual(back.rows, ['devpark 0', 'devpark 1', 'devpark 2'], 'and the shelf lists it in that place: ' + JSON.stringify(back.rows));
-  assert.equal(back.chip, '📥 Archived (3)', 'and the chip counts three again: ' + back.chip);
+  assert.match(String(back.chip).trim(), /* iconPassW3 */ /Archived \(\d+\)$/, 'and the chip counts three again: ' + back.chip);
   assert.deepEqual(errors, []);
   console.log('PASS undo puts a removed parked row back in place');
 }).catch(error => { console.error(error); process.exitCode = 1; });

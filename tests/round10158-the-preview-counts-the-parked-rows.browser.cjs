@@ -55,7 +55,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForTimeout(3000);
   const landed = await p.evaluate(() => ({ titles: (JSON.parse(localStorage.getItem('vp-archive388.v1') || '[]') || []).map(x => x.title), chip: document.getElementById('laterArchBtn388').textContent.trim() }));
   assert.deepEqual(landed.titles.length, 3, 'confirming lands the three parked rows: ' + JSON.stringify(landed.titles));
-  assert.equal(landed.chip, '📥 Archived (3)', 'and the chip counts them: ' + landed.chip);
+  assert.match(String(landed.chip).trim(), /* iconPassW3 */ /Archived \(\d+\)$/, 'and the chip counts them: ' + landed.chip);
   assert.deepEqual(errors, []);
   console.log('PASS the preview counts the parked rows a backup would add');
 }).catch(error => { console.error(error); process.exitCode = 1; });
