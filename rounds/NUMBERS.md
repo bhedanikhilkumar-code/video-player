@@ -4105,3 +4105,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17063 | w4 | 2026-12-31 | Round 17063 (w4): a stack asks about its tests after the rounds' own preps, not before |
 | 17050 | w2 | 2026-12-31 | Round 17050: the split press claims part markers only when the device took them |
 | 17068 | w4 | 2026-12-31 | Round 17068 (w4): a device file this box can decode, and the guard that pins it |
+| 17069 | w4 | 2026-12-31 | Round 17069 (w4): the 55 percent chip reads its own place |
+| 17070 | w4 | 2026-12-31 | Round 17070 (w4): the 40 percent chip reads its own place |
