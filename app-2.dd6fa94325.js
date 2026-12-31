@@ -2562,12 +2562,18 @@ qRun = false; qRender();
        is counted now and the note names only what was there; a batch with one of each says one of each. */
     var nFin = snap.filter(function (q) { return q.status === "done"; }).length;
     var nErr = n - nFin;
+    /* Round 16926 (downloader): clearLiveRegion16926 - the queue's live region kept the sentence the cleared rows had put
+       there. Measured with one finished and one failed row: the clear emptied the queue and the region still said "Tap the
+       Retry failed button to try again." over a card with no failed row and no Retry failed button. It says what the clear
+       did now, the same sentence the toast carries. */
+    var clearNote16926 = nFin && nErr
+      ? T("Cleared {n} finished and {m} failed downloads.").replace("{n}", nFin).replace("{m}", nErr)
+      : nErr
+        ? T("Cleared {n} failed downloads.").replace("{n}", nErr)
+        : T("Cleared {n} finished downloads.").replace("{n}", nFin);
+    if (n) qSr(clearNote16926);
     if (n) window.vpToastUndo(
-      (nFin && nErr
-        ? T("Cleared {n} finished and {m} failed downloads.").replace("{n}", nFin).replace("{m}", nErr)
-        : nErr
-          ? T("Cleared {n} failed downloads.").replace("{n}", nErr)
-          : T("Cleared {n} finished downloads.").replace("{n}", nFin)),
+      clearNote16926,
       function () {
         Q = snap; qRender();
         /* Round 16264 (w19): the Undo says the finished downloads are back, so the store they are back in is restored
