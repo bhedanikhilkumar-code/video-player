@@ -3963,3 +3963,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16831 | w3 | 2026-12-31 | Round 16831 (w3): a backup with too many parked rows names the ones the shelf left out |
 | 16846 | w5 | 2026-12-31 | Round 16846 (w17): the moments card names the device-file state |
 | 16849 | w4 | 2026-12-31 | Round 16849 (w4): a deletion is named once, however many times the plan names it |
+| 16850 | w27 | 2026-12-31 | Round 16850 (lane w27): six false rows leave the needs-tag ledger - their tags exist on origin |
+| 16832 | w19 | 2026-12-31 | Round 16832 (w19): the bin row's last day says "less than a day left" |
