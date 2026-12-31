@@ -1,5 +1,13 @@
 // Round 9984 (worker 5): which of the seven per-card dimming rules the app actually reaches.
 //
+// Round 16903 (w2): the dimming test read `opacity < 1`, which is only one of the ways this page dims a control. The
+// activity calendar's next-day chip is disabled at boot with opacity 1 - it is dimmed by its own background and ink
+// (rgb(241, 246, 244) on rgb(90, 84, 87) instead of the enabled chip's transparent on rgb(31, 26, 28)) and by a
+// not-allowed cursor. The guard called that rule dead and has been red since, so a live rule was about to be swept.
+// It now measures the only thing the claim needs: does the control's look change when it is disabled? Each disabled
+// element is read, un-disabled for one read, and put back, and a change in opacity, background or ink counts - a
+// cursor change alone does not, since a cursor never tells a person the control cannot answer.
+//
 // Round 9983 found that an id-based scan cannot tell a live dimming rule from a dead one, because the script also disables
 // whole collections. This settles it in the browser for the seven, by reading the live DOM at boot: how many elements each
 // rule's selector matches, and how many of those the app has already disabled.
@@ -50,9 +58,20 @@ const REPORTED = ['#vpCar287 .car-btn', '#speedChips .chip', '#rushSpeedChips .c
       for (const s of sels) {
         const els = [...document.querySelectorAll(s)];
         const off = els.filter((e) => e.disabled);
-        out[s] = { count: els.length, disabled: off.length,
-          // A disabled control has to actually dim: the rule's own job.
-          dimmed: off.length ? off.map((e) => getComputedStyle(e).opacity).filter((o) => Number(o) < 1).length : 0 };
+        const read = (e) => { const c = getComputedStyle(e); return { op: c.opacity, cur: c.cursor, bg: c.backgroundColor, color: c.color }; };
+        // A disabled control has to actually dim: the rule's own job. This page dims by ink, background and cursor as
+        // well as by opacity, so the test is whether the look changes at all when the control is disabled - read it
+        // disabled, read it once un-disabled, put it back.
+        let dimmed = 0;
+        for (const e of off) {
+          const before = read(e);
+          e.disabled = false;
+          const after = read(e);
+          e.disabled = true;
+          // Only a visible change counts: a cursor alone does not show a person that the control cannot answer.
+          if (before.op !== after.op || before.bg !== after.bg || before.color !== after.color) dimmed++;
+        }
+        out[s] = { count: els.length, disabled: off.length, dimmed };
       }
       return out;
     }, [...LIVE.map((l) => l.sel), ...REPORTED]);
