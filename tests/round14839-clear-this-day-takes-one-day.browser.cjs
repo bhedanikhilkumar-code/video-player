@@ -12,7 +12,10 @@ const { chromium } = require('playwright');
 
 const ROOT = process.env.VP_ROOT || path.resolve(__dirname, '..');
 const A = 'AAAAAAAAAAA', B = 'BBBBBBBBBBB', C = 'CCCCCCCCCCC';
-const SAYS = 'Just removed a day from history - press again to take the next one.';
+// Round 16879 (w2): the sentence gained its wait - the app now says "Just removed a day from history - wait a moment,
+// then press again for the next one.", which is the same promise with the reason the second press is refused. This
+// pin follows the app's own words.
+const SAYS = 'Just removed a day from history - wait a moment, then press again for the next one.';
 const DAY = 864e5;
 
 function serve() {
