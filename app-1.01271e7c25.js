@@ -2564,6 +2564,9 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
      underneath it. The verdict is taken where the write happens, named here, and returned: the undo wrapper withholds the
      done sentence when a callback returns false. Nothing reads a shared flag, so nothing later in the callback can reset
      the verdict. */
+  /* Round 16874 (w2): two position undos wrote the saved position straight into the store and then let the
+     wrapper print its done sentence, so a refused write said "Position restored" over a refusal. Both take the write's
+     verdict and hand it to the one helper now. */
   function undoVerdict13105(ok) {
     if (ok !== false) return true;
     try { if (typeof storageWarn === "function") storageWarn(); } catch (e) {}
@@ -32629,7 +32632,7 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
         /* Round 12476 (w3): the row's own Remove cleared the saved second and left the saved position alone, so the
            card and the next open still offered the video the person had just taken out. */
         var frP = window.__vpResumeForget([item.id]);
-        if (okLib7433_6 !== false) toastUndo(T("Removed from Continue watching") + (frP.kept ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () { var hiUndoU = findIn(lib.hist, item.id); if (hiUndoU >= 0) lib.hist[hiUndoU].t = had; item.t = had; if (typeof histHeld395 !== "undefined") { for (var kUndoU = 0; kUndoU < histHeld395.length; kUndoU++) { if (histHeld395[kUndoU] && histHeld395[kUndoU].id === item.id) histHeld395[kUndoU].t = had; } } saveLib(); try { var rawUndoU = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawUndoU && Array.isArray(rawUndoU.hist)) { rawUndoU.hist.forEach(function (x) { if (x && x.id === item.id) x.t = had; }); localStorage.setItem(LIB_KEY, JSON.stringify(rawUndoU)); } } catch (eUndoU) {} var hiUndoU2 = findIn(lib.hist, item.id); if (hiUndoU2 >= 0) lib.hist[hiUndoU2].t = had; if (typeof histHeld395 !== "undefined") { for (var kUndoU2 = 0; kUndoU2 < histHeld395.length; kUndoU2++) { if (histHeld395[kUndoU2] && histHeld395[kUndoU2].id === item.id) histHeld395[kUndoU2].t = had; } } renderLib(); if (typeof renderContinue === "function") renderContinue(); if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017(); if (frP.gone) window.__vpResumeRestore(frP.res); }, T("Position restored"));
+        if (okLib7433_6 !== false) toastUndo(T("Removed from Continue watching") + (frP.kept ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () { var hiUndoU = findIn(lib.hist, item.id); if (hiUndoU >= 0) lib.hist[hiUndoU].t = had; item.t = had; if (typeof histHeld395 !== "undefined") { for (var kUndoU = 0; kUndoU < histHeld395.length; kUndoU++) { if (histHeld395[kUndoU] && histHeld395[kUndoU].id === item.id) histHeld395[kUndoU].t = had; } } saveLib(); var ok13105a = true; try { var rawUndoU = JSON.parse(localStorage.getItem(LIB_KEY) || "null"); if (rawUndoU && Array.isArray(rawUndoU.hist)) { rawUndoU.hist.forEach(function (x) { if (x && x.id === item.id) x.t = had; }); localStorage.setItem(LIB_KEY, JSON.stringify(rawUndoU)); } } catch (eUndoU) { ok13105a = false; } var hiUndoU2 = findIn(lib.hist, item.id); if (hiUndoU2 >= 0) lib.hist[hiUndoU2].t = had; if (typeof histHeld395 !== "undefined") { for (var kUndoU2 = 0; kUndoU2 < histHeld395.length; kUndoU2++) { if (histHeld395[kUndoU2] && histHeld395[kUndoU2].id === item.id) histHeld395[kUndoU2].t = had; } } renderLib(); if (typeof renderContinue === "function") renderContinue(); if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017(); if (frP.gone) window.__vpResumeRestore(frP.res); return window.__vpUndoVerdict13105(ok13105a); }, T("Position restored"));
       });
       // Round 452 new 1: Start over and Queue on every Continue watching row. A row
       // only had Open and Remove, so rewatching a half-finished video from the top
@@ -32692,10 +32695,10 @@ for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } cat
           var hiSoB = findIn(lib.hist, item.id); if (hiSoB >= 0) lib.hist[hiSoB].t = hadSo;
           if (typeof histHeld395 !== "undefined") { for (var kB = 0; kB < histHeld395.length; kB++) { if (histHeld395[kB] && histHeld395[kB].id === item.id) histHeld395[kB].t = hadSo; } }
           saveLib();
-          try { var rawBackU = JSON.parse(localStorage.getItem("vp-library.v1") || "null"); if (rawBackU && Array.isArray(rawBackU.hist)) { rawBackU.hist.forEach(function (xBU) { if (xBU && xBU.id === item.id) xBU.t = hadSo; }); localStorage.setItem("vp-library.v1", JSON.stringify(rawBackU)); } } catch (eBackU) {}
+          var ok13105b = true; try { var rawBackU = JSON.parse(localStorage.getItem("vp-library.v1") || "null"); if (rawBackU && Array.isArray(rawBackU.hist)) { rawBackU.hist.forEach(function (xBU) { if (xBU && xBU.id === item.id) xBU.t = hadSo; }); localStorage.setItem("vp-library.v1", JSON.stringify(rawBackU)); } } catch (eBackU) { ok13105b = false; }
           var hiSoB2 = findIn(lib.hist, item.id); if (hiSoB2 >= 0) lib.hist[hiSoB2].t = hadSo;
           if (typeof histHeld395 !== "undefined") { for (var kB2 = 0; kB2 < histHeld395.length; kB2++) { if (histHeld395[kB2] && histHeld395[kB2].id === item.id) histHeld395[kB2].t = hadSo; } }
-          renderLib(); if (typeof renderContinue === "function") renderContinue();
+          renderLib(); if (typeof renderContinue === "function") renderContinue(); return window.__vpUndoVerdict13105(ok13105b);
         }, T("Position restored"));
       });
       var q452 = document.createElement("button"); q452.className = "chip"; q452.type = "button";
