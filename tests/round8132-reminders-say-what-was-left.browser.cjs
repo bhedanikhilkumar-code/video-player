@@ -39,10 +39,25 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     const grab = () => { const t = box ? box.textContent : ''; if (/Reminders restored/.test(t)) { try { sessionStorage.setItem('probe8132', t); } catch (e) {} } };
     new MutationObserver(grab).observe(box, { childList: true, characterData: true, subtree: true });
     const input = document.getElementById('libImportFile');
-    const file = new File([JSON.stringify(backup)], 'backup.json', { type: 'application/json' });
-    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    const dt = new DataTransfer();
+    dt.items.add(new File([JSON.stringify(backup)], 'backup.json', { type: 'application/json' }));
+    input.files = dt.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
+
+  // Round 17096 (w12): the import has gone through a preview since round 243 - the change event raises #vpAskBg and
+  // nothing is written until a person presses Import there. This guard drove the change event and read a line that
+  // could never come, so it was red on every tip for a reason that was not the app's. Measured: with the confirm
+  // step added the same backup lands and the line appears.
+  await p.waitForTimeout(700);
+  const preview = await p.evaluate(() => {
+    const bg = document.getElementById('vpAskBg');
+    if (!bg || getComputedStyle(bg).display === 'none') return null;
+    const b = Array.from(bg.querySelectorAll('button')).find((x) => (x.textContent || '').trim() === 'Import');
+    if (b) { b.click(); return 'Import'; }
+    return 'no Import button';
+  });
+  assert.equal(preview, 'Import', 'the import preview offers Import and this guard presses it');
 
   // Wait out the reload the import does after writing, then read what the observer saved.
   await new Promise((r) => setTimeout(r, 4000));

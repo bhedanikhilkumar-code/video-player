@@ -1935,3 +1935,20 @@ at "the card says a reminder was dropped for being older than a week".
 The cleaner still drops the row - a reminder from eight days ago is not something to fire - but it says so now, which is the
 rule this register keeps arriving at: a thing the app takes away without a word reads as a bug even when the rule behind it
 is right.
+
+## The import gained a preview, and the guard that never pressed it
+
+`round8132-reminders-say-what-was-left` was red on every tip - "the line names how many came back: (the line never
+appeared)" - and it was not the app. Round 243 put a preview between the change event and the import: the event raises
+`#vpAskBg`, and nothing is written until a person presses Import there. The guard dispatched the change event and read a line
+that could never come, so it reported a broken restore for a flow that had gained a confirm step.
+
+Measured before the repair: driving the input with the change event alone leaves `#libBackupMsg` empty and the reminder store
+untouched, by every route I tried - an overridden `files`, a `DataTransfer` assignment, and Playwright's `setInputFiles`.
+Driving it through `#libImport` with the file chooser gives the same nothing, because the preview is waiting for an answer.
+The guard presses Import now, and the same backup lands: "Reminders restored: 2. Not restored: 3 - 1 older than a week, 1
+more than 30 days ahead, 1 not a usable reminder." in 28 s.
+
+The rule, next to the ones about sentences and tolerances: a guard that drives a control which later grew a confirm step goes
+red for a reason that is not the app's, and the red looks exactly like a product break. `round10146` already knew the preview
+exists; this guard was written before it.
