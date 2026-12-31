@@ -4116,3 +4116,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17056 | w29 | 2026-12-31 | Round 17056 (w29): the lyrics hint answers in the language the page is in |
 | 17067 | w27 | 2026-12-31 | Round 17067 (lane w27): the curtains guard's budget stops reading XX |
 | 17075 | w2 | 2026-12-31 | Round 17075: the quality chip shows the quality the store holds, not the one it asked for |
+| 17078 | w4 | 2026-12-31 | Round 17078 (w4): 8913 reads the overflow note when it appears, not after a fixed 5 s |
+| 17077 | w15 | 2026-12-31 | Round 17077: a resumed download that failed for its link keeps that code |
