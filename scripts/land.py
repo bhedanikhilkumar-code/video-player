@@ -8533,6 +8533,31 @@ def declares_ledger(module):
     return declares_in_module(module, LEDGER)
 
 
+_TREE_HASH_EXCLUDE = set()
+
+
+def remember_report_paths(root, *paths):
+    """Name the files this call writes for itself, so the gated hash does not count them as the round's work.
+
+    Round 16872 (w4), from w24's split landing: --gate-only wrote its report, --from-gate recomputed the hash on the same base and
+    refused with "tree a893cc76 ... this tree 58ba9c51". The report (and the .phases file beside it) are written INTO the tree
+    when the lane names a path inside it, and tree_hash counts every untracked file - so the gate hashed a tree without the
+    report and the finish hashed the same tree with it. The files a landing writes for itself are not the round's bytes; they are
+    named here and skipped, the way the ledger and __pycache__ already are.
+    """
+    for one in paths:
+        if not one:
+            continue
+        try:
+            rel = os.path.relpath(os.path.abspath(one), os.path.abspath(root))
+        except Exception:
+            continue
+        if rel.startswith('..'):
+            continue
+        _TREE_HASH_EXCLUDE.add(os.path.normpath(rel))
+        _TREE_HASH_EXCLUDE.add(os.path.normpath(rel + '.phases'))
+
+
 def tree_hash(root):
     """A hash of the working tree as the gate saw it: tracked changes against HEAD, plus every untracked file's bytes.
 
@@ -8560,7 +8585,7 @@ def tree_hash(root):
         if not entry.startswith(b'?? '):
             continue
         rel = entry[3:].decode('utf8', 'replace')
-        if rel == LEDGER or '__pycache__' in rel:
+        if rel == LEDGER or '__pycache__' in rel or os.path.normpath(rel) in _TREE_HASH_EXCLUDE:
             continue
         h.update(rel.encode('utf8'))
         try:
@@ -16091,6 +16116,8 @@ def main():
     # keyed by a hash of the tree, so a call killed at the wall resumes at the first phase it has not proved instead of
     # paying for the static checks again. The path travels with the gate report, so the finish call finds it.
     phase_log = None
+    remember_report_paths(getattr(args, 'repo_dir', '.') or '.', getattr(args, 'gate_report', None),
+                          getattr(args, 'from_gate', None))
     if args.gate_report:
         phase_log = args.gate_report + '.phases'
         flags = flags + ['--phase-log', phase_log]
