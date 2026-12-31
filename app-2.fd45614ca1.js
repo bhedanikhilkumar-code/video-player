@@ -1850,6 +1850,15 @@ function render() {
   }
   window.addEventListener("focus", saveAgePaint8878);
   document.addEventListener("visibilitychange", saveAgePaint8878);
+  /* Round 17210 (w29): the sentence under a finished row is written when the row is built, and a language chosen
+     afterwards left it in English - measured: "The server keeps the last 8 files for 15 minutes, so save each one before
+     then." in Hindi and in Gujarati while every other line of the card answered. The row is not rebuilt on a switch, so
+     the line is repainted from the page it is on. */
+  (window.__relang = window.__relang || []).push(function () {
+    var keep8878 = String(DL_KEEP_N16215);
+    var line8878 = " " + T("The server keeps the last {n} files for 15 minutes, so save each one before then.").replace("{n}", keep8878);
+    Array.prototype.forEach.call(document.querySelectorAll("#dlQ .save-age8878"), function (n) { n.textContent = line8878; });
+  });
   /* Round 13826 (lane 13): the check can now run without taking the file, so a row that has just finished asks the server
    whether the file is there before it offers Save. */
 function saveQueued8878(it, checkOnly) {
@@ -2040,7 +2049,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
             nk16252.textContent = " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.");
             st.appendChild(nk16252);
           }
-          var age = document.createElement("span"); it._saveAge8878 = age; /* Round 16215 (downloader): the sentence promised every finished file a 15-minute Save link. The free server keeps the last 8 downloads and drops the oldest file as soon as a ninth arrives (server/app.py MAX_RETAINED), so in a batch of nine the first link is gone in minutes. The sentence names the limit it really has. */ age.textContent = " " + T("The server keeps the last {n} files for 15 minutes, so save each one before then.").replace("{n}", String(DL_KEEP_N16215)); st.appendChild(age);
+          var age = document.createElement("span"); it._saveAge8878 = age; age.className = "save-age8878"; /* Round 16215 (downloader): the sentence promised every finished file a 15-minute Save link. The free server keeps the last 8 downloads and drops the oldest file as soon as a ninth arrives (server/app.py MAX_RETAINED), so in a batch of nine the first link is gone in minutes. The sentence names the limit it really has. */ age.textContent = " " + T("The server keeps the last {n} files for 15 minutes, so save each one before then.").replace("{n}", String(DL_KEEP_N16215)); st.appendChild(age);
           if (it.saveState8878 === "retry") st.appendChild(document.createTextNode(" " + T("This app cannot look at the file on the server from here. Open the link to see whether it is still there.")));
         }
       }
