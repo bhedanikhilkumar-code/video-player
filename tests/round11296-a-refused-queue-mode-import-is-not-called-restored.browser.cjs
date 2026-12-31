@@ -35,7 +35,19 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true }));
   }, JSON.stringify(bk));
   await p.waitForTimeout(1200);
-  await p.evaluate(() => { const bg = document.getElementById('vpAskBg'); const b = bg && Array.from(bg.querySelectorAll('button')).find(x => (x.textContent || '').trim() === 'Import'); if (b) b.click(); });
+  /* Round 17121 (w3): this pressed the confirm once and never checked the press landed, so a card that had not painted
+     inside 1200 ms left the guard measuring an import that never happened and blaming the app for the result line.
+     The press waits for the card, reports whether it found the button, and the guard fails on that instead. */
+  await p.waitForSelector('#vpAskBg button', { timeout: 10000 }).catch(() => {});
+  const pressed = await p.evaluate(() => {
+    const bg = document.getElementById('vpAskBg');
+    if (!bg) return false;
+    const b = Array.from(bg.querySelectorAll('button')).find(x => (x.textContent || '').trim() === 'Import');
+    if (!b) return false;
+    b.click();
+    return true;
+  });
+  assert.ok(pressed, 'the import confirm was on screen to press');
   await p.waitForTimeout(900);
   const before = await p.evaluate((key) => ({
     msg: ((document.getElementById('libBackupMsg') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
