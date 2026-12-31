@@ -4175,3 +4175,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17213 | downloader | 2027-01-01 | Round 17213 (downloader): a row that waited thirty seconds says thirty seconds |
 | 17219 | w27 | 2027-01-01 | Round 17219 (lane w27): the playlist undo guard waits for the card's line instead of one read after 900 ms |
 | 17220 | w3-storage | 2027-01-01 | Round 17220 (w3-storage): a chapter added in one tab shows up in the other |
+| 17221 | w27 | 2027-01-01 | Round 17221 (lane w27): the empty-playlist guard waits for the card's line instead of one read after 400 ms |
