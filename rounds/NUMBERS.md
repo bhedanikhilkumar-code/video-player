@@ -4255,3 +4255,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17347 | w3-storage | 2027-01-01 | Round 17347 (w3-storage): the refused-rows guard seeds the scratch pad in its own shape and answers the import |
 | 17346 | w4 | 2027-01-01 | Round 17346 (w4): the version 17338 was given is written down as owed |
 | 17345 | w2 | 2027-01-01 | Round 17345: a lane note lists the guards whose pinned sentence carries a number or advice |
+| 17343 | downloader | 2027-01-01 | Round 17343 (import line): a file whose rows were cleared after it was taken is not "already held" |
