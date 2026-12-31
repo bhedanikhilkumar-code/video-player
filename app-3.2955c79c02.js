@@ -4657,7 +4657,27 @@
       });
       var del = document.createElement("button"); del.type = "button"; del.className = "chip ch-mini"; del.textContent = "\u2715";
       del.setAttribute("aria-label", T("Delete chapter") + " " + chFmt(ch.t));
-      del.addEventListener("click", function () { list.splice(list.indexOf(ch), 1); chSave(); chRender(); });
+      del.addEventListener("click", function () {
+        /* Round 17000 (w11): one tap on the x removed a chapter with no note and no undo, and when that chapter was the one
+           the practice loop was set to, the loop kept running and the status line kept naming a chapter that was gone.
+           Measured on the base: the loop set from "Loop this chapter 1:00", then its x - the row disappeared, the line still
+           said "Looping chapter 1:00 - 4:00.", and nothing offered the chapter back. The delete says so now, offers the
+           undo, and a loop anchored on that chapter is released with the reason. */
+        var at17000 = list.indexOf(ch), gone17000 = { t: ch.t, n: ch.n };
+        var held17000 = (loopA !== null && loopB !== null && Math.abs(loopA - ch.t) < 0.5) ? { a: loopA, b: loopB } : null;
+        list.splice(at17000, 1); chSave(); chRender();
+        if (held17000) { resetLocalLoop(); chRender(); }
+        var said17000 = T("Chapter {t} deleted.").replace("{t}", chFmt(gone17000.t));
+        if (held17000) said17000 += " " + T("Its chapter loop was released too.");
+        var back17000 = function () {
+          var l = chCur(); if (!l) return;
+          l.splice(Math.min(at17000, l.length), 0, gone17000);
+          l.sort(function (x, y) { return x.t - y.t; });
+          chSave(); chRender();
+          if (held17000) { loopA = held17000.a; loopB = held17000.b; lpLoopCount = 0; loopText(); setChLoopNote411(held17000.a, held17000.b); chRender(); }
+        };
+        if (window.toastUndo) window.toastUndo(said17000, back17000, T("Chapter restored")); else toast(said17000);
+      });
       li.appendChild(go); li.appendChild(lp307); li.appendChild(rn); li.appendChild(del); chList.appendChild(li);
     });
     chTicks();
