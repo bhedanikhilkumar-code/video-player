@@ -4196,3 +4196,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17138 | w9-notes | 2027-01-01 | Round 17138: the calendar refusal guard waits for its answer and reads the sentence as the app says it |
 | 17224 | w4 | 2027-01-01 | Round 17224 (w4): five w21 guards read the state they assert instead of a sleep or a pinned label |
 | 17239 | w16 | 2027-01-01 | Round 17239 (w16): four more workshop cards name English in their own language |
+| 17242 | w15 | 2027-01-01 | Round 17242: two guards stop lying about a foreign path and a grown sentence |

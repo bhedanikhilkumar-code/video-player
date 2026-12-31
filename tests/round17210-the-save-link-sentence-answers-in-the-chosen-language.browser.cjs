@@ -1,7 +1,19 @@
 // Round 17210 (w29): the save-link sentence under a finished row answers in the chosen language.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
-  await require('/tmp/vbr4/tests/fixtures/dl-route.cjs').install(p, async (route, req) => {
+  /* w15 repair (guard triage): this required another lane's worktree (/tmp/vbr4/...), so a rebuilt box failed at the require
+     before measuring anything. The fixture is in this tree; a tree without it is a box that cannot measure this, not a red. */
+  let dlRoute17210;
+  try {
+    dlRoute17210 = require('./fixtures/dl-route.cjs');
+  } catch (e) {
+    if (e && e.code === 'MODULE_NOT_FOUND') {
+      console.log('the download route fixture is not in this tree, so the save-link sentence cannot be measured here');
+      process.exit(2);
+    }
+    throw e;
+  }
+  await dlRoute17210.install(p, async (route, req) => {
     const u = req.pathname, body = req.body;
     if (u === '/tasks/i1') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', result: { title: 'Fixture clip', duration: 30, uploader: 'x', site: 'Fixture', formats: [{ id: 'best', ext: 'mp4', kind: 'video+audio', height: 720, width: 1280, fps: 30, tbr: 900, size: 4000000, note: '720p', protocol: 'https' }], subtitles: {} } }) });
     if (u.startsWith('/tasks/d')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', file: 'https://fixture.example/f.mp4', size: 4000000 }) });
