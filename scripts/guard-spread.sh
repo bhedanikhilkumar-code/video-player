@@ -67,6 +67,18 @@ for arg in "$@"; do
   esac
 done
 
+# Round 17024 (w5), from the w2 red list: a guard that stops because this box cannot supply what it needs - flask, a
+# GitHub token, playwright, the API itself - is the environment and not the code, and the runner already reads those
+# four sentences as a skip (scripts/ci-regressions.py, ENVIRONMENT_SKIPS). Without this class one spread counted
+# fourteen of them as reds, and a lane spent its window reading guards that had nothing to say about the product.
+environment_skip_reason() {
+  if grep -q 'no GitHub token: VP_GITHUB_TOKEN and GITHUB_TOKEN are unset' "$1" 2>/dev/null; then echo 'no GitHub token on this box'; return 0; fi
+  if grep -q 'playwright is not loadable' "$1" 2>/dev/null; then echo 'playwright is not installed here'; return 0; fi
+  if grep -q 'flask is not loadable' "$1" 2>/dev/null; then echo 'flask is not installed here'; return 0; fi
+  if grep -q 'the GitHub API could not be reached' "$1" 2>/dev/null; then echo 'the GitHub API could not be reached from here'; return 0; fi
+  return 1
+}
+
 cd "$(dirname "$0")/.." || exit 2
 
 if [ ! -d tests ]; then
@@ -134,7 +146,7 @@ TOTAL=$(wc -l < "$LIST" | tr -d ' ')
 echo "guard-spread: running $TOTAL guard(s) at $(git rev-parse --short HEAD 2>/dev/null || echo 'this tree')"
 echo
 
-PASS=0; FAIL=0; STALE=0; REAL=0
+PASS=0; FAIL=0; STALE=0; REAL=0; ENVS=0
 : > "$OUT"
 while IFS= read -r guard; do
   [ -z "$guard" ] && continue
@@ -147,6 +159,11 @@ while IFS= read -r guard; do
     continue
   fi
   took=$(( $(date +%s) - started ))
+  if env_reason=$(environment_skip_reason "$OUT"); then
+    printf 'SKIP  %-58s %3ss  %s\n' "$guard" "$took" "$env_reason"
+    ENVS=$((ENVS + 1))
+    continue
+  fi
   # A stale pin names something that is no longer there, or a fixture that moved: the failure text says so.
   if grep -qiE "cannot find module|no such file|ENOENT|not found|fixture|seed" "$OUT"; then
     verdict="STALE PIN"
@@ -162,6 +179,9 @@ done < "$LIST"
 
 echo
 echo "guard-spread: $PASS passed, $FAIL red ($STALE stale pin(s) -> test-only repair, $REAL to check against the product)"
+if [ "$ENVS" -gt 0 ]; then
+  echo "  $ENVS environment skip(s): this box cannot supply what those guards need, so they said nothing about the product"
+fi
 if [ "$STALE" -gt 0 ]; then
   echo "  a stale-pin repair is tests/ only: fix the fixture or the seed, land it, and it merges without racing the bundles"
 fi

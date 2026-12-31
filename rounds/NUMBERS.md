@@ -4085,3 +4085,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17018 | downloader | 2026-12-31 | Round 17018 (downloader): a restored row asks for the file it describes |
 | 17022 | w2 | 2026-12-31 | Round 17022: the whole app speaks its one refusal sentence, and the stale table row goes |
 | 17017 | w16 | 2026-12-31 | Round 17017 (w16): the cards the bundle fills after paint name English in their own language |
+| 17024 | w5 | 2026-12-31 | Round 17024 (w5): an environment skip is a skip, not a red |
