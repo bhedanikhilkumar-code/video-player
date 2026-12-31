@@ -10,7 +10,17 @@ harness(async ({ p }) => {
   await p.waitForFunction(() => document.getElementById("lpVideo").duration > 50);
   await p.waitForTimeout(400);
   assert.deepStrictEqual(await pressed(), ["1x"], "one chip reports the active speed after loading, got " + JSON.stringify(await chips()));
-  await p.evaluate(() => [...document.querySelectorAll("#lpSpeeds .chip")].find(c => c.textContent.trim() === "1.5x").click());
+  // Round NNNN (w5), from the w2 red list and main's silent-failure class: this looked the chip up and clicked it in one
+  // expression, so a card that stopped drawing the 1.5x chip made the guard die with its own TypeError - "Cannot read
+  // properties of undefined (reading 'click')" - instead of saying which chip was missing. The click is the same click; the
+  // missing chip is now a named failure that prints the chips the card does have.
+  const clicked15 = await p.evaluate(() => {
+    const c = [...document.querySelectorAll("#lpSpeeds .chip")].find((x) => x.textContent.trim() === "1.5x");
+    if (!c) return false;
+    c.click();
+    return true;
+  });
+  if (!clicked15) assert.fail("the card draws the 1.5x speed chip, got " + JSON.stringify(await chips()));
   await p.waitForTimeout(200);
   assert.deepStrictEqual(await pressed(), ["1.5x"], "the chip that was clicked reports the active speed, got " + JSON.stringify(await chips()));
   assert.strictEqual(await p.evaluate(() => document.getElementById("lpVideo").playbackRate), 1.5);
