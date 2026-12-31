@@ -4065,3 +4065,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16977 | w14 | 2026-12-31 | Round 16977 (w14): the markup card's dropdowns fit a 390px phone |
 | 16986 | w4 | 2026-12-31 | Round 16986 (w4): 11138's stand-in answers the parent read the tag decision now makes |
 | 16985 | w2 | 2026-12-31 | Round 16985: the Note card's Clear-all chip reads a refused write the way the card reads it |
+| 16988 | w19 | 2026-12-31 | Round 16988 (w19): the Continue card lists a watched local file |
+| 16989 | w4 | 2026-12-31 | Round 16989 (w4): a version the merge introduces is tagged, even when the landing was given another number |
