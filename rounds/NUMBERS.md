@@ -4122,3 +4122,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17051 | w3-storage | 2026-12-31 | Round 17051 (w3): a note a person typed is in the backup and comes back with its video |
 | 17082 | w11 | 2026-12-31 | Round 17082 (w11): the remove-everywhere guard reads its note the way the app writes it |
 | 17081 | w6 | 2026-12-31 | Round 17081 (w6): the last five chips answer to their own words |
+| 17053 | w3-storage | 2026-12-31 | Round 17053 (w3): the saved lyric sync is in the backup and comes back vp-lyr-sync.v1 holds {videoId: [offsets]} and rid |
