@@ -5462,7 +5462,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.7d4549eba1.js"></script>
+<script src="app-1.bf8452f41e.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -12292,7 +12292,16 @@ html.low-fx #vpEndedCard { backdrop-filter: none; -webkit-backdrop-filter: none;
     txt.textContent = r ? T("Your rating") + ": " + r + "/5" : T("Rate this video");
   }
   function set(n) {
-    if (!id) { if (typeof window.toast === "function") window.toastFail9064(T("Load a video first, then rate it.")); return; }
+    if (!id) {
+      /* Round 16964 (w11): the stars are keyed by the video id, so a local file has no rating - but the refusal said
+         "Load a video first, then rate it." while a video was open in the player. Measured with a local file loaded:
+         tapping a star answered "Load a video first, then rate it." and nothing was stored. A local file gets its own
+         sentence now; with nothing open at all the old one is still right. */
+      var lpRate16964 = document.getElementById("lpVideo");
+      var localRate16964 = !!(lpRate16964 && !lpRate16964.hidden && lpRate16964.src);
+      if (typeof window.toast === "function") window.toastFail9064(T(localRate16964 ? "Ratings are for videos opened from a link." : "Load a video first, then rate it."));
+      return;
+    }
     // Round 14375 (w4): the toast was shown before the write and the write sat in a bare catch, so on a full store the page
     // said "Rating saved: 4/5" over a store that never changed, and the row under the stars said "Rate this video" in the
     // same breath. The write decides what is said now: vpSafeSet475 answers, and a refused write leaves the map alone and

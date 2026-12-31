@@ -4045,3 +4045,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16941 | w5 | 2026-12-31 | Round 16941 (w5): a junk file picked in a batch is refused on the player line |
 | 16963 | w4 | 2026-12-31 | Round 16963 (w4): 11610 finds the early acquire by its shape, not by the arguments it had |
 | 16933 | w16 | 2026-12-31 | Round 16933 (w16): the English words in the tip card carry their language |
+| 16964 | w11 | 2026-12-31 | Round 16964 (w11): the loop library filter row fits a phone |
