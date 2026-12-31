@@ -5464,7 +5464,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.43cfa3f49d.js"></script>
+<script src="app-1.ee2b0f3061.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -5658,7 +5658,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 })();
 </script>
 <script src="app-2.41be650805.js"></script>
-<script src="app-3.2955c79c02.js"></script>
+<script src="app-3.04db40744d.js"></script>
 <script>
 /* Picture-in-Picture for local files, where the browser allows it. The YouTube iframe cannot be
    detached into PiP by another site (browser security), so YouTube videos keep using YouTube's own
@@ -9525,7 +9525,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
         try {
           localStorage.setItem(PL_KEY, JSON.stringify(pls));
         } catch (e) {
-          p.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.");
+          p.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.");
           return;
         }
         try { sessionStorage.setItem("vp-plshare-added", name); } catch (e2) {}
@@ -9640,7 +9640,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       l.queue = q;
       try {
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
-      } catch (e) { p.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."); return; }
+      } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); return; }
       // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
       // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
       // already taken and skipped the reload. Its own try cannot fail the save.
@@ -9771,7 +9771,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       l.later = w;
       try {
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
-      } catch (e) { p.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."); return; }
+      } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); return; }
       // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
       // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
       // already taken and skipped the reload. Its own try cannot fail the save.
@@ -9904,7 +9904,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       l.favs = w;
       try {
         localStorage.setItem(LIB_KEY, JSON.stringify(l));
-      } catch (e) { p.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."); return; }
+      } catch (e) { p.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); return; }
       // Round 13914 (w3-storage): the marker that says what came back had its own failure reported as this
       // save's, so a browser that refuses sessionStorage said "Could not save" over rows the store had
       // already taken and skipped the reload. Its own try cannot fail the save.
@@ -10429,7 +10429,7 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
   (window.__relang = window.__relang || []).push(function () { DEFS.forEach(function (d) { label(d[0]); }); if (window.__vpSecRefresh) window.__vpSecRefresh(); });
 })();
 </script>
-<script src="app-4.b954094f79.js"></script>
+<script src="app-4.d82d7e18ce.js"></script>
 <script>
 /* Optional foreground active-watching break reminder. No background playback. */
 (function(){
