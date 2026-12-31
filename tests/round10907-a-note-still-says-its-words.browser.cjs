@@ -19,14 +19,27 @@ harness(async ({ p, boot }) => {
   const r = await p.evaluate(async () => {
     const row = document.querySelector('#queueList .lib-item');
     const btn = [...row.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') || '').indexOf('Lock') >= 0);
+    const label = btn.getAttribute('aria-label') || '';
+    const title = label.indexOf(':') >= 0 ? label.slice(label.indexOf(':') + 1).trim() : '';
+    const t0 = performance.now();
     btn.click();
-    await new Promise((res) => setTimeout(res, 500));
+    // Wait for the note instead of sleeping 500 ms (the app raised it 318 ms after the press here, so a
+    // loaded box can outrun the sleep), and pin the sentence: this guard used to accept any non-empty
+    // note, so a wrong sentence passed it.
+    let text = '';
+    while (performance.now() - t0 < 20000) {
+      const t = document.getElementById('vpToast');
+      if (t && t.classList.contains('show') && (t.textContent || '').trim()) { text = (t.textContent || '').trim(); break; }
+      await new Promise((res) => setTimeout(res, 50));
+    }
     const toast = document.getElementById('vpToast');
-    return { shown: !!(toast && toast.classList.contains('show')), text: toast ? (toast.textContent || '').trim() : '', trace: typeof window.__p9385 };
+    return { shown: !!(toast && toast.classList.contains('show')), text, title, trace: typeof window.__p9385 };
   });
 
   assert.strictEqual(r.shown, true, 'the note did not show at all after the Lock chip');
   assert.ok(r.text.length > 0, 'the note showed with no words in it');
+  assert.match(r.text, /Locked in the queue - clean-up chips keep it\.$/, 'the note says the Lock chip\'s own sentence (' + JSON.stringify(r.text) + ')');
+  if (r.title) assert.ok(r.text.indexOf(r.title + ':') === 0, 'the note names the row it locked - ' + JSON.stringify(r.title) + ' (' + JSON.stringify(r.text) + ')');
   assert.strictEqual(r.trace, 'undefined', 'the page still keeps the __p9385 trace array after a note');
 
   console.log('PASS round10907: note said "' + r.text + '" and left window.__p9385 ' + r.trace);
