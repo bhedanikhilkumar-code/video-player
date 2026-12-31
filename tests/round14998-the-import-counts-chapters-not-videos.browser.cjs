@@ -1,14 +1,19 @@
-// GUARD-BUDGET: 150 s - one export, one import and two reads on this box at 2026-12-27 07:5x.
-// Round 15012 (lane queue): timestamped notes that come back from a backup are named in the result.
+// GUARD-BUDGET: 150 s - one export, one import and two reads on this box at 2026-12-27 07:4x.
+// Round 14998 (lane queue): the import result counts chapters, not the videos they sit on.
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { chromium } = (() => {
-  const tries = [process.env.VP_PLAYWRIGHT, 'playwright', '/tmp/gatedeps/node_modules/playwright', '/tmp/vbr-fast/node_modules/playwright'].filter(Boolean);
-  for (const t of tries) { try { return require(t); } catch (e) {} }
-  throw new Error('playwright not found - set VP_PLAYWRIGHT to the playwright package this box has');
+  // Fleet line (1 Jan): ask THIS box for the browser library first, then VP_PLAYWRIGHT - never another lane's path (/tmp/vbr-fast,
+  // /tmp/gatedeps), which does not exist on a rebuilt box and used to stop a landing with "guard could not run". A missing library is a
+  // SKIP, not a red: exit 2 says "this box cannot run me", so the gate reads it as skipped instead of blaming the app.
+  for (const t of ['playwright', process.env.VP_PLAYWRIGHT].filter(Boolean)) {
+    try { return require(t); } catch (e) {}
+  }
+  console.error('SKIP: the browser library is not resolvable here - not found by its bare name or by VP_PLAYWRIGHT. Not a red.');
+  process.exit(2);
 })();
 const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
 (async () => {
@@ -25,14 +30,15 @@ const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
     const ctx = await br.newContext({ acceptDownloads: true });
     const p = await ctx.newPage({ viewport: { width: 1280, height: 1400 } }); p.setDefaultTimeout(40000);
     const boot = async () => { await p.goto(origin + '/?s=' + Date.now(), { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 }); await p.waitForTimeout(1400); };
+    // three chapters over two videos: the file holds two sets, three chapters
     await p.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     await p.evaluate(() => {
       localStorage.clear(); localStorage.setItem('vp-tour.v1', '1');
       localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [], favs: [], hist: [] }));
-      localStorage.setItem('vp-tnotes306.v1', JSON.stringify({ dQw4w9WgXcQ: [{ t: 5, x: 'one' }, { t: 9, x: 'two' }], '9bZkp7q19f0': [{ t: 3, x: 'three' }] }));
+      localStorage.setItem('vp-chapters.v1', JSON.stringify({ dQw4w9WgXcQ: [{ t: 0, title: 'A' }, { t: 30, title: 'B' }], '9bZkp7q19f0': [{ t: 0, title: 'C' }] }));
     });
     await boot();
-    const file = path.join(os.tmpdir(), 'vp-tnotes-guard-' + process.pid + '.json');
+    const file = path.join(os.tmpdir(), 'vp-chapters-guard-' + process.pid + '.json');
     const got = await Promise.all([p.waitForEvent('download', { timeout: 25000 }).catch(() => null), p.evaluate(() => { const b = document.getElementById('libExport'); if (b) b.click(); })]);
     assert.ok(got[0], 'the backup chip wrote a file');
     await got[0].saveAs(file);
@@ -60,10 +66,11 @@ const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
       await p.waitForTimeout(800); }
     await p.waitForTimeout(3000);
     const said = await p.evaluate(() => { const m = document.getElementById('libBackupMsg'); return m ? (m.textContent || '').replace(/\s+/g, ' ').trim() : ''; });
-    const stored = await p.evaluate(() => { const t = JSON.parse(localStorage.getItem('vp-tnotes306.v1') || '{}'); return Object.keys(t).reduce((n, k) => n + ((t[k] || []).length), 0); });
-    assert.equal(stored, 3, 'three timestamped notes landed: ' + stored);
-    assert.match(said, /Timestamped notes restored: 3/, 'and the result names them: ' + said);
+    const stored = await p.evaluate(() => { const ch = JSON.parse(localStorage.getItem('vp-chapters.v1') || '{}'); return { videos: Object.keys(ch).length, chapters: Object.keys(ch).reduce((n, k) => n + ((ch[k] || []).length), 0) }; });
+    assert.equal(stored.chapters, 3, 'the import landed three chapters: ' + JSON.stringify(stored));
+    assert.equal(stored.videos, 2, 'on two videos: ' + JSON.stringify(stored));
+    assert.match(said, /Chapters restored: 3/, 'and the result says three chapters, not the two videos they sit on: ' + said);
     fs.rmSync(file, { force: true });
-    console.log('PASS the import result names the timestamped notes it restored: ' + JSON.stringify({ said, stored }));
+    console.log('PASS the import result counts chapters: ' + JSON.stringify({ said, stored }));
   } finally { await br.close(); srv.close(); }
 })().catch((e) => { console.error(e && e.stack || e); process.exit(1); });
