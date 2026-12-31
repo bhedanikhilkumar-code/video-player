@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const note = fs.readFileSync(path.join(root, 'docs/lane-notes/w13.md'), 'utf8');
+const index = fs.readFileSync(path.join(root, 'docs/lane-notes.md'), 'utf8');
+assert.ok(note.includes('## One pull request, several commits'), 'the batch section is written');
+assert.ok(note.includes('--commits /tmp/plan.json'), 'the flag is named');
+assert.ok(/"message_file"/.test(note) && /"files"/.test(note), 'the plan format is shown');
+assert.ok(note.includes('## The lane notes file is append-only'), 'the append-only rule is written');
+assert.ok(note.includes('## Keep the tree at 16383 or later'), 'the 16383 rule is written');
+const sections = (note.match(/^## /gm) || []).length;
+const row = index.split('\n').find(l => l.includes('[w13.md](lane-notes/w13.md)'));
+assert.ok(row, 'the index has a row for w13.md');
+assert.equal(Number((row.split('|')[2] || '').trim()), sections, 'the index row states the note\'s own section count');
+console.log('ok - the batch plan and its two rules are written, and the index row agrees at ' + sections + ' sections');
