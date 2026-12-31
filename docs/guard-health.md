@@ -1791,7 +1791,7 @@ round 16720. None of them finishes:
 
 | guard | declares | measured alone here |
 | --- | --- | --- |
-| `round10700-the-rewind-after-a-long-pause` | nothing (60 s default) | killed at 90 s, then at 240 s, no verdict |
+| `round10700-the-rewind-after-a-long-pause` | nothing | 28 s since round 17214 - green, and red under both mutations of the rule |
 | `round12729-a-pin-that-the-rewind-waits-for-the-30-second-pause` | nothing (60 s default) | killed at 120 s, no verdict |
 | `round10718-the-long-break-comes-every-fourth-round` | nothing | 16 s since round 17142 - green, and red under both mutations of the rule |
 
@@ -1808,7 +1808,16 @@ rhythm.
 None of the three declares a `GUARD-BUDGET`, so a sweep gives each the 60 s default and kills it - the round13053 and 16510
 shape. They need re-forming, not a bigger budget: a budget that covers nine minutes of clock is a budget no sweep will ever
 give them. Round 17142 re-formed the third one: `round10718` seeds the three finished rounds and jumps the clock instead of
-replaying it, and now finishes in 16 s. The shape is proven, and the other two are waiting for the same treatment.
+replaying it, and now finishes in 16 s. Round 17214 re-formed the first: `round10700` jumps the 31 second pause instead of
+replaying it and pins the second it paused at with the fixture's own hold, and now finishes in 28 s - green, and red under
+both mutations of the rule (the 30 second threshold to 0 lets a five second pause rewind, and the picked seconds to 1 sends
+99.75 where the promise says 95.75). Before the hold, the app's clock drifted between deliveries and the seek carried the
+drift - measured 98 where the promise says 95.75 - which is why the guard pins the time it paused at. `round12729` is the one
+still waiting.
+
+`round16647-the-fourth-round-breaks-long-from-a-seeded-three` is redundant since round 17142: it measures the same promise as
+`round10718` in 224 s, over any lane's budget. It stays in the tree as the slow path, and this register keeps its row so
+nobody re-forms it a second time thinking it was never done.
 
 ## The 30-second rule gets a guard that runs
 

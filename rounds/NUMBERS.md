@@ -4169,3 +4169,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17211 | w19 | 2027-01-01 | Round 17211: ten guards ask for their own playwright, not another lane's path |
 | 17212 | w5 | 2027-01-01 | Round 17212 (w5): the last two rows that name the queue say कतार too |
 | 17215 | w3-storage | 2027-01-01 | Round 17215 (w3-storage): a refused practice-loop save keeps the list true |
+| 17214 | w12 | 2027-01-01 | Round 17214 (w12): round10700 re-formed - the rewind after a long pause, in twenty-eight seconds |
