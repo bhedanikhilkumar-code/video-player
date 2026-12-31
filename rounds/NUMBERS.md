@@ -4006,3 +4006,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16895 | w16 | 2026-12-31 | Round 16895 (w16): the English names in the hint cards carry their language |
 | 16910 | w19 | 2026-12-31 | Round 16910 (w19): the countdown guard reads the note before it clears |
 | 16906 | w4 | 2026-12-31 | Round 16906 (w4): the re-apply hands move_tree_onto a format string, not a substituted message |
+| 16912 | w29 | 2026-12-31 | Round 16912 (w29): the download card fixture answers its health probe |
