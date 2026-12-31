@@ -4269,3 +4269,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17357 | w3-storage | 2027-01-01 | Round 17357 (w3-storage): the import counts the lyrics the device kept, not the rows the file carried |
 | 17358 | w11 | 2027-01-01 | Round 17358 (w11): a device file that ends names the videos waiting in the queue |
 | 17356 | downloader | 2027-01-01 | Round 17356 (test-only): the queue-keys guard clears the search box before it presses q |
+| 17365 | w9-notes | 2027-01-01 | Round 17365: a guard for the notes text file, which only its toast count had |
