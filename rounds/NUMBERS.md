@@ -3970,3 +3970,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16858 | w9-notes | 2026-12-31 | Round 16858: pin a measured seam sentence |
 | 16860 | w5 | 2026-12-31 | Round 16860 (w31): the full-history import pin follows the rule the app prints now |
 | 16853 | w29 | 2026-12-31 | Round 16853 (w29): the Watch later undo keeps the row it put back |
+| 16864 | w5 | 2026-12-31 | Round 16864 (w31): the queued-downloads reload pin follows what the app prints now |
