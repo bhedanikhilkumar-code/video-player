@@ -21,27 +21,11 @@ tests/round16771-needs-tag-rows-are-real.browser.cjs now fails the moment a fals
 
 Round 16850 (w27), 31 December 2026: 7 rows were dropped after checking each tag against origin - v528.7, v536.8, v537.6, v538.7, v539.9, v541.5, v543.0 all exist there, so the version each merge carries is tagged and nothing is owed. A row did record a real mismatch where one was written - the landing was given a later version than its merge carries - and that mismatch belongs to the lanes that saw it, not here: this file holds only a merge whose version nothing named, and a tag that exists names it.
 
+Round 16984 (w5), 31 December 2026: every row this file carried was checked against origin, one tag at a time - whether origin
+publishes the tag, the commit it points at, the merge the row names, and that merge's package.json - and 22 of them were false:
+the tag is published, it points at the merge the row names, and the tree carries the tag's version. Their Releases were checked
+the same way; the one that was missing, v551.3, was built after round 16982 read a merge subject that names its round with no
+colon. Nothing is owed for these, so the rows are dropped: v543.8, v546.9, v549.0, v550.4, v551.3, v552.4, v555.8, v557.9, v560.2, v562.4, v563.6, v564.3, v566.2, v567.5, v568.5, v571.3, v573.3, v577.8, v578.7, v580.4, v582.4, v583.8. This file carries no row again.
+
 | tag | version | merge | why | day |
 | --- | --- | --- | --- | --- |
-| v543.8 | 543.8.0 | f4d65749 | the landing was given v543.9 and the merge carries 543.8.0, so the version it was given never reached the commit | 2026-12-31 | downloader | 16848 |
-| v546.9 | 546.9.0 | ce952282 | the landing was given v547.0 and the merge carries 546.9.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16868 |
-| v549.0 | 549.0.0 | b5ad9993 | the landing was given v549.3 and the merge carries 549.0.0, so the version it was given never reached the commit | 2026-12-31 | w16 | 16757 |
-| v550.4 | 550.4.0 | fe1d32a8 | the landing was given v550.5 and the merge carries 550.4.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16871 |
-| v551.3 | 551.3.0 | 5c990815 | the landing was given v551.5 and the merge carries 551.3.0, so the version it was given never reached the commit | 2026-12-31 | w2 | 16874 |
-| v552.4 | 552.4.0 | fc6367af | the landing was given v552.5 and the merge carries 552.4.0, so the version it was given never reached the commit | 2026-12-31 | downloader | 16865 |
-| v555.8 | 555.8.0 | ad9a9b8b | the landing was given v556.0 and the merge carries 555.8.0, so the version it was given never reached the commit | 2026-12-31 | w27 | 16885 |
-| v557.9 | 557.9.0 | 3ba4df6d | the landing was given v558.4 and the merge carries 557.9.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16897 |
-| v560.2 | 560.2.0 | f68f5794 | the landing was given v560.3 and the merge carries 560.2.0, so the version it was given never reached the commit | 2026-12-31 | w16 | 16895 |
-| v562.4 | 562.4.0 | 1b11842d | the landing was given v562.6 and the merge carries 562.4.0, so the version it was given never reached the commit | 2026-12-31 | w15 | 16902 |
-| v563.6 | 563.6.0 | 3e6ac08c | the landing was given v563.7 and the merge carries 563.6.0, so the version it was given never reached the commit | 2026-12-31 | downloader | 16913 |
-| v564.3 | 564.3.0 | 8f05823b | the landing was given v564.4 and the merge carries 564.3.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16907 |
-| v566.2 | 566.2.0 | da5114be | the landing was given v566.3 and the merge carries 566.2.0, so the version it was given never reached the commit | 2026-12-31 | downloader | 16926 |
-| v567.5 | 567.5.0 | 0bbbb071 | the landing was given v567.7 and the merge carries 567.5.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16922 |
-| v568.5 | 568.5.0 | f40cae85 | the landing was given v568.6 and the merge carries 568.5.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16932 |
-| v571.3 | 571.3.0 | fed32a13 | the landing was given v571.6 and the merge carries 571.3.0, so the version it was given never reached the commit | 2026-12-31 | downloader | 16949 |
-| v573.3 | 573.3.0 | bc248628 | the landing was given v573.7 and the merge carries 573.3.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16950 |
-| v577.8 | 577.8.0 | 9496b926 | the landing was given v577.9 and the merge carries 577.8.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16941 |
-| v578.7 | 578.7.0 | 8f1f1db9 | the landing was given v578.8 and the merge carries 578.7.0, so the version it was given never reached the commit | 2026-12-31 | w16 | 16933 |
-| v580.4 | 580.4.0 | f832f5fe | the landing was given v580.5 and the merge carries 580.4.0, so the version it was given never reached the commit | 2026-12-31 | w16 | 16968 |
-| v582.4 | 582.4.0 | b67df8ca | the landing was given v582.8 and the merge carries 582.4.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16965 |
-| v583.8 | 583.8.0 | f5b7f797 | the landing was given v584.3 and the merge carries 583.8.0, so the version it was given never reached the commit | 2026-12-31 | w6 | 16971 |
