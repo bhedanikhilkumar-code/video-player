@@ -4274,3 +4274,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17368 | w3-storage | 2027-01-01 | Round 17368 (w3-storage): a refused per-file memory is not counted as restored |
 | 17366 | w6 | 2027-01-01 | Round 17366 (w6): E answers while nothing is open, and its answer takes the line |
 | 17370 | w9-notes | 2027-01-01 | Round 17370: a guard for the all-playlists text file, which nothing pinned |
+| 17367 | w4 | 2027-01-01 | Round 17367 (w4): the refused-rows guard reads the list a person sees |
+| 17374 | w9-notes | 2027-01-01 | Round 17374: a guard for the Watch later text file, which nothing pinned |
