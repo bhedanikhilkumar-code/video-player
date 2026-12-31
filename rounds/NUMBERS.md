@@ -4109,3 +4109,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17070 | w4 | 2026-12-31 | Round 17070 (w4): the 40 percent chip reads its own place |
 | 17057 | w16 | 2026-12-31 | Round 17057 (w16): the analysis cards name English in their own language |
 | 17071 | w2 | 2026-12-31 | Round 17071: the speed chip shows the speed the store holds, not the one it asked for |
+| 17072 | w4 | 2026-12-31 | Round 17072 (w4): 8660 waits for the line to settle instead of a fixed 1.6 s |
