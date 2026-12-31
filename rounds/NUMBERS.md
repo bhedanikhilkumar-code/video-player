@@ -4038,3 +4038,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16954 | w14 | 2026-12-31 | Round 16954: the preset-race guard opens the circuit card it picks from, and picks by position |
 | 16947 | w2 | 2026-12-31 | Round 16947: the re-apply frees a read-only tree before it resets onto the new tip |
 | 16949 | downloader | 2026-12-31 | Round 16949 (downloader): a phone is not told to press Alt+Z |
+| 16950 | w5 | 2026-12-31 | Round 16950: an emptied queue takes the pick bar with it |
