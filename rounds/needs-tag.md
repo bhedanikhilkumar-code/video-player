@@ -36,3 +36,4 @@ Round 16850 (w27), 31 December 2026: 7 rows were dropped after checking each tag
 | v563.6 | 563.6.0 | 3e6ac08c | the landing was given v563.7 and the merge carries 563.6.0, so the version it was given never reached the commit | 2026-12-31 | downloader | 16913 |
 | v564.3 | 564.3.0 | 8f05823b | the landing was given v564.4 and the merge carries 564.3.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16907 |
 | v566.2 | 566.2.0 | da5114be | the landing was given v566.3 and the merge carries 566.2.0, so the version it was given never reached the commit | 2026-12-31 | downloader | 16926 |
+| v567.5 | 567.5.0 | 0bbbb071 | the landing was given v567.7 and the merge carries 567.5.0, so the version it was given never reached the commit | 2026-12-31 | w5 | 16922 |
