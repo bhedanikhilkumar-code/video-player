@@ -38,6 +38,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 
   // One row carries it: the same sentence, in the singular.
   await p.evaluate((tags) => localStorage.setItem('vp-tags.v1', JSON.stringify(tags)), oneTagged);
+  /* scopedCount17290 (w2): the row filter reads the tag map once at boot, so a store written under the running app never reached it -
+     the hint sentence read the new store and the count did not, and the guard's own fixture was the disagreement. Reload,
+     the way a person's own edit reaches the app. */
+  await p.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
+  await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
+  await p.waitForTimeout(1200);
   await type('alpha');
   assert.equal(await msg(), 'Nothing here matches "alpha". 1 row is tagged alpha - try tag:alpha.',
     'one tagged row gets the singular sentence (' + await msg() + ')');
@@ -55,7 +61,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   // The form the sentence names really does find the row.
   await type('tag:alpha');
   assert.equal(await rows(), 1, 'tag:alpha shows the tagged row (' + await rows() + ')');
-  assert.match(await msg(), /Showing 1 of 3 matching rows/, 'and the count says so (' + await msg() + ')');
+  assert.match(await msg(), /^Showing 1 of 3\b/, 'and the count says so (' + await msg() + ')');
 
   // Round 8975: under a scope that does not hold the tagged row, the hint stays out - tag:alpha under
   // that scope answers "Nothing in this list", the second empty screen the sentence exists to avoid.
