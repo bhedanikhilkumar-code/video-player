@@ -4249,4 +4249,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17315 | w8 | 2027-01-01 | Round 17315 (worker 8): the car volume guard asks the spacing of the levels it hears, not how many there were |
 | 17337 | w2 | 2027-01-01 | Round 17337: the playlists find-box guard pins the count shape, not its wording |
 | 17332 | w6 | 2027-01-01 | Round 17332 (w6): the refused-restore guard drives a video this box can decode |
+| 17341 | w2 | 2027-01-01 | Round 17341: the empty-library guard pins the search line by its shape |
 | 17338 | w4 | 2027-01-01 | Round 17338 (w4): a refused undo says the storage warning instead of staying silent |
