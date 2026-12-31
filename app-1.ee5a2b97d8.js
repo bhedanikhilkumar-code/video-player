@@ -1794,6 +1794,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+    "Could not copy - the browser refused the clipboard.": ["कॉपी नहीं हो सका - ब्राउज़र ने क्लिपबोर्ड मना कर दिया।", "કોપી થઈ શક્યું નહીં - બ્રાઉઝરે ક્લિપબોર્ડ નકારી દીધું."],
     "this file changed since - pick it again to continue": ["यह फ़ाइल बदल चुकी है - जारी रखने के लिए फिर चुनें", "આ ફાઇલ બદલાઈ ગઈ છે - ચાલુ રાખવા ફરી પસંદ કરો"],
     "Pick the file again to continue": ["जारी रखने के लिए फ़ाइल फिर चुनें", "ચાલુ રાખવા માટે ફાઇલ ફરી પસંદ કરો"],
     "You were on: {t}": ["तुम यहाँ थे: {t}", "તમે અહીં હતા: {t}"],
@@ -48393,6 +48394,31 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       return out;
     }
     window.__vpContFiles9421 = rows9421;
+    /* the copy chip beside the card copies the list the card shows. With no library rows it had nothing to copy and
+       said nothing at all - an empty clipboard and no note. The local-file rows are part of what the card shows, so they
+       are what the chip copies then, and the line says the file has to be chosen again. */
+    function lines9421() {
+      var ul = document.getElementById("continueFiles9421");
+      if (!ul) return [];
+      return Array.prototype.map.call(ul.querySelectorAll("li"), function (li, i) {
+        var nm = li.querySelector("span");
+        return (i + 1) + ". " + (nm ? nm.textContent : "") + " (" + T("Pick the file again to continue") + ")";
+      });
+    }
+    window.__vpContFilesLines9421 = lines9421;
+    var copyBtn9421 = document.getElementById("contCopyBtn");
+    if (copyBtn9421) copyBtn9421.addEventListener("click", function (ev) {
+      var lines = lines9421();
+      if (!lines.length) return;
+      if (lib && Array.isArray(lib.hist) && lib.hist.filter(continueEligible266).length) return;
+      ev.stopImmediatePropagation();
+      ev.preventDefault();
+      try {
+        navigator.clipboard.writeText(lines.join("\n")).then(function () {
+          window.toast(T("Continue watching list copied"));
+        }, function () { window.toastFail9064(T("Could not copy - the browser refused the clipboard.")); });
+      } catch (eCopy) {}
+    }, true);
     document.addEventListener("vp-lib-change", function () { setTimeout(rows9421, 0); });
     setTimeout(rows9421, 1800);
   })();
