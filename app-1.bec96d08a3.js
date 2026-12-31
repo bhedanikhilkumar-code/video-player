@@ -33863,7 +33863,11 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
       try {
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-moments.txt";
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        toast(T("Started the text file download.") + " " + T("If no file appears, use Copy list - it copies the same moments to your clipboard."));
+        /* w9-notes: the copy chip beside this one counts ("Moments copied (2)", round 16772) and the clear chip counts
+           ("Moments cleared (2)"), while the file said only that a download had started - measured with two moments on
+           one video. The count is taken from the same store the file is built from. */
+        var totalMomW9 = ids.reduce(function (n, id) { return n + (Array.isArray(marks[id]) ? marks[id].length : 0); }, 0);
+        toast(T("Started the text file download.") + " (" + totalMomW9 + ")" + " " + T("If no file appears, use Copy list - it copies the same moments to your clipboard."));
       } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     });
   })();
