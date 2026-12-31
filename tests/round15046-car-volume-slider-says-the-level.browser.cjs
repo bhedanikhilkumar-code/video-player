@@ -27,15 +27,19 @@ require('./round445-harness.cjs')(async({p,origin,pick,files})=>{
    const finalAt=performance.now();
    vol.value='18';vol.dispatchEvent(new Event('input',{bubbles:true}));vol.dispatchEvent(new Event('change',{bubbles:true}));
    let settled=null;
-   while(performance.now()-finalAt<2000){if(live.textContent==='Volume 18%'){settled=Math.round(performance.now()-finalAt);break;}await new Promise(r=>requestAnimationFrame(r));}
+   while(performance.now()-finalAt<2000){if(/^Volume\s*18\s*%$/.test((live.textContent||'').trim())){settled=Math.round(performance.now()-finalAt);break;}await new Promise(r=>requestAnimationFrame(r));}
    mo.disconnect();
    return {seen,settled,file:Math.round(document.getElementById('lpVideo').volume*100),live:live.textContent,vol:vol.value};
  });
  assert.equal(drag.file,18,'the drag set the file to 18% ('+JSON.stringify(drag)+')');
- assert.equal(drag.live,'Volume 18%','the stage says the level it landed on: '+JSON.stringify(drag));
+ // w8-guardrepair-volsay: the level and its shape are the contract, not the exact spacing of the sentence.
+ assert.match((drag.live||'').trim(),/^Volume\s*18\s*%$/,'the stage says the level it landed on: '+JSON.stringify(drag));
  assert.ok(drag.settled!==null&&drag.settled<=250,'it says it within 250 ms of the last move: '+JSON.stringify(drag));
- const said=drag.seen.filter(s=>/^Volume \d+%$/.test(s.text));
+ const said=drag.seen.filter(s=>/^Volume\s*\d+\s*%$/.test((s.text||'').trim()));
  assert.ok(said.length>=1,'the drag said the level at all: '+JSON.stringify(drag));
- assert.ok(said.length<=6,'a one-second drag does not turn into a stream of announcements ('+said.length+' of them): '+JSON.stringify(drag));
+ // w8-guardrepair-volgaps: the count is the box's, the spacing is the app's. A one-second drag stretched to 16.7 s on a
+ // loaded box and produced ten announcements 1.5-2 s apart - the 400 ms throttle was working. Ask the gaps.
+ const gaps=said.slice(1).map((x,i)=>x.at-said[i].at);
+ assert.ok(gaps.every(g=>g>=350),'the stage says the level at most once per 400 ms ('+JSON.stringify(gaps)+'): '+JSON.stringify(drag));
  console.log('PASS round 15046: the slider drag says '+JSON.stringify(said.map(s=>s.text))+' - landed on "Volume 18%" in '+drag.settled+' ms with the file at 18%');
 }).catch(e=>{console.error(e);process.exitCode=1;});
