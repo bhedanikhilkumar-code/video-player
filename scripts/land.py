@@ -1142,6 +1142,11 @@ LOCK_BEAT = float(os.environ.get('VP_LOCK_BEAT', '20'))              # how often
 LOCK_DEAD_AFTER = int(os.environ.get('VP_LOCK_DEAD_AFTER', '40'))
 LOCK_STALE_AFTER = int(os.environ.get('VP_LOCK_STALE_AFTER', '40'))   # no heartbeat for this long and the holder is dead
 LOCK_MAX_AGE = int(os.environ.get('VP_LOCK_MAX_AGE', str(LOCK_STALE_AFTER)))  # the name the rest of the file and lanes use
+# Round 16884 (w4), from main and 12467's red guard: a lock ref whose commit carries no lock message is a claim still being
+# written, and w13's 16041 made the wait read it again rather than break it - which is right for a second and fatal for a fleet
+# when the lane that took it is killed before it writes. Time on the SAME sha is the evidence that no claim is coming: a claim
+# that arrives moves the ref. Ninety seconds is many times the second a claim takes, and the same sha is what is measured.
+LOCK_PENDING_DEAD_AFTER = int(os.environ.get('VP_LOCK_PENDING_DEAD_AFTER', '90'))
 
 # Round 8546, from main: the lock waits instead of aborting. A lane that aborts and re-invokes pays a whole round trip, a
 # fresh gate and a new chance to lose its base; a lane waiting inside the call is one idle process. Worker 3 needed five
@@ -5086,6 +5091,33 @@ def lock_identity_present(message):
     return (message or '').strip().startswith('land lock ')
 
 
+_PENDING_LOCK_SEEN = {}
+
+
+def _break_pending_lock(held, tok):
+    """Clear a lock ref that has carried a commit with no lock message for too long, and only if it still carries it.
+
+    Round 16884 (w4): the same compare-and-swap 13372 put in front of every other break. Two waiters can give up on the same
+    pending lock at the same moment, and the second must not delete a lock a third lane has just taken - so the ref is read
+    again here and cleared only if it still carries the very commit the decision was made about.
+    """
+    sha = ((held or {}).get('object') or {}).get('sha')
+    if not sha:
+        return False
+    try:
+        again = api('GET', '/repos/%s/git/ref/%s' % (REPO, LOCK_PATH), tok=tok, quiet=True)
+    except urllib.error.HTTPError:
+        return False
+    if ((again or {}).get('object') or {}).get('sha') != sha:
+        return False
+    try:
+        api('DELETE', '/repos/%s/git/refs/%s' % (REPO, LOCK_PATH), tok=tok)
+    except urllib.error.HTTPError:
+        return False
+    _PENDING_LOCK_SEEN.clear()
+    return True
+
+
 def break_if_abandoned(root, tok, lane=None):
     """Break a lock whose holder is provably dead, from inside the wait. True when the lock is gone because of it.
 
@@ -5104,9 +5136,24 @@ def break_if_abandoned(root, tok, lane=None):
     # commit, so for that moment its message is a merge message and not a lock message. A ref with no lock identity is not a dead holder - it is a
     # claim still being written - so the wait reads it again in a moment instead of breaking a lock somebody is in the middle of taking.
     if not lock_identity_present(info.get('message')):
-        print('land: the landing lock carries no lock message yet, so a lane is still writing its claim - it is held with its identity pending, '
-              'and this wait reads it again rather than breaking it', flush=True)
-        return False
+        _sha = ((held or {}).get('object') or {}).get('sha') or ''
+        _now = time.time()
+        _first = _PENDING_LOCK_SEEN.get(_sha)
+        if _first is None:
+            _PENDING_LOCK_SEEN.clear()
+            _PENDING_LOCK_SEEN[_sha] = _now
+            print('land: the landing lock carries no lock message yet, so a lane is still writing its claim - it is held with its identity pending, '
+                  'and this wait reads it again rather than breaking it', flush=True)
+            return False
+        _waited = int(_now - _first)
+        if _waited < LOCK_PENDING_DEAD_AFTER:
+            print('land: the landing lock has carried %s with no lock message for %d s of the %d s a claim takes to be written, so a lane '
+                  'may still be writing it - this wait reads it again' % (_sha[:8], _waited, LOCK_PENDING_DEAD_AFTER), flush=True)
+            return False
+        print('land: the landing lock has carried the commit %s with no lock message for %d s, past the %d s a claim takes to be written - '
+              'the lane that took it never finished its identity, so the lock is abandoned and this wait breaks it'
+              % (_sha[:8], _waited, LOCK_PENDING_DEAD_AFTER), flush=True)
+        return _break_pending_lock(held, tok)
     try:
         age = int((datetime.datetime.now(datetime.timezone.utc)
                    - datetime.datetime.strptime(held_at, '%Y-%m-%dT%H:%M:%SZ')

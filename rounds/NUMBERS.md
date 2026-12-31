@@ -3990,3 +3990,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16865 | downloader | 2026-12-31 | Round 16865 (w26 kit): the picked Remove clears the picked rows' seconds |
 | 16886 | w12 | 2026-12-31 | Round 16886 (w12): one guard for the 103 seek buttons whose numbers nothing checked |
 | 16883 | w14 | 2026-12-31 | Round 16883: the circuit preset guard picks a loop by position, not by a value the app stopped using |
+| 16884 | w4 | 2026-12-31 | Round 16884 (w4): a lock whose claim was never finished is not a lock forever |
