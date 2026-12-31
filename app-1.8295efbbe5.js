@@ -3941,6 +3941,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // Round 8409: the notes card names the box that makes its own reason go away.
     "Type your note first.": ["पहले अपना नोट लिखें.", "પહેલા તમારી નોંધ લખો."],
     "This is the last file in the list.": ["यह सूची की आख़िरी फ़ाइल है.", "આ યાદીની છેલ્લી ફાઇલ છે."],
+    "This file ended. {n} videos wait in the queue.": ["यह फ़ाइल ख़त्म हुई. कतार में {n} वीडियो इंतज़ार कर रहे हैं.", "આ ફાઇલ પૂરી થઈ. કતારમાં {n} વિડિયો રાહ જોઈ રહ્યા છે."],
+    "This file ended. 1 video waits in the queue.": ["यह फ़ाइल ख़त्म हुई. कतार में 1 वीडियो इंतज़ार कर रहा है.", "આ ફાઇલ પૂરી થઈ. કતારમાં 1 વિડિયો રાહ જોઈ રહ્યો છે."],
     // Round 8738 (re-applied after round 9387's landing rewrote this bundle from a copy taken before 8738 merged):
     // the dock panels' reason lines are the half of this table that never existed - the helper writes them through
     // T(), the guard can name them, and nothing had asked which were missing, so eighteen sentences read in English
@@ -13072,6 +13074,24 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
       var lpPlay462 = loopLocal462.play();
       if (lpPlay462 && lpPlay462.catch) lpPlay462.catch(function () {});
     } catch (e) {}
+  });
+
+  /* Round 17358 (w11): a device file that reached its end with rows waiting in the video queue said nothing at all -
+     measured with the twenty-second webm and a two-row queue: no up-next bar, no toast, no queue line, no advance, so a
+     person could not tell whether the queue was still coming or the player had stopped. The file list has its own end
+     line ("This is the last file in the list.") and a saved video has its own countdown; the case in between was silent.
+     It names the wait now, through the queue's own line so the panel and the toast carry it the same way. */
+  var lpQWaitEnd = $("lpVideo");
+  if (lpQWaitEnd) lpQWaitEnd.addEventListener("ended", function () {
+    if (lpQWaitEnd.hidden || prefs.privateView) return;
+    if (prefs.loop) return;
+    var nx = $("lpNext");
+    if (nx && !nx.disabled) return;
+    if (!lib.queue.length) return;
+    if (typeof window.__vpQLoop317 === "function" && window.__vpQLoop317()) return;
+    sayQueueLine12435(lib.queue.length === 1
+      ? T("This file ended. 1 video waits in the queue.")
+      : T("This file ended. {n} videos wait in the queue.").replace("{n}", lib.queue.length));
   });
 
   /* Repeat this video N times (round 208 new 1): the Loop chip repeats endlessly, but for a
