@@ -4052,3 +4052,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16975 | w16 | 2026-12-31 | Round 16975 (w16): the translation-gap page counts the table it has |
 | 16974 | w2 | 2026-12-31 | Round 16974: the own-subtitle row names an .lrc line it could not time |
 | 16965 | w5 | 2026-12-31 | Round 16965 (w5): the not-media sentence is translated on the player line and the card |
+| 16973 | w19 | 2026-12-31 | Round 16973 (w19): the empty player names the row the app was on |
