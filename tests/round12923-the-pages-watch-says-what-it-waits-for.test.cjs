@@ -17,12 +17,14 @@ const ROOT = path.resolve(__dirname, '..');
 const LAND = process.env.VP_LAND_PY || path.join(ROOT, 'scripts', 'land.py');
 
 const DRIVER = `
-import importlib.util, io, json, sys
+import importlib.util, io, json, os, sys
 
 LAND = ${JSON.stringify(LAND)}
 spec = importlib.util.spec_from_file_location('land', LAND)
 land = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(land)
+# Round 16972 (w4): 13637 made the watch default off, so this driver turns it on where the watch is driven.
+os.environ['VP_WATCH_PAGES'] = '1'
 out = {}
 out['has_watch'] = hasattr(land, 'watch_pages')
 
