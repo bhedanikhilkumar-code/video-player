@@ -79,7 +79,12 @@ const ROWS = (n) => {
       so.click();
     });
     await p.waitForTimeout(700);
-    assert.deepEqual(await places(), [0], 'Start over zeroes the place');
+    // Round 16848 (w31) changed what Start over writes: the store row loses its second instead of holding a zero (a
+    // zero left the row reading 0:00 while the next open still offered the old second). Both mean "from the
+    // beginning", so the guard accepts either, and the row itself must still be there.
+    const startPlaces = await places();
+    assert.equal(startPlaces.length, 1, 'the row survives Start over: ' + JSON.stringify(startPlaces));
+    assert.ok(startPlaces[0] === 0 || startPlaces[0] === undefined, 'Start over drops or zeroes the saved second: ' + JSON.stringify(startPlaces));
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 90000 });
     assert.ok(await noteUp(), 'the note comes back after the reload with its Undo');
@@ -105,7 +110,10 @@ const ROWS = (n) => {
     await open(ROWS(4));
     await p.evaluate(() => document.getElementById('contClearBtn').click());
     await p.waitForTimeout(800);
-    assert.deepEqual(await places(), [0, 0, 0, 0], 'Clear all zeroes every place');
+    // The same change reaches Clear all: every row loses its second rather than holding a zero.
+    const clearPlaces = await places();
+    assert.equal(clearPlaces.length, 4, 'every row survives Clear all: ' + JSON.stringify(clearPlaces));
+    assert.ok(clearPlaces.every((v) => v === 0 || v === undefined), 'Clear all drops or zeroes every saved second: ' + JSON.stringify(clearPlaces));
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 90000 });
     assert.ok(await noteUp(), 'the clear note comes back after the reload');
