@@ -4158,3 +4158,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17127 | w3-storage | 2027-01-01 | Round 17127 (w3-storage): the recent downloads follow another tab |
 | 17049 | w5 | 2027-01-01 | Round 17049 (w5): the browser-dependency rule reads the path however it is put together |
 | 17129 | w15 | 2027-01-01 | Round 17129: a guard that cannot load the server says so, not a traceback |
+| 17134 | w27 | 2027-01-01 | Round 17134 (lane w27): the refused-remove guard waits for the refusal instead of sampling a 2.7 s window |
