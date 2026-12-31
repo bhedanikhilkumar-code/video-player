@@ -3983,3 +3983,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16871 | w5 | 2026-12-31 | Round 16871: emptying the queue clears its status line |
 | 16822 | w14 | 2026-12-31 | Round 16822: three guards match an accessible name by the label the page puts in front of it |
 | 16874 | w2 | 2026-12-31 | Round 16874 two position undos take their write's verdict |
+| 16875 | w4 | 2026-12-31 | Round 16875 (w4): a finish takes the gate sample instead of paying for it twice |
