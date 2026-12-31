@@ -26055,7 +26055,27 @@ var repl124149 = vpAddedSincePEND(snap415);
         if (!impLibOk7424 || !impPlOk7424) { libBackupMsg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); return; }
         bkMark();
         if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(impSnap);
-        if (baseLine10112 === null) baseLine10112 = T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
+        /* Round 17277 (w6): the sentence for a re-import that adds nothing was reachable only for a file with no
+           settings in it - it sits in the all-zero branch above, which also requires !gotSettings. Every backup this app
+           writes carries settings, so importing one over a library that already held every row in it fell through to
+           "Imported 0 queued, 0 favourites and 0 playlists." Measured on the base at 390x844: the second import of the
+           app's own export said exactly that, with "Settings restored." beside it, over a store of the same three rows.
+           A file that carried rows and added none of them gets the sentence the app already carries, and the rest of
+           the line - the undo key, the settings - is left as it is. The count that is left is the one that is true: a
+           row is counted only where the merge actually added it (qn, fn and pn are incremented nowhere else). */
+        if (baseLine10112 === null) {
+          var quiet10111 = !qn && !fn && !pn && !ln && !mn && !nn && !nl && !nSyn && !cn && !csn && !cqn && !cvn && !ccc && !rtn && !dn && !hn && !sn;
+          var carriedR10111 = 0;
+          try {
+            ["queue", "later", "history", "playlists", "practiceLoops"].forEach(function (kC10111) { if (Array.isArray(d[kC10111])) carriedR10111 += d[kC10111].length; });
+            carriedR10111 += (Array.isArray(d.favourites) ? d.favourites : (Array.isArray(d.favs) ? d.favs : [])).length;
+          } catch (eCR10111) { carriedR10111 = 0; }
+          var refusedC10111 = 0;
+          try { refusedC10111 = (capN || 0) + (binDrop7332 || 0) + (hcapN3319 || 0) + (pcapN3320 || 0) + (ncapN3323 || 0) + (ccapN3324 || 0) + (lcapN3325 || 0) + (mcapN3325 || 0) + (pnLoopsDrop3327 || 0) + (hotDrop13090 || 0); } catch (eRF10111) { refusedC10111 = 0; }
+          var badR10111 = 0; try { badR10111 = badRows8223 || 0; } catch (eBR10111) { badR10111 = 0; }
+          baseLine10112 = (quiet10111 && carriedR10111 && !refusedC10111 && !badR10111) ? T("Nothing new was added to your lists - this library already held every row in that file.") : T("Imported ") + qn + T(" queued, ") + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + ".";
+        }
+        libBackupMsg.textContent = baseLine10112; + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
         /* Round 16480 (w6): the chip offering the undo was on screen and the line beside it never said so,
            so the only undo in this card was found by noticing a button. The line names the key while it is up. */
         try { if (libBackupMsg.textContent && sessionStorage.getItem("vp-import-undo")) libBackupMsg.textContent += " " + T("Press Alt+Z to undo it."); } catch (eAltW6) {}
