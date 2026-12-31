@@ -9,8 +9,19 @@ require('./round538-harness.cjs')(async ({ p, openSource }) => {
     const links = [];
     for (let i = 0; i < n; i++) links.push('https://www.youtube.com/watch?v=' + String(base + i).slice(0, 11));
     await p.evaluate((text) => { const el = document.getElementById('linkInput'); el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); document.getElementById('queueBtn').click(); }, links.join(' '));
-    await p.waitForTimeout(5000);
-    return p.evaluate(() => ({ rows: document.querySelectorAll('#queueList > *').length, toast: (document.getElementById('vpToast') || {}).textContent || '' }));
+    /* Stale pin (downloader): this read slept five seconds and then looked at #vpToast. Measured on the tip: the note is
+       there at 50 ms, 200 ms and 500 ms after the press ("2 videos added to queue", class "show vp-drain") and gone by
+       1000 ms, so a five-second read finds an empty toast and calls a working confirmation missing. The note is caught as
+       it appears now, and the rows are read after it. */
+    const caught = await (async () => {
+      for (let i = 0; i < 40; i++) {
+        const t = await p.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
+        if (t.trim()) return t;
+        await p.waitForTimeout(50);
+      }
+      return '';
+    })();
+    return p.evaluate((toast) => ({ rows: document.querySelectorAll('#queueList > *').length, toast }), caught);
   };
   const small = await add(3, 50000000000);
   assert.equal(small.rows, 3, 'three links make three rows: ' + JSON.stringify(small));
