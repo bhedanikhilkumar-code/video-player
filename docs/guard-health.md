@@ -1971,3 +1971,23 @@ more than 30 days ahead, 1 not a usable reminder." in 28 s.
 The rule, next to the ones about sentences and tolerances: a guard that drives a control which later grew a confirm step goes
 red for a reason that is not the app's, and the red looks exactly like a product break. `round10146` already knew the preview
 exists; this guard was written before it.
+
+## Four break chips, and the guard that read one of them
+
+The Break reminder offers four chips - 15, 30, 45 and 60 minutes - and promises "Suggests a rest after this much active
+watching." `round10736-the-break-chips-are-the-number-the-card-counts` is named for exactly that promise and reads one chip:
+it clicks 30 min only to show that ten minutes of watching raises nothing, then clicks 15 min and measures the fire point
+there.
+
+Measured with the chip arming cut to `Math.min(n, 15)` in `index.html`, so the 30, 45 and 60 chips all count fifteen minutes
+while the store still says what the chip says: `round10736` stayed GREEN in 25 s, and the new
+`round17263-every-break-chip-fires-at-the-minutes-it-names` went RED in 25 s - "nothing is asked at 29 minutes of watching
+against the 30-minute choice: {up: true}". Three of the four numbers could have been anything.
+
+The new guard drives all four chips in one boot with the card's own tick (`window.__vpBreakTick`) and a stepped `Date.now`,
+the driver `round10736` already uses. For each chip: the chip writes its own number to `vp-break.v1`, nothing is asked one
+minute short of it, and the card is up two minutes past it, with its own words. It asserts it drove all four, so it cannot go
+quiet by finding none. Clean: 29 s, 0 wrong. Under the same mutation: red at 25 s on the 30-minute chip.
+
+`round10736` stays - its clamp promise and its "changing the chip starts the count again" case are real, and it is the guard
+that measures the restart. What it never read is the other three numbers.
