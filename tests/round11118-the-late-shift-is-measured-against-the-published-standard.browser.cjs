@@ -1,4 +1,5 @@
-// GUARD-BUDGET: 20 s - it boots the page once and watches shifts for 4 s
+// GUARD-BUDGET: 60 s - measured 19 s alone on this box on 2026-12-31 10:5x; it boots the page once and watches
+// shifts for 4 s, and the landing load is on top of that. Round 17066 (lane w27) raised it from 20 s.
 /* Round 11118, from main: the late-shift guard has used 0.05 since round 8988, and 0.05 was ours - a preference, not a
    promise. The published threshold for Cumulative Layout Shift is "0.1 or less" for a good experience, with "greater than
    0.25" poor (web.dev/articles/cls, checked 2026-12-17: "To provide a good user experience, sites should strive to have a
