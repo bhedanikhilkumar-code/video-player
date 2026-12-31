@@ -41,6 +41,18 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.match(said, /Palette picks 1/, 'and the palette picks; it said ' + JSON.stringify(said));
   assert.match(said, /Restore points 1/, 'and the restore point; it said ' + JSON.stringify(said));
   assert.match(said, /Links saved while offline 1/, 'and the offline link; it said ' + JSON.stringify(said));
+  /* Round 17340 (w13): every assert above read the sentence, and the check was only ever given one file - so a line the app knows by heart
+     passed this guard. Measured: with the app printing a fixed sentence for this fixture without reading the file, the guard still passed.
+     The counts now have to follow a second file: the tags go from 2 to 3, which a canned line cannot do. (Chapters counts VIDEOS carrying
+     chapters, not chapters, so that number does not move for a second video's chapters - measured 1, 1, 1 across three files.) */
+  const file2 = JSON.parse(JSON.stringify(file));
+  file2.settings['vp-tags.v1'] = { dQw4w9WgXcQ: ['music'], '9bZkp7q19f0': ['dance'], AAAAAAAAAAA: ['talk'] };
+  const path2 = '/tmp/vp-check-7651-b.json';
+  fs.writeFileSync(path2, JSON.stringify(file2));
+  await p.setInputFiles('#libCheckFile', path2);
+  await p.waitForTimeout(900);
+  const said2 = await p.evaluate(() => (document.getElementById('libBackupMsg') || {}).textContent || '');
+  assert.match(said2, /Video tags 3/, 'the counts follow the file it was given, not a line it knows by heart; it said ' + JSON.stringify(said2));
   assert.deepEqual(errors, []);
-  console.log('PASS Check backup names the stores the export and restore lines name');
+  console.log('PASS Check backup names the stores the export and restore lines name, and its counts follow the file');
 }).catch(e => { console.error(e); process.exitCode = 1; });
