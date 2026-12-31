@@ -9312,6 +9312,11 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   });
   var dedupeQueueBtn = $("dedupeQueueBtn");
   if (dedupeQueueBtn) dedupeQueueBtn.addEventListener("click", function () {
+    /* Round 17336 (w11): with nothing in the queue this chip did nothing and said nothing - no toast, no panel, no
+       queue note - while the two chips beside it answer ("The queue is already empty." from Clear, "Nothing to continue
+       yet..." from Continue). Measured on an empty library: the press redrew the panel and left no word behind, so a
+       person could not tell it from a broken chip. It answers in Clear's own sentence now. */
+    if (!lib.queue.length) { toast(T("The queue is already empty.")); return; }
     // Round 292 fix 5: rows before the qAfter removal pointer shifting down never moved
     // the pointer, so after a dedupe Next started a video late (seen as: remove the
     // playing row, dedupe away a duplicate above it, Next skips one). The pointer now
