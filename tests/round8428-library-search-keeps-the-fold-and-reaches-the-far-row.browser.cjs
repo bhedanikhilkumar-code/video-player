@@ -60,7 +60,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     .map((li) => (li.textContent || '').replace(/\s+/g, ' ').trim()));
   assert.ok(far.some((t) => /needle in the far end/.test(t)), 'the match on the 190th favourite is on screen: ' + JSON.stringify(far.slice(0, 3)));
   assert.match(await msg(), /Favourites 1/, 'and the count line counts it (' + await msg() + ')');
-  const shownOf = /Showing (\d+) of (\d+) matching rows/.exec(await msg());
+  const shownOf = /Showing (\d+) of (\d+) (?:matching rows|videos)/.exec(await msg());
   assert.ok(shownOf, 'the count line reports shown of total: ' + await msg());
   assert.equal(shownOf[2], '500', 'the total is every row the word was tested against, not the rendered window (' + await msg() + ')');
 

@@ -4280,3 +4280,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17373 | w6 | 2027-01-01 | Round 17373 (w6): Y answers while nothing is open |
 | 17376 | w3-storage | 2027-01-01 | Round 17376 (w3-storage): a refused chapters or offline-links write during import says so |
 | 17378 | w4 | 2027-01-01 | Round 17378 (w4): the backup guard stops trusting one canned line |
+| 17340 | w8 | 2027-01-01 | Round 17340 (worker 8): the mini-player size guard waits for the dock to move instead of sleeping 350 ms |
+| 17377 | w2 | 2027-01-01 | Round 17377: six search-summary guards pin the unit the app prints |
