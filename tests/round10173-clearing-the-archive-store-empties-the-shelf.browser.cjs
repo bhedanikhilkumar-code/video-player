@@ -24,7 +24,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   assert.ok(open, 'the storage card lists the archive store: ' + String(open));
   const beforeChip = await p.evaluate(() => document.getElementById('laterArchBtn388').textContent.trim());
-  assert.equal(beforeChip, '📥 Archived (200)', 'the shelf starts with 200 parked rows: ' + beforeChip);
+  /* Round 16898 (lane w17): on boot the chip's icon is an inline SVG, so its textContent is " Archived (200)" with no
+     emoji - the count at the end is what holds whether or not the app has written the emoji. */
+  assert.match(beforeChip, /Archived \(200\)$/, 'the shelf starts with 200 parked rows: ' + beforeChip);
   await p.evaluate(() => { window.__markClear10173 = 1; });
   const armed = await p.evaluate(() => {
     const rows = document.getElementById('storageRows298');
