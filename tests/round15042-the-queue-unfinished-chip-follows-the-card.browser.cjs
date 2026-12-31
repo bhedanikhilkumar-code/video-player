@@ -31,7 +31,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       const d = b && b.closest('details'); if (d) d.open = true;
       if (b) b.click();
     });
-    await p.waitForTimeout(800);
+    /* Round 17321 (lane w27) repair: this read the toast and the card's error line once, 800 ms after the press, so a loaded
+       box that wrote either later made the guard red on an app that was right. It waits for one of them to be written, up to
+       4 s, and the assertions are unchanged. */
+    await p.waitForFunction(() => {
+      const t = ((document.getElementById('vpToast') || {}).textContent || '').trim();
+      const e = ((document.getElementById('libError') || {}).textContent || '').trim();
+      return !!(t || e);
+    }, { timeout: 4000 }).catch(() => {});
     return p.evaluate(() => {
       const t = document.getElementById('vpToast');
       const e = document.getElementById('libError');
