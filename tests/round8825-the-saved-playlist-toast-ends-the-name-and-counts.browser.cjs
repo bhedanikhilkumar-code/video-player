@@ -17,15 +17,22 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   }, favs);
   await boot();
   await p.evaluate(() => document.getElementById('favPlBtn').click());
-  await p.waitForTimeout(300);
+  /* Round 17238 (lane w27) repair: two pins had rotted. The toast now quotes the name ("Favourites" (50).) and the undo line
+     replaces the sentence's full stop, so the pins that read Favourites (50). and "Only the first 50 were saved." had been
+     red since those went in; the read was also one look 300 ms after the press. The pins read the line the card prints today
+     and the guard waits for it, up to 4 s. */
+  await p.waitForFunction(() => {
+    const t = document.getElementById('vpToast');
+    return !!t && /"Favourites" \(50\)\./.test(t.textContent || '');
+  }, { timeout: 4000 }).catch(() => {});
 
   const said = await p.evaluate(() => {
     const t = document.getElementById('vpToast');
     return t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : null;
   });
   assert.ok(said, 'the save says something in the toast: ' + said);
-  assert.match(said, /Favourites \(50\)\./, 'the toast ends the name and counts the rows it saved: ' + said);
-  assert.match(said, /Only the first 50 were saved\./, 'and it still says only the first 50 went in: ' + said);
+  assert.match(said, /"Favourites" \(50\)\./, 'the toast ends the name and counts the rows it saved: ' + said);
+  assert.match(said, /Only the first 50 were saved/, 'and it still says only the first 50 went in: ' + said);
 
   const rows = await p.evaluate(() => {
     let pls = []; try { pls = JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]'); } catch (e) {}
