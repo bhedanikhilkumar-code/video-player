@@ -25746,6 +25746,9 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (archRaw8247 !== null && window.__vpArchClean388) {
               var archParsed8247 = archRaw8247;
               var archClean8247 = window.__vpArchClean388(archParsed8247);
+              /* Round 16831 (w3): the cap drop is counted before the cleaner takes it, so the result line can name the
+                 parked rows the shelf could not keep - the sentence for it is already below. */
+              if (window.__vpArchClean388Cap) archDrop10147 += window.__vpArchClean388Cap(archParsed8247);
               /* Round 10147: the cleaner keeps the newest 200 and used to drop the rest without a word. Counted here,
                  said in the result line below, the way the queue, Watch later, history and playlists already report a cap. */
               if (Array.isArray(archParsed8247)) {
@@ -72838,6 +72841,14 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
   window.__vpArchClean388 = function (v) {
     if (!Array.isArray(v)) return [];
     return v.filter(function (x) { return x && validItem(x); }).slice(0, 200);
+  };
+  /* Round 16831 (w3): the shelf's cleaner keeps the first 200, and the import counted its cap drop from the cleaner's
+     answer - so a backup carrying 250 parked rows kept 200, said "Archive restored: 200.", and never named the 50.
+     This counts what the 200 takes, from the rows the cleaner accepts, before the cap. */
+  window.__vpArchClean388Cap = function (v) {
+    if (!Array.isArray(v)) return 0;
+    var capOk388 = v.filter(function (x) { return x && validItem(x); }).length;
+    return capOk388 > 200 ? capOk388 - 200 : 0;
   };
   try { var aRaw388 = window.__vpArchGuard14124(); if (Array.isArray(aRaw388)) archData388 = window.__vpArchClean388(aRaw388); } catch (e) {}
   function saveArch388() { /* Round 7449: the archive write reports itself, so the chips that claim an archive change can wait for it. */ try { window.__vpArchGuard14124(); localStorage.setItem("vp-archive388.v1", JSON.stringify(archData388)); /* Round 11205: the shelf's write reported itself (7449) and announced nothing, so only the two surfaces told by hand could follow it. The event is dispatched after the write returns, so a refused write announces nothing - the same shape saveLib and savePlaylists have. */ try { window.dispatchEvent(new Event("vp-archive388-change")); } catch (eEv11205) {} return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; } }
