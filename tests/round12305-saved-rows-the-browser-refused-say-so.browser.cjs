@@ -16,7 +16,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     localStorage.setItem('vp-tour.v1', '1');
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
     localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [], favs: [], hist: [], later: [] }));
-    localStorage.setItem(key, JSON.stringify({ text: 'a scratch note' }));
+    /* Round 17347 (w3-storage): the scratch box writes JSON.stringify(box.value) - a JSON string. This seeded an object,
+       which the export's own validator for that key refuses, so the export dropped the store and the guard read that as
+       the app not carrying it. Measured: with the string shape the export carries settings["vp-scratch.v1"]. */
+    localStorage.setItem(key, JSON.stringify('a scratch note'));
   }, KEY);
   await boot();
   await p.waitForTimeout(900);
@@ -30,8 +33,25 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     Storage.prototype.setItem = function (k, v) { if (String(k) === key) { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } return window.__realSet.call(this, k, v); };
   }, KEY);
   await p.setInputFiles('#libImportFile', { name: 'backup.json', mimeType: 'application/json', buffer: fs.readFileSync(path) });
-  await p.waitForTimeout(3000);
-  const report = await p.evaluate(() => { const m = document.getElementById('libBackupMsg'); return m ? m.textContent.replace(/\s+/g, ' ').trim() : 'missing'; });
+  /* Round 17347 (w3-storage): the import asks first and this never answered it, so the card kept the export's own line
+     and the guard read that as the app refusing to report the refused rows. The press is asserted, and the line is
+     polled rather than read once after a sleep. */
+  await p.waitForSelector('#vpAskBg button', { timeout: 10000 }).catch(() => {});
+  const pressed = await p.evaluate(() => {
+    const bg = document.getElementById('vpAskBg');
+    if (!bg) return false;
+    const b = Array.from(bg.querySelectorAll('button')).find((x) => (x.textContent || '').trim() === 'Import');
+    if (!b) return false;
+    b.click();
+    return true;
+  });
+  assert.ok(pressed, 'the import confirm was on screen to press');
+  let report = '';
+  for (let i = 0; i < 40; i++) {
+    report = await p.evaluate(() => { const m = document.getElementById('libBackupMsg'); return m ? m.textContent.replace(/\s+/g, ' ').trim() : 'missing'; }).catch(() => report);
+    if (report.indexOf('Could not store the saved rows from that file') >= 0) break;
+    await p.waitForTimeout(250);
+  }
   assert.ok(report.indexOf('Could not store the saved rows from that file') >= 0, 'the refused rows are reported at all: ' + JSON.stringify(report.slice(0, 400)));
   assert.ok(report.indexOf('then import again') >= 0, 'the report says what to do before importing again: ' + JSON.stringify(report.slice(0, 400)));
   assert.deepEqual(errors, []);
