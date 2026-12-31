@@ -19708,7 +19708,11 @@ function decorateQueue() {
   function updateQProg() {
     if (!qProg) return;
     var n = lib.queue.length;
-    if (!n) { qProg.hidden = true; return; }
+    // Round 16788 (w30): emptying the queue hid the bar and left its status line on the last count. Measured on the base:
+    // add the loaded video to the queue ("1 / 1"), remove the only row, and #qProgSr still reads "1 / 1" - a queue position
+    // that no longer exists, inside a role=status region. The removal note already answers the press (round 11201), so the
+    // clear is written with the region quiet instead of announced as a change of progress.
+    if (!n) { qProg.hidden = true; var qSrE16788 = $("qProgSr"); if (qSrE16788) { qSrE16788.setAttribute("aria-live", "off"); qSrE16788._cur11201 = ""; qSrE16788.textContent = ""; } return; }
     qProg.hidden = false;
     // Round 415 fix 2: with the video loaded from the link box, a share link or the
     // Continue banner, qPos = -1 even when its row sits in the queue, so the bar read
