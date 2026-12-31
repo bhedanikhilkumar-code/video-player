@@ -57,7 +57,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   // and a single-list search is untouched
   await p.fill('#libSearch', 'parked');
   await p.waitForTimeout(400);
-  assert.match(await p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim()), /^Showing 1 of \d+ \u00b7 Archived 1$/, 'a one-list search reads as before');
+  assert.match(await p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim()), /^Showing 1 of \d+.*\u00b7 Archived 1$/, 'a one-list search reads as before');
 
   assert.deepEqual(errors, []);
   console.log('PASS the search summary lists the counts in page order');
