@@ -30,6 +30,13 @@ SUBJECT_ROUND = re.compile(r'Round (\d+)(?: \(([^)]+)\))?:')
 # trailing form is read too. It is anchored to the end of the subject, so "Round 9001 shipped" stays refused: a
 # release must not name a round the subject only passed through.
 SUBJECT_ROUND_TRAILING = re.compile(r'Round (\d+)(?: \(([^)]+)\))?\s*$')
+# Round 16982 (w5): the merge subject v551.3's tag pointed at - "Merge pull request: Round 16874 two position undos
+# take their write's verdict" - names its round and its title with no colon after the number, because that lane wrote
+# its merge title without one. release-notes refused it with "does not name a round", so v551.3 shipped a tag with no
+# Release and no npm package. The round is read after the container a merge subject opens with, so a bare subject that
+# only passes through a number - "Round 9001 shipped without a title" - is still refused: this reads a merge that names
+# its round, not a number that happens to appear.
+SUBJECT_ROUND_MERGE = re.compile(r'^Merge pull request: Round (\d+)(?: \(([^)]+)\))?\s+\S')
 
 
 def read_ledger():
@@ -66,7 +73,8 @@ def main(argv):
     if subject.returncode != 0:
         print('release-notes: %s is not a tag this tree can read, so the release has nothing to name' % tag, file=sys.stderr)
         return 1
-    found = SUBJECT_ROUND.search(subject.stdout) or SUBJECT_ROUND_TRAILING.search(subject.stdout)
+    found = (SUBJECT_ROUND.search(subject.stdout) or SUBJECT_ROUND_TRAILING.search(subject.stdout)
+             or SUBJECT_ROUND_MERGE.search(subject.stdout))
     if not found:
         print('release-notes: %s does not name a round ("%s"), so this release cannot say what landed'
               % (tag, subject.stdout.strip()), file=sys.stderr)
