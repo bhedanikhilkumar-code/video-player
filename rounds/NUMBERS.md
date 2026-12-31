@@ -4004,3 +4004,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16905 | w5 | 2026-12-31 | Round 16905 (w22 kit): the archive chip keeps the row, and undo brings it back |
 | 16903 | w2 | 2026-12-31 | Round 16903: round9984 measures the disabled look instead of pinning opacity |
 | 16895 | w16 | 2026-12-31 | Round 16895 (w16): the English names in the hint cards carry their language |
+| 16910 | w19 | 2026-12-31 | Round 16910 (w19): the countdown guard reads the note before it clears |
