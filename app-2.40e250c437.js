@@ -2032,7 +2032,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
           a.addEventListener("click", function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); saveQueued8878(it); }); st.appendChild(a);
           if (it.notKept16252) {
             var nk16252 = document.createElement("span"); nk16252.setAttribute("data-qkind", "notkept");
-            nk16252.textContent = " " + T("Could not save: browser storage is full or blocked.");
+            nk16252.textContent = " " + T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.");
             st.appendChild(nk16252);
           }
           var age = document.createElement("span"); it._saveAge8878 = age; /* Round 16215 (downloader): the sentence promised every finished file a 15-minute Save link. The free server keeps the last 8 downloads and drops the oldest file as soon as a ninth arrives (server/app.py MAX_RETAINED), so in a batch of nine the first link is gone in minutes. The sentence names the limit it really has. */ age.textContent = " " + T("The server keeps the last {n} files for 15 minutes, so save each one before then.").replace("{n}", String(DL_KEEP_N16215)); st.appendChild(age);
@@ -2090,7 +2090,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
            old entry goes before the row is restarted, and a store that refuses stops the restart instead of leaving a
            finished row the next load brings back. */
         var oldFile16312 = it.file;
-        if (oldFile16312 && !dlDoneForget8878([oldFile16312])) { statusEl.textContent = T("Could not save: browser storage is full or blocked."); return; }
+        if (oldFile16312 && !dlDoneForget8878([oldFile16312])) { statusEl.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); return; }
         it.status = "waiting"; it.file = ""; it.saveState8878 = ""; if (!qNext()) qRender(); /* Round 10190 (w2): a finished row put back joins the list again, so the count is rewritten here too. */ if (qRun) queueLine9061(); }); right.appendChild(again);
       }
       // Round 14189 (downloader): a row that is running is the one row a person can be stuck with. The single card got its Cancel
@@ -2125,7 +2125,7 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
            and a store that refuses the write stops the removal instead of promising one the next load undoes. */
         var removedFile16281 = it.file;
         if ((it.status === "done" || it.status === "error") && removedFile16281 && !dlDoneForget8878([removedFile16281])) {
-          statusEl.textContent = T("Could not save: browser storage is full or blocked.");
+          statusEl.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.");
           return;
         }
         Q = Q.filter(function (q) { return q !== it; }); qRender();
@@ -2581,7 +2581,7 @@ qRun = false; qRender();
     try { storeWas16264 = localStorage.getItem(DL_DONE_KEY8878); } catch (eS16264) { storeWas16264 = null; }
     var files16264 = Q.filter(function (q) { return q.status === "done" || q.status === "error"; }).map(function (q) { return q.file; }).filter(function (f) { return typeof f === "string" && f; });
     if (files16264.length && !dlDoneForget8878(files16264)) {
-      statusEl.textContent = T("Could not save: browser storage is full or blocked.");
+      statusEl.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.");
       return;
     }
     Q = Q.filter(function (q) { return q.status !== "done" && q.status !== "error"; });
