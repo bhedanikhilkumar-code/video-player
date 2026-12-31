@@ -4027,3 +4027,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16922 | w5 | 2026-12-31 | Round 16922 (w22 kit16900): the share row's chips follow the store when a video loads |
 | 16930 | w4 | 2026-12-31 | Round 16930 (w4): the rebuilt head reads the branch before it believes a refusal |
 | 16931 | w27 | 2026-12-31 | Round 16931 (lane w27): the unwatched-count pin reads the line the card prints today |
+| 16932 | w5 | 2026-12-31 | Round 16932 (w26 kit69): nothing blames the format before the bytes are read |

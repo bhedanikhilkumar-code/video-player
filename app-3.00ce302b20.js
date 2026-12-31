@@ -11,6 +11,11 @@
   var FILE_ERR_3436 = "This file could not be played. It may be damaged, or in a format this browser cannot open.";
   function showFileError3436(show) {
     var el = $("lpFileErr"); if (!el) return;
+    /* Round 16932 (w31): while the picked file's bytes are unread this line is not the answer either - it says the file may
+       be damaged or in a format this browser cannot open, next to a card saying the same thing in other words, before
+       anything has looked at the bytes. The error is remembered and said once the sniff has answered.
+       unsniffedSaysNothingTODAY */
+    if (show && vid && /^blob:/i.test(vid.currentSrc || vid.getAttribute("src") || "") && vid.dataset.sniffed5548 !== (vid.currentSrc || vid.getAttribute("src") || "")) {{ vid.dataset.sniffErr5548 = "1"; return; }}
     // Round 3450 (worker 4): the message was written while the line was still hidden, so the text landed
     // outside the accessibility tree and a status region that is not live yet announces nothing. Show the
     // line first, then write into it.
@@ -1157,6 +1162,9 @@
       /* Round 16897 (w31): the file on screen was refused a moment ago and both surfaces already say why - a rejection
          that arrives after that must not replace the sentence with the generic one. refusedLineKeepsTODAY */
       if(vid.dataset.refuse5548&&vid.dataset.refuse5548===source){{delete vid.dataset.refuse5548;return;}}
+      /* Round 16932 (w31): the same rejection wrote the generic sentence over a picked file whose bytes were still being
+         read. The rejection is remembered and the sniff decides. unsniffedSaysNothingTODAY */
+      if(/^blob:/i.test(source||"")&&vid.dataset.sniffed5548!==source){{vid.dataset.sniffErr5548="1";return;}}
       sessionMsg.textContent=T(error&&error.name==="NotAllowedError"?"Tap Play on the local player to continue. Your browser blocked automatic playback.":window.__vpCouldNotPlayFile8669());
     });
   }
@@ -2079,7 +2087,14 @@
        (text/plain): the line read the could-not-play sentence until the byte sniff answered a moment later. The sniff
        still runs and still decides for a file whose type claims media and whose bytes are not. */
     var notMedia5548 = !empty5548 && typeof window.__vpFileLineNotMedia5555 === "function" && window.__vpFileLineNotMedia5555(f5548);
-    setFailMsg5553(empty5548?window.__vpEmptyFileLine8660():notMedia5548?window.__vpNotMediaLine8660():stopped5562?window.__vpStoppedFileLine8661():window.__vpCouldNotPlayFile8669());
+    /* Round 16932 (w31): a picked file whose first bytes have not been read yet is not a file this browser refused - but
+       the pick path painted the could-not-play sentence at once, and the media element's own error put the raw
+       "format not supported" text on the card beside it, for as long as the sniff took. The sentence waits for the
+       sniff: it answers with the not-media line, or - when the bytes really are media and the element refused them -
+       with the could-not-play line. unsniffedSaysNothingTODAY */
+    var sniffRuns16932 = !!(f5548 && !empty5548 && !notMedia5548 && !stopped5562);
+    if (sniffRuns16932) {{ try {{ delete vid.dataset.sniffed5548; }} catch (eSniffReset16932) {{}} }}
+    if (!sniffRuns16932) setFailMsg5553(empty5548?window.__vpEmptyFileLine8660():notMedia5548?window.__vpNotMediaLine8660():stopped5562?window.__vpStoppedFileLine8661():window.__vpCouldNotPlayFile8669());
     /* Round 16897 (w31): the play() rejection used to write the generic could-not-play sentence over this one, so the
        same file was explained two ways - the card said it is empty, the player line said its format is unsupported.
        The refused source is remembered here and the rejection below leaves the line alone for it.
@@ -2104,11 +2119,18 @@
             (b[0] === 0x30 && b[1] === 0x26 && b[2] === 0xB2 && b[3] === 0x75) ||
             (b[0] === 0x46 && b[1] === 0x4C && b[2] === 0x56) ||
             (b[0] === 0x00 && b[1] === 0x00 && b[2] === 0x01 && b[3] === 0xBA);
-          if (isMedia) return;
+          if (isMedia) {{
+            /* Round 16932 (w31): the bytes are media and the element refused them - now, and only now, the could-not-play
+               sentence is the honest one. unsniffedSaysNothingTODAY */
+            try {{ vid.dataset.sniffed5548 = src5551; }} catch (eSniffMedia16932) {{}}
+            if (vid.dataset.sniffErr5548) {{ delete vid.dataset.sniffErr5548; setFailMsg5553(window.__vpCouldNotPlayFile8669()); showFileError3436(true); }}
+            return;
+          }}
           // Round 5779: a good file queued behind this one makes "or Next file" real advice, the
           // same correction round 5574 made for the decode failure.
           var notMediaMsg5779 = window.__vpNotMediaLine8660();
           setFailMsg5553(notMediaMsg5779);
+          try {{ delete vid.dataset.sniffErr5548; vid.dataset.sniffed5548 = src5551; }} catch (eSniffNotMedia16932) {{}}
           vid.dataset.notMedia5737 = "1";
           if (window.__vpCardNote5593) window.__vpCardNote5593(notMediaMsg5779);
           // Round 8672: the region under the picker wrote its own sentence about this failure and guessed - "may be
