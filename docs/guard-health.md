@@ -1792,7 +1792,7 @@ round 16720. None of them finishes:
 | guard | declares | measured alone here |
 | --- | --- | --- |
 | `round10700-the-rewind-after-a-long-pause` | nothing | 28 s since round 17214 - green, and red under both mutations of the rule |
-| `round12729-a-pin-that-the-rewind-waits-for-the-30-second-pause` | nothing (60 s default) | killed at 120 s, no verdict |
+| `round12729-a-pin-that-the-rewind-waits-for-the-30-second-pause` | 110 s since round 17231 | 84 s - green, and red under both mutations of the rule |
 | `round10718-the-long-break-comes-every-fourth-round` | nothing | 16 s since round 17142 - green, and red under both mutations of the rule |
 
 The reason is the same in all three: they drive the app's own clock forward with a fake timer, and that card costs about 7 s of
@@ -1812,8 +1812,11 @@ replaying it, and now finishes in 16 s. Round 17214 re-formed the first: `round1
 replaying it and pins the second it paused at with the fixture's own hold, and now finishes in 28 s - green, and red under
 both mutations of the rule (the 30 second threshold to 0 lets a five second pause rewind, and the picked seconds to 1 sends
 99.75 where the promise says 95.75). Before the hold, the app's clock drifted between deliveries and the seek carried the
-drift - measured 98 where the promise says 95.75 - which is why the guard pins the time it paused at. `round12729` is the one
-still waiting.
+drift - measured 98 where the promise says 95.75 - which is why the guard pins the time it paused at. `round12729` was the last one
+still waiting, and round 17231 re-formed it too: the four cases jump their breaks instead of replaying them and pin the
+second the video sat at with the fixture's own hold, so it finishes in 84 s with a 110 s budget - green, and red under both
+mutations (the 30 second threshold to 29000 lets a 29 second break rewind, and the picked seconds to a fixed 5 puts the 10 s
+chip on 55 as well). All three guards that simulate time now have a colour.
 
 `round16647-the-fourth-round-breaks-long-from-a-seeded-three` is redundant since round 17142: it measures the same promise as
 `round10718` in 224 s, over any lane's budget. It stays in the tree as the slow path, and this register keeps its row so
@@ -1822,8 +1825,9 @@ nobody re-forms it a second time thinking it was never done.
 ## The 30-second rule gets a guard that runs
 
 `round12729-a-pin-that-the-rewind-waits-for-the-30-second-pause` pins "After a pause of 30 seconds or more, Play goes back a
-few seconds" through the fake player. It does not finish here: killed at 120 s, then alone at 300 s with no verdict and no
-output. So the rule has had no guard that runs, which is the state this register keeps calling a promise with no colour.
+few seconds" through the fake player. It did not finish for a long time - killed at 120 s, then alone at 300 s with no verdict
+and no output - so the rule had no guard that runs, the state this register keeps calling a promise with no colour. Round
+17231 re-formed it: 84 s, a 110 s budget declared, and both mutations of the rule red.
 
 `round16774-the-rewind-waits-for-the-30-second-pause-on-a-file` measures the same rule on the real path with real seconds: with
 the row set to 5 s, a 31 s pause comes back 5 s earlier and a 20 s pause does not go back at all. It passes in 80 s and
