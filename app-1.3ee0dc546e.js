@@ -72945,7 +72945,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         var m = all[id];
         var r = document.createElement("div"); r.className = "row"; r.style.marginTop = "8px";
         var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.style.textAlign = "left";
-        b.textContent = (libPlayingId === id ? "\u23F8 " : "\uD83C\uDF99 ") + (titleFor(id) || id) + " (" + (m.s || "?") + "s)";
+        b.textContent = (libPlayingId === id ? "\u23F8 " : "\uD83C\uDF99 ") + (titleFor(id) || id) + " (" + (m.s ? m.s + "s" : T("Length not known yet")) + ")";
         b.setAttribute("aria-label", T("Open this video and play its voice note") + ": " + (titleFor(id) || id));
         b.addEventListener("click", function () {
           if (libPlayingId === id) { stopLib(); paintLib(); return; }
