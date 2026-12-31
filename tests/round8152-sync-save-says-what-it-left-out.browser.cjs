@@ -36,7 +36,11 @@ require('./round445-harness.cjs')(async ({ p, pick, files, errors }) => {
   assert.ok(vtt, 'the save chip wrote a file');
   assert.doesNotMatch(vtt, /Early/, 'the file it wrote has left the cue out: ' + JSON.stringify(vtt));
   let m = (await msg()).trim();
-  assert.match(m, /Subtitles saved/, 'the chip still confirms the save: ' + JSON.stringify(m));
+  // Round 16921 (w11): the chip says "Subtitles download requested. Your browser chooses where it is saved." now -
+  // a later round stopped promising a save the browser decides - so the old /Subtitles saved/ pin could never pass again and
+  // the guard has been red on every tree. What it exists for is unchanged: the chip confirms the download and names the cue
+  // it left out.
+  assert.match(m, /Subtitles download requested/, 'the chip still confirms the download: ' + JSON.stringify(m));
   assert.match(m, /Cues removed before the start: 1/, 'and says what the file it wrote left out: ' + JSON.stringify(m));
 
   // Later, where nothing is lost: the same chip claims nothing extra.
@@ -45,6 +49,6 @@ require('./round445-harness.cjs')(async ({ p, pick, files, errors }) => {
   for (let i = 0; i < 10; i++) { await p.evaluate(() => document.getElementById('subFwd314').click()); await p.waitForTimeout(80); }
   await grab();
   m = (await msg()).trim();
-  assert.match(m, /Subtitles saved/, 'the later save confirms itself: ' + JSON.stringify(m));
+  assert.match(m, /Subtitles download requested/, 'the later save confirms itself: ' + JSON.stringify(m));
   assert.doesNotMatch(m, /Cues removed before the start/, 'and claims nothing was removed, because nothing was: ' + JSON.stringify(m));
 });
