@@ -19,7 +19,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     'vp-favdir5655.v1', 'vp-qdir5655.v1', 'vp-ldir5655.v1', 'vp-favsort.v1'];
   await p.evaluate((keys) => {
     keys.forEach((k, i) => localStorage.setItem(k, JSON.stringify(i % 2 ? 'za' : 'newest')));
-    localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [{ id: 'kept' }], favs: [], later: [], hist: [] }));
+    localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [{ id: 'kkkkkkkkkkk', title: 'kept' }], favs: [], later: [], hist: [] }));
     window.__before8212 = true;
   }, SORTS);
   const seeded = await p.evaluate((keys) => keys.filter((k) => localStorage.getItem(k) !== null).length, SORTS);
@@ -41,7 +41,13 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     return left;
   }, SORTS);
   for (const k of SORTS) assert.equal(after[k], null, 'reset cleared ' + k + ', not left it: ' + JSON.stringify(after[k]));
-  assert.ok(after.library, 'and the library list itself stays, as the dialog says: ' + JSON.stringify(after.library));
+  // Round 17255 (w11): the seed used id 'kept', which the app drops from the list it shows (its validItem() wants a
+  // real video id), and the line only asked for a non-empty store - so it would pass over a list the person can no longer
+  // see. The seed is a real 11-character id and the line asks for that row by id; measured, the sharpened line fails on an
+  // empty queue, so it bites.
+  const libAfter = (() => { try { return JSON.parse(after.library || 'null'); } catch (e) { return null; } })();
+  assert.ok(libAfter && Array.isArray(libAfter.queue) && libAfter.queue.some((r) => r && r.id === 'kkkkkkkkkkk'),
+    'and the library row itself stays, as the dialog says: ' + JSON.stringify(after.library));
 
   assert.deepEqual(errors, []);
   console.log('PASS Reset all settings clears every sort order, including the newer ones, and keeps the lists');
