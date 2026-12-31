@@ -39,7 +39,14 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     return (b.getAttribute('aria-label') || '').trim();
   });
   assert.ok(removed, 'the middle row carries a remove control: ' + String(removed));
+  /* Round 17306 (lane w27) repair: this read the toast once, 900 ms after the remove press, so a loaded box that painted it
+     later made the guard red on an app that was right. It now waits for that toast and its Undo chip, up to 4 s, and the
+     assertions are unchanged. */
   await p.waitForTimeout(900);
+  await p.waitForFunction(() => {
+    const t = ((document.getElementById('vpToast') || {}).textContent || '');
+    return /Removed from the archive/.test(t) && !!document.querySelector('.vp-undo');
+  }, { timeout: 4000 }).catch(() => {});
   const gone = await shelf();
   assert.deepEqual(gone.titles, ['devpark 0', 'devpark 2'], 'the row leaves the store: ' + JSON.stringify(gone.titles));
   const toast = await p.evaluate(() => ({ text: ((document.getElementById('vpToast') || {}).textContent || '').trim(), undo: !!document.querySelector('.vp-undo') }));
