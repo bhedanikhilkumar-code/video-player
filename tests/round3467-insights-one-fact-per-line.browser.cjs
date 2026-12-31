@@ -1,3 +1,7 @@
+// GUARD-BUDGET: 240 s
+// Round 17258 (w11): this guard boots the page three times (two languages, then the coarse-pointer pass), and measured on
+// the base it finishes in 111 s - under land.py's 120 s default only by luck, so a loaded box called it slow. It declares the
+// budget its own work needs instead.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const dk = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
