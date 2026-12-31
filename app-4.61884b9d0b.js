@@ -184,6 +184,8 @@
   var lastFiveW6 = 1;
   // Round 17093 (w6): the own-key select was unfindable by the actions it offers.
   var keySelectW6 = 1;
+  // Round 17103 (w6): a query with punctuation found nothing.
+  var colonQ = 1;
   function buildItems() {
     var out = [];
     hidden8405 = [];
@@ -2815,6 +2817,10 @@
     // Both sides are folded before the comparison, so either spelling finds the same rows.
     var fold6009 = window.__vpFoldHi;
     var q = fold6009((input.value || "").trim());
+    /* Round 17103 (w6): a query with punctuation in it found nothing. Measured at 390x844 with a file open:
+       the own-key select offers "Speed: next step" and "Sleep timer: next step", and typing either returned no row
+       at all - the colon stayed in the query and no row carries it. Punctuation separates words, it is not one. */
+    if (q) q = q.replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim();
     // Rows built at open carry their folded text (round 9113); the ones assembled per render - pins, recents, your own
     // videos - are folded here and then, because they are a handful.
     function foldLabel9113(it) { return it.foldLabel9113 != null ? it.foldLabel9113 : fold6009(it.label); }
