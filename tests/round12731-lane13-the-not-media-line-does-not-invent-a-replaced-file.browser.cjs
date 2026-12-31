@@ -11,7 +11,11 @@ const assert = require('node:assert/strict');
 process.chdir(require('node:path').join(__dirname, '..'));
 
 const PLAIN = 'This file is not a video or audio file. Choose a media file.';
-const OFFER = 'This file is not a video or audio file. Choose a media file. The file that was playing was replaced - press Alt+Z to bring it back.';
+// Round 16949 (downloader): the offer follows the pointer now, so this guard reads the sentence its own pass is owed:
+// a coarse-pointer phone is asked for the tap the chip gives, a keyboard is still told the key.
+const OFFER_FINE = 'This file is not a video or audio file. Choose a media file. The file that was playing was replaced - press Alt+Z to bring it back.';
+const OFFER_COARSE = 'This file is not a video or audio file. Choose a media file. The file that was playing was replaced - tap Undo to put it back.';
+let OFFER = OFFER_FINE;
 
 function wav(seconds, freq) {
   const rate = 8000, ch = 1, bits = 16;
@@ -32,6 +36,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   await boot();
   await p.waitForTimeout(1200);
+  OFFER = (await p.evaluate(() => matchMedia('(pointer:coarse)').matches)) ? OFFER_COARSE : OFFER_FINE;
 
   const line = () => p.evaluate(() => (document.getElementById('lpSessionMsg') || {}).textContent);
   const undoShown = () => p.evaluate(() => !!(document.querySelector('#vpToast.show .vp-undo')));
