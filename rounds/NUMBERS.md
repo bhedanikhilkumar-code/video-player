@@ -4103,3 +4103,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17052 | w15 | 2026-12-31 | Round 17052: a queued row keeps the error code the server sent |
 | 17044 | w14 | 2026-12-31 | Round 17044 (w14): every select fits the row it sits in |
 | 17063 | w4 | 2026-12-31 | Round 17063 (w4): a stack asks about its tests after the rounds' own preps, not before |
+| 17058 | w4 | 2026-12-31 | Round 17058 (w4): a device file this box can decode |
+| 17059 | w4 | 2026-12-31 | Round 17059 (w4): the device file that decodes is pinned |
