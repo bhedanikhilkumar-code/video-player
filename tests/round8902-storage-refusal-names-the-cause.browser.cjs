@@ -22,6 +22,6 @@ require('./round538-harness.cjs')(async ({ p, openSource }) => {
   assert.equal(blocked, 'Could not save: this browser is blocking site data for this page. Allow site data for this site, or leave private browsing, then try again.', 'a blocked store names the block and its own next step: ' + blocked);
 
   const unknown = await run('TypeError', 0);
-  assert.equal(unknown, 'Could not save: browser storage is full or blocked.', 'an error the card cannot place keeps the old sentence: ' + unknown);
+  assert.equal(unknown, 'Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.', 'an error the card cannot place keeps the old sentence: ' + unknown);
   console.log('Round 8902: a refused save names the cause it was given, and says what to do about that one');
 });
