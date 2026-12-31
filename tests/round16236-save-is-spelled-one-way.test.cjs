@@ -21,8 +21,16 @@ function problems(text, fixedRows, removedLines) {
   for (const line of (removedLines && removedLines.lines) || []) {
     if (text.indexOf(line) !== -1) out.push('a line this round took out is still in the page: ' + line.slice(0, 60));
   }
+  // Round 17304 (w29): rounds 16985-17022 took the older wording out of every code site, and round 17022 removed the
+  // hi/gu table row this round rewrote along with it. A row that is gone because nothing in the app says its sentence
+  // any more is the sweep finishing the job, not this round's row being lost - so the row is owed only while a code
+  // site still says the sentence (a comment that quotes it for the history is not a site; round 17004's guard counts
+  // the sites and holds them at zero).
+  const codeSite = (key) => new RegExp('T\\(\\s*["\']' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(text);
   for (const key of (removedLines && removedLines.keys) || []) {
-    if (text.indexOf(JSON.stringify(key)) === -1) out.push('the row this round rewrote is gone: ' + key.slice(0, 50));
+    if (text.indexOf(JSON.stringify(key)) !== -1) continue;
+    if (!codeSite(key)) continue;
+    out.push('the row this round rewrote is gone: ' + key.slice(0, 50));
   }
   for (const [key, cells] of fixedRows) {
     if (text.indexOf(cells[0]) === -1) out.push('the hindi this round wrote is not in the page: ' + key.slice(0, 40));
