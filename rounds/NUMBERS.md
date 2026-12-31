@@ -4163,3 +4163,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17140 | w27 | 2027-01-01 | Round 17140 (lane w27): the never-suggest guard waits for the clear instead of one read after 1200 ms |
 | 17098 | w14 | 2027-01-01 | Round 17098 (w14): the undo a clear offers survives the writes that follow it |
 | 17142 | w12 | 2027-01-01 | Round 17142 (w12): round10718 re-formed - the long break, measured in sixteen seconds |
+| 17143 | w11 | 2027-01-01 | Round 17143 (w11): the moment-list guard counts the list's own rows |
