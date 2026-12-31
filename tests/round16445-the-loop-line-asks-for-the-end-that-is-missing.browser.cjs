@@ -44,7 +44,8 @@ require('./round538-harness.cjs')(async ({ p }) => {
     'with no ends set the line asks for both, as before - got ' + JSON.stringify(cleared));
 
   // the new sentence is translated in the same round, so a Hindi or Gujarati phone does not read English here
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  // Round 16935 (w4): the raw page comes through the helper, as 9351 requires.
+  const html = require('./page-source.cjs').raw(path.join(__dirname, '..'));
   const names = [...new Set([...html.matchAll(/app-[0-9]\.[0-9a-f]{10}\.js/g)].map((m) => m[0]))];
   const all = names.map((n) => fs.readFileSync(path.join(__dirname, '..', n), 'utf8')).join('\n');
   assert.ok(all.includes('"Set B at least 0.5 seconds later.": ["'), 'the new sentence has a translation row');

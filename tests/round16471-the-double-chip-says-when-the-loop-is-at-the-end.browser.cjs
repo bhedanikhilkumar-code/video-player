@@ -58,7 +58,8 @@ require('./round538-harness.cjs')(async ({ p }) => {
     'the press that cannot grow the loop says why, the way Halve says why it cannot shrink one - got '
     + JSON.stringify(stoppedAt.toast) + ' on tap ' + stoppedAt.tap);
 
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  // Round 16935 (w4): the raw page comes through the helper, as 9351 requires.
+  const html = require('./page-source.cjs').raw(path.join(__dirname, '..'));
   const names = [...new Set([...html.matchAll(/app-[0-9]\.[0-9a-f]{10}\.js/g)].map((m) => m[0]))];
   const all = names.map((n) => fs.readFileSync(path.join(__dirname, '..', n), 'utf8')).join('\n');
   assert.ok(all.includes('"' + SAYS + '": ["'), 'the sentence has a translation row');

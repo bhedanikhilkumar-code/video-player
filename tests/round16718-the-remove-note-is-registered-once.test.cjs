@@ -9,7 +9,8 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// Round 16935 (w4): the raw page comes through the helper, as 9351 requires.
+const html = require('./page-source.cjs').raw(root);
 const bundles = [...new Set(html.match(/app-\d+\.[0-9a-f]{10}\.js/g) || [])];
 assert.ok(bundles.length >= 1, 'the page names at least one shipped bundle');
 

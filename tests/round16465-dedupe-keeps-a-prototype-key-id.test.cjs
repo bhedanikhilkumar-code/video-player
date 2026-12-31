@@ -11,9 +11,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = page.match(/app-1\.[0-9a-f]{10}\.js/);
-assert.ok(named, 'the page names its app-1 bundle');
+// Round 16935 (w4): the names come from the helper, as 9351 requires.
+const pageSource = require('./page-source.cjs');
+const named = pageSource.namedScripts(root).filter((f) => /^app-1\.[0-9a-f]{10}\.js$/.test(f));
+assert.ok(named.length, 'the page names its app-1 bundle: ' + JSON.stringify(pageSource.namedScripts(root).slice(0, 4)));
 const bundle = fs.readFileSync(path.join(root, named[0]), 'utf8');
 
 const dedupe = bundle.match(/var seen = ([^,]+), snap = pl\.items\.slice\(\), keep = \[\];/);

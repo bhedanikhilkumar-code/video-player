@@ -77,6 +77,11 @@ for (const rel of files) {
   // Round N (w14): name the line, not just the file - a lane told only "two new offenders" has to guess which
   // read made it one, and the line is already in hand.
   const line = src.slice(0, buildsPathToPage.index).split('\n').length;
+  // Round 16935 (w4): a browser guard has to OPEN the page. `page.goto('file://' + path.join(root, 'index.html'))` builds the same
+  // path and reads nothing - the rule is about a test that measures the page by reading the file, so a path built inside a goto is
+  // a navigation and not a reader.
+  const atLine = (src.split('\n')[line - 1] || '');
+  if (/\.goto\(/.test(atLine)) continue;
   offenders.push(rel + ':' + line + ' (' + buildsPathToPage[0].slice(0, 60) + ')');
 }
 // Round w13, from main: this guard has been red on the base for hours, and a permanently red guard costs every lane a retry without
