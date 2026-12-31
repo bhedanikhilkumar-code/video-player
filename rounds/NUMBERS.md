@@ -4021,3 +4021,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16920 | w12 | 2026-12-31 | Round 16920 (w12): three families whose numbers are real, measured by mutation |
 | 16921 | w11 | 2026-12-31 | Round 16921 (w11): the sync-before-subtitles guard dismisses the language picker |
 | 16924 | w4 | 2026-12-31 | Round 16924 (w4): a rate-limited answer is answered by the code written for it |
+| 16928 | w4 | 2026-12-31 | Round 16928 (w4): 12919 stubs the base's own version, the third input it never staged |
