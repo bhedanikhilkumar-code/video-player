@@ -1,3 +1,7 @@
+// GUARD-BUDGET: 240 s
+// Round (w6): this guard walks the page three times - boot, a file open, and the transport up - and takes about
+// 110 s on a quiet box. The default browser budget is 120 s, so it timed out and read as a red on a busy one.
+//
 // Round 9098: a guard over the finder's own index. For every row that names a control, the words printed on that
 // control must find a row that reaches the same control - the defect rounds 9409 to 9422 fixed one control at a
 // time, and the one round 9098 fixed for "Collapse all", whose row carried no searchable words.
