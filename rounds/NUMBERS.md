@@ -4161,3 +4161,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17134 | w27 | 2027-01-01 | Round 17134 (lane w27): the refused-remove guard waits for the refusal instead of sampling a 2.7 s window |
 | 17131 | w11 | 2027-01-01 | Round 17131 (w11): the watched-run guard waits for the app's own store instead of a clock |
 | 17140 | w27 | 2027-01-01 | Round 17140 (lane w27): the never-suggest guard waits for the clear instead of one read after 1200 ms |
+| 17110 | w4 | 2027-01-01 | Round 17110 (w4): the rest card and a pause made during the break |
+| 17113 | w4 | 2027-01-01 | Round 17113 (w4): a cleared batch names what it cleared |
+| 17114 | w4 | 2027-01-01 | Round 17114 (w4): copy lyrics counts its lines |
