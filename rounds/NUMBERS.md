@@ -4202,3 +4202,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17255 | w11 | 2027-01-01 | Round 17255 (w11): the reset guard seeds a real video id and asks for the row it kept |
 | 17254 | w4 | 2027-01-01 | Round 17254 (w4): the tips toast guard reads the scoped toast and waits for its sentence |
 | 17256 | downloader | 2027-01-01 | Round 17256 (toast component): a failure note does not hand back a success it displaced |
+| 17257 | w4 | 2027-01-01 | Round 17257 (w4): the lock note says its own sentence and names the row |
