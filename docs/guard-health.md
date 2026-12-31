@@ -1872,3 +1872,26 @@ suspect, not proven.
 
 Its sibling `round3002-forward-3000-seconds-button` reads the button's text and never presses it, which is the label
 half of the pair by design. It is green and it stays.
+
+## 103 seek buttons whose numbers nothing checked
+
+97 click guards cover the "N seconds" seek family. Every one of them measures the button reaching an end: forward
+asserts `currentTime >= duration - 0.3`, back asserts `currentTime < 0.2` from 1.5. The fixture is a two-second WAV
+(`round799-sqrt-fixture`), so any step above about 1.7 s lands on the same position, and the number in the button's name
+is never read. `round1803-back-15-seconds-button-click` and `round1851-back-3-seconds-button-click` are the same file
+apart from the button id, and both pass on the same measurement.
+
+Measured on the base bundle: every seek constant in `app-3` set to 7 s (40 forward handlers, 59 back). Six of the 97
+guards re-run alone under that mutation - back 15, back 300, back 6000, forward 15, forward 300, forward 6000 - all six
+stayed green, between 19 and 25 s each. The other 91 are the same shape and were not run; this is measured on six and
+inferred for the rest.
+
+`round16886-every-seek-button-asks-for-the-number-in-its-name` covers the whole family in one boot instead of 97 repairs.
+It stubs the media element (duration reads 100000, `currentTime` reads 50000 and records what is written), clicks every
+`lpFwd<N>Btn` and `lpBack<N>Btn` the page has, and asserts each asks for the number in its own id in the right direction.
+Clean: 103 buttons, 0 wrong, 45 s, declares 120 s. Under the same all-steps-to-7 mutation: 98 of the 103 wrong. It also
+fails when the page offers fewer than 100 of these buttons, so it cannot go quiet by finding nothing.
+
+The old guards stay: their clamp promise is real and they check it. They are named for a number they never read, which is
+now the family guard's job. The shape, for the next reader: a family of guards that each drive one control and assert a
+clamp will pass whatever number the control carries - one guard that reads the number covers all of them.
