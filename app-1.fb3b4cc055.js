@@ -5637,6 +5637,14 @@ function paintQueue12471() {
         if (typeof window.__vpQProgTick === "function") window.__vpQProgTick();
         else if (typeof updateQProg === "function") updateQProg();
       }
+      /* Round 16938 (w30): the same hole one component over. This removal repaints the queue and refreshes the progress
+         bar above, but the pick bar is written only from the renderLib wrapper - so emptying the queue left #qPickBar
+         visible with its role=status line reading "Tap videos to pick them." over nothing left to tap. Measured: pick
+         mode on, pick the only row ("1 picked"), remove it, and the bar stays up for as long as it is watched.
+         renderQPick's own rule hides the bar when the queue is empty, so the empty case is settled here, where the queue
+         changes, and the undo's renderLib brings it back with the row. */
+      var qPickBarE16938 = $("qPickBar");
+      if (qPickBarE16938 && !lib.queue.length) qPickBarE16938.hidden = true;
       if (okLib7435_1 !== false) toastUndo(T("Removed from queue"), function () { // Round 9913 (w18): the queue undo put the row back whatever the queue held, and saveLib's cut to 50 then dropped
       // the newest row - measured: a full queue, this tab removing one, another tab adding one, and the undo left the
       // restored row in and the other tab's row out while "Queue restored" was on screen. The undo declines when
