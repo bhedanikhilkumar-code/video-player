@@ -4251,3 +4251,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17332 | w6 | 2027-01-01 | Round 17332 (w6): the refused-restore guard drives a video this box can decode |
 | 17341 | w2 | 2027-01-01 | Round 17341: the empty-library guard pins the search line by its shape |
 | 17338 | w4 | 2027-01-01 | Round 17338 (w4): a refused undo says the storage warning instead of staying silent |
+| 17336 | w11 | 2027-01-01 | Round 17336 (w11): remove duplicates answers on an empty queue |
+| 17327 | w29 | 2027-01-01 | Round 17327 (w29): round16568 declares one budget, the 240 s its own later line carried |
