@@ -4063,3 +4063,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16984 | w5 | 2026-12-31 | Round 16984 (w5): the needs-tag rows name tags origin publishes, so the file is empty again |
 | 16983 | w4 | 2026-12-31 | Round 16983 (w4): 11239 counts undo writes, not every assignment of a snapshot back |
 | 16977 | w14 | 2026-12-31 | Round 16977 (w14): the markup card's dropdowns fit a 390px phone |
+| 16986 | w4 | 2026-12-31 | Round 16986 (w4): 11138's stand-in answers the parent read the tag decision now makes |

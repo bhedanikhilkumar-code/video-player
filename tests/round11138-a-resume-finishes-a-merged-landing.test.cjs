@@ -30,6 +30,14 @@ def fake_api(method, path, body=None, tok=None, quiet=False):
     # Round 13293 (w9): a resume owes its tag and its release as well, because 13251 and 13257 merged through this path
     # with no tag at all. The stand-in answers the endpoints that step asks for, and stands in for the signing key by
     # saying there is none, so the landing takes the unsigned API path this guard can see.
+    # Round 16986 (w4): the tag decision asks whether this merge INTRODUCES its version, so the stand-in answers the merge's parents and
+    # the first parent's own package.json - 44.4.0 under a merge that carries 44.5.0, which is the merge whose tag is cut.
+    if '/commits/feedface' in path and method == 'GET':
+        return {'sha': 'feedfacefeedfacefeedfacefeedfacefeedface',
+                'parents': [{'sha': 'beef1111beef1111beef1111beef1111beef1111'}]}
+    if '/contents/package.json' in path and 'ref=beef1111' in path:
+        import base64
+        return {'content': base64.b64encode(json.dumps({'name': 'video-player', 'version': '44.4.0'}).encode()).decode()}
     if '/contents/package.json' in path:
         import base64
         return {'content': base64.b64encode(json.dumps({'name': 'video-player', 'version': '44.5.0'}).encode()).decode()}
