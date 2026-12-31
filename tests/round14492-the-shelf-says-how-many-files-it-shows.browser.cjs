@@ -14,9 +14,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = (() => {
-  const tries = [process.env.VP_PLAYWRIGHT, 'playwright', '/tmp/vbr-fast/node_modules/playwright'].filter(Boolean);
-  for (const t of tries) { try { return require(t); } catch (e) {} }
-  throw new Error('playwright not found - set VP_PLAYWRIGHT to the playwright package this box has');
+  // Round 17152 (w14): the guard asks its own box for playwright first and only then the package the lane points at. The
+  // /tmp path of another lane used to be here, so a rebuilt box died on the require and a landing called the guard red
+  // over a library it never had. Missing is a skip now, not a red.
+  for (const t of ['playwright', process.env.VP_PLAYWRIGHT].filter(Boolean)) { try { return require(t); } catch (e) {} }
+  console.error('skip: playwright is not installed on this box and VP_PLAYWRIGHT names nothing usable');
+  process.exit(2);
 })();
 
 const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
