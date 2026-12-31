@@ -3,6 +3,9 @@
   "use strict";
   var API = "https://vp-downloader.onrender.com";
   var $ = function (id) { return document.getElementById(id); };
+  /* Round 17241 (w15): the codes that mean the LINK itself - the set round 14391 uses inside the single download, at the
+     scope the queue can read too. */
+  var linkCodes17241 = { extract_failed: 1, site_blocked: 1, unsupported: 1 };
   var urlIn = $("dlUrl"), infoBtn = $("dlInfoBtn"), statusEl = $("dlStatus"), errEl = $("dlError"), box = $("dlBox"),
       fmtSel = $("dlFmt"), vBtn = $("dlVideoBtn"), mBtn = $("dlMp3Btn"), bar = $("dlBar"), fill = $("dlBarFill"), subsEl = $("dlSubs");
   var info = null, busy = false, warmed = false, lastFile = null;
@@ -2101,7 +2104,12 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
           right.appendChild(chk13975);
         }
       }
-      if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.setAttribute("data-qkind", "retry"); rb.textContent = T("Retry"); rb.addEventListener("click", function () { it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
+      if (it.status === "error") { var rb = document.createElement("button"); rb.className = "chip"; rb.type = "button"; rb.setAttribute("data-qkind", "retry"); rb.textContent = T("Retry"); rb.addEventListener("click", function () {
+        /* Round 17241 (w15): a row that says the site blocked the free server is not a download to try again - the app's own
+           rule (linkCodes1391) says these codes mean the link itself, so Retry asks about the link, the way the single
+           download's Retry does. Measured: the old chip posted the same blocked link again. */
+        if (linkCodes17241[it.code]) { urlIn.value = it.body.url; infoBtn.click(); return; }
+        it.status = "waiting"; it.err = ""; qRender(); qNext(); }); right.appendChild(rb); }
       if (it.status === "done" && it.saveState8878 === "gone") {
         var again = document.createElement("button"); again.className = "chip"; again.type = "button"; again.setAttribute("data-qkind", "again"); again.textContent = T("Download again");
         again.addEventListener("click", function () {
@@ -2525,6 +2533,9 @@ function qNext() {
       batchResults8873.set(it.id, "error");
       if (qFailedLastBatch8873.indexOf(it.id) < 0) qFailedLastBatch8873.push(it.id);
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "The download failed, and the free server did not say why. Try again, or try another link.");
+      /* Round 17241 (w15): the code the server gave is kept on the row, so the row can tell a link that will not be fetched
+         from a download that can simply be tried again. */
+      it.code = c || "";
       // Round 11946 (w2): a pause is not this row's problem alone - measured today, three queued links became three
       // requests in seconds, each refused with rate_limited, because the queue started the next row immediately.
       if (c === "rate_limited") qPaused11946 = true;
@@ -2701,9 +2712,13 @@ qRun = false; qRender();
     // run came back with a batch it was not part of. It retries the rows the last batch failed; when that set is empty - a
     // restored queue, or a failure that arrived outside a batch - it falls back to the error rows, which is what it did.
     var batchOnly8873 = qFailedLastBatch8873.slice();
+    var linkOne17241 = null;
     Q.forEach(function (q) {
       if (q.status !== "error") return;
       if (batchOnly8873.length && batchOnly8873.indexOf(q.id) < 0) return;
+      /* Round 17241 (w15): a row that failed for its link is not a download to start again - it goes back through the lookup
+         instead, the same rule the row's own Retry follows. */
+      if (linkCodes17241[q.code]) { if (!linkOne17241) linkOne17241 = q; return; }
       q.status = "waiting"; q.err = ""; q.progress = 0; n++;
     });
     if (n) qFailedLastBatch8873 = [];
@@ -2711,6 +2726,7 @@ qRun = false; qRender();
     // Round 9302: this sentence was written to the status line and replaced in the same tick, because qNext hands
     // the line to the queue at once (9061) - so "Retrying 5 failed downloads." was never on screen. The count is what
     // the person wants after tapping the chip, so it goes where the queue taking the line cannot erase it.
+    if (linkOne17241) { urlIn.value = linkOne17241.body.url; infoBtn.click(); }
     if (n) { toast(T(n === 1 ? "Retrying 1 failed download." : "Retrying {n} failed downloads.").replace("{n}", n)); qNext(); }
   });
   (window.__relang = window.__relang || []).push(qRetryRender);
