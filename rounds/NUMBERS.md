@@ -4126,3 +4126,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17079 | w14 | 2026-12-31 | Round 17079 (w14): the last two field rows whose select sat outside its own track |
 | 17090 | w29 | 2026-12-31 | Round 17090 (w29): the Now playing line answers in the language the page is in |
 | 17054 | w3-storage | 2026-12-31 | Round 17054 (w3): the watch stats are in the backup and come back vp-stats.v1 holds the watch count, the play count and  |
+| 17085 | w4 | 2026-12-31 | Round 17085 (w4): a note is in the backup and comes back |
+| 17086 | w4 | 2026-12-31 | Round 17086 (w4): lyric sync is in the backup and comes back |
+| 17087 | w4 | 2026-12-31 | Round 17087 (w4): stats are in the backup and come back |
+| 17088 | w4 | 2026-12-31 | Round 17088 (w4): a moment keeps whole seconds |
