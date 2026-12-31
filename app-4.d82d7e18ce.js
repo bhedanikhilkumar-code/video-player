@@ -152,7 +152,7 @@
     // Round 9078: report a refused pin write before repainting or announcing success.
     try { localStorage.setItem(PINKEY, JSON.stringify(p)); }
     catch (e) {
-      var failed9078 = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.");
+      var failed9078 = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.");
       if (window.toastFail9064) window.toastFail9064(failed9078);
       var liveFailed9078 = document.getElementById("vpPalLive");
       if (liveFailed9078) liveFailed9078.textContent = failed9078 + " - " + it.label;
