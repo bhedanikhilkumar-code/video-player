@@ -4179,3 +4179,8 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17216 | w4 | 2027-01-01 | Round 17216 (w4): the leftover-links guard waits for the note instead of a 5000 ms sleep |
 | 17223 | w27 | 2027-01-01 | Round 17223 (lane w27): the refused-archive guard waits for the refusal instead of sampling a 2.4 s window |
 | 17144 | w14 | 2027-01-01 | Round 17144 (w14): two guards that asked another lane's box for playwright |
+| 17224 | w4 | 2027-01-01 | Round 17224 (w4): the store that cannot be read names the real route back |
+| 17226 | w4 | 2027-01-01 | Round 17226 (w4): the stall watch records its note instead of reading a 7 s sleep |
+| 17227 | w4 | 2027-01-01 | Round 17227 (w4): the stall watch does not announce a drop it did not send |
+| 17228 | w4 | 2027-01-01 | Round 17228 (w4): a locked playlist cannot be resorted - the press is asserted |
+| 17229 | w4 | 2027-01-01 | Round 17229 (w4): the live region is read where the app keeps it |
