@@ -32,6 +32,17 @@ const long = files.reduce((a, [, src]) => a + (src.match(new RegExp(LONG.replace
 assert.ok(long >= 110, 'the app says its one refusal sentence on every one of those paths (' + long + ' sites)');
 
 const row = /"Could not save - the browser would not store it[^"]*":\s*\[/.test(files.map(([, s]) => s).join('\n'));
+// Round 17084 (w2): the downloader kept a truncated form of the same sentence in four places - "Could not save: browser
+// storage is full or blocked." with no word about the changes or the backup - so the sweep's "one sentence" was one
+// sentence and a half. The truncated form is refused here too, on the code form only.
+const TRUNC17084 = /(T\(|toastFail\w*\()\s*["']Could not save: browser storage is full or blocked\.["']/g;
+let trunc = 0;
+const truncWhere = [];
+for (const [name, src] of files) {
+  const hits = (src.match(new RegExp(TRUNC17084.source, 'g')) || []).length;
+  if (hits) { trunc += hits; truncWhere.push(name + ' (' + hits + ')'); }
+}
+assert.equal(trunc, 0, 'no code path says the truncated refusal without the rest (' + trunc + ' left in ' + truncWhere.join(', ') + ')');
 assert.equal(row, false, 'the shared hi/gu table keeps no row for the wording nothing says any more');
 
 console.log('ok round17022 - the app speaks one refusal sentence (' + long + ' sites across ' + files.length + ' file(s), 0 of the old wording)');
