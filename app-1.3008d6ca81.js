@@ -4895,7 +4895,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
     if (okFav8267 !== false) { if (i < 0) fetchTitle(id); vpPop(favBtn); if (i < 0 && typeof window.__vpSavePop === "function") window.__vpSavePop("fav", id); }
     // Round 10045 (w16): the favourite confirmation waited behind whatever note the app had raised on its own - a badge unlock, an offer - and measured ten seconds between the key press and the answer, which reads as a dead key. It is an answer to something the person just did, so it raises round 9062's flag and takes the line while a passive note is up; that path sets the showing note aside and puts it back afterwards, so nothing is dropped.
     if (okFav8267 !== false) { var wasAnswer10045 = window.__vpPickAnswer9062; window.__vpPickAnswer9062 = true; try { toast((i >= 0 ? T("Removed from favourites") : T("Added to favourites")) + ": " + (titleFor(id) || T("video"))); } finally { window.__vpPickAnswer9062 = wasAnswer10045; } }
-    else window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+    else window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
   }
   // Round 94: pin a favourite so it stays at the top of the list, whatever the sort.
   // The pin flag is saved on this device and rides the backup export/import.
@@ -4944,7 +4944,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
     if (okLat8267 === false) { lib.later.length = 0; snapLat8267.forEach(function (x) { lib.later.push(x); }); renderLib(); }
     if (okLat8267 !== false) { if (i < 0) fetchTitle(id); vpPop(laterBtn); if (i < 0 && typeof window.__vpSavePop === "function") window.__vpSavePop("later", id); }
     if (okLat8267 !== false) toast(i >= 0 ? T("Removed from Watch later.") : T("Saved to Watch later."));
-    else window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+    else window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
   }
   // Round 9832 (worker 11): one tap on the rating badge steps this video's rating up by one and one more tap past
   // five clears it, which is the smallest way to let a mis-tap be undone without a rating panel. It writes the store
@@ -7136,7 +7136,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       if (okN) { var plOk7430a = savePlaylists(); renderPlaylists(); }
       if (okN && plOk7430a === false) {
         pl.items = plSnapM10157; renderPlaylists();
-        window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+        window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
         if (keepOpen333) { plRowTick333(i, pl); return; }
         plPopClose(); return;
       }
@@ -7154,7 +7154,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     var plOk7430b = savePlaylists(); renderPlaylists();
     if (plOk7430b === false) {
       pl.items = plSnap10156; renderPlaylists();
-      window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+      window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       if (keepOpen333) { plRowTick333(i, pl); return; }
       plPopClose(); return;
     }
@@ -7190,13 +7190,13 @@ var repl124141 = vpAddedSincePEND(snapA475);
       var plOk7430c = savePlaylists(); renderPlaylists();
       /* Round 10078: a refused write left the new playlist on the card until the next reload, with no word. It is
          taken back out and the refusal is named, the same repair as rounds 10075 and 10077. */
-      if (plOk7430c === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); plPopClose(); return; }
+      if (plOk7430c === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); plPopClose(); return; }
       toast(plMultiMsg(name, made.length, item.multi.length - made.length));
       plPopClose(); return;
     }
     playlists.push({ name: name, items: [{ id: item.id, title: item.title || titleFor(item.id) || "" }] });
     var plOk7430d = savePlaylists(); renderPlaylists();
-    if (plOk7430d === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); plPopClose(); return; }
+    if (plOk7430d === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); plPopClose(); return; }
     toast(T("Added to ") + "\"" + name + "\".");
     plPopClose();
   }
@@ -7241,7 +7241,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
       var okUnmark8268 = saveLib(); renderLib(); updateWatchedBtn();
       // Round 8268: a refused write puts the mark back, so the chip and the note agree with the device - otherwise
       // the chip said Mark as watched and the next open still showed it watched.
-      if (okUnmark8268 === false) { lib.hist[hi].done = true; renderLib(); updateWatchedBtn(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (okUnmark8268 === false) { lib.hist[hi].done = true; renderLib(); updateWatchedBtn(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       // Round 316 fix 3: undoing the mark also forgets the seen stretches, so the map and
       // Skip seen parts stop treating an unwatched video as seen.
       try { if (typeof wmapSeen === "string" && wmapSeen.indexOf("1") >= 0) { wmapSeen = new Array(101).join("0"); vmemRec({ seen: null }); if (typeof wmapPaint === "function") wmapPaint(); } } catch (e) {}
@@ -7256,7 +7256,7 @@ var repl124141 = vpAddedSincePEND(snapA475);
     if (okMark8268 === false) {
       if (addedMark8268) lib.hist.splice(hi, 1); else if (prevMark8268) { lib.hist[hi].done = prevMark8268.done; lib.hist[hi].t = prevMark8268.t; lib.hist[hi].dur = prevMark8268.dur; }
       renderLib(); updateWatchedBtn();
-      window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+      window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       return;
     }
     vpPop(watchedBtn);
@@ -9613,7 +9613,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
           var okF16618 = saveLib(); renderLib();
           if (okF16618 === false) {
             libDropListClear7472('favs', goneF16618);
-            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+            window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
           }
         }, T("Favourites restored"));
   });
@@ -13315,7 +13315,7 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
   });
   function savePracticeLoops() {
     try { localStorage.setItem(PRACTICE_KEY, JSON.stringify(practiceLoops)); practiceBaseline407 = JSON.stringify(practiceLoops); return true; }
-    catch (e) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return false; }
+    catch (e) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return false; }
   }
   var savedPractice = document.createElement("div"); savedPractice.id = "savedPractice";
   savedPractice.innerHTML = '<h4 id="practiceHeading"></h4><form id="practiceForm" class="pl-save"><input id="practiceName" type="text" maxlength="40" autocomplete="off" aria-label="' + T("Loop name") + '" dir="auto"><button type="submit" class="chip" id="practiceSave"></button></form><p class="hint" id="practiceHint"></p><div id="practiceList"></div><p class="hint" id="practiceEmpty"></p>';
@@ -19590,7 +19590,7 @@ function decorateQueue() {
     // queue was written - a refused write on a full device left the sentence standing over a list that would be gone at
     // the next open. The toast waits for the result now, and a refusal says so instead of promising the order.
     var okPickNext9134 = saveLib(); renderLib();
-    if (okPickNext9134 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+    if (okPickNext9134 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
     toastUndo(cur ? (function () {
         var mvN5839 = sel.length;
         return mvN5839 === 1 ? T("Picked 1 video plays next.") : T("Picked {n} videos play next.").replace("{n}", String(mvN5839));
@@ -21981,13 +21981,13 @@ qPos = sp; saveLib(); renderLib();
     if (rsClrBtn) rsClrBtn.addEventListener("click", function () {
       var snapR = rsList.slice(); rsList = [];
       var cleared9081 = rsSave(); rsRender();
-      if (!cleared9081) { toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (!cleared9081) { toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       if (!snapR.length) { toast(T("Recent searches cleared.")); return; }
       toastUndo(T("Recent searches cleared."), function () {
         rsList = snapR;
         var restored9081 = rsSave(); rsRender();
         if (restored9081) toast(T("Recent searches restored."));
-        else toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+        else toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       });
     });
   }
@@ -22691,7 +22691,7 @@ function savePlaylistsInner() { try {
     var after10148 = pl.items.slice();
     pl.items = snap;
     var ok10148 = savePlaylists(); renderPlaylists();
-    if (ok10148 === false) { pl.items = after10148; renderPlaylists(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); }
+    if (ok10148 === false) { pl.items = after10148; renderPlaylists(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); }
   }
   function plSay(m) { plMsg.textContent = m; }
   function plFind(name) { var n = name.toLowerCase(); for (var i = 0; i < playlists.length; i++) if (playlists[i].name.toLowerCase() === n) return i; return -1; }
@@ -23447,7 +23447,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           var okW37469 = saveLib(); renderLib();
           if (okW37469 === false) {
             goneW37469.forEach(function (idW) { if (libDropped7472) delete libDropped7472[idW]; });
-            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+            window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
           }
         }, T("Watch later list restored"));
       });
@@ -23609,7 +23609,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
              A refused restore puts the merge back and says why. */
           var afterM10151 = tgt.items.slice();
           tgt.items = snap; var okQ27469 = savePlaylists(); renderPlaylists();
-          if (okQ27469 === false) { tgt.items = afterM10151; renderPlaylists(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); }
+          if (okQ27469 === false) { tgt.items = afterM10151; renderPlaylists(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); }
         }, T("Playlist restored"));
       });
       btn(T("Split"), "", async function () {
@@ -23652,7 +23652,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
             pl.items = afterS10151;
             if (atS10151 >= 0 && playlists.indexOf(np) < 0) playlists.splice(Math.min(atS10151, playlists.length), 0, np);
             renderPlaylists();
-            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+            window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
           }
         }, T("Playlist restored"));
       });
@@ -23757,7 +23757,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
             if (okQ47469 === false) {
               playlists.length = 0; afterT10154.forEach(function (x) { playlists.push(x); });
               renderPlaylists();
-              window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+              window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
             }
           }
         }, T("Playlist order restored"));
@@ -23807,7 +23807,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           if (okCpy37469 === false) {
             if (ci >= 0 && playlists.indexOf(cp) < 0) playlists.splice(Math.min(ci, playlists.length), 0, cp);
             renderPlaylists();
-            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+            window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
           }
         }, T("Copy removed"));
       });
@@ -23862,7 +23862,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           var afterR10154 = pl.items.slice();
           pl.items = vpOrderedUndo9911(snap254, pl.name);
           var okQ57469 = savePlaylists(); renderPlaylists();
-          if (okQ57469 === false) { pl.items = afterR10154; renderPlaylists(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); }
+          if (okQ57469 === false) { pl.items = afterR10154; renderPlaylists(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); }
         }, T("Playlist restored"));
       });
       btn(T("Export"), "", function () {
@@ -24434,7 +24434,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     }
     renderPlaylists();
     var extra = list.length > 50 ? " " + T("Only the first 50 were saved.") : "";
-    toastUndo(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okUndoP37467 = savePlaylists(); renderPlaylists(); if (okUndoP37467 === false) window.toastFail9064(T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.')); } }, T("Playlist removed"));
+    toastUndo(T("Saved as playlist:") + " \"" + nm + "\" (" + items.length + ")." + extra, function () { var at = playlists.indexOf(pl); if (at >= 0) { playlists.splice(at, 1); var okUndoP37467 = savePlaylists(); renderPlaylists(); if (okUndoP37467 === false) window.toastFail9064(T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.')); } }, T("Playlist removed"));
   }
   /* Round 11281 (playlists lane): one save and two imports answered one press on both channels. Save as playlist put the
      sentence on the card line and the same sentence in the toast that carries the Undo, so the toast is the answer and the
@@ -33479,7 +33479,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
              refused delete looked deleted while the device still held the moment. The moment's list goes back and nothing is
              repainted, because the row is still painted with it. */
           marks[vid] = arr; if (!arr.length) delete marks[vid];
-          window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+          window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
           return;
         }
         renderMarks();
@@ -34170,7 +34170,7 @@ $("plPasteAdd").addEventListener("click", function () {
       // Each is one row with {n} where its own language puts it, and the kept-links sentence has a singular, because
       // it read "1 links kept in the box" for the one-link case. The .txt import runs this same handler.
       msg.textContent = okLib7445_7 === false
-        ? T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")
+        ? T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")
         : ((added ? T(added === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", added) : T("Nothing was added."))
           + (dupR ? " " + T(dupR === 1 ? "1 was already in the queue." : "{n} were already in the queue.").replace("{n}", dupR) : "")
           + (badR ? " " + T(badR === 1 ? "1 is not a YouTube link." : "{n} are not YouTube links.").replace("{n}", badR) : "")
@@ -34257,7 +34257,7 @@ $("plPasteAdd").addEventListener("click", function () {
             + (badF ? " " + T(badF === 1 ? "1 is not a YouTube link." : "{n} are not YouTube links.").replace("{n}", badF) : "")
             + (fullF ? " " + T(fullF === 1 ? "1 did not fit - the queue is full at {m}." : "{n} did not fit - the queue is full at {m}.").replace("{n}", fullF).replace("{m}", String(QUEUE_CAP)) : "")
             + ((other9481 - dupF - badF - fullF) > 0 ? " " + T("{n} skipped (not a YouTube link, already queued, or queue full).").replace("{n}", other9481 - dupF - badF - fullF) : "");
-          if (refused9474) msg.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.");
+          if (refused9474) msg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.");
           else if (grew9458) msg.textContent = T(grew9458 === 1 ? "Added 1 to the queue." : "Added {n} to the queue.").replace("{n}", grew9458)
             + (leftN9458 ? " " + T(leftN9458 === 1 ? "1 link kept in the box - make room in the queue and add again." : "{n} links kept in the box - make room in the queue and add again.").replace("{n}", leftN9458) : "")
             + saidF;
@@ -35211,7 +35211,7 @@ $("plPasteAdd").addEventListener("click", function () {
        later back with the queue row in it. Guard against the store, not the screen: the first run of this round's own
        guard passed every DOM reading and failed on the store. */
     if (saveLib() === false) {
-      try { sayQueueLine12435(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); } catch (eRRR) {}
+      try { sayQueueLine12435(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); } catch (eRRR) {}
     }
     return true;
   }
@@ -40206,7 +40206,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
                page and not in the store - the same lie the removal itself had before round 10002, one press later. The
                button that promises "Back in the playlist." now keeps it true or says why it could not. */
             var okUndo10145 = savePlaylists(); renderPlaylists();
-            if (okUndo10145 === false) { pl.items.splice(at, 1); renderPlaylists(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); }
+            if (okUndo10145 === false) { pl.items.splice(at, 1); renderPlaylists(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); }
           }, T("Back in the playlist."));
         });
         ac.appendChild(rm);
@@ -43176,7 +43176,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       if (okImp9994 === false) {
         var back9994 = JSON.parse(snap);
         lib.favs = back9994.f; lib.later = back9994.l; renderLib(); refresh();
-        window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+        window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
         return;
       }
       // Round 7358: the Watch later cap cut this import short with no word - the button said (50) before the
@@ -43692,7 +43692,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
                 if (rowsR12944[iR12944].getAttribute("aria-label") === labelR12944) { rowsR12944[iR12944].focus(); break; }
               }
             } catch (eRefR12944) {}
-            window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return;
+            window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return;
           }
           renderLib(); paint();
           /* Round 14827 (w5): a row brought back from the bin was repainted into its list and the note beside it still
@@ -46528,7 +46528,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     renderLib();renderPlaylists();doneMsg='';paint(true);
     // Round 11616 (w17): the line is a claim about the device, and both writers answer. The toast below already
     // waited on saveLib()'s answer; this painted the count before either answer existed.
-    setDv((okLib7440_5 === false || okPl7440_5 === false) ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : (n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n);
+    setDv((okLib7440_5 === false || okPl7440_5 === false) ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : (n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n);
     if (okLib7440_5 !== false) toastUndo((n===1?T('Unavailable video removed:'):T('Unavailable videos removed:'))+' '+n,function(){vpRestoreMulti12438(snap);saveLib();savePlaylists();renderLib();renderPlaylists();},T('Lists restored'));}
   function paint(after){card.querySelector('summary').textContent=T('Unavailable video check');card.querySelector('.r239-desc').textContent=T('Finds videos in your queue, favourites, Watch later, history and playlists that were deleted, made private or blocked, using their thumbnails.');$('dvGo').textContent=T('Check now');
     var box=$('dvRows');box.textContent='';
@@ -46978,7 +46978,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var still12501 = !!(stored12501 && Array.isArray(stored12501[id]) && stored12501[id].indexOf(sel) >= 0);
       if (still12501) {
         tags[id] = prev12501;
-        window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+        window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       }
       paint();
       // Round 14777 (lane w17): this chip took the tag off the video and left the card's line saying the sentence the add
@@ -46989,7 +46989,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);A.appendChild(b);}
     function items(){return idsOf(sel).map(function(id){return {id:id,title:titleOf(id)===id?'':titleOf(id)};});}
     ab('Play tag',function(){var it=items().slice(0,50);if(!it.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=it;qPos=-1;qAfter=-1;var okLib7444_2 = saveLib();renderLib();var replX2 = vpAddedSincePEND(snap); if (okLib7444_2 !== false) toastUndo(T('Tag replaced the queue:')+' '+it.length,function(){vpReplaceUndo12414(snap, sp, sa, replX2);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-    ab('Add to queue',function(){var n=0;items().forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push(x);n++;}});var okTagQ11612 = saveLib();renderLib();if (okTagQ11612 === false) { say(T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.')); return; } say(T('Tag added to the queue:')+' '+n);});
+    ab('Add to queue',function(){var n=0;items().forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push(x);n++;}});var okTagQ11612 = saveLib();renderLib();if (okTagQ11612 === false) { say(T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.')); return; } say(T('Tag added to the queue:')+' '+n);});
     ab('Rename tag',function(){var oldName=sel;if(!oldName||typeof window.vpAsk!=='function')return;
       window.vpAsk(T('New name for the tag')+' "'+oldName+'":',oldName,{okLabel:T('Rename tag')}).then(function(v){
         var nn=norm(v);if(!nn||nn===oldName)return;
@@ -47594,7 +47594,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         if (okChanImp10008 === false) {
           vpChans.splice(0, vpChans.length); before.forEach(function (c) { vpChans.push(c); });
           chanRowRender(); chanStarRender();
-          window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+          window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
           return;
         }
         chanRowRender(); chanStarRender();
@@ -47612,7 +47612,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
               vpChans.splice(0, vpChans.length); imported11014.forEach(function (c) { vpChans.push(c); });
               chanRowRender(); chanStarRender();
               if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true);
-              try { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); } catch (e11014) {}
+              try { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); } catch (e11014) {}
               return;
             }
             chanRowRender(); chanStarRender();
@@ -47945,7 +47945,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var k=(dayNum()+off)%pool.length,p=pool[k];/* Round 10046 (w16): the card printed and announced p.title, the name the video arrived with, while every other row names it customName480(id) || title || id. The name is computed once here and both the line and its labels use it. */var nm10046=customName480(p.id)||p.title||p.id;t.textContent=nm10046;I.textContent=window.__vpCountLine('One of {t} candidates','{n} of {t} candidates',k+1,{n:k+1,t:pool.length});
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);b.setAttribute('aria-label',T(tx)+': '+nm10046);A.appendChild(b);b.addEventListener('click',fn);}
     ab('Play',function(){if(findIn(lib.queue,p.id)<0){if(lib.queue.length>=QUEUE_CAP){I.textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:p.id,title:p.title});}var i=findIn(lib.queue,p.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-    ab('Queue',function(){var okSaid13860_5 = true;var add=findIn(lib.queue,p.id)<0&&lib.queue.length<QUEUE_CAP;if(add){lib.queue.push({id:p.id,title:p.title});okSaid13860_5 = saveLib();renderLib();}I.textContent = okSaid13860_5 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : add?T('Added to the queue:')+' 1':T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});
+    ab('Queue',function(){var okSaid13860_5 = true;var add=findIn(lib.queue,p.id)<0&&lib.queue.length<QUEUE_CAP;if(add){lib.queue.push({id:p.id,title:p.title});okSaid13860_5 = saveLib();renderLib();}I.textContent = okSaid13860_5 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : add?T('Added to the queue:')+' 1':T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});
     if(pool.length>1)ab('Another',function(){off+=1;dpSave14491();paint();});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL7=renderLib;renderLib=function(){oldRL7();if(card.open&&!(document.activeElement&&document.activeElement.closest('#dailyPickCard')))paint();};
@@ -48435,7 +48435,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     ab('Select none',function(){boxes.forEach(function(b){b.checked=false;});});
     ab('Remove selected',function(){var ids={};boxes.forEach(function(b){if(b.checked)ids[b.dataset.id]=1;});var n=Object.keys(ids).length;if(!n){M.textContent=T('Pick a video first.');return;}
       var snap=lib.favs.slice();lib.favs=lib.favs.filter(function(x){return !(x&&ids[x.id]);});var okLib7440_7 = saveLib();renderLib();
-      paint();M.textContent = okLib7440_7 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Favourites removed:')+' '+n;if (okLib7440_7 !== false) toastUndo(T('Favourites removed:')+' '+n,function(){lib.favs=snap;saveLib();renderLib();},T('Favourites restored'));});
+      paint();M.textContent = okLib7440_7 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Favourites removed:')+' '+n;if (okLib7440_7 !== false) toastUndo(T('Favourites removed:')+' '+n,function(){lib.favs=snap;saveLib();renderLib();},T('Favourites restored'));});
     c.forEach(function(x){var r=document.createElement('label');r.className='lg-r';r.style.display='flex';var cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.dataset.id=x.id;cb.setAttribute('aria-label',(customName480(x.id)||x.title||titleFor(x.id)||x.id));boxes.push(cb);r.appendChild(cb);
       var w=document.createElement('span');w.style.flex='1 1 auto';w.style.minWidth='0';var t=document.createElement('div');t.className='lg-t';t.dir='auto';t.textContent=customName480(x.id)||x.title||titleFor(x.id)||x.id;w.appendChild(t);
       var rt=vpRateOf(x.id);var why=document.createElement('div');why.className='lg-w';why.textContent=(rt>=1&&rt<=2)?T('Rated 1-2 stars'):T('Never played');w.appendChild(why);r.appendChild(w);L.appendChild(r);});}
@@ -48685,7 +48685,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       O.appendChild(r);});
     if(items.length>15){var m=document.createElement('p');m.className='hint';m.textContent=T('and {n} more').replace('{n}',items.length-15);O.appendChild(m);}
     var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue this day');
-    q.addEventListener('click',function(){var n=0;items.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});n++;}});var okQueueSaid13853_10 = saveLib();renderLib();M.textContent = okQueueSaid13853_10 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : n?T('Day queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});A.appendChild(q);}
+    q.addEventListener('click',function(){var n=0;items.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});n++;}});var okQueueSaid13853_10 = saveLib();renderLib();M.textContent = okQueueSaid13853_10 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : n?T('Day queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});A.appendChild(q);}
   function paint(){card.querySelector('summary').textContent=T('History by date');card.querySelector('.r239-desc').textContent=T('Pick a day to see everything you watched on it, with Play and a queue-the-day chip.');$('hdIn').setAttribute('aria-label',T('Pick a date first.'));$('hdGo').textContent=T('Show');}
   $('hdGo').addEventListener('click',go);$('hdIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go();}});
   card.addEventListener('toggle',function(){if(card.open)paint();});
@@ -49991,7 +49991,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
       /* Round 10077: this save read the verdict before announcing itself but never took the new playlist back out - with
          the device store full the card showed "Top rated", the store held nothing, and a reload lost it. Same repair as
          round 10075: put the row back, repaint, name the refusal in the app's existing words. */
-      if (plOk7430h === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (plOk7430h === false) { playlists.pop(); renderPlaylists(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Saved the playlist") + ": " + nm + (over255 ? " \u00b7 " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + over255 + " " + T(over255 === 1 ? "was left out." : "were left out.") : ""));
     });
   })();
@@ -50459,7 +50459,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
         if (okAdd9994 === false) {
           for (var bk9994 in addedIds) { var at9994 = findIn(list, bk9994); if (at9994 >= 0) list.splice(at9994, 1); }
           renderLib();
-          msg.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.");
+          msg.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.");
           return;
         }
         msg.textContent = T("Bookmarks added: {n}").replace("{n}", added) + (skipped ? " " + T("{n} did not fit - Watch later stops at " + LATER_CAP + ".").replace("{n}", skipped) : "");
@@ -50644,8 +50644,8 @@ var addedPEND5 = vpAddedSincePEND(snap);
         });
         if (!made) { msg.textContent = skipped ? (skipped === 1 ? T("1 folder did not fit - you can keep " + PL_MAX + " playlists.") : T("{n} folders did not fit - you can keep " + PL_MAX + " playlists.").replace("{n}", skipped)) : T("No bookmarks folder with new YouTube videos in that file."); return; }
         var okFolders13879 = savePlaylists(); renderPlaylists();
-        msg.textContent = okFolders13879 === false ? T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.") : T("Playlists made: {n}").replace("{n}", made) + (skipped ? " " + (skipped === 1 ? T("1 folder did not fit - you can keep " + PL_MAX + " playlists.") : T("{n} folders did not fit - you can keep " + PL_MAX + " playlists.").replace("{n}", skipped)) : "");
-        toastUndo(msg.textContent, function () { playlists.length = 0; snap.forEach(function (p) { playlists.push(p); }); var okUndoFolders = savePlaylists(); renderPlaylists(); msg.textContent = okUndoFolders === false ? T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.") : T("Playlists removed."); }, T("Playlists removed."));
+        msg.textContent = okFolders13879 === false ? T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.") : T("Playlists made: {n}").replace("{n}", made) + (skipped ? " " + (skipped === 1 ? T("1 folder did not fit - you can keep " + PL_MAX + " playlists.") : T("{n} folders did not fit - you can keep " + PL_MAX + " playlists.").replace("{n}", skipped)) : "");
+        toastUndo(msg.textContent, function () { playlists.length = 0; snap.forEach(function (p) { playlists.push(p); }); var okUndoFolders = savePlaylists(); renderPlaylists(); msg.textContent = okUndoFolders === false ? T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.") : T("Playlists removed."); }, T("Playlists removed."));
       };
       rd.readAsText(f);
     }, false);
@@ -56426,7 +56426,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okLoopMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
-      if (okLoopMem12304 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (okLoopMem12304 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Loop memory removed for this video.")); return; }
       if (abA == null || abB == null) { window.toastFail9064(T("Set A and B first to remember them.")); return; }
       mem[curId] = { a: Math.round(abA * 2) / 2, b: Math.round(abB * 2) / 2 }; touch(curId);
@@ -56497,7 +56497,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okSpeedMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
-      if (okSpeedMem12304 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (okSpeedMem12304 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Speed memory removed for this video.")); return; }
       mem[curId] = prefs.speed; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -56628,7 +56628,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okRotMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
-      if (okRotMem12304 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (okRotMem12304 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Rotation memory removed for this video.")); return; }
       mem[curId] = [0, 90, 180, 270].indexOf(prefs.rot) >= 0 ? prefs.rot : 0; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -56710,7 +56710,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okLookMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
-      if (okLookMem12304 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (okLookMem12304 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Picture look memory removed for this video.")); return; }
       mem[curId] = { b: prefs.picBright, c: prefs.picContrast, s: prefs.picSat }; touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -63208,7 +63208,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     if (back407.length >= 12) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
     if (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200) { window.toastFail9064(T("Loops are kept for 200 videos at most. Remove one video's loops first.")); return; }
               back407.splice(Math.min(ix407, back407.length), 0, lp); practiceLoops[id] = back407;
-              if (!savePracticeLoops()) { if (undoBefore419) practiceLoops[id] = undoBefore419; else delete practiceLoops[id]; paint296(); renderPracticeLoops(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+              if (!savePracticeLoops()) { if (undoBefore419) practiceLoops[id] = undoBefore419; else delete practiceLoops[id]; paint296(); renderPracticeLoops(); window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
               renderPracticeLoops(); toast(T("Practice loop restored"));
             });
           });
@@ -65255,7 +65255,7 @@ toast(T("Alarm fade-in: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
           if (!await vpConfirm(T("Remove this preset?") + " " + p.name)) return;
           var a = load(); a.splice(i, 1); var okPresetRm12205 = save(a); render();
           // Round 12205 (w17): storageWarn() already said the write failed; the removal was claimed over it.
-          if (okPresetRm12205 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+          if (okPresetRm12205 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
           // Round 12434 (w16): the question named the preset and the answer did not, so the one person who cannot see the
           // row go was told that something was removed and not what. The app names the thing in its other removal notes.
           toast(T("Preset removed.") + " " + p.name);
@@ -68041,7 +68041,7 @@ toast(T("Alarm fade-in: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
       if (vmemRec({ seen: null }) === false) {
         wmapSeen = before14904;
         wmapPaint(); paint316();
-        if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+        if (typeof window.toastFail9064 === "function") window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
         return;
       }
       wmapPaint();
@@ -70241,7 +70241,7 @@ var addedPEND9 = vpAddedSincePEND(snapQ);
         if (okUndo10147 === false) {
           byPl.forEach(function (g) { g.pl.items = g.snap.filter(function (x) { return g.ids.indexOf(x.id) < 0; }); });
           renderPlaylists();
-          window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+          window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
         }
       }, T("Playlists restored."));
     });
@@ -72547,7 +72547,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     chip.addEventListener("click", function () {
       if (!curId) { var lpMem = document.getElementById("lpVideo"); window.toastFail9064(T(lpMem && lpMem.currentSrc && lpMem.readyState > 0 ? "This memory is for YouTube videos, not local files." : "Load a video first.")); return; }
       if (on()) { delete mem[curId]; order = order.filter(function (x) { return x !== curId; }); var okZoomMem12304 = persist(); paint(); // Round 12304 (w17): persist() answers, and the set path beside this one already reads it.
-      if (okZoomMem12304 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (okZoomMem12304 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toast(T("Zoom memory removed for this video.")); return; }
       mem[curId] = zoomNow(); touch(curId);
       if (!persist()) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
@@ -74293,7 +74293,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     }
     function writeRoutines440(rows) {
       try { localStorage.setItem(routineKey440, JSON.stringify(cleanIntervalRoutines440(rows))); return true; }
-      catch (e) { routineStatus440 = "Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."; paintRoutines440(); return false; }
+      catch (e) { routineStatus440 = "Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."; paintRoutines440(); return false; }
     }
     function syncRoutineControls440() {
       if (!routines440) return;
@@ -74550,7 +74550,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       return "Presets are full (20). Remove one first.";
     }, "circuit-save421", "#circuitPresetSave421");
     function readPresets421() { try { return cleanCircuitPresets421(JSON.parse(localStorage.getItem(presetKey421) || "[]")); } catch (e) { return []; } }
-    function writePresets421(value) { try { localStorage.setItem(presetKey421, JSON.stringify(cleanCircuitPresets421(value))); return true; } catch (e) { presetState421 = "Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."; paintPresets421(); return false; } }
+    function writePresets421(value) { try { localStorage.setItem(presetKey421, JSON.stringify(cleanCircuitPresets421(value))); return true; } catch (e) { presetState421 = "Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."; paintPresets421(); return false; } }
     function paintPresets421() {
       var all = readPresets421(), box = $("circuitPresetList421");
       presetCard421.querySelector("summary").textContent = T("Saved circuit presets") + " (" + all.length + "/20)";
@@ -74680,7 +74680,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       if (!incoming.length) { importMessage422 = "No new circuits to add."; paintExchange422(); return; }
       if (all.length + incoming.length > 20) { importMessage422 = "Not enough space for these circuits. Remove some presets first."; paintExchange422(); return; }
       var added = incoming.map(function (p, i) { var copy = JSON.parse(JSON.stringify(p)); copy.key = "import-" + Date.now().toString(36) + "-" + i + "-" + Math.random().toString(36).slice(2, 10); return copy; });
-      if (!writePresets421(all.concat(added))) { importMessage422 = "Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."; paintExchange422(); return; }
+      if (!writePresets421(all.concat(added))) { importMessage422 = "Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."; paintExchange422(); return; }
       importDraft422 = null; importMessage422 = ""; paintPresets421(); paintExchange422();
       toastUndo(T("Circuits added: {n}. Existing names were kept.").replace("{n}", added.length), function () {
         var latest = readPresets421().filter(function (p) { return !added.some(function (a) { return a.key === p.key && JSON.stringify(a) === JSON.stringify(p); }); });
