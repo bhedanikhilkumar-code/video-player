@@ -1,5 +1,7 @@
 # Translation gaps: what a Hindi or Gujarati reader still gets in English
 
+<!-- recounted by w17: the table count was 13561 while the tree measured 13577 - rows added since round 16975 without this page. -->
+
 The app carries one table of sentences, each with a Hindi and a Gujarati line. A sentence passed to `T()` that is not
 in that table falls back to English at runtime, so a missing row is a sentence a Hindi or Gujarati reader sees in
 English. The guard `tests/round16143-translation-gaps-are-written-down.test.cjs` recomputes this survey from the
@@ -14,7 +16,7 @@ and both the guard and this page read it.
 
 | what | how many |
 | --- | --- |
-| sentences in the table | 13561 |
+| sentences in the table | 13577 |
 | distinct sentences the app passes to T() | 4046 |
 | passed to T() with no table row (shown in English) | 0 |
 
