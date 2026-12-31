@@ -14,7 +14,9 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const page = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+// Round 16935 (w4): the raw page comes through the helper, as 9351 requires - this guard runs the first inline script, which
+// the assembled page no longer carries.
+const page = require('./page-source.cjs').raw(ROOT);
 const open = page.indexOf('<script>');
 assert.ok(open >= 0, 'index.html should open with an inline script');
 const close = page.indexOf('</script>', open);
