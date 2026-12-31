@@ -5210,7 +5210,9 @@
       }
       return out;
     }
-    function fail7600(i) { toast(T("Frame {i} of {n} could not be captured. Nothing was saved.").replace("{i}", i).replace("{n}", STRIP_N7600)); }
+    /* Round 17256 (toast component): this failure was raised through the plain toast, so the component could not tell it was a
+       failure and handed back the success sentence it displaced. It goes through the app's own failure path now. */
+    function fail7600(i) { window.toastFail9064(T("Frame {i} of {n} could not be captured. Nothing was saved.").replace("{i}", i).replace("{n}", STRIP_N7600)); }
     sb.addEventListener("click", function () {
       if (curA7600 === null || curB7600 === null) return;
       if (!(v.videoWidth > 0) || v.readyState < 2) { window.toastFail9064(T("Wait for the picture to load, then save a frame.")); return; }

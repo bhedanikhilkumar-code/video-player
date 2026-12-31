@@ -2896,7 +2896,8 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   })();
   function toast(msg, ms, opts) {
     if (!msg) return;
-    var keep = !!(opts && opts.keep), now = !!(opts && opts.now), kind = (opts && opts.kind) || "";
+    var keep = !!(opts && opts.keep), now = !!(opts && opts.now), kind = (opts && opts.kind) || ((opts && opts.fail) ? "fail" : "");
+    /* Round 17256 (toast component): a failure note had no kind, so the component could not tell what it was displacing. */
     /* Round 15212 (w16): the dock chip's own answer takes the line, so what a person reads is the answer to what they did.
        The press token is spent by the first note that takes the line, so a note that arrives late is not lost to a timer;
        a token older than three seconds is stale and no longer promotes anything. */
@@ -2942,7 +2943,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         // the note was gone. A failure note puts the words it displaces at the back of the queue instead, where
         // they are read once the warnings have had their time; nothing a person was reading is dropped.
         var requeue8725 = false;
-        if (opts && opts.fail) {
+        /* Round 17256 (toast component): round 8725 hands back the note a failure displaces, so a warning cut by a warning is still read.
+           It handed back ANY note, so a SUCCESS sentence cut by a failure came back 2600 ms later and the line ended on a claim that the
+           save had worked - measured on the frame strip: "Frame 3 of 8 could not be captured. Nothing was saved." was followed by
+           "Frame download requested. Your browser chooses where it is saved." with nothing written. A failure hands back only a failure. */
+        if (opts && opts.fail && toastKind9263 === "fail") {
           var cut8725 = "";
           for (var ci8725 = 0; ci8725 < held9062.length; ci8725++) cut8725 += (held9062[ci8725].textContent || "");
           cut8725 = cut8725.replace(/\s+/g, " ").trim();
@@ -2951,6 +2956,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
             while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
             requeue8725 = true;
           }
+          requeue8725 = true;
         }
         toastPaint9263(msg, ms, keep, kind);
         if (!requeue8725 && !heldOffer9062) setTimeout(function () { toastRestore9062(held9062, heldTxt9062); }, heldMs9062);
@@ -2964,7 +2970,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // Round 9385: a note that takes the line at once used to drop whatever was on it, so a sentence someone had
     // not read yet was gone - measured, the note raised a moment before the resume note was never seen again. It
     // goes back in the queue now, the way a failure note hands back what it displaces.
-    if (now && toastEl && toastEl.classList.contains("show") && toastMsg9263 && toastMsg9263 !== String(msg)) {
+    /* Round 17256 (toast component): round 9385 hands back the note this one took the line from, and that is right for two answers or
+       two warnings. It is wrong when the note taking the line is a FAILURE and the note it displaced is not: the older sentence comes
+       back after the failure and reads as its result. The displaced note is handed back only when it is itself a failure. */
+    if (now && toastEl && toastEl.classList.contains("show") && toastMsg9263 && toastMsg9263 !== String(msg)
+        && !(kind === "fail" && toastKind9263 !== "fail")) {
       toastQueue9263.push({ msg: toastMsg9263, ms: 2600, keep: false, kind: "" });
       while (toastQueue9263.length > TOAST_CAP9263) toastDropOldest9263();
     }
