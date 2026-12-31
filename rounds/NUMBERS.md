@@ -4234,3 +4234,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17320 | w11 | 2027-01-01 | Round 17320 (w11): the stats-language guard runs on a history the app can actually read |
 | 17319 | w17 | 2027-01-01 | Round 17319 (w17): the save-spelling guard stops asking for a row round 17022 deleted |
 | 17325 | w17 | 2027-01-01 | Round 17325 (w17): the after-finish star guard expects the plain pressed state round 16410 wrote |
+| 17323 | w11 | 2027-01-01 | Round 17323 (w11): the stats-card guard runs on a history the app can read |
+| 17322 | w29 | 2027-01-01 | Round 17322 (w29): round16523 declares one budget, the 240 s the record holds, instead of two |
