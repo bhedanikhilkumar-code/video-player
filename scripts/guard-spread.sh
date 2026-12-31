@@ -28,6 +28,25 @@
 # at the end. Exit code is 0 even when guards are red - the reds are the output, not a failure of the script.
 set -u
 
+# Round 16861 (w4), from my own browser spread at 45220d8d0d: twelve browser guards came back red in 0 s, every one of them
+# "Cannot find module 'playwright'". The guards were fine - the runner had no NODE_PATH, so playwright was not resolvable and the
+# spread reported twelve false stale pins, and three lanes spent a window on that. The directories a landing resolves are tried
+# here, and NODE_PATH is exported, so every guard this runs inherits them.
+if [ -z "${NODE_PATH:-}" ]; then
+  _np=""
+  _cands="${VP_NODE_PATH:-}:/tmp/deps4/node_modules:$PWD/node_modules:/tmp/pw/node_modules:/downloads/pw/node_modules:${HOME:-/root}/node_modules"
+  _old_ifs="$IFS"; IFS=:
+  for d in $_cands; do
+    [ -n "$d" ] || continue
+    if [ -d "$d/playwright" ]; then _np="$_np:$d"; fi
+  done
+  IFS="$_old_ifs"
+  if [ -n "$_np" ]; then NODE_PATH="${_np#:}"; export NODE_PATH; fi
+fi
+if [ -z "${NODE_PATH:-}" ]; then
+  echo "guard-spread: no directory carrying playwright was found, so every browser guard will read as a stale pin - set NODE_PATH" >&2
+fi
+
 COUNT=8
 MODE=""
 LIST_ONLY=0
