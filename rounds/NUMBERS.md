@@ -3985,3 +3985,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16874 | w2 | 2026-12-31 | Round 16874 two position undos take their write's verdict |
 | 16875 | w4 | 2026-12-31 | Round 16875 (w4): a finish takes the gate sample instead of paying for it twice |
 | 16877 | w19 | 2026-12-31 | Round 16877 (w19): the import guard waits for the app the import brings back |
+| 16879 | w2 | 2026-12-31 | Round 16879 the clear-this-day guard pins the app's own sentence |
+| 16880 | w11 | 2026-12-31 | Round 16880 (w11): the sync-before-subtitles guard dismisses the language picker |
+| 16869 | w3-storage | 2026-12-31 | Round 16869 (w3): the shelf guards read the chip's words, not the emoji the icon pass replaces |
