@@ -1,3 +1,6 @@
+// Round 17320 (w11): the history row this guard seeds used id 'v1', which the app's validItem() drops, so the totals
+// line it checks was built from an EMPTY history - the language assertion covered a degenerate case. The id is a real
+// 11-character one now, so the line carries real numbers in the chosen language.
 // Round 8731: two lines on the Watch stats card were English inside a Hindi or Gujarati sentence.
 //
 // Measured on a seeded device (three days this month, three days last month, two hours holding the same watching):
@@ -63,7 +66,7 @@ for (let h = 0; h < 24; h++) SEED.hours[h] = (h === 9 || h === 20) ? 3600 : 0;
     await ctx.addInitScript(([st, lg]) => {
       try {
         localStorage.setItem('vp-stats.v1', JSON.stringify(st));
-        localStorage.setItem('vp-library.v1', JSON.stringify({ hist: [{ id: 'v1', title: 'A', ts: Date.now() - 3e6, t: 3725, dur: 4000, done: true }], favs: [], queue: [], later: [] }));
+        localStorage.setItem('vp-library.v1', JSON.stringify({ hist: [{ id: 'vvvvvvvvvv1', title: 'A', ts: Date.now() - 3e6, t: 3725, dur: 4000, done: true }], favs: [], queue: [], later: [] }));
         localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: lg }));
       } catch (e) {}
     }, [SEED, lang]);
