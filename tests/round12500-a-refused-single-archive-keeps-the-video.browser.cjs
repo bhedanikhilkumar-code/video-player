@@ -32,12 +32,17 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     Storage.prototype.setItem = function (k, v) { if (String(k) === 'vp-archive388.v1') { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } return real.call(this, k, v); };
   });
   await archiveChip();
+  /* Round 17223 (lane w27) repair: this sampled the toast eight times, 300 ms apart - a 2.4 s window - so a loaded box
+     that painted the refusal later made the guard red on an app that was right. It now keeps sampling until the refusal
+     is said or 8 s have gone, and the assertions below are unchanged. */
   const notes = [];
-  for (let i = 0; i < 8; i++) {
+  const until = Date.now() + 8000;
+  do {
     await p.waitForTimeout(300);
     const t = await p.evaluate(() => ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim());
     if (t && notes.indexOf(t) < 0) notes.push(t);
-  }
+    if (notes.some(function (n) { return /Could not archive it/.test(n); })) break;
+  } while (Date.now() < until);
   const s = await stores();
   assert.deepEqual(s.arch, [], 'the shelf refused the write, so it holds nothing: ' + JSON.stringify(s.arch));
   assert.deepEqual(s.later, ['aaaaaaaaaa1'], 'and the video is still in Watch later, not lost between the two stores: ' + JSON.stringify(s.later));
