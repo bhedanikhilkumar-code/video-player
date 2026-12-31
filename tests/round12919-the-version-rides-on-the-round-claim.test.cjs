@@ -46,7 +46,10 @@ if out['has_helpers']:
     # the refusal: a version whose tag exists is not handed out
     land.tags_on_origin = lambda root: {'v36.2'}
     land.versions_claimed = lambda tok: set()
-    land.next_version = lambda root, tok: 'v36.2'
+    # Round 17269 (w29): claim_version now asks next_version for the versions it has already been refused
+    # (extra=<set>, round 17008), so a stub taking only (root, tok) turns this guard red on a tree where nothing is
+    # wrong. The stub answers the same version it always did; it just accepts the third input.
+    land.next_version = lambda root, tok, **kw: 'v36.2'
     import io as _io, sys as _sys
     _buf = _io.StringIO()
     _old = _sys.stdout
