@@ -3757,6 +3757,18 @@ select { box-sizing: content-box !important; padding: 2px 0 !important; margin: 
 }
 </style>
 <!-- Round 16885 (lane w27): a poll answered with an error page keeps trying. -->
+<style id="round16908-jump-to-card">
+/* Round 16908 (worker 8): the control panel is about 30,000 px tall on a phone - fifteen cards of chips - so reaching the
+   Sleep card, or the Sound card, means scrolling through everything in front of it (measured 390x844, 2026-12-30: #controls
+   33,706 px, ctl-transport 4,786, ctl-sleep 3,846, ctl-sound 2,896). Nothing is hidden by this round: a short row at the top
+   of the panel names every card, one tap brings that card to the top of the screen, and a card's own heading stays at the top
+   of the screen while its card is the one you are in, so the name is there while you scroll its rows. */
+#ctlJumpRow{display:flex;flex-wrap:nowrap;gap:8px;margin:0 0 6px;grid-column:1 / -1;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
+#ctlJumpRow::-webkit-scrollbar{display:none}
+#ctlJumpRow .chip{min-height:44px;font-size:0.8125rem;padding:4px 10px}
+@media (max-width:520px){#ctlJumpRow .chip{font-size:0.75rem;padding:4px 8px}}
+#controls .ctl-card>h3{position:sticky;top:0;z-index:2;background:var(--soft);padding:6px 0;margin:0}
+</style>
 </head>
 
 
@@ -5463,7 +5475,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.4d8ac0c998.js"></script>
+<script src="app-1.1214e45714.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a

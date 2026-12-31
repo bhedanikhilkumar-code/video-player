@@ -88925,3 +88925,42 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
 })();
+
+/* ROUND16908_JUMP START (worker 8): a jump-to row for the control panel. */
+(function(){
+  "use strict";
+  var controls=document.getElementById("controls");
+  if(!controls) return;
+  function label(card){
+    var h=card.querySelector("h3"); var t=h?(h.textContent||"").trim():"";
+    return t || (card.id||"").replace(/^ctl-/,"");
+  }
+  var row=document.createElement("div");
+  row.id="ctlJumpRow";
+  controls.insertBefore(row,controls.firstChild);
+  function build(){
+    row.textContent="";
+    var cards=[].slice.call(controls.querySelectorAll(":scope > .ctl-card"));
+    cards.forEach(function(card){
+      if(!card.id) return;
+      var name=label(card);
+      /* a card with no heading of its own has nothing to name it with - the transport card is the first thing on the
+         panel anyway, so it needs no chip and gets none rather than a chip that says "transport". */
+      var own=card.querySelector("h3");
+      if(!own || !(own.textContent||"").trim()) return;
+      var b=document.createElement("button");
+      b.type="button"; b.className="chip"; b.id="ctlJump-"+card.id;
+      b.textContent=name;
+      b.addEventListener("click",function(){
+        try{ card.scrollIntoView({block:"start",behavior:window.vpReducedMotion&&window.vpReducedMotion()?"auto":"smooth"}); }catch(e){ card.scrollIntoView(); }
+        if(card.focus) try{ card.setAttribute("tabindex","-1"); card.focus({preventScroll:true}); }catch(e){}
+      });
+      row.appendChild(b);
+    });
+    row.hidden=!row.children.length;
+  }
+  build();
+  (window.__relang=window.__relang||[]).push(build);
+  if(window.__vpJumpRowBuild) window.__vpJumpRowBuild.push(build); else window.__vpJumpRowBuild=[build];
+})();
+/* ROUND16908_JUMP END */

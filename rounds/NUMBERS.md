@@ -4065,3 +4065,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16977 | w14 | 2026-12-31 | Round 16977 (w14): the markup card's dropdowns fit a 390px phone |
 | 16986 | w4 | 2026-12-31 | Round 16986 (w4): 11138's stand-in answers the parent read the tag decision now makes |
 | 16985 | w2 | 2026-12-31 | Round 16985: the Note card's Clear-all chip reads a refused write the way the card reads it |
+| 16988 | w19 | 2026-12-31 | Round 16988 (w19): the Continue card lists a watched local file |
+| 16908 | w8-16908-ctl-jump | 2026-12-31 | Round 16908 (worker 8): the control panel names its cards in one row, and one tap brings a card to the top of the screen |
