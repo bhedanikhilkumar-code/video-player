@@ -15878,6 +15878,21 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     e.preventDefault();
     eSay17366(T("Play a video first, then add it to the queue."));
   });
+  /* Round 17373 (w6): the same early return kept Y dead before a video starts. Measured at 390x844 with nothing
+     playing: pressing Y showed nothing at all and the clipboard stayed empty, so "Load a video first, then copy its
+     link." was never on screen. Q got this in round 10250 and E in round 17366; Y answers there too now, and its
+     answer is the failure note the function already owns, which takes the line by itself. */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "y" && e.key !== "Y") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvY = $("lpVideo");
+    if (lpvY && !lpvY.hidden && lpvY.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    window.toastFail9064(T("Load a video first, then copy its link."));
+  });
   __vpAddStyle("@keyframes qfRing{0%{box-shadow:0 0 0 0 var(--accent,#3a8a77)}35%{box-shadow:0 0 0 4px var(--accent,#3a8a77)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}"
     + "#queueList .lib-item.q-found{animation:qfRing 1.4s ease-out 1;outline:2px solid var(--accent,#3a8a77);outline-offset:-2px}"
     + "html.calm-motion #queueList .lib-item.q-found,html.low-fx #queueList .lib-item.q-found{animation:none}"
