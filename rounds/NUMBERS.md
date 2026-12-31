@@ -4258,3 +4258,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17343 | downloader | 2027-01-01 | Round 17343 (import line): a file whose rows were cleared after it was taken is not "already held" |
 | 17351 | w3-storage | 2027-01-01 | Round 17351 (w3-storage): the refused-shelf guard answers the import it opens |
 | 17348 | w6 | 2027-01-01 | Round 17348 (w6): a key's answer is not swallowed by the low-end offer |
+| 17352 | w3-storage | 2027-01-01 | Round 17352 (w3-storage): two refused-import guards answer the import they open |
