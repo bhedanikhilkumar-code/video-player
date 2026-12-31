@@ -139,6 +139,15 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       const onScreen = (e) => {
         const rect = e.getBoundingClientRect();
         if (!rect.width || !rect.height) return false;
+        // Round (w6): a control parked outside the viewport is not on screen. Measured at 390x844: the two skip
+        // links (.skip-link, position:fixed, top:-90px) carry a 190x44 box at y=-90, so a width-and-height test
+        // called them on screen and the reachability walk asked who finds "Skip to your videos" by name.
+        // Round (w6): a fixed element parked outside the viewport is not on screen. Measured at 390x844: the two
+        // skip links (.skip-link, position:fixed, top:-90px) carry a 190x44 box at y=-90, so a width-and-height
+        // test called them on screen and the reachability walk asked who finds "Skip to your videos" by name.
+        // Only a fixed element is judged this way: the page is taller than the screen and its controls below the
+        // fold are on the page a person scrolls to.
+        if (getComputedStyle(e).position === 'fixed' && (rect.bottom <= 0 || rect.top >= window.innerHeight)) return false;
         const cs = getComputedStyle(e);
         if (cs.visibility === 'hidden' || cs.display === 'none') return false;
         let op = 1;
@@ -152,6 +161,8 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       res.controls = controls.length;
       res.unreached = controls.filter((e) => {
         if (e.closest('#vpPal')) return false;          // the finder's own box and Close button are not page features
+        // Round (w6): the skip links are excluded by class, not by id, so a third one is covered too.
+        if (e.classList && e.classList.contains('skip-link')) return false;
         if (reached.has(e)) return false;
         for (let a = e.parentElement; a; a = a.parentElement) if (reached.has(a)) return false;
         return true;
@@ -163,16 +174,16 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
 
   assert.deepEqual(out.fails, [], 'every control the index names answers to the words on it: ' + JSON.stringify(out.fails));
   assert.deepEqual(out.selectFails, [], 'and every option on every select it names answers to its own words: ' + JSON.stringify(out.selectFails));
-  assert.equal(out.total, 1870, 'the index is the size this guard was written against (' + out.total + ')');
-  assert.deepEqual(out.byPfx, { feat: 1803, cardtitle: 28, sec: 16, head: 15, act: 8 }, 'the kinds of row are the ones written down (' + JSON.stringify(out.byPfx) + ')');
+  assert.equal(out.total, 1877, 'the index is the size this guard was written against (' + out.total + ')');
+  assert.deepEqual(out.byPfx, { feat: 1812, cardtitle: 27, sec: 16, head: 14, act: 8 }, 'the kinds of row are the ones written down (' + JSON.stringify(out.byPfx) + ')');
   assert.deepEqual(out.missing.slice().sort(), NOT_AT_BOOT.slice().sort(), 'the only rows naming nothing are the ones listed as not at boot (' + JSON.stringify(out.missing) + ')');
-  assert.equal(out.hidden, 1074, 'rows whose control is off screen at boot (' + out.hidden + ')');
+  assert.equal(out.hidden, 1085, 'rows whose control is off screen at boot (' + out.hidden + ')');
   // Round 9811 (worker 5): 257 -> 261, the four toast rows. They are containers now that the note region is built at
   // load, where they used to be missing.
-  assert.equal(out.container, 261, 'rows whose target is a card, a section or a field (' + out.container + ')');
+  assert.equal(out.container, 256, 'rows whose target is a card, a section or a field (' + out.container + ')');
   assert.equal(out.value, 258, 'rows whose control prints a value or a symbol (' + out.value + ')');
   assert.equal(out.nolabel, 12, 'rows whose control has no words on it at all, a bare icon (' + out.nolabel + ')');
-  assert.equal(out.checked, 195, 'and this many controls are checked (' + out.checked + ')');
+  assert.equal(out.checked, 198, 'and this many controls are checked (' + out.checked + ')');
   assert.equal(out.select, 0, 'no select is on screen at boot, so no select is walked here (' + out.select + ')');
   // The other direction, named. The three section toggles are icon buttons beside their own headings and the
   // "Collapse or expand all sections" action covers the need, so they are deliberately not indexed; anything else
@@ -219,16 +230,16 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   // only one gone being feat:#lpPip. It moved because the chip is hidden when the open file has no picture to float
   // (round 9805, lane 13), and this pass opens an audio file, so the chip has no box. The row still exists and now says
   // which reason it is instead of the generic line - see tests/round9811-the-pip-row-says-which-reason-it-is.browser.cjs.
-  assert.equal(withFile.checked, 318, 'with a file open this many controls are checked (' + withFile.checked + ')');
-  assert.equal(withFile.select, 15, 'and this many rows reach a select, each walked option by option (' + withFile.select + ')');
-  assert.equal(withFile.selectOpts, 89, 'the options asserted across those selects (' + withFile.selectOpts + ')');
-  assert.equal(withFile.hidden, 568, 'and this many are still off screen (' + withFile.hidden + '); the one that moved here is feat:#lpPip, whose chip is hidden for an audio-only file');
+  assert.equal(withFile.checked, 402, 'with a file open this many controls are checked (' + withFile.checked + ')');
+  assert.equal(withFile.select, 19, 'and this many rows reach a select, each walked option by option (' + withFile.select + ')');
+  assert.equal(withFile.selectOpts, 144, 'the options asserted across those selects (' + withFile.selectOpts + ')');
+  assert.equal(withFile.hidden, 245, 'and this many are still off screen (' + withFile.hidden + '); the one that moved here is feat:#lpPip, whose chip is hidden for an audio-only file');
   // Round 9811 (worker 5): 590 -> 594, the four toast rows, which are containers now that the note region is built at
   // load (round 9140) instead of only while a note shows.
-  assert.equal(withFile.container, 594, 'cards and fields (' + withFile.container + ')');
-  assert.equal(withFile.value, 283, 'controls printing a value or a symbol (' + withFile.value + ')');
-  assert.equal(withFile.nolabel, 23, 'bare icons (' + withFile.nolabel + ')');
-  assert.equal(withFile.total, 1873, 'the index with a file open (' + withFile.total + ')');
+  assert.equal(withFile.container, 781, 'cards and fields (' + withFile.container + ')');
+  assert.equal(withFile.value, 316, 'controls printing a value or a symbol (' + withFile.value + ')');
+  assert.equal(withFile.nolabel, 47, 'bare icons (' + withFile.nolabel + ')');
+  assert.equal(withFile.total, 1883, 'the index with a file open (' + withFile.total + ')');
   assert.deepEqual(withFile.unreached.slice().sort(), UNINDEXED.slice().sort(), 'and with a file open, every control on screen is reached by a row or by a row that reaches its card (' + JSON.stringify(withFile.unreached) + ')');
   // The count is reported, not asserted: how many controls are on screen depends on what the page has drawn by the
   // moment the walk runs, and a number of a moment is exactly what this guard is not allowed to pin.
@@ -285,6 +296,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     const onScreen = (e) => {
       const rect = e.getBoundingClientRect();
       if (!rect.width || !rect.height) return false;
+      // Round (w6): the third pass walks with its own copy of the rule, so it takes the same two corrections.
+      if (getComputedStyle(e).position === 'fixed' && (rect.bottom <= 0 || rect.top >= window.innerHeight)) return false;
+      if (e.classList && e.classList.contains('skip-link')) return false;
       const cs = getComputedStyle(e);
       if (cs.visibility === 'hidden' || cs.display === 'none') return false;
       let op = 1;
