@@ -4209,3 +4209,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17267 | w3-storage | 2027-01-01 | Round 17267 (w3-storage): a refused download clear keeps the rows |
 | 17241 | w15 | 2027-01-01 | Round 17241: a blocked link is asked about again, not downloaded again |
 | 17269 | w29 | 2027-01-01 | Round 17269 (w29): the version-claim guard's stub takes the third input next_version now takes |
+| 17268 | w6 | 2027-01-01 | Round 17268 (w6): the caption-stack guard measures the stack on a file this box decodes |
+| 17270 | w29 | 2027-01-01 | Round 17270 (w29): two guards read the page through tests/page-source.cjs instead of index.html |

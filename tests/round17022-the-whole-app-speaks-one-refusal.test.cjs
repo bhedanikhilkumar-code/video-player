@@ -10,10 +10,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const pageSource = require('./page-source.cjs');
 const root = path.resolve(__dirname, '..');
 
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = Array.from(new Set(html.match(/app-[0-9]\.[0-9a-f]{10}\.js/g) || []));
+// Round 17270 (w29): the page and the names it loads come from tests/page-source.cjs. raw() is the page as it sits on
+// disk, which is what this guard scans for the older wording; namedScripts() is the list it used to regex out itself.
+const html = pageSource.raw(root);
+const named = pageSource.namedScripts(root).filter((n) => /^app-[0-9]\.[0-9a-f]{10}\.js$/.test(n));
 assert.ok(named.length >= 3, 'the page names its bundles, so this guard has something to read');
 
 const LONG = 'Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.';
