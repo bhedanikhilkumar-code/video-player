@@ -171,6 +171,11 @@
       li.appendChild(b); histEl.appendChild(li);
     });
   }
+  /* Round 17127 (w3-storage): the recent-downloads card was the one list in the app that did not follow another tab -
+     measured: tab A cleared the history (store empty) and tab B kept drawing its three rows, and its Clear then emptied
+     them without the question the app promises, because the handler read a store that held none. The card re-reads its
+     store on another tab's write now, the way every other list does. */
+  try { window.addEventListener("storage", function (e) { if (e && e.key !== null && e.key !== HK) return; try { histRender(); } catch (eR) {} }); } catch (eL) {}
   $("dlHistClear").addEventListener("click", async function () {
     var rowsNow = 0; try { rowsNow = (JSON.parse(localStorage.getItem(HK) || "[]") || []).length; } catch (e) {}
     if (rowsNow && !await window.vpConfirm(T("Clear the download history? {n} entries will be removed.").replace("{n}", rowsNow), T("Clear"))) return;
