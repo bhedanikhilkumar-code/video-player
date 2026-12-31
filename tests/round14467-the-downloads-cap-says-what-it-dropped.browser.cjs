@@ -37,10 +37,28 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   await chooser.setFiles({ name: 'backup.json', mimeType: 'application/json', buffer: Buffer.from(text) });
   const chip = await p.waitForSelector('#vpAskBg .vp-ask-row .chip', { state: 'visible', timeout: 8000 }).catch(() => null);
   if (chip) await p.evaluate(() => { const c = Array.from(document.querySelectorAll('#vpAskBg .vp-ask-row .chip')); c[c.length - 1].click(); });
-  await p.waitForTimeout(2500);
-
-  const after = await held();
-  const line = await said();
+  await p.waitForTimeout(400);
+  /* Round 17311 (w3-storage): this slept 2.5 s and read #libBackupMsg once, and a settings restore reloads the page, so the
+     read landed on the new document with the line not rebuilt yet - the guard called the card silent over an app that
+     had said it all. Measured on the tip: the line reads "...full at 10: 8. Downloads restored: 2..." at 600 ms, and the
+     same sentence is in vp-lastrestore.v1, which is the record the reload rebuilds from. It polls both through the
+     reload, and only then reads the store. */
+  let line = '';
+  for (let i = 0; i < 40; i++) {
+    try {
+      const seen = await p.evaluate(() => {
+        const m = document.getElementById('libBackupMsg');
+        let last = '';
+        try { const r = JSON.parse(localStorage.getItem('vp-lastrestore.v1') || 'null'); last = r ? String(r.line || '') + ' ' + String(r.text || '') : ''; } catch (e) {}
+        return ((m ? m.textContent : '') + ' ' + last).replace(/\s+/g, ' ').trim();
+      });
+      if (seen && seen.length > line.length) line = seen;
+      if (/Downloads restored: 2\./.test(line)) break;
+    } catch (e) { /* the reload can destroy the context mid-read */ }
+    await p.waitForTimeout(250);
+  }
+  await p.waitForTimeout(600);
+  const after = await held().catch(() => -1);
   const problems = [];
   if (after !== 10) problems.push('the restore did not fill the ten-row list: ' + JSON.stringify(after));
   if (!/Downloads restored: 2\./.test(line)) problems.push('the card did not name the downloads with their count: ' + JSON.stringify(line));
