@@ -36297,7 +36297,16 @@ $("plPasteAdd").addEventListener("click", function () {
     var lg = prefs.lang === "hi" ? 1 : (prefs.lang === "gu" ? 2 : 0);
     TR_LEFT.forEach(function (r) {
       var val = r[2 + lg], isH = r[1] === "html", els = document.querySelectorAll(r[0]), el = null;
-      for (var ei = 0; ei < els.length && !el; ei++) { var cur = isH ? els[ei].innerHTML : els[ei].textContent; if (cur === r[2] || cur === r[3] || cur === r[4]) el = els[ei]; }
+      for (var ei = 0; ei < els.length && !el; ei++) {
+        var cur = isH ? els[ei].innerHTML : els[ei].textContent;
+        /* Round 17102 (w29): a row applies only when the element still holds one of the three sentences it knows, and
+           another pass now wraps Latin runs inside a sentence in <span lang="en"> - so the element stopped matching and
+           the sentence stayed English on a Hindi page (measured: .listen-limit read "Screen-off YouTube playback isn't
+           available in this app." in both Hindi and Gujarati, wrapped in lang="en"). The comparison ignores those
+           wrappers, so the row still finds its own sentence. */
+        if (isH) cur = String(cur || '').replace(/<span lang="en">/g, '').replace(/<\/span>/g, '');
+        if (cur === r[2] || cur === r[3] || cur === r[4]) el = els[ei];
+      }
       if (!el) return;
       if (isH) { if (el.innerHTML !== val) el.innerHTML = val; }
       else if (el.textContent !== val) el.textContent = val;
