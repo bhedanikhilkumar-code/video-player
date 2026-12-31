@@ -6022,7 +6022,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
       if (!m) { if (row.trim() && !/^\s*\[[a-z]+:/i.test(row)) out.push({ t: -1, x: row.trim() }); return; }
       any = true;
-      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { var t0 = (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000; if (t0 >= 0) out.push({ t: t0, x: m[2].trim() }); return ""; });
+      m[1].replace(/\[(\d+):(\d+(?:[.:]\d+)?)\]/g, function (_, mm, ss) { var t0 = (+mm) * 60 + parseFloat(ss.replace(":", ".")) - offMs / 1000; /* Round 16911 (w2): a line the [offset:] pushes before the start was dropped here, while the caption converter kept it at 00:00 (round 14751) - the same file lost its first line in the panel and kept it in the captions. The line belongs at the start of playback, so it is kept there. */ out.push({ t: Math.max(0, t0), x: m[2].trim() }); return ""; });
     });
     if (any) out = out.filter(function (r) { return r.t >= 0; }).sort(function (a, b) { return a.t - b.t; });
     return { rows: out, synced: any };
