@@ -1,3 +1,5 @@
+// Round 17323 (w11): these history rows used ids 'v1'/'v2', which validItem() drops, so the stats card was checked on an
+// empty history. Real 11-character ids now, so the card carries real numbers in one language.
 // Round 8732: the whole Watch stats card, not one line of it, in the reader's language.
 //
 // Round 8731 fixed two lines by reading them; this round read the entire card instead - every visible string in
@@ -53,7 +55,7 @@ for (let h = 0; h < 24; h++) SEED.hours[h] = (h === 20) ? 5400 : (h === 9 ? 3600
       await ctx.addInitScript(([st, lg]) => {
         try {
           localStorage.setItem('vp-stats.v1', JSON.stringify(st));
-          localStorage.setItem('vp-library.v1', JSON.stringify({ hist: [{ id: 'v1', title: 'A', ts: Date.now() - 3e6, t: 3725, dur: 4000, done: true }, { id: 'v2', title: 'B', ts: Date.now() - 9e6, t: 1800, dur: 1800, done: true }], favs: [], queue: [], later: [] }));
+          localStorage.setItem('vp-library.v1', JSON.stringify({ hist: [{ id: 'vvvvvvvvvv1', title: 'A', ts: Date.now() - 3e6, t: 3725, dur: 4000, done: true }, { id: 'vvvvvvvvvv2', title: 'B', ts: Date.now() - 9e6, t: 1800, dur: 1800, done: true }], favs: [], queue: [], later: [] }));
           localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: lg }));
         } catch (e) {}
       }, [SEED, lang]);
