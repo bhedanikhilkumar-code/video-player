@@ -57635,8 +57635,12 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
           if (Array.isArray(o) && o.indexOf(id) >= 0) localStorage.setItem(k + ".o", JSON.stringify(o.filter(function (x) { return x !== id; })));
         } catch (e) { okAll8242 = false; }
       });
-      if (marks[id]) { delete marks[id]; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks(); }
-      if (snapNote !== null) { delete notes[id]; notesSave(); if (typeof renderNotes === "function") renderNotes(); }
+      /* Round 17042 (w2): these two saves were the only ones in this path that were never asked - a refused moments or
+         note write was forgotten in memory while the store kept it, the chip said "Forgot everything about this video",
+         and the next save that landed dropped it with no sentence at all. Both are read now, and what the device refused
+         to drop is put back, so a refused forget forgets nothing. */
+      if (marks[id]) { delete marks[id]; var okForgetMarks17042 = marksSave(); if (okForgetMarks17042 === false) { okAll8242 = false; if (snapMarks) marks[id] = snapMarks; } renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks(); }
+      if (snapNote !== null) { delete notes[id]; var okForgetNote17042 = notesSave(); if (okForgetNote17042 === false) { okAll8242 = false; notes[id] = snapNote; } if (typeof renderNotes === "function") renderNotes(); }
       /* Round 12558: the four stores above are not the only per-video things a person made. The timed note, the photo note, the
          voice note and the lyric timing keep their own modules, each with a copy in memory that a save merges - so they are
          cleared through their own removal, and a refusal anywhere withholds the "Forgot everything" line. */
@@ -57678,8 +57682,8 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
         memVid13133.forEach(function (x) { if (typeof x[0] === "function") { try { x[0](x[1], x[2]); } catch (e) {} } });
         var ok13057 = true;
         STORES.forEach(function (k) { if (!undoStoreWrite12548(k, snap[k])) ok13057 = false; if (!undoStoreWrite12548(k + ".o", snap[k + ".o"])) ok13057 = false; });
-        if (snapMarks) marks[id] = snapMarks; marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
-        if (snapNote !== null) notes[id] = snapNote; notesSave(); if (typeof renderNotes === "function") renderNotes();
+        if (snapMarks) { marks[id] = snapMarks; if (marksSave() === false) ok13057 = false; } renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
+        if (snapNote !== null) { notes[id] = snapNote; if (notesSave() === false) ok13057 = false; } if (typeof renderNotes === "function") renderNotes();
         lib.hist = snapHist; saveLib(); renderLib();
         if (!ok13057) { try { if (typeof storageWarn === "function") storageWarn(); } catch (e) {} return false; }
       }, T("Everything restored."));
