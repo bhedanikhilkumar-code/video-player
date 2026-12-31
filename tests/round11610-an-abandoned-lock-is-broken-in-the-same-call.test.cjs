@@ -55,7 +55,10 @@ assert.ok(/has no branch on the remote/.test(src), 'and it says which evidence i
 // Round 12763 (w16): the register moved up to the early acquire in 11508, so the anchor is that acquire and the room
 // is what the comment explaining the move takes. The property is the same: the release is registered right after
 // the lock is taken, before the work that can be killed.
-const acq = src.indexOf('_early = acquire_lock(tok, args.branch, root=root, units=_units)');
+// Round 16963 (w4): the call gained a keyword (`wait=LOCK_RETRY_WAIT`) and the exact-string anchor stopped matching. What this
+// guard is about is where the release sits relative to the acquire, not the argument list, so the anchor is the call's shape.
+const _acq = src.match(/^\s*_early = acquire_lock\(tok, args\.branch[^\n]*\)/m);
+const acq = _acq ? _acq.index : -1;
 // Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
 // never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
 // every assertion below is unchanged.
