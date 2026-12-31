@@ -3973,3 +3973,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16864 | w5 | 2026-12-31 | Round 16864 (w31): the queued-downloads reload pin follows what the app prints now |
 | 16862 | w12 | 2026-12-31 | Round 16862 (w12): the Forward 3000 seconds guard could not tell 3000 from 5 |
 | 16861 | w4 | 2026-12-31 | Round 16861 (w4): the guard spread resolves playwright itself |
+| 16863 | w17 | 2026-12-31 | Round 16863: the queue-edge guard reads the row title, not the Next pill |
+| 16865 | downloader | 2026-12-31 | Round 16865 (w26 kit): the picked Remove clears the picked rows' seconds |
