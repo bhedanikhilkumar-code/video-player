@@ -952,6 +952,15 @@ function mergeRow13954() {
   var hint = document.createElement("span"); hint.className = "hint"; hint.id = "dlMergeHint13954"; row.appendChild(hint);
   host.parentNode.insertBefore(row, host.nextSibling);
   mergePaint();
+  /* Round 17007 (w29): the row is built once, so a language switch left its label, hint and chips in the language
+     the card was built in - measured: with a queue running the row still read "Container:" and "MP4 plays
+     everywhere - WebM and MKV suit a webm-only site" in Hindi and Gujarati while the rest of the card answered.
+     It repaints with the rest of the page now. */
+  (window.__relang = window.__relang || []).push(function () {
+    mergePaint();
+    var mr13954 = $("dlMergeRow13954");
+    if (mr13954) mr13954.setAttribute("aria-label", T("Container of the saved file"));
+  });
 }
 function mergeWish13954(body) {
   if (dlMerge && dlMerge !== "mp4") body.merge = dlMerge;
@@ -1363,10 +1372,7 @@ function render() {
   // fifteen minutes. When it is gone the player's own line says the address is wrong - advice nobody here
   // can act on, since the person never typed it - and the line under the download still says the download
   // is on its way. Both describe one expired address, so both say the same true thing instead.
-  /* Round 16996 (downloader): the expired line blamed the fifteen minutes for every dead link. The free server also keeps
-     only the last 8 files (server/app.py MAX_RETAINED), so a ninth download drops the oldest in minutes - the row has said
-     so since round 16215, the card and the player line did not. Both now name the cap and the minutes, in the row's words. */
-  var dlExpired919 = "This download link has expired - the server keeps the last " + DL_KEEP_N16215 + " files for 15 minutes. Download it again here.";
+  var dlExpired919 = "This download link has expired - the server keeps each file for 15 minutes. Download it again here.";
   (function () {
     var v919 = $("lpVideo");
     if (!v919) return;
@@ -1885,11 +1891,7 @@ function dlDoneSave8878(it) {
     if (!Array.isArray(a)) a = [];
     a = a.filter(function (x) { return x && x.file && x.file !== it.file; });
     var b = it.body || {};
-    /* Round 17018 (downloader): the store kept the row, not the request that made its file - no type, no from/to, no
-       format, no mux, no vformat, no tags. A row restored from it and restarted posted {kind,url,codec,quality}: measured
-       on the base tree, a queued 0-3 cut came back after a reload and "Download again" asked the server for the untrimmed
-       source, in a body with no type at all. The whole request travels with the row now. */
-    a.push({ file: it.file, name: it.name || "", title: it.title || "", kind: b.kind || "", url: b.url || "", codec: b.codec || "", quality: b.quality || "", req: b,
+    a.push({ file: it.file, name: it.name || "", title: it.title || "", kind: b.kind || "", url: b.url || "", codec: b.codec || "", quality: b.quality || "",
       started8878: it.started8878 || Date.now(), saveOk8878: it.saveOk8878 || 0, at: Date.now() });
     localStorage.setItem(DL_DONE_KEY8878, JSON.stringify(a.slice(-DL_DONE_MAX8878)));
     it.notKept16252 = false;
@@ -1929,9 +1931,7 @@ function dlDoneRestore8878() {
       if (!x || typeof x.file !== "string" || !x.file || x.status === "running" || x.status === "failed") return;
       if (Q.some(function (q) { return q.file === x.file; })) return;
       Q.push({ id: ++qSeq, title: x.title || "", status: "done", file: x.file, name: x.name || "",
-        /* Round 17018 (downloader): a row stored before this round has no request, so it gets one that at least carries the
-           type the server dispatches on; a row stored since carries its own request back, range and format included. */
-        body: (x.req && typeof x.req === "object") ? Object.assign({ type: "download" }, x.req) : { type: "download", kind: x.kind || "video", url: x.url || x.file, codec: x.codec || "", quality: x.quality || "" },
+        body: { kind: x.kind || "video", url: x.url || x.file, codec: x.codec || "", quality: x.quality || "" },
         started8878: x.started8878 || x.at || Date.now(), saveOk8878: x.saveOk8878 || 0 });
     });
   } catch (e) {}
