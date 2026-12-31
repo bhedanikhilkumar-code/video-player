@@ -4079,3 +4079,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17008 | w4 | 2026-12-31 | Round 17008 (w4): a collision moves the landing past the number it lost, even when the claims listing lags |
 | 17002 | w16 | 2026-12-31 | Round 17002 (w16): the storage card names English in its own language |
 | 17011 | w4 | 2026-12-31 | Round 17011 (w4): the nine percentage chips jump to their own place |
+| 17010 | w2 | 2026-12-31 | Round 17010: the rest of the app speaks its one refusal sentence |
