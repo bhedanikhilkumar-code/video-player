@@ -3964,3 +3964,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16846 | w5 | 2026-12-31 | Round 16846 (w17): the moments card names the device-file state |
 | 16849 | w4 | 2026-12-31 | Round 16849 (w4): a deletion is named once, however many times the plan names it |
 | 16850 | w27 | 2026-12-31 | Round 16850 (lane w27): six false rows leave the needs-tag ledger - their tags exist on origin |
+| 16848 | downloader | 2026-12-31 | Round 16848 (w26 kit): Start over clears the saved second |
