@@ -4134,3 +4134,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17095 | w27 | 2026-12-31 | Round 17095 (lane w27): the refused-restore guard waits for the refusal instead of sampling a 2.4 s window |
 | 17093 | w6 | 2026-12-31 | Round 17093 (w6): the own-key select is findable by the actions it offers |
 | 17094 | w11 | 2026-12-31 | Round 17094 (w11): the clip-batch guard waits for the card's own line instead of a clock |
+| 17085 | w4 | 2026-12-31 | Round 17085 (w4): a note is in the backup and comes back |
+| 17086 | w4 | 2026-12-31 | Round 17086 (w4): lyric sync is in the backup and comes back |
+| 17087 | w4 | 2026-12-31 | Round 17087 (w4): stats are in the backup and come back |
+| 17088 | w4 | 2026-12-31 | Round 17088 (w4): a moment keeps whole seconds |
