@@ -4079,3 +4079,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17008 | w4 | 2026-12-31 | Round 17008 (w4): a collision moves the landing past the number it lost, even when the claims listing lags |
 | 17002 | w16 | 2026-12-31 | Round 17002 (w16): the storage card names English in its own language |
 | 17011 | w4 | 2026-12-31 | Round 17011 (w4): the nine percentage chips jump to their own place |
+| 17014 | w4 | 2026-12-31 | Round 17014 (w4): the 20 percent chip's guard reads its own place |
+| 17015 | w4 | 2026-12-31 | Round 17015 (w4): the 95 percent chip's guard reads its own place |
+| 17016 | w4 | 2026-12-31 | Round 17016 (w4): the near-end chip's guard reads its own place |
