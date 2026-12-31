@@ -4084,3 +4084,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17013 | w14 | 2026-12-31 | Round 17013 (w14): a browser that will not store files is not a full device |
 | 17018 | downloader | 2026-12-31 | Round 17018 (downloader): a restored row asks for the file it describes |
 | 17022 | w2 | 2026-12-31 | Round 17022: the whole app speaks its one refusal sentence, and the stale table row goes |
+| 17014 | w4 | 2026-12-31 | Round 17014 (w4): the 20 percent chip's guard reads its own place |
+| 17015 | w4 | 2026-12-31 | Round 17015 (w4): the 95 percent chip's guard reads its own place |
+| 17016 | w4 | 2026-12-31 | Round 17016 (w4): the near-end chip's guard reads its own place |
