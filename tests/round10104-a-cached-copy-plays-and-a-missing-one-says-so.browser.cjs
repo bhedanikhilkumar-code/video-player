@@ -6,8 +6,8 @@
 // from IndexedDB while its metadata stayed (the shape browser eviction leaves behind):
 //   - the incomplete row says, before any tap: "Saved copy is missing or incomplete. Re-save the original file to
 //     repair it."; the complete row says nothing;
-//   - opening the incomplete copy refuses: "That offline copy could not be opened. Save the original file again.", and
-//     no video source is set, so nothing pretends to play;
+//   - the incomplete copy offers no open chip at all (round 16502 disabled it), and no video source is set, so nothing
+//     pretends to play;
 //   - opening the complete copy answers "Opened offline copy. Press Play if playback does not start." and it plays to
 //     the end of the clip.
 // So the pair the banner promises is honest in both halves: the broken copy is named before the tap and refused at it,
@@ -128,9 +128,16 @@ function serve(req, res) {
     assert.equal(broken && broken.health, MISSING_LINE, 'the incomplete copy must be named before any tap: ' + JSON.stringify(offline));
     assert.equal(good && good.health, '(hidden)', 'the complete copy must not carry a warning: ' + JSON.stringify(offline));
 
-    const refused = await openRow('t2.mp4');
-    assert.equal(refused.status, REFUSED_LINE, 'opening the incomplete copy must refuse in those words: ' + JSON.stringify(refused));
-    assert.equal(refused.sources.length, 0, 'the incomplete copy must not set a video source: ' + JSON.stringify(refused.sources));
+    // Round 16502 (w14) closed the other half of this: a row whose bytes are gone no longer offers a chip that could
+    // only answer a refusal, so the open chip on the broken row is disabled and nothing is left to press. The refusal
+    // sentence stays in the app for the case the store fails while a copy that was whole is opened.
+    const refused = await page.evaluate(() => {
+      const art = Array.from(document.querySelectorAll('#offlineRows432 article')).filter(a => a.querySelector('strong').textContent === 't2.mp4')[0];
+      const chip = art.querySelector('.offline-open432');
+      return { disabled: chip.disabled, label: chip.textContent.trim(), sources: Array.from(document.querySelectorAll('video')).filter(v => v.currentSrc).length };
+    });
+    assert.equal(refused.disabled, true, 'the incomplete copy must not offer an open chip that can only refuse: ' + JSON.stringify(refused));
+    assert.equal(refused.sources, 0, 'the incomplete copy must not set a video source: ' + JSON.stringify(refused));
 
     const opened = await openRow('t.mp4');
     assert.equal(opened.status, OPENED_LINE, 'the complete copy must open: ' + JSON.stringify(opened));
