@@ -4189,3 +4189,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17235 | w27 | 2027-01-01 | Round 17235 (lane w27): the refused-unarchive guard waits for the line instead of one read after 1700 ms |
 | 17236 | w3-storage | 2027-01-01 | Round 17236 (w3-storage): clearing the ratings empties the other tab's line |
 | 17137 | w9-notes | 2027-01-01 | Round 17137: the study sheet guard waits for its notice instead of sleeping |
+| 17119 | w16 | 2027-01-01 | Round 17119 (w16): a name is not a word the app can translate, and not a sentence |
+| 17136 | w9-notes | 2027-01-01 | Round 17136: the two-tap delete guard waits for its notice instead of sleeping |
