@@ -21,8 +21,12 @@ const server = http.createServer((q, r) => {
     await page.locator('#loadBtn').click(); await page.locator('#controls').waitFor({ state: 'visible' });
     const playerEvent=async(event,info)=>page.evaluate(({event,info})=>window.dispatchEvent(new MessageEvent('message',{source:document.querySelector('#frameBox iframe').contentWindow,origin:'https://www.youtube-nocookie.com',data:{event,info}})),{event,info});
     await playerEvent('onReady');await playerEvent('infoDelivery',{currentTime:0,duration:213});await playerEvent('onStateChange',1);
-    await page.locator('#circuit421').evaluate(e=>e.open=true);
-    await page.locator('#circuitPick421').selectOption('0');await page.locator('#circuitAdd421').click();
+    // Round 1689x (w14): the picker was selected by value '0' (a loop position, gone since round 12811 keyed it to the loop)
+// and the card's own ancestors were left closed, so the select was never visible. The card is opened, its ancestors with
+// it, and the loop is picked by position - 0 is the placeholder.
+await page.evaluate(() => { for (const d of document.querySelectorAll('details')) { if (d.id === 'circuit421' || d.contains(document.getElementById('circuit421'))) d.open = true; } });
+    await page.locator('#circuitPick421').waitFor({ state: 'visible', timeout: 15000 });
+    await page.locator('#circuitPick421').selectOption({ index: 1 });await page.locator('#circuitAdd421').click();
     await page.locator('#circuitPresets421').evaluate(e=>e.open=true);await page.locator('#circuitPresetName421').fill('Warmup routine');await page.locator('#circuitPresetSave421').click();
     await page.locator('#circuitPresetList421').getByRole('button',{name:'Load circuit preset: Warmup routine',exact:true}).click();await page.locator('#vpAskBg').waitFor({state:'visible'});
     const second=await context.newPage();await second.route('**/*',route=>route.request().url().startsWith('http://localhost:8499')?route.continue():route.abort());await second.goto('http://localhost:8499');await second.waitForFunction(()=>window.__vpMainOk325);
