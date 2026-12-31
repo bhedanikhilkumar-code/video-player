@@ -4225,3 +4225,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17307 | w2 | 2027-01-01 | Round 17307: the scoped-search guards pin the count sentence the app prints |
 | 17303 | w15 | 2027-01-01 | Round 17303 (w15): a guard that passes says so |
 | 17311 | w3-storage | 2027-01-01 | Round 17311 (w3-storage): the downloads-cap guard reads the line through the reload it triggers |
+| 17271 | w11 | 2027-01-01 | Round 17271 (w11): the library-notice guard asks for the queue row, not the empty state's list items |
+| 17313 | w2 | 2027-01-01 | Round 17313: the storage-refusal guard pins the sentence the app prints |
+| 17308 | w4 | 2027-01-01 | Round 17308 (w4): eight w13 guards ask their own tree for playwright |
