@@ -50,13 +50,19 @@ const root = path.resolve(__dirname, '..');
         // storage is full or blocked...", and by the second read the element is classed "show vp-drain" with an EMPTY text
         // (its opacity is 0 at that instant, so nothing blank is painted). What the page said is collected over a short
         // window instead of at one instant, and the empty instant is not a verdict.
+        // Round 17050 (w16): the first non-empty note is not the answer - the Low-end offer is already on the line when the
+        // press lands and holds it for twelve seconds, so the read took the offer and called the refusal missing. Measured
+        // on the base: offer at 0 ms, "Could not save: browser storage is full or blocked." at 1198 ms, the offer back at
+        // 7338 ms. The refusal takes the line at once when it is raised, so the read waits for a note that says the save was
+        // refused and keeps the last note it saw for the message.
         const saidIn = async (ms) => {
           let said = '';
           for (let k = 0; k < Math.ceil(ms / 150); k++) {
             await new Promise((r) => setTimeout(r, 150));
             const tt = document.getElementById('vpToast');
             const tx = tt ? tt.textContent.trim() : '';
-            if (tx) { said = tx; break; }
+            if (tx) said = tx;
+            if (/could not save|not saved|storage/i.test(tx)) break;
           }
           return said;
         };
