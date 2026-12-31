@@ -2257,12 +2257,17 @@ def package_version_key_at(root, ref):
     return 'v' + '.'.join(parts)
 
 
-def next_version(root, tok):
-    """The next version to hand out: derived from the tags on origin, the version claims, and the version the base already carries."""
+def next_version(root, tok, extra=()):
+    """The next version to hand out: derived from the tags on origin, the version claims, and the version the base already carries.
+
+    Round 17008 (w4), from w21's three lost numbers: `extra` carries the versions this call has already been refused, because the claims
+    are a listing and a ref another lane made a moment ago is not in it yet - without it the derivation hands back the number that was
+    just refused, and the landing spends it again.
+    """
     # Round 14830 (w13), from main and the audit lane: tags_on_origin answers with a set, and this line unioned it with
     # whatever it was handed - a list from a stub, a None from a failed read - and threw TypeError inside the derivation the
     # version is chosen by. The set() is the shape, not a guess: every input here is a collection of version names.
-    seen = set(tags_on_origin(root) or ()) | set(versions_claimed(tok) or ())
+    seen = set(tags_on_origin(root) or ()) | set(versions_claimed(tok) or ()) | {str(v).lstrip('v') for v in (extra or ())}
     _in_file = package_version_key_at(root, 'origin/main')
     if _in_file:
         seen = seen | {_in_file}
@@ -2446,8 +2451,9 @@ def claim_version(tok, root, number, lane, why=''):
     # so in the same words the single-try path used.
     last = None
     _retry_same = None
+    _refused = set()  # round 17008 (w4): the versions this call has already been refused
     for _try in range(4):
-        version = _retry_same or next_version(root, tok)
+        version = _retry_same or next_version(root, tok, extra=_refused)
         _retry_same = None
         if version in tags_on_origin(root):
             stop(2, 'version %s already has a tag on origin, so it is published and cannot be cut again. Nothing was claimed; '
@@ -2490,6 +2496,7 @@ def claim_version(tok, root, number, lane, why=''):
                                  % (version, again.code, http_detail(again)))
                         _detail = http_detail(again)
                 last = version
+                _refused.add(str(version).lstrip('v'))
                 if _try == 0:
                     # Round w13, from w21's three lost versions: the first collision asks for the SAME version again after a
                     # short uneven wait. A version is not lost because two lanes read the same number a moment apart - it is
