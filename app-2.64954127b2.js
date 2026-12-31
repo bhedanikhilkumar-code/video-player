@@ -2077,7 +2077,15 @@ try { setTimeout(function () { qRender(); }, 0); } catch (e) {}
         /* A lookup that had not answered by the deadline is not a lookup that failed: nothing was checked, the free server is
            still waking. The row says what the card says for the same state, so the two never disagree. */
         var wait13968 = document.createElement("span"); wait13968.className = "st";
-        wait13968.textContent = T("Still waking the free server - this is taking longer than a minute."); right.appendChild(wait13968);
+        /* Round 17213 (downloader): a pasted link whose lookup had not answered by the batch's own thirty-second deadline got the
+           row above with the card's SIXTY-second sentence on it - and the flag was never cleared, so the row went on saying the
+           server was still waking after it had answered and the file was finished. Measured at 2026-01-01 00:51-00:53 IST with a
+           lookup that never answers and a download that does: at 30.6 s the row read "Video - vimeo.com / Downloading 0% / Still
+           waking the free server - this is taking longer than a minute.", and with the download answered done the finished row read
+           "Save ... Still waking the free server - this is taking longer than a minute. x". Thirty seconds is not longer than a
+           minute, and a server that answered is not still waking. The row says what happened now, as a past event that stays true
+           for as long as the row is on screen. */
+        wait13968.textContent = T("The free server did not answer in thirty seconds, so the app never looked inside this link."); right.appendChild(wait13968);
       }
       if (it.itemsUnknown13968) {
         // Round 13975 (queue lane): that row had no way back. The only route to the items was to paste the link again, so the

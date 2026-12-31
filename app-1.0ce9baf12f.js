@@ -1073,6 +1073,9 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    // Round 11230 (w2): the sentence the card says when the free server never answers at all.
    "The free server did not answer within a minute. Try again - the first request after a sleep can take that long.": ["मुफ़्त सर्वर ने एक मिनट में जवाब नहीं दिया. फिर कोशिश करें - सोने के बाद पहला रिक्वेस्ट इतना समय ले सकता है.", "મફત સર્વરે એક મિનિટમાં જવાબ ન આપ્યો. ફરી પ્રયાસ કરો - સૂવા પછીની પહેલી વિનંતી એટલો સમય લઈ શકે છે."],
    "Still waking the free server - this is taking longer than a minute.": ["फ्री सर्वर अब भी जग रहा है - एक मिनट से ज़्यादा लग रहा है.", "ફ્રી સર્વર હજી જાગી રહ્યો છે - એક મિનિટથી વધુ લાગી રહી છે."],
+   /* Round 17213 (downloader): the batch's thirty-second row said the card's sixty-second sentence, and went on saying it
+      after the server answered. The row has its own sentence now, and this is the row's words in the two languages beside it. */
+   "The free server did not answer in thirty seconds, so the app never looked inside this link.": ["फ्री सर्वर ने तीस सेकंड में जवाब नहीं दिया, इसलिए ऐप इस लिंक के अंदर नहीं देख पाया.", "ફ્રી સર્વરે ત્રીસ સેકન્ડમાં જવાબ આપ્યો નહીં, તેથી એપ આ લિંકની અંદર જોઈ શકી નહીં."],
    "YouTube blocked the free server for this playlist. Try again later.": ["इस प्लेलिस्ट के लिए YouTube ने फ्री सर्वर को रोक दिया. बाद में फिर कोशिश करें.", "આ પ્લેલિસ્ટ માટે YouTubeએ ફ્રી સર્વરને રોક્યો. પછી ફરી પ્રયાસ કરો."],
    // Round 10511 (w2): the sentence for the code the server actually sends when it cannot read a playlist.
    "The free server could not read that playlist. Try again later.": ["मुफ़्त सर्वर यह प्लेलिस्ट पढ़ नहीं सका. बाद में फिर कोशिश करें.", "મફત સર્વર આ પ્લેલિસ્ટ વાંચી શક્યું નહીં. પછી ફરી પ્રયાસ કરો."],
