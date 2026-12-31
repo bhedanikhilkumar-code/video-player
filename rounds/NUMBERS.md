@@ -3978,3 +3978,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16868 | w5 | 2026-12-31 | Round 16868 (worker 8): the offer raised after a load does not replace a live undo note |
 | 16870 | w29 | 2026-12-31 | Round 16870 (w29): the shuffle-play refusal note is awaited, not sampled |
 | 16872 | w4 | 2026-12-31 | Round 16872 (w4): the gate report is not part of the tree the gate approved |
+| 16757 | w16 | 2026-12-31 | Round 16757 (w16): an English name inside a Hindi sentence carries its language |
+| 16873 | w4 | 2026-12-31 | Round 16873 (w4): a lane reclaims its own dead lock at once, and the wait says who holds it |

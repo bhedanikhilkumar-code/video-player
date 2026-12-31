@@ -4976,7 +4976,7 @@ def claim_is_gone(number, tok):
                   % (number, e.code))
         return e.code == 404
 
-def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_merged=False, holder_pid=None):
+def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_merged=False, holder_pid=None, lane=None):
     """Whether a held lock is abandoned: its holder has stopped beating for two beats, or its round has merged.
 
     Round 12793 (w16): this used to fire after ONE missed beat when the holder's branch was absent, on the reading that an
@@ -5006,6 +5006,14 @@ def lock_abandoned(age, holder, holder_branch_present, beat=LOCK_BEAT, round_mer
     # landing whatever its stamp says, so nothing may break it.
     if holder_pid is not None and lock_pid_alive(holder_pid):
         return False
+    # Round 16873 (w4), from w14's five lost landings: the holder was the lane OWN dead process - "held 23 s ago by
+    # w14-round-16822" - and 23 s is under the 40 s a corpse needs, so the lane waited out its whole budget behind itself. A lock
+    # under this lane own branch whose recorded pid is not running is this call own corpse, and it is reclaimed at once. Another
+    # lane pid says nothing about this box, so only our own name is read this way.
+    if lane and holder and same_lane_name(holder, lane) and holder_pid is not None and not lock_pid_alive(holder_pid):
+        print('land: the lock is held by this lane own dead process (%s, pid %s is not running), so it is reclaimed at once '
+              'rather than waited out' % (holder, holder_pid), flush=True)
+        return True
     return bool(holder) and (age >= LOCK_DEAD_AFTER or (round_merged and age >= LOCK_BEAT))
 
 
@@ -5078,7 +5086,7 @@ def lock_identity_present(message):
     return (message or '').strip().startswith('land lock ')
 
 
-def break_if_abandoned(root, tok):
+def break_if_abandoned(root, tok, lane=None):
     """Break a lock whose holder is provably dead, from inside the wait. True when the lock is gone because of it.
 
     Round 12467 (worker 4), from main and w13's reproduction: the abandonment rule is never reached on the path that matters.
@@ -5109,7 +5117,7 @@ def break_if_abandoned(root, tok):
     number = holder_round(holder)
     merged = bool(number) and round_on_main(number, root) and claim_is_gone(number, tok)
     if not lock_abandoned(age, holder, branch_ref_present(root, holder), round_merged=merged,
-                          holder_pid=parse_lock_message(info['message']).get('pid')):
+                          holder_pid=parse_lock_message(info['message']).get('pid'), lane=lane):
         return False
     # Round 13372 (w12), from main: clearing a dead lock is a compare-and-swap. Two waiters can decide the same holder is dead
     # at the same moment; without the re-read the second deletes a lock a third lane has just legitimately taken, which is the
@@ -5148,7 +5156,7 @@ def break_if_abandoned(root, tok):
     return not lock_ref_present(root)
 
 
-def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE, tok=None):
+def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE, tok=None, lane=None):
     """Wait until the lock ref is gone. True when it is free, False when the budget ran out.
 
     A lane that cannot get the lock inside its budget gives up before it does any prep work, so a busy night costs a lane
@@ -5156,13 +5164,21 @@ def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE, tok=None):
     is not a wait, it is a corpse, and the caller that would have broken it is the one this wait stops from running.
     """
     deadline = time.time() + max(0.0, float(budget))
+    started = time.time()
+    told = 0.0
     while time.time() < deadline:
         if not lock_ref_present(root):
             return True
-        if tok is not None and break_if_abandoned(root, tok):
+        if tok is not None and break_if_abandoned(root, tok, lane=lane):
             return True
+        # Round 16873 (w4), from main's ask: a lane waiting out its budget had no way to tell a busy desk from its own corpse, so
+        # it waited blind for seven minutes. One line every ten seconds says who holds the lock and for how long.
+        if tok is not None and time.time() - told >= 10.0:
+            told = time.time()
+            print('land: still waiting on the landing lock - held by %s (%d s of this wait used of %d)'
+                  % (lock_holder_now(tok), int(time.time() - started), int(budget)), flush=True)
         time.sleep(pause)
-    if tok is not None and break_if_abandoned(root, tok):
+    if tok is not None and break_if_abandoned(root, tok, lane=lane):
         return True
     return not lock_ref_present(root)
 
@@ -15894,7 +15910,7 @@ def main():
             tok = token()
             _wait_from = time.time()
             _budget = max(0.0, CALL_BUDGET - WAIT_RESERVE)
-            if not wait_for_lock_free(root, _budget, tok=tok):
+            if not wait_for_lock_free(root, _budget, tok=tok, lane=getattr(args, 'branch', None)):
                 stop(2, 'another lane held the landing lock for the whole %d s this call could give it, so this round did no prep,'
                         ' committed nothing and pushed nothing. The %d s it kept back is the prep, a %d s round test and the'
                         ' merge: a lane that waits that long and then preps lands outside its wall. Retry when the lock is free.'
