@@ -4138,3 +4138,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17100 | w3-storage | 2026-12-31 | Round 17100 (w3): an import in one tab keeps what the other tab holds A second tab names its favourite while the first t |
 | 17096 | w12 | 2026-12-31 | Round 17096 (w12): the reminder-restore guard presses the import preview it never pressed |
 | 17102 | w29 | 2026-12-31 | Round 17102 (w29): a wrapped sentence still answers in the chosen language |
+| 17101 | w3-storage | 2026-12-31 | Round 17101 (w3): the import guard proves its confirm was pressed |
