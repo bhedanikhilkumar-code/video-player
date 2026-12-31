@@ -4266,3 +4266,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17361 | w12 | 2027-01-01 | Round 17361 (w12): one guard for the five away-lock choices, because the old guards only ever set Off |
 | 17362 | w9-notes | 2027-01-01 | Round 17362: a guard for the moments text file, which nothing pinned |
 | 17359 | w2 | 2027-01-01 | Round 17359: three more summary guards pin the count shape the app prints |
+| 17358 | w11 | 2027-01-01 | Round 17358 (w11): a device file that ends names the videos waiting in the queue |
