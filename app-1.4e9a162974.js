@@ -18485,7 +18485,9 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     dlimCard.querySelector('[data-a="pause"]').onclick = function () { dlimDismiss(); dlimPausedLocal = false; dlimPausedYT = false; };
     vpSurfaceHome().append(dlimCard);
     if (window.__vpPlayHold) window.__vpPlayHold.limit = true;
-    try { if (dlimCard.showPopover) dlimCard.showPopover(); } catch (e) {}
+    /* Round 17300 (top layer in full screen): inside a full-screen element the top layer is drawn but not hit-tested, so a card
+       that has to take taps stays a plain fixed box in the full-screen element instead of becoming a popover. */
+    try { if (!document.fullscreenElement && dlimCard.showPopover) dlimCard.showPopover(); } catch (e) {}
   }
   function dlimRender() {
     if (!dlimChips) return;
@@ -18585,7 +18587,9 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     // Round 3355: a popover (the docked mini player, a toast) paints above any z-index, so the
     // veil joins the top layer as the newest popover and covers them instead of the other way
     // round. Without this the dock sat on the unlock pill and kept taking taps while locked.
-    if (typeof lockVeil.showPopover === "function") {
+    /* Round 17300 (top layer in full screen): while a full-screen element is up the veil stays a plain box inside it - a popover
+       there is drawn and takes no taps (measured on the eye break, same mechanism). */
+    if (typeof lockVeil.showPopover === "function" && !document.fullscreenElement) {
       try { lockVeil.setAttribute("popover", "manual"); lockVeil.showPopover(); } catch (eLockPop) { lockVeil.removeAttribute("popover"); }
     }
     toast(T("Touch locked. Hold the lock to unlock."), 4000);
@@ -53636,7 +53640,9 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     }
     eyeBreak268 = curId || "x"; eyeLeft268 = 20; eyeOverlay268.hidden = false;
     if (window.__vpPlayHold) window.__vpPlayHold.eye = true;
-    try { if (!eyeOverlay268.matches(":popover-open") && eyeOverlay268.showPopover) eyeOverlay268.showPopover(); } catch (e) {}
+    /* Round 17300 (top layer in full screen): same rule as the limit card - no top layer while a full-screen element is up,
+       because a popover there is drawn and takes no taps. */
+    try { if (!document.fullscreenElement && !eyeOverlay268.matches(":popover-open") && eyeOverlay268.showPopover) eyeOverlay268.showPopover(); } catch (e) {}
     eyePaintOverlay268();
     // Round 8820: the break pauses whichever player is running. A local file was left playing behind the overlay.
     var lpP8820 = $("lpVideo");

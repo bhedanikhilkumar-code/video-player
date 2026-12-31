@@ -3950,6 +3950,16 @@ var VP_FS_SELECTORS = [".vp-lock-veil"];
 // subOv314 belongs back inside the player frame when full screen ends, not on the body like the others.
 var VP_FS_HOME = { subOv314: "frameBox" };
 document.addEventListener("fullscreenchange", function () {
+  /* Round 17300 (top layer in full screen): a popover that is open when full screen starts is drawn where it belongs and takes no
+     taps - measured on the tip 2026-01-01 02:47-02:54 IST with the eye break: one element (no duplicate id), :popover-open true,
+     rect [0,0,1280,720], parent #lpFullWrap, pointer-events auto, z-index 99990, and elementFromPoint at its Skip rest chip's
+     centre returned the video at 0 ms and 400 ms. Inside a full-screen element the top layer is not hit-tested. A surface that has
+     to take taps there leaves the top layer and stays a plain fixed box inside the element. */
+  try {
+    Array.prototype.forEach.call(document.querySelectorAll('[popover]:popover-open'), function (el) {
+      if (document.fullscreenElement && document.fullscreenElement.contains(el) && el.hidePopover) el.hidePopover();
+    });
+  } catch (ePop) {}
   VP_FS_SELECTORS.forEach(function (sel) { vpSurfacePut(document.querySelector(sel)); });
   VP_FS_IDS.forEach(function (id) {
     var el = document.getElementById(id); if (!el) return;
@@ -5464,7 +5474,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.1e771332ea.js"></script>
+<script src="app-1.4e9a162974.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
