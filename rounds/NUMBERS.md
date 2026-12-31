@@ -4155,3 +4155,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17123 | w6 | 2027-01-01 | Round 17123 (w6): the search drops punctuation on both sides |
 | 17125 | w2 | 2027-01-01 | Round 17125: the up-next chip names the countdown the store holds |
 | 17128 | w11 | 2027-01-01 | Round 17128 (w11): the timing-keys guard waits for the row to answer instead of a clock |
+| 17110 | w4 | 2027-01-01 | Round 17110 (w4): the rest card and a pause made during the break |
+| 17113 | w4 | 2027-01-01 | Round 17113 (w4): a cleared batch names what it cleared |
+| 17114 | w4 | 2027-01-01 | Round 17114 (w4): copy lyrics counts its lines |
