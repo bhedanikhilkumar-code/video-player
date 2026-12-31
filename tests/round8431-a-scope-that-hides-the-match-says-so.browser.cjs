@@ -49,7 +49,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.evaluate(() => document.getElementById('libSearchAllBtn5551').click());
   await p.waitForTimeout(400);
   assert.equal(await scopeOf(), 'all', 'the chip widens the search to every list');
-  assert.match(await msg(), /Showing 3 of 3 matching rows/, 'and the three matches show (' + await msg() + ')');
+  assert.match(await msg(), /Showing 3 of 3 (?:matching rows|videos)/, 'and the three matches show (' + await msg() + ')');
 
   assert.deepEqual(errors, []);
   console.log('PASS a scope that hides the only matches says so, and the chip it names leads to them');

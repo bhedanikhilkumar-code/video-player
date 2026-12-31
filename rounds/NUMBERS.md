@@ -4277,3 +4277,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17367 | w4 | 2027-01-01 | Round 17367 (w4): the refused-rows guard reads the list a person sees |
 | 17374 | w9-notes | 2027-01-01 | Round 17374: a guard for the Watch later text file, which nothing pinned |
 | 17375 | downloader | 2027-01-01 | Round 17375 (test-only): the duplicate-id guard seeds the shelf key shape the reader accepts |
+| 17373 | w6 | 2027-01-01 | Round 17373 (w6): Y answers while nothing is open |
+| 17376 | w3-storage | 2027-01-01 | Round 17376 (w3-storage): a refused chapters or offline-links write during import says so |
+| 17377 | w2 | 2027-01-01 | Round 17377: six search-summary guards pin the unit the app prints |
