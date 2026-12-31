@@ -34,7 +34,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   // The form it names finds the rows.
   await type('channel:alpha');
   assert.equal(await rows(), 2, 'channel:alpha shows both rows (' + await rows() + ')');
-  assert.match(await msg(), /Showing 2 of 3 matching rows/, 'and the count says so (' + await msg() + ')');
+  assert.match(await msg(), /^Showing 2 of 3\b/, 'and the count says so (' + await msg() + ')');
 
   // One row: the singular sentence.
   await p.evaluate((chan) => localStorage.setItem('vp-chanmap.v1', JSON.stringify(chan)), { [favs[0].id]: 'Alpha Channel' });
