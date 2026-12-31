@@ -40,6 +40,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.fill('#plFilterIn', '');
   await p.waitForTimeout(700);
   st = await look();
-  assert.match(st.line, /Showing 1 of 8 matching rows/, 'the count is back (' + st.line + ')');
+  assert.match(st.line, /^Showing 1 of 8\b/, 'the count is back (' + st.line + ')');
   console.log('PASS the find box is not called a filter, and the card answers alone');
 }).catch((e) => { console.error(e); process.exitCode = 1; });
