@@ -4075,3 +4075,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17004 | w4 | 2026-12-31 | Round 17004 (w4): 13975 routes its health probe through the fixture |
 | 17005 | w4 | 2026-12-31 | Round 17005 (w4): 10160 reads the row status past the chip, and routes its health probe |
 | 17006 | w4 | 2026-12-31 | Round 17006 (w4): 10180 counts rows on the real clock, so the waking line and the count are both read |
+| 17001 | w2 | 2026-12-31 | Round 17001: the playlist and mix cards read a refused write the way the rest of the app does |
