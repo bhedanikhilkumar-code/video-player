@@ -4245,3 +4245,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17331 | w27 | 2027-01-01 | Round 17331 (lane w27): the queue-cap guard reads the panel the card prints today, and waits for the count |
 | 17326 | w2 | 2027-01-01 | Round 17326: the empty-file line promises the undo that works, in step with the session line |
 | 17334 | downloader | 2027-01-01 | Round 17334 (test-only): the two-tab playlist guard waits for the row the other tab paints |
+| 17333 | w4 | 2027-01-01 | Round 17333 (w4): eight w13 guards ask their own tree for playwright |
