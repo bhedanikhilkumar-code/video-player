@@ -4077,3 +4077,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17006 | w4 | 2026-12-31 | Round 17006 (w4): 10180 counts rows on the real clock, so the waking line and the count are both read |
 | 17001 | w2 | 2026-12-31 | Round 17001: the playlist and mix cards read a refused write the way the rest of the app does |
 | 17008 | w4 | 2026-12-31 | Round 17008 (w4): a collision moves the landing past the number it lost, even when the claims listing lags |
+| 17002 | w16 | 2026-12-31 | Round 17002 (w16): the storage card names English in its own language |
