@@ -4009,3 +4009,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16912 | w29 | 2026-12-31 | Round 16912 (w29): the download card fixture answers its health probe |
 | 16911 | w2 | 2026-12-31 | Round 16911: the lyrics panel keeps a line the offset pushes before the start |
 | 16914 | w4 | 2026-12-31 | Round 16914 (w4): a message that is already formatted still prints instead of killing the landing |
+| 16902 | w15 | 2026-12-31 | Round 16902: the two full-document boot passes run after first paint |
