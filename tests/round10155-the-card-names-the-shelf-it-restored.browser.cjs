@@ -35,7 +35,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     }, JSON.stringify(file));
     await p.waitForTimeout(700);
     await p.evaluate(() => { const bg = document.getElementById('vpAskBg'); if (!bg) return; const b = Array.from(bg.querySelectorAll('button')).find(x => (x.textContent || '').trim() === 'Import'); if (b) b.click(); });
-    await p.waitForTimeout(2600);
+    // Round (w6): the card's line blanks for a moment while it repaints (measured at 390x844: empty at 1800 ms,
+    // the sentence back by 2600), so one read at a fixed time caught the blank and this guard called a correct card
+    // wrong. It waits for the sentence it is about to assert instead.
+    await p.waitForFunction(() => /Archive restored/.test(((document.getElementById('libBackupMsg') || {}).textContent) || ''), null, { timeout: 15000 });
+    await p.waitForTimeout(150);
     return p.evaluate(() => ({
       msg: (document.getElementById('libBackupMsg') || {}).textContent.trim(),
       titles: (JSON.parse(localStorage.getItem('vp-archive388.v1') || '[]') || []).map(x => x.title),
