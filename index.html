@@ -16168,7 +16168,15 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
   else watch();
-  window.addEventListener("load", mark);
+  /* Round 16902 (w15): the load-time scan ran while the page was still laying itself out, and reading innerText on every
+     control forces that layout - the profile charged 612 ms to the pass beside this one for the same reason. The second
+     scan now waits for first paint and runs in idle time, with a timer for browsers that have none, so the app is ready
+     after one scan instead of two. It still runs, and it still marks everything the first pass marks. */
+  function later16902a(fn) {
+    var go = function () { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 400 }); else setTimeout(fn, 200); };
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(go, 0); }); else setTimeout(go, 200);
+  }
+  window.addEventListener("load", function () { later16902a(mark); });
 })();
 </script>
 <script>
@@ -16238,7 +16246,14 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
   else watch();
-  window.addEventListener("load", fix);
+  /* Round 16902 (w15): the same second scan on the aria-hidden pass - it reads a bounding rect for every focusable control
+     inside every hidden host, which forces layout, and it ran on the load event while the page was still settling. It now
+     waits for first paint too. The one-second sweep below is unchanged, so a host that becomes drawn is still repaired. */
+  function later16902b(fn) {
+    var go = function () { if (window.requestIdleCallback) requestIdleCallback(fn, { timeout: 400 }); else setTimeout(fn, 200); };
+    if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(go, 0); }); else setTimeout(go, 200);
+  }
+  window.addEventListener("load", function () { later16902b(fix); });
   setInterval(fix, 1000);
 })();
 </script>
