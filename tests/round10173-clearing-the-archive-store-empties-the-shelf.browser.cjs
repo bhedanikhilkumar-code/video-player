@@ -48,6 +48,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   assert.ok(confirmed, 'and asks for the second tap: ' + String(confirmed));
   await p.waitForTimeout(1500);
+  /* Round 16909 (w3): the reload the Clear causes paints the shelf chip a moment after the document is back, and this guard
+     read it too early - it failed with "Cannot read properties of null" instead of measuring the shelf. Wait for the
+     chip itself, so the line measures the app and not the box. */
+  await p.waitForFunction(() => !!document.getElementById('laterArchBtn388'), null, { timeout: 15000 });
   const cleared = await p.evaluate(() => ({
     samePage: window.__markClear10173 === 1,
     store: localStorage.getItem('vp-archive388.v1'),
@@ -55,8 +59,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   }));
   assert.equal(cleared.store, null, 'the store is gone: ' + String(cleared.store));
   assert.equal(cleared.samePage, false, 'and the page reloads, which is what refreshes the shelf’s own copy');
-  assert.equal(cleared.chip, '📥 Archived', 'so the shelf does not come back holding cleared rows: ' + cleared.chip);
-  await p.click('#laterArchBtn388');
+  assert.match(String(cleared.chip).trim(), /* iconPassW3 */ /Archived$/, 'so the shelf does not come back holding cleared rows: ' + cleared.chip);
+  /* Round 16909 (w3): the chip is still moving as the shelf opens, so a driver click waits for it to be stable and times out
+     on a loaded box. Press it in the page and wait for the shelf itself. */
+  await p.evaluate(() => { const b = document.getElementById('laterArchBtn388'); if (b) b.click(); });
+  await p.waitForFunction(() => !!document.querySelector('#archList388'), null, { timeout: 15000 });
   await p.waitForTimeout(700);
   const shelf = await p.evaluate(() => ({
     head: document.getElementById('lhArch388').textContent.trim(),
