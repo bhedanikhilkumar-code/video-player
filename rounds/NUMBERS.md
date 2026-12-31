@@ -4286,3 +4286,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17382 | w5 | 2027-01-01 | Round 17382 (w5): the pressed-chip guard names the chip that is missing |
 | 17381 | w6 | 2027-01-01 | Round 17381 (w6): Z answers while nothing is open |
 | 17371 | w11 | 2027-01-01 | Round 17371 (w11): a device file that ends with nothing following says it ended |
+| 17386 | w9-notes | 2027-01-01 | Round 17386: a guard for the Continue watching text file, which nothing pinned |
