@@ -2130,6 +2130,21 @@
           // same correction round 5574 made for the decode failure.
           var notMediaMsg5779 = window.__vpNotMediaLine8660();
           setFailMsg5553(notMediaMsg5779);
+          /* Round 16941 (w5): the sniff answers "not a video or audio file" for a junk file, and the card
+             said so while the player line kept the batch position sentence it was given at pick time - "File 2 of 2:
+             junk.mp4. Media controls available where your browser allows them." - which promises controls for a file
+             that cannot play. The line carries the position AND the refusal now, and a file on its own carries the
+             refusal alone. The sentences are the ones already in the table, so no new key is added. */
+          try {
+            if (fileLine5555 && typeof sessionMsg !== "undefined" && sessionMsg) {
+              var pos16941 = localFiles && localFiles.length > 1;
+              fileLine5555.text = pos16941
+                ? T("File ") + (fileLine5555.index + 1) + T(" of ") + localFiles.length + ": " + fileLine5555.name
+                  + " - " + notMediaMsg5779
+                : notMediaMsg5779;
+              sessionMsg.textContent = fileLine5555.text;
+            }
+          } catch (eFileLine16941) {}
           try {{ delete vid.dataset.sniffErr5548; vid.dataset.sniffed5548 = src5551; }} catch (eSniffNotMedia16932) {{}}
           vid.dataset.notMedia5737 = "1";
           if (window.__vpCardNote5593) window.__vpCardNote5593(notMediaMsg5779);
