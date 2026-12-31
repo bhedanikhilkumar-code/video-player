@@ -4039,3 +4039,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16947 | w2 | 2026-12-31 | Round 16947: the re-apply frees a read-only tree before it resets onto the new tip |
 | 16949 | downloader | 2026-12-31 | Round 16949 (downloader): a phone is not told to press Alt+Z |
 | 16950 | w5 | 2026-12-31 | Round 16950: an emptied queue takes the pick bar with it |
+| 16951 | w19 | 2026-12-31 | Round 16951 (w19): a refused undo says so instead of going quiet |
+| 16927 | w11 | 2026-12-31 | Round 16927 (w11): the loop library filter row fits a phone |
