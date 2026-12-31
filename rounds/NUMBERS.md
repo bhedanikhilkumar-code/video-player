@@ -4145,3 +4145,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17108 | w27 | 2027-01-01 | Round 17108 (lane w27): the refused-delete guard waits for the refusal instead of sampling a 2.7 s window |
 | 17116 | w3-storage | 2027-01-01 | Round 17116 (w3): the queue-modes restore guard proves its confirm was pressed |
 | 17106 | w6 | 2027-01-01 | Round 17106 (w6): the alarm's source select is findable by the option it offers |
+| 17105 | w2 | 2027-01-01 | Round 17105: three guards read the app's note instead of sleeping on it |
+| 17118 | w5 | 2027-01-01 | Round 17118 (w5): four card sentences get their Hindi and Gujarati rows |
