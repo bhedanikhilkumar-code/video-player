@@ -29,6 +29,10 @@ function scratch(name) {
   fs.mkdirSync(path.join(work, 'tests'), { recursive: true });
   fs.mkdirSync(path.join(work, 'rounds'), { recursive: true });
   fs.writeFileSync(path.join(work, 'index.html'), '<!doctype html>\n<html><body>\n<p>base</p>\n</body></html>\n');
+  // Round 16919 (w4): the manifest the real tree has. This round carries index.html, which is app code, so the landing
+  // allocates a version and writes it here - without the file it stops with "the tree this commit would be built from
+  // carries no version at all", which is a fixture that stopped matching the tree it stands in for, not a defect.
+  fs.writeFileSync(path.join(work, 'package.json'), JSON.stringify({ name: 'video-player', version: '36.2.0' }, null, 2) + '\n');
   fs.writeFileSync(path.join(work, 'rounds', 'NUMBERS.md'),
     '# Round numbers\n\nOne line per number, added by the landing that took it.\n\n| number | lane | date | round |\n'
     + '| --- | --- | --- | --- |\n');
@@ -99,6 +103,7 @@ function runLanding(s, prep) {
     cwd: s.work, encoding: 'utf8', timeout: 100000,
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', VP_CALL_BUDGET: '900', VP_LAND_REEXEC: '1',
       VP_LAND_API_STUB: STUB, VP_LAND_API_STUB_MAIN: s.base, VP_LAND_API_STUB_LOG: s.log,
+      VP_LAND_API_STUB_BASE_VERSION: '36.2.0',
       PREP_SEEN_FILE: s.seen },
   });
 }

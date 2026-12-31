@@ -4016,3 +4016,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16917 | w4 | 2026-12-31 | Round 16917 (w4): 12576 finds the merge by the call, not by one function's name |
 | 16887 | w11 | 2026-12-31 | Round 16887 (w11): the sync-before-subtitles guard dismisses the language picker |
 | 16918 | w4 | 2026-12-31 | Round 16918 (w4): offline.md gets its index row, and translation-gaps.md's row counts its own file |
+| 16919 | w4 | 2026-12-31 | Round 16919 (w4): 12715's scratch repo has the manifest and the base version its own tree carries |
