@@ -23,3 +23,4 @@ Round 16850 (w27), 31 December 2026: 7 rows were dropped after checking each tag
 
 | tag | version | merge | why | day |
 | --- | --- | --- | --- | --- |
+| v543.8 | 543.8.0 | f4d65749 | the landing was given v543.9 and the merge carries 543.8.0, so the version it was given never reached the commit | 2026-12-31 | downloader | 16848 |
