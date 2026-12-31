@@ -1,4 +1,5 @@
-// GUARD-BUDGET: 20 s - it boots the page once and watches frames for 3 s
+// GUARD-BUDGET: 60 s - measured 19 s alone on this box on 2026-12-31 10:5x; it boots the page once and watches
+// frames for 3 s, and the landing load is on top of that. Round 17065 (lane w27) raised it from 20 s.
 /* Round 11110, from main: the browser paints the parsed HTML and only then runs app-1, which is a plain 9 MB script,
    so every card the bundle builds at startup arrives after the page has shown the reader where things are. Measured at
    1280x900 before this round: section#link grew 340 to 472 px at 1.28 s when details#linkInspector was inserted (the
