@@ -16086,7 +16086,10 @@ def main():
     # legitimately does not exist yet - and this check refused it with "no such test file", which is what the lane then had to work
     # around by copying the guard into the tree by hand. With a --prep the question is asked after the prep has run, where the orphan
     # check asks it too; without one it is asked here, exactly as before.
-    _absent = [] if args.prep else no_such_test(root, args.test)
+    # Round 17063 (w4), from w25's two-commit kit: a stack's rounds carry their own preps, and those preps write the files the rounds
+    # name - but args.prep is empty for a stack, so this asked the base tree about files that only exist once the preps run, and the
+    # stack was refused with "no such test file" before any of them had a chance. The question belongs after the prep for a stack too.
+    _absent = [] if (args.prep or args.stack) else no_such_test(root, args.test)
     if _absent:
         stop(2, 'no such test file: %s %s not in this tree, so the round cannot be proved by it. Nothing was committed - name the '
                 'test that is there, or drop it from the round.'
