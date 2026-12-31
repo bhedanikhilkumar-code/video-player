@@ -19,7 +19,8 @@
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
   const held = { start: null };
-  await p.route('**/tasks**', async (route) => {
+  // Round <N> (w29): the card's route comes from tests/fixtures/dl-route.cjs - it answers the downloader's /health probe too.
+  await require('./fixtures/dl-route.cjs').install(p, async (route) => {
     const u = new URL(route.request().url()).pathname;
     let body = '';
     try { body = route.request().postData() || ''; } catch (e) {}
@@ -35,11 +36,15 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.locator('#dlInfoBtn').click();
   await p.locator('#dlBox').waitFor({ state: 'visible', timeout: 20000 });
   // The row's status line is the last line of the row: the title comes first, then what the row is doing.
-  const row = () => p.evaluate(() => {
+  // Round <N> (w29): the row now draws a Cancel chip under its status line, so "the last line of the row" was the
+  // chip's own label ("Cancel") and not what the row was doing. The chip labels are skipped.
+  const CHIP = /^(Cancel|Retry|Save|Clear|x|Check again)$/;
+  const row = () => p.evaluate((chipSrc) => {
+    const chip = new RegExp(chipSrc);
     const q = document.getElementById('dlQ');
-    const lines = (q.innerText || '').split('\n').map(s => s.trim()).filter(Boolean);
+    const lines = (q.innerText || '').split('\n').map(s => s.trim()).filter(Boolean).filter((s) => !chip.test(s));
     return lines.length ? lines[lines.length - 1] : '';
-  });
+  }, CHIP.source);
 
   // Queueing a download with nothing running starts it at once, so the start request goes out on this click.
   await p.locator('#dlQVideoBtn').click();
