@@ -4215,3 +4215,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17264 | w16 | 2027-01-01 | Round 17264 (w16): the last four workshop cards name English in their own language |
 | 17272 | w4 | 2027-01-01 | Round 17272 (w4): eight browser guards are named for the library they load |
 | 17273 | w9-notes | 2027-01-01 | Round 17273: the offline-chips finder guard asserts its press and waits for its notice |
+| 17225 | w2 | 2027-01-01 | Round 17225: the library reopens on the list you were on |
