@@ -4178,3 +4178,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17221 | w27 | 2027-01-01 | Round 17221 (lane w27): the empty-playlist guard waits for the card's line instead of one read after 400 ms |
 | 17216 | w4 | 2027-01-01 | Round 17216 (w4): the leftover-links guard waits for the note instead of a 5000 ms sleep |
 | 17223 | w27 | 2027-01-01 | Round 17223 (lane w27): the refused-archive guard waits for the refusal instead of sampling a 2.4 s window |
+| 17144 | w14 | 2027-01-01 | Round 17144 (w14): two guards that asked another lane's box for playwright |
