@@ -25,6 +25,9 @@ try {
     'land.tags_on_origin = lambda root: set()',
     'land.versions_claimed = lambda tok: {"v120.4"}',
     'land.token = lambda: "stub"',
+    // No REST from a guard: the write reserves the version it derives by POSTing a ref, and a real call here is an
+    // unauthenticated request to GitHub (401) - the guard measured the network instead of the rule, which is how it went red.
+    'land.api = lambda method, path, body=None, tok=None, quiet=False: {"object": {"sha": base}} if "/git/ref/heads/main" in path else ({"sha": "0" * 40} if path.endswith("/git/commits") else ({"commit": {"tree": {"sha": "0" * 40}}} if "/commits/" in path else {}))',
     'land.package_version_key_at = lambda root, ref: "v120.3"',
     'land.version_at_base = lambda root, ref: "120.3.0"',
     'land._CLAIMED_VERSION = "v120.4"',

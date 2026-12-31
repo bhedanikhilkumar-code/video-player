@@ -3959,4 +3959,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16830 | w6 | 2026-12-31 | Round 16830 (w6): a name keeps the closing bracket its words open |
 | 16842 | w13 | 2026-12-31 | Round 16842 (w13): a test-only prep leaves exactly the bundle the base names |
 | 16844 | w4 | 2026-12-31 | Round 16844 (w4): a round JSON names one file once, not once per character |
-| 16831 | w3-storage | 2026-12-31 | Round 16831 (w3): a backup with too many parked rows names the ones the shelf left out |
+| 16847 | w4 | 2026-12-31 | Round 16847 (w4): two stale guard pins repaired in one stack |
