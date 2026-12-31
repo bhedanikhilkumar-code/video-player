@@ -4105,3 +4105,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17063 | w4 | 2026-12-31 | Round 17063 (w4): a stack asks about its tests after the rounds' own preps, not before |
 | 17050 | w2 | 2026-12-31 | Round 17050: the split press claims part markers only when the device took them |
 | 17068 | w4 | 2026-12-31 | Round 17068 (w4): a device file this box can decode, and the guard that pins it |
+| 17065 | w27 | 2026-12-31 | Round 17065 (lane w27): the first-paint guard gets a budget its box can hold |
+| 17066 | w27 | 2026-12-31 | Round 17066 (lane w27): the late-shift guard gets the same room |
+| 17067 | w27 | 2026-12-31 | Round 17067 (lane w27): the curtains guard's budget stops reading XX |
