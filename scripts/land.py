@@ -10711,6 +10711,12 @@ def deletions_that_exist(tok, head, deletions):
     """
     kept, dropped = [], []
     for path in deletions or []:
+        # Round 16849 (w4), from w21's dumps of 16828: the first request named one deletion and the re-apply named the same path
+        # twice, and GitHub refuses a mutation that names a path for deletion twice - so the branch never moved and the landing
+        # had nothing to recover from. The plan arrives from several sources, so a path can be named twice without anyone
+        # writing it twice. Additions already go through fold_duplicate_paths; this is the same rule for the other list.
+        if path in kept or path in dropped:
+            continue
         try:
             api('GET', '/repos/%s/contents/%s?ref=%s' % (REPO, path, head), tok=tok, quiet=True)
             kept.append(path)
