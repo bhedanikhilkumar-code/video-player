@@ -406,7 +406,14 @@
                stops here for a task the person cancelled, whatever the server goes on to answer. */
             if (r.id && window.__vpCancelAsked14017 === r.id) return;
             if (s.status === "done") return res(s);
-            if (s.status === "error") return rej(s.error || { code: "extract_failed" });
+            /* Round 17052 (w15): the server sends its error as a plain code string (error: "site_blocked"), and this line
+               handed that string straight to the rejection, so the row read e.code on a string, found nothing, and said "the free
+               server did not say why" while the app held a sentence for exactly that code. The code is carried in the shape the
+               rest of the file reads. */
+            if (s.status === "error") {
+              var errCode17052 = s.error;
+              return rej(errCode17052 && typeof errCode17052 === "object" ? errCode17052 : { code: (typeof errCode17052 === "string" && errCode17052) || "extract_failed" });
+            }
             // Round 13956 (queue lane): the server takes a fourth download into a line instead of refusing it, and says how
             // many are queued ahead. The row has to say that, or a waiting download reads as a stalled one - and a queued task
             // reports progress 0, which would paint "Downloading 0%" straight over the line.
