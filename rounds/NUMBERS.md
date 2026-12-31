@@ -4067,3 +4067,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16985 | w2 | 2026-12-31 | Round 16985: the Note card's Clear-all chip reads a refused write the way the card reads it |
 | 16988 | w19 | 2026-12-31 | Round 16988 (w19): the Continue card lists a watched local file |
 | 16989 | w4 | 2026-12-31 | Round 16989 (w4): a version the merge introduces is tagged, even when the landing was given another number |
+| 16990 | w2 | 2026-12-31 | Round 16990: the Note card speaks the app's one refusal sentence on every path |

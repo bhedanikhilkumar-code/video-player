@@ -34569,7 +34569,9 @@ $("plPasteAdd").addEventListener("click", function () {
       if (okClear9322 === false) {
         Object.keys(snap).forEach(function (id) { notes[id] = snap[id]; });
         renderNotes(); if (typeof renderLib === "function") renderLib();
-        /* Round 16985 (w2): the Note card read one failure two ways - this chip said "Could not save - the browser would not store it...", while the Note clear beside it has said the app's one refusal sentence since round 9813 ("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."). One failure, one card, one sentence. */ window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+        /* Round 16990 (w2): the Note card speaks one refusal sentence on every path now - the import line, the
+       // kept-notes toast and the note-moments toast said the older, shorter wording until this round. Round 16985
+       // fixed the Clear-all chip. (16985 note) the Note card read one failure two ways - this chip said "Could not save - the browser would not store it...", while the Note clear beside it has said the app's one refusal sentence since round 9813 ("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."). One failure, one card, one sentence. */ window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
         return;
       }
       renderNotes(); if (typeof renderLib === "function") renderLib();
@@ -34652,7 +34654,7 @@ $("plPasteAdd").addEventListener("click", function () {
         // Round 11339 (w17): notesSave() answers true or false, and on a refusal it keeps the text in memory (round 9815)
         // while the device takes nothing. The count is a claim about the store, so a refusal says what happened instead.
         var noteImportMsg11339 = okNoteImport11339 === false
-          ? T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")
+          ? T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")
           : T("Notes imported: {n}").replace("{n}", added.length) + (skipped ? T(" (skipped, already have a note: ") + skipped + ")" : "") + (fullN3330 ? T(" (not added, notes list is full: ") + fullN3330 + ")" : "") + unreadSayW17;
         toastUndo(noteImportMsg11339, function () {
           var kept = 0;
@@ -34662,7 +34664,7 @@ $("plPasteAdd").addEventListener("click", function () {
           // test: it needs an imported note edited afterwards, and imported notes are keyed by YouTube id, which this box
           // cannot open. The lane note says so rather than leaving a green that proves nothing.
           if (kept) {
-            if (okKeptNotes11339 === false) window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+            if (okKeptNotes11339 === false) window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
             else toast(T("Notes you edited after the import were kept: ") + kept);
           }
         });
@@ -34724,7 +34726,7 @@ $("plPasteAdd").addEventListener("click", function () {
       var okNoteMoments11521 = marksSave(); renderMarks();
       // Round 11521 (w17): the count is a claim about the device. On a refusal nothing was stored, so it says so
       // instead of counting moments the person will not find after a reload.
-      if (okNoteMoments11521 === false) { window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+      if (okNoteMoments11521 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
       toastUndo(T("Moments added from the note: ") + add.length
         + (pastN16489 ? " " + pastN16489 + " " + T("skipped: past the end of the video.") : "")
         + (dupeN16489 ? " " + dupeN16489 + " " + T("skipped: already in the list.") : "")
