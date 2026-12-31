@@ -15292,6 +15292,16 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
     if (!v) return "";
     return (v.dataset && v.dataset.fileName276) || v.currentSrc || v.getAttribute("src") || "";
   }
+  /* Round 16927 (w11): __vpNoSubs13997 only knows the video's <track>, and a local file's subtitle file is the
+     app's own overlay - so with a subtitle file loaded and on screen, F6, F7, F8 and F9 all refused with "Subtitle
+     timing needs a subtitle file." and moved nothing. Measured with a local file and a one-cue .srt: the own row
+     was live and its chips moved the timing, while the keys answered "This file has no subtitles." C and Y were
+     taught the same lesson in 8141 and 9325; the timing keys ask the own row too now. */
+  window.__vpNoSubs16927 = function () {
+    var own16927 = document.getElementById("subOff314");
+    if (own16927 && !own16927.hidden) return "";
+    return (typeof window.__vpNoSubs13997 === "function") ? window.__vpNoSubs13997() : "";
+  };
   document.addEventListener("keydown", function (e) {
     // Round 319 fix 1: with a local file open, the playback keys were dead when no
     // YouTube video was loaded, and when one was, they aimed at the paused YouTube
@@ -15427,16 +15437,16 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
       // 5-second chips added in Round 5933 slid them onto the wrong buttons - F7 stepped the subtitles back,
       // F8 nudged them forward instead of resetting and F9 nudged instead of saving. They go by id now.
       // Round 82: F9 saves the subtitles with the new timing through the Save synced subtitles button.
-      else if (k === "F9") { if (typeof window.__vpNoSubs13997 === "function" && window.__vpNoSubs13997()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSs82 = $("lpSubSaveBtn"); if (lpSs82 && !lpSs82.disabled) lpSs82.click(); else lpH = false; }
+      else if (k === "F9") { if (typeof window.__vpNoSubs16927 === "function" && window.__vpNoSubs16927()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSs82 = $("lpSubSaveBtn"); if (lpSs82 && !lpSs82.disabled) lpSs82.click(); else lpH = false; }
       // Round 81: F8 puts the subtitle timing back to zero through the Reset button of the sync buttons.
       // Round 9684 (w2): these three notes carried no kind, so a second press queued behind the first note and a
       // person tapping F7 twice read the timing one press behind the readout beside it. A kind of their own lets a
       // repeated note replace the one on screen in place, the way round 9281 did for the other help keys.
-      else if (k === "F8") { if (typeof window.__vpNoSubs13997 === "function" && window.__vpNoSubs13997()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSr81 = $("lpSubSyncReset"); if (lpSr81) { lpSr81.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200, { kind: "subsync" }); } else lpH = false; }
+      else if (k === "F8") { if (typeof window.__vpNoSubs16927 === "function" && window.__vpNoSubs16927()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSr81 = $("lpSubSyncReset"); if (lpSr81) { lpSr81.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200, { kind: "subsync" }); } else lpH = false; }
       // Round 80: F6 and F7 move the subtitles 0.5 seconds earlier or later through the same sync buttons as the Subtitles panel.
       // Round 5935 new (w2): with Shift held, F6 and F7 move the subtitle timing five seconds instead of
       // half a second, for a subtitle that is a whole phrase out of step.
-      else if (k === "F6" || k === "F7") { if (typeof window.__vpNoSubs13997 === "function" && window.__vpNoSubs13997()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSy80 = $("lpSub" + (k === "F7" ? "Plus" : "Minus") + (e.shiftKey ? "5" : "05")); if (lpSy80) { lpSy80.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200, { kind: "subsync" }); } else lpH = false; }
+      else if (k === "F6" || k === "F7") { if (typeof window.__vpNoSubs16927 === "function" && window.__vpNoSubs16927()) { toast(T("Subtitle timing needs a subtitle file.")); e.preventDefault(); return; } var lpSy80 = $("lpSub" + (k === "F7" ? "Plus" : "Minus") + (e.shiftKey ? "5" : "05")); if (lpSy80) { lpSy80.click(); toast(T("Subtitles") + ": " + ($("lpSubSyncVal") ? $("lpSubSyncVal").textContent : ""), 1200, { kind: "subsync" }); } else lpH = false; }
       // Round 79: F3 and F4 move the left and right sound balance by 10 through the balance slider.
       else if (k === "F3" || k === "F4") { var lpBn79 = $("lpBal"); if (lpBn79 && !lpBn79.disabled) { lpBn79.value = String(Math.max(-100, Math.min(100, Number(lpBn79.value) + (k === "F4" ? 10 : -10)))); lpBn79.dispatchEvent(new Event("input", { bubbles: true })); toast($("lpBalVal") ? $("lpBalVal").textContent : lpBn79.value, 1200); } else lpH = false; }
       // Round 78: F2 puts the equalizer back to Flat through the first sound preset chip.
