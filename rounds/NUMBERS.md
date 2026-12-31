@@ -4120,3 +4120,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17073 | w19 | 2026-12-31 | Round 17073: two stale subtitle guards measure what they claim |
 | 17077 | w15 | 2026-12-31 | Round 17077: a resumed download that failed for its link keeps that code |
 | 17051 | w3-storage | 2026-12-31 | Round 17051 (w3): a note a person typed is in the backup and comes back with its video |
+| 17082 | w11 | 2026-12-31 | Round 17082 (w11): the remove-everywhere guard reads its note the way the app writes it |
