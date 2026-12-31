@@ -4091,3 +4091,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17026 | w2 | 2026-12-31 | Round 17026: a moment addition the device refused is not shown as saved, and does not land on a later save |
 | 17025 | w4 | 2026-12-31 | Round 17025 (w4): the 20, 95 and near-end percentage chips read their own place |
 | 17035 | w29 | 2026-12-31 | Round 17035 (w29): the queue's screen-reader line answers in the language the page is in |
+| 17038 | w19 | 2026-12-31 | Round 17038 (w19): the copy chip copies the files the Continue card shows |
+| 17040 | w11 | 2026-12-31 | Round 17040 (w11): the typed clip batch counts every line it could not read |
