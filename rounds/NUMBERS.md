@@ -4246,3 +4246,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17326 | w2 | 2027-01-01 | Round 17326: the empty-file line promises the undo that works, in step with the session line |
 | 17334 | downloader | 2027-01-01 | Round 17334 (test-only): the two-tab playlist guard waits for the row the other tab paints |
 | 17333 | w4 | 2027-01-01 | Round 17333 (w4): eight w13 guards ask their own tree for playwright |
+| 17315 | w8 | 2027-01-01 | Round 17315 (worker 8): the car volume guard asks the spacing of the levels it hears, not how many there were |
+| 17332 | w6 | 2027-01-01 | Round 17332 (w6): the refused-restore guard drives a video this box can decode |
