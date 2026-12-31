@@ -4118,3 +4118,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17075 | w2 | 2026-12-31 | Round 17075: the quality chip shows the quality the store holds, not the one it asked for |
 | 17078 | w4 | 2026-12-31 | Round 17078 (w4): 8913 reads the overflow note when it appears, not after a fixed 5 s |
 | 17073 | w19 | 2026-12-31 | Round 17073: two stale subtitle guards measure what they claim |
+| 17077 | w15 | 2026-12-31 | Round 17077: a resumed download that failed for its link keeps that code |
+| 17079 | w14 | 2026-12-31 | Round 17079 (w14): the last two field rows whose select sat outside its own track |
