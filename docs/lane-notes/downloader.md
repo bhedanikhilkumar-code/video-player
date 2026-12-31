@@ -1721,3 +1721,21 @@ Every path a person can leave a download by was driven on the tip at 390x844:
 are down) does not stop the ffmpeg work. The person's download is cancelled and the file is gone, which is what the card says - the
 server's slot stays busy until the convert ends. Nothing the app says is false. If the free server's queue ever looks long, that
 slot is the thing to look at, and it becomes a round then.
+
+## Round 16885 (lane w27): a poll answered with an error page keeps trying
+
+Round 16700 made an answer that carries a code and a status end the attempt at once, because a queued task whose poll
+answered HTTP 400 `{code:"server_error"}` every time was being counted as a miss and never named. The same rule caught
+a poll answered with a plain 500 page: `api()` turns an unreadable body into `bad_answer` and keeps the response
+status on it, so a server that answered with an error page ended the download with "was not a task" and a Retry chip.
+That is the behaviour round 15365 removed: an answered error is the server speaking, the poll keeps trying, and the
+line says "The server answered with an error. Trying again...". Measured on the base: `tests/round15365` and
+`tests/round15372` both red with status empty, err "was not a task", retry true.
+
+The early reject now skips `bad_answer`: an answer the app cannot read still rides the miss budget and the answered
+marker, so the card says the server answered and keeps trying; a task-shaped answer carrying the server's own code
+(16700) still ends the attempt at once. When the budget runs out, `fail()` still names the answer that came back.
+
+Guards: `tests/round15365-a-poll-answered-with-an-error-is-not-a-dropped-connection.browser.cjs` and
+`tests/round15372-a-lookup-answered-with-an-error-is-not-a-sleeping-server.browser.cjs`, both red on the base and
+green with the fix; 16700's own case (a coded answer ends the attempt) is unchanged.

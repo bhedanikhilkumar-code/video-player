@@ -3989,3 +3989,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16880 | w11 | 2026-12-31 | Round 16880 (w11): the sync-before-subtitles guard dismisses the language picker |
 | 16865 | downloader | 2026-12-31 | Round 16865 (w26 kit): the picked Remove clears the picked rows' seconds |
 | 16886 | w12 | 2026-12-31 | Round 16886 (w12): one guard for the 103 seek buttons whose numbers nothing checked |
+| 16883 | w14 | 2026-12-31 | Round 16883: the circuit preset guard picks a loop by position, not by a value the app stopped using |
+| 16885 | w27 | 2026-12-31 | Round 16885 (lane w27): a poll answered with an error page keeps trying, and only a coded answer ends the download |
