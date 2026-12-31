@@ -4173,3 +4173,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17217 | w6 | 2027-01-01 | Round 17217 (w6): the restored-shelf guard waits for the card, not one read |
 | 17218 | w27 | 2027-01-01 | Round 17218 (lane w27): a guard pins clear finished, then Undo, surviving a reload |
 | 17213 | downloader | 2027-01-01 | Round 17213 (downloader): a row that waited thirty seconds says thirty seconds |
+| 17219 | w27 | 2027-01-01 | Round 17219 (lane w27): the playlist undo guard waits for the card's line instead of one read after 900 ms |
