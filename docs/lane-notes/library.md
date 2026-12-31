@@ -2104,3 +2104,13 @@ favourites" (aria-pressed false) and "🕒 Watch later" (not drawn as on) - meas
 painted before the load sets curId and the load path repainted none of them; the watched chip only looked
 right when the favourites chip's own paint happened to run. All three are repainted on load now, and a video
 in no list still opens with all three offering to add it.
+
+## Round 16931 (lane w27): the unwatched-count pin reads the line the card prints today
+
+Round 14548 pinned the Watch later card so a row it badges Watched is not counted unwatched. The pin read the
+line as `^Watch later1 unwatched · 10 min$`; a later round added " in total" to that badge (`{n} unwatched · X
+in total`), so the guard went red on wording alone while the numbers it guards were right. Measured on the base:
+"Watch later1 unwatched · 10 min in total" over the badged row, exactly the one unwatched row and its ten minutes.
+
+The two pins now accept that suffix and nothing else changes; the guard still fails if the count or the minutes
+move. Green on the tree: "ok: the count and the badge agree".
