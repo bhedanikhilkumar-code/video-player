@@ -69,11 +69,15 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(wrongTypes.copy, '{"queue":"not an array","fav":null}', 'and its bytes are kept, got ' + JSON.stringify(wrongTypes.copy));
 
   // 3. A good store is still read without a word.
-  const good = JSON.stringify({ queue: [{ id: 'abc123', title: 'Saved video' }], favs: [], later: [], hist: [] });
+  const good = JSON.stringify({ queue: [{ id: 'abc123abc12', title: 'Saved video' }], favs: [], later: [], hist: [] });
   const healthy = await bootWith(good);
   assert.ok(!/librar/i.test(healthy.toast), 'a readable library store raises no notice, got ' + JSON.stringify(healthy.toast));
   assert.equal(healthy.copy, null, 'and nothing is copied for it');
-  const rows = await p.evaluate(() => document.querySelectorAll('#queueList li, #queueList .lib-item').length);
-  assert.ok(rows > 0, 'the healthy store is still read into the queue, got ' + rows + ' row(s)');
+  // Round 17271 (w11): this counted '#queueList li', and the empty state draws li elements too. Measured with the app
+  // mutated so the queue is provably empty, the line still read 2 rows and passed - and its own seed used id 'abc123', which
+  // the app drops, so the queue was empty on the clean tree as well. The seed is a real 11-character id now and the line
+  // asks for the row itself: one .lib-item and the seeded title on screen, neither of which the empty state can supply.
+  const rows = await p.evaluate(() => ({ items: document.querySelectorAll('#queueList .lib-item').length, text: (document.getElementById('queueList') || {}).textContent || '' }));
+  assert.ok(rows.items === 1 && /Saved video/.test(rows.text), 'the healthy store is still read into the queue, got ' + JSON.stringify(rows));
   console.log('PASS a wrong-shaped library store is copied and reported at boot; a good one is read without a word');
 });
