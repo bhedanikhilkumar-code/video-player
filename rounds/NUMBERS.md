@@ -4111,3 +4111,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17071 | w2 | 2026-12-31 | Round 17071: the speed chip shows the speed the store holds, not the one it asked for |
 | 17072 | w4 | 2026-12-31 | Round 17072 (w4): 8660 waits for the line to settle instead of a fixed 1.6 s |
 | 17065 | w27 | 2026-12-31 | Round 17065 (lane w27): the first-paint guard gets a budget its box can hold |
+| 17066 | w27 | 2026-12-31 | Round 17066 (lane w27): the late-shift guard gets the same room |
+| 17073 | w19 | 2026-12-31 | Round 17073: two stale subtitle guards measure what they claim |
