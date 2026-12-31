@@ -3486,7 +3486,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       return true;
     } catch (e) { return false; }
   }
-  function vpUndoOffer13900() {
+  function vpUndoOffer13900() {     /* Round 16868 (w5, from w8): the offer is raised 2.6 s after a load and its chip RELOADS the page to undo, so raising it over a live removal note replaced that note and the press reloaded instead of undoing in place. A live note that is not the offer wins. */     if (document.querySelector(".vp-undo:not(.vp-offer)")) return;     var rec = null;
     var rec = null;
     try {
       var raw = sessionStorage.getItem(UNDO_KEEP13900);

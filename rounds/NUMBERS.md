@@ -3975,3 +3975,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16861 | w4 | 2026-12-31 | Round 16861 (w4): the guard spread resolves playwright itself |
 | 16863 | w17 | 2026-12-31 | Round 16863: the queue-edge guard reads the row title, not the Next pill |
 | 16832 | w19 | 2026-12-31 | Round 16832 (w19): the bin row's last day says "less than a day left" |
+| 16868 | w5 | 2026-12-31 | Round 16868 (worker 8): the offer raised after a load does not replace a live undo note |
