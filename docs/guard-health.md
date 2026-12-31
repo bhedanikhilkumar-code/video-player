@@ -1991,3 +1991,33 @@ quiet by finding none. Clean: 29 s, 0 wrong. Under the same mutation: red at 25 
 
 `round10736` stays - its clamp promise and its "changing the chip starts the count again" case are real, and it is the guard
 that measures the restart. What it never read is the other three numbers.
+
+## The guard that waited for the value it fills afterwards
+
+`round9334-a-channel-speed-the-device-refused-is-not-announced` and `round9335-a-channel-quality-the-device-refused-is-not-announced`
+were both red on every tip with the same sentence - "the speed chip never got a title within its timeout", "the quality chip
+never got a title within its timeout" - and neither was the app. The chip's `title` IS the channel name (`chSpeedBtn.title =
+n ? n : ""`, `chQualBtn.title = n ? n : ""`), and the name only arrives from the info panel's channel link, which the embed
+stub cannot supply. Both guards filled `#infoChannel` AFTER waiting for the title, so the wait could never finish: the guard
+was waiting for a value it was itself going to supply. Each header even said the name is set "before it touches the chip".
+
+Measured before the repair (2026-01-01 02:30 and 02:33 IST): EXIT 1, `page.waitForFunction: Timeout 20000ms exceeded`, on
+the tip. With the fill moved in front of the wait, both pass in ~35 s and every assertion after the wait is unchanged. A sweep
+of tests/ for the same shape (`title !== ''` waited for, `infoChannel` filled later) finds exactly these two.
+
+The rule, next to the ones about sentences and tolerances: a guard whose precondition is satisfied by the guard's own setup
+must do that setup first. The red looks exactly like a product break - a chip with no title - and the honest reading is that
+nothing about the app was measured at all.
+
+## A pause the guard's own seed made, blamed on the tap
+
+`round8823-fullscreen-wrapper` asserts that a tap in the middle with the touch lock on does not pause the file. It was red on
+the tip, and the pause was not the tap's: the guard seeds the daily limit spent (1900 s against 30 minutes), so the app stops
+playback by itself a moment after it starts. Measured with `paused` logged at every step (2026-01-01 02:40 IST): after ready
+false, after fullscreen false, right after the lock press false, 400 ms later TRUE, with no eye overlay and no limit card on
+screen yet. A clean probe with no seed keeps playing through fullscreen and the lock.
+
+The section cannot be repaired by re-playing: with the limit spent the app refuses to resume, which is its job. The lock and
+the break sections take a fresh seed now (`seedFresh`, limit nobody has reached) and the spent seed is applied only to the
+daily-limit section that is about it; the lock section also asserts the file is playing when the lock is taken, so the tap is
+the only thing that can pause it. Before that, this guard's red said nothing about the touch lock.
