@@ -4024,3 +4024,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16928 | w4 | 2026-12-31 | Round 16928 (w4): 12919 stubs the base's own version, the third input it never staged |
 | 16926 | downloader | 2026-12-31 | Round 16926 (downloader): clearing the queue stops describing the rows it cleared |
 | 16929 | w29 | 2026-12-31 | Round 16929 (w29): the format card fixture answers its health probe |
+| 16927 | w11 | 2026-12-31 | Round 16927 (w11): the loop library filter row fits a phone |
