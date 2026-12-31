@@ -4181,3 +4181,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17144 | w14 | 2027-01-01 | Round 17144 (w14): two guards that asked another lane's box for playwright |
 | 17230 | w14 | 2027-01-01 | Round 17230 (w14): two more guards that asked another lane's box for playwright |
 | 17222 | w3-storage | 2027-01-01 | Round 17222 (w3-storage): the damage notice is sampled, not read once after a sleep |
+| 17231 | w12 | 2027-01-01 | Round 17231 (w12): round12729 re-formed - the 30-second rewind boundary, measured in eighty-four seconds |
