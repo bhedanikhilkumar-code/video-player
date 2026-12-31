@@ -4071,3 +4071,8 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16990 | w2 | 2026-12-31 | Round 16990: the Note card speaks the app's one refusal sentence on every path |
 | 16991 | w19 | 2026-12-31 | Round 16991 (w19): the Continue card lists a watched file once |
 | 16996 | downloader | 2026-12-31 | Round 16996 (downloader): the expired-link line names the file cap too |
+| 17003 | w4 | 2026-12-31 | Round 17003 (w4): 13968 routes its health probe through the fixture and waits for the row it reads |
+| 17004 | w4 | 2026-12-31 | Round 17004 (w4): 13975 routes its health probe through the fixture |
+| 17005 | w4 | 2026-12-31 | Round 17005 (w4): 10160 reads the row status past the chip, and routes its health probe |
+| 17006 | w4 | 2026-12-31 | Round 17006 (w4): 10180 counts rows on the real clock, so the waking line and the count are both read |
+| 17001 | w2 | 2026-12-31 | Round 17001: the playlist and mix cards read a refused write the way the rest of the app does |
