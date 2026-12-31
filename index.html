@@ -5464,7 +5464,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.bec96d08a3.js"></script>
+<script src="app-1.0f6a85051e.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -13973,7 +13973,7 @@ summary{min-height:28px;box-sizing:border-box}
   var cv = document.createElement("canvas").getContext("2d"), tm = null;
   function fit(s) {
     try {
-      var o = s.options[s.selectedIndex]; if (!o) return;
+      var o = s.options[s.selectedIndex] || { text: "" }; /* Round 17044 (w14): a select whose options arrive later was skipped here and never got a cap, so it hung out of its row the moment they did. It is fitted now. */
       // Round 5545 (performance): a select inside a collapsed panel cannot be seen, and measuring it
       // there is wasted work - 38 of the 83 measurable selects on the page sit in closed panels, and a
       // closed panel also has no real row width, so the width it got was the uncapped one. It is now
@@ -13995,7 +13995,12 @@ summary{min-height:28px;box-sizing:border-box}
          width instead. */
       var row423 = s.parentElement, cap423 = 0, px423 = Math.ceil(need);
       if (row423) { var prcs = getComputedStyle(row423); cap423 = row423.clientWidth - (parseFloat(prcs.paddingLeft) || 0) - (parseFloat(prcs.paddingRight) || 0); }
-      if (cap423 > 0 && px423 > cap423) px423 = cap423;
+      /* Round 17044 (w14): the cap was a content-box number written into a content-box select - the global rule keeps every
+         select at box-sizing:content-box on purpose - so the select own padding landed on top of the cap and a fitted
+         select was still cap + padding wide. The padding and borders come off the cap first. */
+      var extra423 = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + ((parseFloat(cs.borderLeftWidth) || 0) * 2);
+      var room423 = cap423 > 0 ? Math.max(0, cap423 - extra423) : 0;
+      if (room423 > 0 && px423 > room423) px423 = room423;
       // A select that shares a no-wrap flex row with a label (the playlist weave rows at 320px)
       // can only use what the label leaves, so take the siblings and gaps off the cap.
       if (row423 && cap423 > 0) {
@@ -14006,7 +14011,7 @@ summary{min-height:28px;box-sizing:border-box}
           if (px423 > cap423 - used) px423 = Math.max(80, cap423 - used);
         }
       }
-      s.style.minWidth = px423 + "px"; s.style.maxWidth = "100%";
+      s.style.minWidth = px423 + "px"; s.style.maxWidth = (room423 > 0 ? room423 + "px" : "100%"); /* fitContentBox17037 */
 
     } catch (e) {}
   }
