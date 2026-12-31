@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 180 s
 // Round 14028 (w9-notes): a restore that could not write the notes, moments or lyrics says so.
 //
 // The three merges roll a refused save back so the result line cannot count rows that never landed (rounds 10013/10413),
@@ -20,7 +21,7 @@
 const assert = require('node:assert/strict'), http = require('node:http'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
-const fake = require('./fake-player-iframe.cjs');
+const CLIP = path.resolve(__dirname, 'fixtures/w30-two-seconds.webm');
 const VID = 'M7lc1UVf-VE';
 const NOTE = 'a note that must come back';
 const MOMENT = 'a moment that must come back';
@@ -64,17 +65,16 @@ async function boot(b, origin, refuse, seed) {
   p.on('pageerror', e => errs.push(e.message));
   await p.goto(origin + '/?cb=r14028' + Math.random().toString(36).slice(2, 7), { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325);
-  await fake.install(p);
-  await p.fill('#linkInput', 'https://www.youtube.com/watch?v=' + VID);
-  await p.click('#loadBtn');
-  await p.waitForTimeout(2200);
+  // Round 17315 repair (w6): this drove the fake YouTube link, which no longer lands a video - measured on the tip right
+  // after the old 2200 ms wait: {ok:true, title:"", vid:""}, so the notes card came up for a moment and hid again and the
+  // fill waited 30 s for a box that was never there. A file this box really decodes keeps the card up (measured: the box
+  // is visible, 115 px, in the notes card), and the stores this file judges are the same either way.
+  const [chooser] = await Promise.all([p.waitForEvent('filechooser', { timeout: 20000 }), p.locator('#lpPickBtn').click()]);
+  await chooser.setFiles(CLIP);
+  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return !!v && isFinite(v.duration) && v.duration > 0; }, null, { timeout: 30000 });
+  await p.waitForTimeout(600);
   return { c, p, errs };
 }
-
-const openCard = p => p.evaluate(() => {
-  const nb = document.getElementById('noteBox'); const sec = nb && nb.closest('.sec');
-  if (sec && /collapsed/.test(sec.className)) { const t = sec.querySelector('.sec-toggle'); if (t) t.click(); }
-});
 
 const msg = p => p.evaluate(() => { const e = document.getElementById('libBackupMsg'); return e ? (e.textContent || '').trim().replace(/\s+/g, ' ') : ''; });
 
@@ -104,7 +104,6 @@ async function waitMessage(p) {
   try {
     // the backup every phase imports: a note typed through the card, a moment and a lyric line seeded in the stores
     const A = await boot(b, origin, null, true);
-    await openCard(A.p);
     await A.p.fill('#noteBox', NOTE);
     await A.p.waitForTimeout(1600);
     const file = path.join(os.tmpdir(), 'round14028-backup-' + process.pid + '.json');
@@ -120,6 +119,10 @@ async function waitMessage(p) {
     const phase = async (label, refuse) => {
       const B = await boot(b, origin, refuse, false);
       await B.p.setInputFiles('#libImportFile', file);
+      // Round 17315 repair (w6): an import now asks first - the preview dialog counts what would land and says "Nothing
+      // changes until you confirm." Nothing is written until it is answered, so the line this file judges never came.
+      await B.p.waitForTimeout(500);
+      if (await B.p.evaluate(() => !!document.getElementById('vpAskBg'))) await B.p.evaluate(() => { const btns = document.querySelectorAll('#vpAskBg .vp-ask-row button'); btns[btns.length - 1].click(); });
       const line = await waitMessage(B.p);
       const st = await stores(B.p);
       await B.c.close();
