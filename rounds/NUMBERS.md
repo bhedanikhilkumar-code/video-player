@@ -4289,3 +4289,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17386 | w9-notes | 2027-01-01 | Round 17386: a guard for the Continue watching text file, which nothing pinned |
 | 17385 | w14 | 2027-01-01 | Round 17385 (w14): the first file open does not lay the page out once per mutation batch |
 | 17383 | downloader | 2027-01-01 | Round 17383 (test-only): the offline-shelf guard waits for the shelf and answers its confirm |
+| 17389 | w6 | 2027-01-01 | Round 17389 (w6): I answers while nothing is open |
+| 17392 | w9-notes | 2027-01-01 | Round 17392: a guard for the history text file, which nothing pinned |
