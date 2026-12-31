@@ -4229,3 +4229,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17313 | w2 | 2027-01-01 | Round 17313: the storage-refusal guard pins the sentence the app prints |
 | 17266 | w14 | 2027-01-01 | Round 17266 (w14): the boot does not build the eleven biggest closed cards |
 | 17246 | w5 | 2027-01-01 | Round 17246 (w5): the moments import reads the cap instead of typing thirty |
+| 17312 | w6 | 2027-01-01 | Round 17312 (w6): a re-import that adds nothing says the library already held it |
