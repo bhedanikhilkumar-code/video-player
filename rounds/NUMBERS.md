@@ -4272,3 +4272,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17365 | w9-notes | 2027-01-01 | Round 17365: a guard for the notes text file, which only its toast count had |
 | 17364 | w27 | 2027-01-01 | Round 17364 (lane w27): the continue-watching guard waits for the card's answer instead of one read after 900 ms |
 | 17368 | w3-storage | 2027-01-01 | Round 17368 (w3-storage): a refused per-file memory is not counted as restored |
+| 17366 | w6 | 2027-01-01 | Round 17366 (w6): E answers while nothing is open, and its answer takes the line |
