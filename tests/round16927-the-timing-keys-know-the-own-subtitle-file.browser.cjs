@@ -46,7 +46,9 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   });
   assert.ok(prem.ownShown && !prem.track, 'premise: the subtitle file is the app own overlay - ' + JSON.stringify(prem));
   await p.keyboard.press('F7');
-  await p.waitForTimeout(700);
+  // Round 17128 (w11): both reads came after a fixed 700 ms sleep, so a loaded box could read the row before the app
+  // had answered and call a working key broken. Each read waits for the row to carry an answer, with an 8 s ceiling.
+  await p.waitForFunction(() => /shifted by|needs a subtitle/.test(((document.getElementById('lpSubSyncMsg') || {}).textContent || '') + ((document.getElementById('vpToast') || {}).textContent || '')), null, { timeout: 8000 });
   const shifted = await row();
   assert.equal(shifted.val, '+0.5 s', 'F7 moves the timing with the own subtitle file loaded - got ' + JSON.stringify(shifted));
   assert.match(shifted.msg, /shifted by \+0\.5 s/, 'and the row says so - got ' + JSON.stringify(shifted.msg));
@@ -54,7 +56,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   // 2. Negative: with no subtitle file at all the keys still refuse with their own sentence.
   await fresh(false);
   await p.keyboard.press('F7');
-  await p.waitForTimeout(700);
+  await p.waitForFunction(() => /shifted by|needs a subtitle/.test(((document.getElementById('lpSubSyncMsg') || {}).textContent || '') + ((document.getElementById('vpToast') || {}).textContent || '')), null, { timeout: 8000 });
   const refused = await row();
   assert.equal(refused.val, '0.0 s', 'with no subtitle file the timing stays at zero - got ' + JSON.stringify(refused));
   assert.match(refused.toast, /Subtitle timing needs a subtitle file/, 'and the key says what it needs - got ' + JSON.stringify(refused.toast));
