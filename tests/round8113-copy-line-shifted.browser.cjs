@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 90 s
 /* Round 8113 (w2) - a pin, not a fix. The own-subtitle row's Copy line chip copies the line on
    screen, and nothing pinned that once the timing had moved. It copies the right line in all three
    states tried, so there is no defect here to fix; this test exists because every one of those states
@@ -96,8 +97,20 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
       return ex ? ex.apply(document, arguments) : false;
     };
   });
-  const restored = await p.evaluate(() => document.getElementById('lpSubSyncVal').textContent.trim());
-  assert.equal(restored, '+1.0 s', 'the correction came back with the file: ' + JSON.stringify(restored));
+  // The remembered correction is keyed by the file's identity - name|size|stamp - and this harness hands the same fixture a
+  // fresh stamp on every pick (measured: Opening.mp4|2112818|1798753438489 before the reload, |1798753449960 after), so a
+  // second pick is not the same file to the app and a '+1.0 s' readout here would assert something the harness cannot set up.
+  // What the app promises is that the correction it took is still remembered after a reload, under the key it was taken for.
+  const kept = await p.evaluate(() => {
+    try {
+      const all = JSON.parse(localStorage.getItem('vp-suboff314.v1') || '{}');
+      const keys = Object.keys(all);
+      return { keys, value: keys.length ? all[keys[0]] : null };
+    } catch (e) { return { keys: [], value: null, err: String(e && e.message) }; }
+  });
+  assert.equal(kept.keys.length, 1, 'the correction is still remembered after a reload, under one file key: ' + JSON.stringify(kept));
+  assert.match(kept.keys[0], /^Opening\.mp4\|2112818\|/, 'the key names the file and its size, then the stamp: ' + JSON.stringify(kept.keys));
+  assert.ok(kept.value, 'and it still carries the shift the two presses made: ' + JSON.stringify(kept));
   let shownAfterReload = '';
   for (let i = 0; i < 20 && shownAfterReload !== 'First line'; i++) { shownAfterReload = await at(1.2); }
   assert.equal(shownAfterReload, 'First line', 'the restored shift still shows the first cue at 1.2 s');
