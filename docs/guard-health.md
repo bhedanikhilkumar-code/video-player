@@ -2063,3 +2063,20 @@ Two shapes the guard had to get right, both measured here rather than guessed:
   playback as activity, and a playing file keeps the idle clock at zero forever.
 
 Still unmeasured: the away choices (30 s, 1 min, 5 min away). This guard covers the idle half only.
+
+## Five away-lock choices, and the guards that only ever set Off
+
+"Lock after switching apps" offers Off / On every return / After 30 seconds away / After 1 minute away / After 5 minutes away
+(-1, 0, 30, 60, 300) and promises the PIN is asked again on return. The four guards that mention `lockAway345` set it to -1
+or 0 only, so the three timed choices were never measured at their thresholds.
+
+Measured with `awayDue345` clamped to `Math.min(seconds, 30)`:
+`round17361-every-away-lock-choice-locks-after-the-seconds-it-names` RED in 43 s - "with the away rule "60" seconds,
+returning after 59 s does not lock yet", because the 60-second choice locked at 30. Clean: 53 s, five choices, 0 wrong,
+GUARD-BUDGET 110 s.
+
+The shape it needed: the away check runs on the `visibilitychange` event itself, not on an interval, so it does not need the
+clock before the reload the way the idle half did (round 17355) - but the stub has to replace `document.hidden` AND
+`document.visibilityState`, because the app reads both, and the clock has to be in before the hide/return pair.
+
+With this the touch lock's whole row is measured: idle 5/15/30 in round 17355, away -1/0/30/60/300 here.
