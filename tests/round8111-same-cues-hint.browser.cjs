@@ -35,7 +35,9 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   assert.deepEqual(chips, [true, true], 'both chips it talks about are on screen: ' + JSON.stringify(chips));
 
   await p.evaluate(() => window.__vpSetLangOnce && window.__vpSetLangOnce('hi'));
-  await p.waitForTimeout(800);
+  // A fixed 800 ms after the switch was the red: the repaint is a relang pass, and the guard read the English line and
+  // called it a product defect. It now waits for the hint's own text to change (15 s cap), which is what it asserts.
+  await p.waitForFunction((prev) => { const h = document.getElementById('subSaveSame316'); return !!h && (h.textContent || '').trim() !== prev; }, after.text, { timeout: 15000 });
   const hi = await hint();
   assert.notEqual(hi.text, after.text, 'the line follows the language: ' + JSON.stringify(hi.text));
   assert.match(hi.text, /\.srt/, 'and still names both formats in Hindi: ' + JSON.stringify(hi.text));
