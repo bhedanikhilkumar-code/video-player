@@ -17,9 +17,14 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = (() => {
-  const tries = [process.env.VP_PLAYWRIGHT, 'playwright', '/tmp/vbr-fast/node_modules/playwright'].filter(Boolean);
-  for (const t of tries) { try { return require(t); } catch (e) {} }
-  throw new Error('playwright not found - set VP_PLAYWRIGHT to the playwright package this box has');
+  // Fleet line (1 Jan): ask THIS box for playwright first, then VP_PLAYWRIGHT - never another lane's path (/tmp/vbr-fast, /tmp/gatedeps),
+  // which does not exist on a rebuilt box and used to stop a landing with "guard could not run". A missing library is a SKIP, not a red:
+  // exit 2 says "this box cannot run me", so the gate reads it as skipped instead of blaming the app.
+  for (const t of ['playwright', process.env.VP_PLAYWRIGHT].filter(Boolean)) {
+    try { return require(t); } catch (e) {}
+  }
+  console.error('SKIP: playwright is not resolvable here - require("playwright") failed and VP_PLAYWRIGHT is unset or broken. Not a red.');
+  process.exit(2);
 })();
 
 const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
