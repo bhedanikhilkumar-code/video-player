@@ -1,0 +1,3 @@
+# Round 12439 (w4): the base hashes this round was written against.
+WHOLEFILE_0 = "rounds/NUMBERS.md 4c6a95cf40afd794f281d4acb852d4af5d1ca13a33da849ca2699f06d0bdcbeb 2693c4c21918a816587ae185dbbc0090429f5e6eb385991ba06c329e90a5c167"
+WHOLEFILE_1 = "scripts/mkpatch.py 0937b91217f9cd71466985f793a0d2fd5f6bf2d9bb8fc4f9ee34af7318f11fa1 8f2fa9c2282733d1de793fff1ad633ef12f26597b0f5f5c2c879cf5cc7d2c346"
