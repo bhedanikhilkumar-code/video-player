@@ -23173,7 +23173,7 @@ var repl124145 = vpAddedSincePEND(snap415);
         var pinPrev10085 = pl.pinned;
         pl.pinned = pl.pinned === true ? undefined : true;
         var okPin9827 = savePlaylists(); renderPlaylists();
-        if (okPin9827 === false) { pl.pinned = pinPrev10085; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okPin9827 === false) { pl.pinned = pinPrev10085; renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         plSay(pl.pinned === true ? T("Pinned on top:") + " \"" + pl.name + "\" - " + T("it stays first in every sort.") : T("Unpinned:") + " \"" + pl.name + "\".");
       });
       pinBtn.setAttribute("aria-pressed", String(pl.pinned === true));
@@ -23188,7 +23188,7 @@ var repl124145 = vpAddedSincePEND(snap415);
         var lockPrev10085 = pl.lock;
         pl.lock = pl.lock === true ? undefined : true;
         var okLock9827 = savePlaylists(); renderPlaylists();
-        if (okLock9827 === false) { pl.lock = lockPrev10085; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okLock9827 === false) { pl.lock = lockPrev10085; renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         /* Round 12475 (playlists lane): this sentence named Rename, Delete and removing videos while the lock refuses
            fifteen chips - sorting, splitting, merging, updating, the queue add and the rest all answer "This playlist is
            locked." A partial list reads as the rule and sends people at chips that refuse. The words here are the app's
@@ -23324,7 +23324,7 @@ var repl124148 = vpAddedSincePEND(snap415);
         pl.items = played.concat(fresh); var okPl9824 = savePlaylists(); renderPlaylists();
         /* Round 10088: a refused write left the new order in memory, so the card's cover mosaic showed an order the
            store did not hold and a reload put the old one back. The snapshot the Undo uses puts the order back exactly. */
-        if (okPl9824 === false) { pl.items = snapPS; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okPl9824 === false) { pl.items = snapPS; renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         if (okPl9824 !== false) toastUndo(dir === -1 ? T("Playlist sorted: most played first") : T("Playlist sorted: least played first"), function () { pl.items = vpOrderedUndo9911(snapPS, pl.name); savePlaylists(); renderPlaylists(); }, T("Playlist restored"));
         sortPlaysDesc323 = !sortPlaysDesc323;
       });
@@ -23516,7 +23516,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
           return;
         }
         var okPl9825b = savePlaylists(); renderPlaylists();
-        if (okPl9825b === false) { pl.items = snap10092; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okPl9825b === false) { pl.items = snap10092; renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         plSay(T("Added from the queue to") + " \"" + pl.name + "\": " + window.__vpCountLine("1 video added.", "{n} videos added.", n, { n: n }) + (full7352 ? " " + full7352 + " " + T("left out - a playlist holds 50 videos.") : ""));
       });
       btn(T("Remove watched"), "", function () {
@@ -23601,7 +23601,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         var okQ27469 = savePlaylists(); renderPlaylists();
         /* Round 10095: a refused write only returned, so the target playlist kept the merged rows on the card while the
            store still held the old list. The snapshot the Undo uses puts them back exactly, and the refusal is named. */
-        if (okQ27469 === false) { tgt.items = snap; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okQ27469 === false) { tgt.items = snap; renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         var outM7410 = fullM7410 ? " " + fullM7410 + " " + T("left out - a playlist holds 50 videos.") : "";
         toastUndo(T("Videos merged:") + " " + n + " (\"" + pl.name + "\" > \"" + tgt.name + "\")." + outM7410, function () {
           /* Round 10151: this Undo read the write and only returned on a refusal, so the card showed the merge undone while
@@ -23697,7 +23697,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         /* Round 10086: a refused write left the new order in memory, so the card's cover mosaic showed an order the
            store did not hold and a reload put the old one back. The chip already keeps the snapshot it uses for Undo, so
            the restore is exact - the order and the direction it would sort next time both go back. */
-        if (okPl9825c === false) { pl.items = snap; window.__plLenDir[pl.name] = dir; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okPl9825c === false) { pl.items = snap; window.__plLenDir[pl.name] = dir; renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         var said = T(dir === 1 ? "Playlist sorted, shortest first:" : "Playlist sorted, longest first:") + " \"" + pl.name + "\".";
         if (unknown.length) said += " " + (unknown.length === 1 ? T("1 video with unknown length stayed at the end") : unknown.length + " " + T("videos with unknown length stayed at the end"));
         if (okPl9825c !== false) toastUndo(said, function () { plUndoItems10148(pl, snap); }, T("Playlist restored"));
@@ -23774,7 +23774,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         /* Round 10090: a refused write left the new name on the card while the store still held the old one, and a reload
            put it back. The old name is one value, so the restore is exact - it goes back, and so does the plan rename that
            followed it - and the refusal is named in the app's existing words. */
-        if (okPl9825e === false) { pl.name = oldNm247; if (window.__vpPlanRename) window.__vpPlanRename(nv, oldNm247); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okPl9825e === false) { pl.name = oldNm247; if (window.__vpPlanRename) window.__vpPlanRename(nv, oldNm247); renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         plSay(T("Renamed.") + (raw9822.replace(/\s+/g, " ").trim().length > 40 ? " \u00b7 " + T("the name was cut to 40 characters") : ""));
       });
       btn(T("Make a copy"), "", function () {
@@ -23794,7 +23794,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         var okP17467 = savePlaylists(); renderPlaylists();
         /* Round 10091: this one read the verdict but only returned, leaving the copy on the card - the same lie as
            Duplicate above, so the copy comes back out here too. */
-        if (okP17467 === false) { var cpI10091 = playlists.indexOf(cp); if (cpI10091 >= 0) playlists.splice(cpI10091, 1); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okP17467 === false) { var cpI10091 = playlists.indexOf(cp); if (cpI10091 >= 0) playlists.splice(cpI10091, 1); renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         /* Round 16511 (w2): this Undo took the copy off the card and said "Copy removed", but the save under it merged the
            store back: the mark that says this tab wrote the copy a moment ago was still set, so the merge read the copy
            as another tab's and put it back. Measured at 390x844: after Undo the card showed one playlist, the store held
@@ -23855,7 +23855,7 @@ var addedPEND2 = vpAddedSincePEND(snapQT);
         var okQ57469 = savePlaylists(); renderPlaylists();
         /* Round 10096: a refused write only returned, so the card kept the new order while the store held the old one.
            The snapshot the Undo uses puts it back exactly, and the refusal is named. */
-        if (okQ57469 === false) { pl.items = snap254; renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+        if (okQ57469 === false) { pl.items = snap254; renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
         toastUndo(T("Playlist sorted: best rated first") + " \"" + pl.name + "\".", function () {
           /* Round 10154: same read-and-return shape as To top beside it - the card showed the old order over a store that kept
              the sort. A refused restore puts the sorted order back and says why. */
@@ -23989,7 +23989,7 @@ pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slic
           playlists.splice(Math.min(idx, playlists.length), 0, gone);
           if (hadRes9450 && window.__vpPlResumeKeep9450) { window.__vpPlResumeKeep9450(gone.name, hadRes9450); }
           renderPlaylists();
-          plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+          plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
           return;
         }
         plSay(T("Deleted."));
@@ -24213,7 +24213,7 @@ pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slic
             /* Round 10072: this half read the write's verdict and, when it was false, said nothing at all - the playlist
                stayed on the card until the next reload and then was gone, with no word either way. A refused write takes
                the playlist back out and is named, in the words the app already uses for it. */
-            if (mSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+            if (mSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
             plSay(T("Imported playlist") + " \"" + mName + "\"" + T(" with ") + mItems.length + " " + (mItems.length === 1 ? T("video") : T("videos")) + "." + (mOver489 ? " " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + mOver489 + T(" were left out.") : "") + (mSkip + mDup9821 ? " " + plSkipped9821(mSkip + mDup9821) : ""));
                     return;
           }
@@ -24256,7 +24256,7 @@ pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slic
           }
           ["note", "group", "speed", "vol", "pinned", "lock"].forEach(function (k) { if (back12549[k] !== undefined) used12564++; });
           playlists.push(back12549); var jSaveOk7425 = savePlaylists(); renderPlaylists();
-          if (jSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
+          if (jSaveOk7425 === false) { playlists.pop(); renderPlaylists(); plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
           plSay(T("Imported playlist") + " \"" + nm + "\"" + T(" with ") + items.length + " " + (items.length === 1 ? T("video") : T("videos")) + "." + (over489 ? " " + T("A playlist holds up to " + PL_VID_CAP + " videos - the other ") + over489 + T(" were left out.") : "") + (skip489 ? " " + plSkipped9821(skip489) : "") + (st12549 && !used12564 ? " " + T("Your settings could not be read from that file.") : ""));
               } catch (e) { plSay(T("That file could not be read. Use an .m3u playlist or a playlist file made by this app.")); }
       };
@@ -24378,7 +24378,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     if(okMus9827===false){
       if(hadMusic)playlists[i]=oldMusic;else playlists.pop();
       renderPlaylists();
-      plSay(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+      plSay(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
       return;
     }
     if(!hadMusic)plSay(T("Music saved. Tap Play Music any time."));
@@ -45806,7 +45806,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   function paint(){window.__vpLibCheckPaint=paint;card.querySelector('summary').textContent=T('Library check');card.querySelector('.r239-desc').textContent=T('How full your lists are, empty playlists, and videos missing a title.');var box=$('lcRows');box.textContent='';
     box.appendChild(meter(T('Queue'),lib.queue.length,50));box.appendChild(meter(T('Watch later'),lib.later.length,50));box.appendChild(meter(T('Playlists'),playlists.length,PL_MAX));
     var r=scan(),any=false;
-    if(r.empty.length){any=true;box.appendChild(row(T('Empty playlists:'),String(r.empty.length),T('Delete empty playlists'),function(){var gone=[];playlists.forEach(function(p,i){if(!(p.items&&p.items.length))gone.push([i,p]);});if(!gone.length)return;for(var j=gone.length-1;j>=0;j--)playlists.splice(gone[j][0],1);var resGone9451b=window.__vpPlResumePrune9451?window.__vpPlResumePrune9451():null;var okSaid13860_1 = savePlaylists();renderPlaylists();$('lcMsg').textContent = okSaid13860_1 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Empty playlists deleted:')+' '+gone.length;paint();toastUndo(T('Empty playlists deleted:')+' '+gone.length,function(){gone.forEach(function(g){if(playlists.length<PL_MAX)playlists.splice(Math.min(g[0],playlists.length),0,g[1]);});if(window.__vpPlResumeKeep9451)window.__vpPlResumeKeep9451(resGone9451b);savePlaylists();renderPlaylists();paint();},T('Empty playlists restored'));}));}
+    if(r.empty.length){any=true;box.appendChild(row(T('Empty playlists:'),String(r.empty.length),T('Delete empty playlists'),function(){var gone=[];playlists.forEach(function(p,i){if(!(p.items&&p.items.length))gone.push([i,p]);});if(!gone.length)return;for(var j=gone.length-1;j>=0;j--)playlists.splice(gone[j][0],1);var resGone9451b=window.__vpPlResumePrune9451?window.__vpPlResumePrune9451():null;var okSaid13860_1 = savePlaylists();renderPlaylists();$('lcMsg').textContent = okSaid13860_1 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Empty playlists deleted:')+' '+gone.length;paint();toastUndo(T('Empty playlists deleted:')+' '+gone.length,function(){gone.forEach(function(g){if(playlists.length<PL_MAX)playlists.splice(Math.min(g[0],playlists.length),0,g[1]);});if(window.__vpPlResumeKeep9451)window.__vpPlResumeKeep9451(resGone9451b);savePlaylists();renderPlaylists();paint();},T('Empty playlists restored'));}));}
     if(r.fix.length){any=true;box.appendChild(row(T('Missing a title (another list knows it):'),String(r.fix.length),T('Fill titles'),function(){var s=scan(),n=0,undone12509=[];s.fix.forEach(function(x){if(!x.title&&s.map[x.id]){undone12509.push({row:x,old:x.title});x.title=s.map[x.id];n++;}});/* Round 12509 (worker 19): two stores written, two verdicts, and a sentence that has to match them - a refused write used to
    leave the card saying "Titles filled: N" over titles that were never saved. */
 var okLib12509=saveLib(),okPl12509=savePlaylists();
@@ -46599,7 +46599,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var act=$('mxAct');act.textContent='';
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);act.appendChild(b);}
     ab('Play this mix',function(){var r=last;if(!r.items.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=r.items.map(function(c){return {id:c.id,title:c.title};});qPos=-1;qAfter=-1;var okLib7444_1 = saveLib();renderLib();var replX1 = vpAddedSincePEND(snap); if (okLib7444_1 !== false) toastUndo(T('Mix replaced the queue:')+' '+r.items.length,function(){vpReplaceUndo12414(snap, sp, sa, replX1);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-    ab('Add to queue',function(){var n=0;last.items.forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});n++;}});var okMixQ11612 = saveLib();renderLib();if (okMixQ11612 === false) { $('mxMsg').textContent = T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.'); return; } $('mxMsg').textContent=T('Mix added to the queue:')+' '+n;});
+    ab('Add to queue',function(){var n=0;last.items.forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});n++;}});var okMixQ11612 = saveLib();renderLib();if (okMixQ11612 === false) { $('mxMsg').textContent = T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.'); return; } $('mxMsg').textContent=T('Mix added to the queue:')+' '+n;});
     ab('Save as playlist',function(){if(!last.items.length)return;if(playlists.length>=PL_MAX){$('mxMsg').textContent=T('Playlist list is full (' + PL_MAX + '). Delete one first.');return;}
     // Round 246 fix 4: two mixes saved on the same day both got "Mix builder 13 Nov" - two
     // playlists with one name, and features that find a playlist by name (Weekly plan) then
@@ -46615,7 +46615,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
        in the words the app already uses for it. */
     playlists.push({name:nm,items:last.items.map(function(c){return {id:c.id,title:c.title};})});
     var okMx10074 = savePlaylists(); renderPlaylists();
-    if (okMx10074 === false) { playlists.pop(); renderPlaylists(); $('mxMsg').textContent = T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.'); return; }
+    if (okMx10074 === false) { playlists.pop(); renderPlaylists(); $('mxMsg').textContent = T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.'); return; }
     $('mxMsg').textContent=T('Mix saved as a playlist:')+' '+nm;});
     paintList();}
   $('mxMin').addEventListener('input',paintList);
@@ -46702,7 +46702,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     }
     renderLib();renderPlaylists();paint();
     // Round 11616 (w17): painted before the guard on the next line, and savePlaylists() was never read at all.
-    $('rtMsg').textContent = (okLib7440_6 === false || okPl7440_6 === false) ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Extra copies removed:')+' '+n;
+    $('rtMsg').textContent = (okLib7440_6 === false || okPl7440_6 === false) ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Extra copies removed:')+' '+n;
     if (okLib7440_6 !== false) toastUndo(T('Extra copies removed:')+' '+n,function(){vpRestoreMulti12438(snap);saveLib();savePlaylists();renderLib();renderPlaylists();paint();},T('Lists restored'));}
   function paint(){card.querySelector('summary').textContent=T('Repeat titles');card.querySelector('.r239-desc').textContent=T('Finds videos saved twice under different links but with the same title.');var box=$('rtRows');box.textContent='';var gs=groups();
     if(!gs.length){var e=document.createElement('p');e.className='hint';e.textContent=T('No repeated titles found.');box.appendChild(e);return;}
@@ -47080,7 +47080,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       t.textContent=T('Today')+': '+'\u2068'+pl.name+'\u2069'+' - '+its.length+' '+T(its.length===1?'video':'videos')+(tot?' · ~'+Math.max(1,Math.round(tot/60))+' '+T('min'):'')+(unk?' · '+unk+' '+T('lengths not known yet'):'');
       function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);A.appendChild(b);b.addEventListener('click',fn);}
       ab('Play today',function(){if(!its.length){$('wpMsg').textContent=T('That playlist is empty.');return;}var snap=lib.queue.slice(),sp=qPos,sa=qAfter;lib.queue=its.slice(0,QUEUE_CAP).map(function(x){return {id:x.id,title:x.title||''};});qPos=-1;qAfter=-1;var okLib7444_3 = saveLib();renderLib();if(typeof plHookPlay246==='function')plHookPlay246(pl);var replX3 = vpAddedSincePEND(snap); if (okLib7444_3 !== false) toastUndo(T("Today's plan replaced the queue:")+' '+lib.queue.length,function(){vpReplaceUndo12414(snap, sp, sa, replX3);saveLib();renderLib();},T('Queue restored'));playQueueAt(0);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-      ab('Add to queue',function(){var n=0;its.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||''});n++;}});var okPlanAdd13843 = saveLib();renderLib();$('wpMsg').textContent = okPlanAdd13843 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T("Today's plan added to the queue:")+' '+n;});}}
+      ab('Add to queue',function(){var n=0;its.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||''});n++;}});var okPlanAdd13843 = saveLib();renderLib();$('wpMsg').textContent = okPlanAdd13843 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T("Today's plan added to the queue:")+' '+n;});}}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRP2=renderPlaylists;renderPlaylists=function(){oldRP2.apply(this,arguments);if(card.open&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#weekPlanCard')))paint();};
   (window.__relang=window.__relang||[]).push(paint);paint();
@@ -47132,9 +47132,9 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         // playQueueAt(-1) returned without a word - a tap on Play that looked dead. Say why instead.
         if(findIn(lib.queue,c.id)<0){if(lib.queue.length>=QUEUE_CAP){$('rdMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:c.id,title:c.title});}
         var i=findIn(lib.queue,c.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-      var qb=document.createElement('button');qb.type='button';qb.className='chip';qb.textContent=T('Queue');qb.setAttribute('aria-label',T('Queue')+': '+(customName480(c.id)||c.title||c.id));qb.addEventListener('click',function(){var okSaid13860_2 = true;if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});okSaid13860_2 = saveLib();renderLib();}$('rdMsg').textContent = okSaid13860_2 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Added to the queue:')+' 1';});
+      var qb=document.createElement('button');qb.type='button';qb.className='chip';qb.textContent=T('Queue');qb.setAttribute('aria-label',T('Queue')+': '+(customName480(c.id)||c.title||c.id));qb.addEventListener('click',function(){var okSaid13860_2 = true;if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});okSaid13860_2 = saveLib();renderLib();}$('rdMsg').textContent = okSaid13860_2 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Added to the queue:')+' 1';});
       d.appendChild(sp);d.appendChild(pb);d.appendChild(qb);box.appendChild(d);});
-    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Queue them all')+' ('+Math.min(20,all.length)+')';b.addEventListener('click',function(){var n=0;all.slice(0,20).forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});n++;}});var okQueueSaid13853_1 = saveLib();renderLib();$('rdMsg').textContent = okQueueSaid13853_1 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Added to the queue:')+' '+n;});act.appendChild(b);}
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Queue them all')+' ('+Math.min(20,all.length)+')';b.addEventListener('click',function(){var n=0;all.slice(0,20).forEach(function(c){if(findIn(lib.queue,c.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:c.id,title:c.title});n++;}});var okQueueSaid13853_1 = saveLib();renderLib();$('rdMsg').textContent = okQueueSaid13853_1 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Added to the queue:')+' '+n;});act.appendChild(b);}
   $('rdAge').addEventListener('change',function(){days=parseInt($('rdAge').value,10)||30;paint();});
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL5=renderLib;renderLib=function(){oldRL5();if(card.open&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rediscoverCard')))paint();};
@@ -47175,8 +47175,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     var m=vs.filter(function(v){return words(v.title).indexOf(sel)>=0;});
     m.slice(0,30).forEach(function(v){var p=document.createElement('p');p.className='hint';p.style.margin='3px 0';p.textContent=v.title;L.appendChild(p);});
     function ab(t,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(t);b.addEventListener('click',fn);A.appendChild(b);}
-    ab('Queue these',function(){var n=0;m.forEach(function(v){if(findIn(lib.queue,v.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:v.id,title:v.title});n++;}});var okQueueSaid13853_2 = saveLib();renderLib();$('lwMsg').textContent = okQueueSaid13853_2 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Added to the queue:')+' '+n;});
-    ab('Save as playlist',function(){if(playlists.length>=PL_MAX){$('lwMsg').textContent=T('Playlist list is full (' + PL_MAX + '). Delete one first.');return;}var nm=sel,k=2;while(playlists.some(function(p){return p.name.toLowerCase()===nm.toLowerCase();}))nm=sel+' '+(k++);playlists.push({name:nm,items:m.slice(0,50).map(function(v){return {id:v.id,title:v.title};})});var okSaid13860_3 = savePlaylists();renderPlaylists();$('lwMsg').textContent = okSaid13860_3 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Words playlist saved:')+' '+nm;});}
+    ab('Queue these',function(){var n=0;m.forEach(function(v){if(findIn(lib.queue,v.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:v.id,title:v.title});n++;}});var okQueueSaid13853_2 = saveLib();renderLib();$('lwMsg').textContent = okQueueSaid13853_2 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Added to the queue:')+' '+n;});
+    ab('Save as playlist',function(){if(playlists.length>=PL_MAX){$('lwMsg').textContent=T('Playlist list is full (' + PL_MAX + '). Delete one first.');return;}var nm=sel,k=2;while(playlists.some(function(p){return p.name.toLowerCase()===nm.toLowerCase();}))nm=sel+' '+(k++);playlists.push({name:nm,items:m.slice(0,50).map(function(v){return {id:v.id,title:v.title};})});var okSaid13860_3 = savePlaylists();renderPlaylists();$('lwMsg').textContent = okSaid13860_3 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Words playlist saved:')+' '+nm;});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL6=renderLib;renderLib=function(){oldRL6();if(card.open&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#wordsCard')))paint();};
   (window.__relang=window.__relang||[]).push(paint);paint();
@@ -47668,8 +47668,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     M.textContent=T('Woven order:')+' '+w.list.length+' '+T(w.list.length===1?'video':'videos')+(w.list.length>50?' · '+T('Only the first 50 fit in the queue.'):'')+(w.dup?' · '+T('Duplicates were used once.'):'');
     w.list.slice(0,6).forEach(function(x){var li=document.createElement('li');li.textContent=x.title||x.id;P.appendChild(li);});
     function ab(tx,fn){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T(tx);A.appendChild(b);b.addEventListener('click',fn);}
-    ab('Replace queue',function(){var cur=weave();if(!cur||!cur.list.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter,n=Math.min(50,cur.list.length);lib.queue=cur.list.slice(0,50);qPos=-1;qAfter=-1;var okLib7444_4 = saveLib();renderLib();$('wvMsg').textContent = okLib7444_4 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Woven playlists replaced the queue:')+' '+n;var replX4 = vpAddedSincePEND(snap); if (okLib7444_4 !== false) toastUndo(T('Woven playlists replaced the queue:')+' '+n,function(){vpReplaceUndo12414(snap, sp, sa, replX4);saveLib();renderLib();},T('Queue restored'));});
-    ab('Add to queue',function(){var cur=weave();if(!cur)return;var snapA=lib.queue.slice(),n=0;cur.list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push(x);n++;}});if(!n){$('wvMsg').textContent=T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');return;}var okLib7444_5 = saveLib();renderLib();$('wvMsg').textContent = okLib7444_5 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Woven playlists added to the queue:')+' '+n;var replA3 = vpAddedSincePEND(snapA); if (okLib7444_5 !== false) toastUndo(T('Woven playlists added to the queue:')+' '+n,function(){vpUndoAddPEND(replA3);saveLib();renderLib();},T('Queue restored'));});}
+    ab('Replace queue',function(){var cur=weave();if(!cur||!cur.list.length)return;var snap=lib.queue.slice(),sp=qPos,sa=qAfter,n=Math.min(50,cur.list.length);lib.queue=cur.list.slice(0,50);qPos=-1;qAfter=-1;var okLib7444_4 = saveLib();renderLib();$('wvMsg').textContent = okLib7444_4 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Woven playlists replaced the queue:')+' '+n;var replX4 = vpAddedSincePEND(snap); if (okLib7444_4 !== false) toastUndo(T('Woven playlists replaced the queue:')+' '+n,function(){vpReplaceUndo12414(snap, sp, sa, replX4);saveLib();renderLib();},T('Queue restored'));});
+    ab('Add to queue',function(){var cur=weave();if(!cur)return;var snapA=lib.queue.slice(),n=0;cur.list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push(x);n++;}});if(!n){$('wvMsg').textContent=T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');return;}var okLib7444_5 = saveLib();renderLib();$('wvMsg').textContent = okLib7444_5 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Woven playlists added to the queue:')+' '+n;var replA3 = vpAddedSincePEND(snapA); if (okLib7444_5 !== false) toastUndo(T('Woven playlists added to the queue:')+' '+n,function(){vpUndoAddPEND(replA3);saveLib();renderLib();},T('Queue restored'));});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRP3=renderPlaylists;renderPlaylists=function(){oldRP3.apply(this,arguments);if(card.open&&!(document.activeElement&&document.activeElement.closest('#weaveCard')))paint();};
   (window.__relang=window.__relang||[]).push(paint);paint();
@@ -47994,7 +47994,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if(!st)return;
     if(st.champ){var rk=ranking(),names=['Champion','Runner-up','Semi-finalist','Semi-finalist'];var ol=document.createElement('ol');ol.className='du-rank';rk.forEach(function(x,i){var li=document.createElement('li');var b=document.createElement('strong');b.textContent=T(names[i])+': ';li.appendChild(b);li.appendChild(document.createTextNode(x.title));ol.appendChild(li);});R.appendChild(ol);
       ab('Play champion',function(){var c=rk[0];if(findIn(lib.queue,c.id)<0){if(lib.queue.length>=QUEUE_CAP){$('duMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:c.id,title:c.title});}var i=findIn(lib.queue,c.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});
-      ab('Queue top four',function(){var n=0;rk.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title});n++;}});var okQueueSaid13853_3 = saveLib();renderLib();$('duMsg').textContent = okQueueSaid13853_3 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Top four queued:')+' '+n;});return;}
+      ab('Queue top four',function(){var n=0;rk.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title});n++;}});var okQueueSaid13853_3 = saveLib();renderLib();$('duMsg').textContent = okQueueSaid13853_3 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Top four queued:')+' '+n;});return;}
     var p=document.createElement('p');p.className='hint';p.textContent=T('Round {r} of {t} - match {m} of {n}').replace('{r}',st.round).replace('{t}',st.total).replace('{m}',st.i/2+1).replace('{n}',st.cur.length/2);R.appendChild(p);
     [0,1].forEach(function(w){var x=st.cur[st.i+w],b=document.createElement('button');b.type='button';b.className='chip du-opt';b.textContent=x.title;b.setAttribute('aria-label',T('Pick')+': '+(customName480(x.id)||x.title||x.id));b.addEventListener('click',function(){pick(w);});R.appendChild(b);if(!w){var v=document.createElement('p');v.className='du-vs';v.textContent='vs';v.setAttribute('aria-hidden','true');R.appendChild(v);}});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
@@ -48094,7 +48094,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     if(!list.length){var p=document.createElement('p');p.className='hint';p.textContent=T('Nothing in your history from this time of day yet.');L.appendChild(p);return;}
     function play(x){var t=customName480(x.id)||x.title||titleFor(x.id)||x.id;if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=QUEUE_CAP){$('arMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:t});}var i=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(i);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});}
     list.forEach(function(x){var t=customName480(x.id)||x.title||titleFor(x.id)||x.id,r=document.createElement('div');r.className='ar-r';var n=document.createElement('div');n.className='ar-n';n.textContent=t;r.appendChild(n);var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+t);b.addEventListener('click',function(){play(x);});r.appendChild(b);L.appendChild(r);});
-    var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue all');A.appendChild(q);q.addEventListener('click',function(){var n=0;list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||x.id});n++;}});var okQueueSaid13853_4 = saveLib();renderLib();$('arMsg').textContent = okQueueSaid13853_4 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : n?T('Added to the queue:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});}
+    var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue all');A.appendChild(q);q.addEventListener('click',function(){var n=0;list.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||x.id});n++;}});var okQueueSaid13853_4 = saveLib();renderLib();$('arMsg').textContent = okQueueSaid13853_4 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : n?T('Added to the queue:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
@@ -48262,7 +48262,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+t);b.addEventListener('click',function(){playId(x.id,t);});r.appendChild(b);box.appendChild(r);});
       if(sn.items.length>4){var m=document.createElement('p');m.className='hint';m.style.margin='4px 0';m.textContent=T('and {n} more').replace('{n}',sn.items.length-4);box.appendChild(m);}
       var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue this session');q.setAttribute('aria-label',T('Queue this session')+': '+h.textContent);
-      q.addEventListener('click',function(){var n=0;sn.items.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});n++;}});var okQueueSaid13853_5 = saveLib();renderLib();$('ssMsg').textContent = okQueueSaid13853_5 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : n?T('Session queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});box.appendChild(q);
+      q.addEventListener('click',function(){var n=0;sn.items.forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title||titleFor(x.id)||''});n++;}});var okQueueSaid13853_5 = saveLib();renderLib();$('ssMsg').textContent = okQueueSaid13853_5 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : n?T('Session queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});box.appendChild(q);
       L.appendChild(box);});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL9=renderLib;renderLib=function(){oldRL9();if(card.open&&!(document.activeElement&&document.activeElement.closest('#sessCard')))paint();};
@@ -48481,7 +48481,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       sEl.textContent=(x.plays>1?T('{n} plays · {m}'):T('1 play · {m}')).replace('{n}',x.plays).replace('{m}',mpSecs7632);r.appendChild(sEl);
       var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=QUEUE_CAP){$('mpMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);L.appendChild(r);});
     var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue top five');A.appendChild(q);
-    q.addEventListener('click',function(){var n=0;t.slice(0,5).forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title});n++;}});var okQueueSaid13853_6 = saveLib();renderLib();$('mpMsg').textContent = okQueueSaid13853_6 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : n?T('Top five queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});}
+    q.addEventListener('click',function(){var n=0;t.slice(0,5).forEach(function(x){if(findIn(lib.queue,x.id)<0&&lib.queue.length<QUEUE_CAP){lib.queue.push({id:x.id,title:x.title});n++;}});var okQueueSaid13853_6 = saveLib();renderLib();$('mpMsg').textContent = okQueueSaid13853_6 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : n?T('Top five queued:')+' '+n:T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
   })();
@@ -48520,8 +48520,8 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       if(x.due){var b=document.createElement('span');b.className='due-b'+(x.due<today?' over':'');b.textContent=prettyD(x.due)+(x.due<today?' · '+T('Overdue'):'');t.appendChild(b);}
       r.appendChild(t);
       var inp=document.createElement('input');inp.type='date';inp.className='chip';inp.value=typeof x.due==='string'?x.due:'';inp.setAttribute('aria-label',T('Set a date')+': '+(customName480(x.id)||x.title||x.id));r.appendChild(inp);
-      inp.addEventListener('change',function(){var v=inp.value;if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return;if(v)x.due=v;else delete x.due;var okQueueSaid13853_7 = saveLib();renderLib();$('dueMsg').textContent = okQueueSaid13853_7 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : v?T('Date saved:')+' '+prettyD(v):T('Date cleared');paint();});
-      if(x.due){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=T('Clear date');c.setAttribute('aria-label',T('Clear date')+': '+(customName480(x.id)||x.title||x.id));c.addEventListener('click',function(){delete x.due;var okQueueSaid13853_8 = saveLib();renderLib();$('dueMsg').textContent = okQueueSaid13853_8 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Date cleared');paint();});r.appendChild(c);}
+      inp.addEventListener('change',function(){var v=inp.value;if(v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))return;if(v)x.due=v;else delete x.due;var okQueueSaid13853_7 = saveLib();renderLib();$('dueMsg').textContent = okQueueSaid13853_7 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : v?T('Date saved:')+' '+prettyD(v):T('Date cleared');paint();});
+      if(x.due){var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=T('Clear date');c.setAttribute('aria-label',T('Clear date')+': '+(customName480(x.id)||x.title||x.id));c.addEventListener('click',function(){delete x.due;var okQueueSaid13853_8 = saveLib();renderLib();$('dueMsg').textContent = okQueueSaid13853_8 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Date cleared');paint();});r.appendChild(c);}
       var pb=document.createElement('button');pb.type='button';pb.className='chip';pb.textContent=T('Play');pb.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));pb.addEventListener('click',function(){playD(x.id,x.title);});r.appendChild(pb);
       L.appendChild(r);});
     if(rows.length>20){var m=document.createElement('p');m.className='hint';m.textContent=T('and {n} more').replace('{n}',rows.length-20);L.appendChild(m);}}
@@ -48583,7 +48583,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=T('Play');b.setAttribute('aria-label',T('Play')+': '+(customName480(x.id)||x.title||x.id));
       b.addEventListener('click',function(){if(findIn(lib.queue,x.id)<0){if(lib.queue.length>=QUEUE_CAP){$('pkMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.unshift({id:x.id,title:x.title});}var qi=findIn(lib.queue,x.id);saveLib();renderLib();playQueueAt(qi);if(frameBox&&frameBox.scrollIntoView)frameBox.scrollIntoView({behavior:window.vpReducedMotion()?'auto':'smooth',block:'center'});});r.appendChild(b);
       var q=document.createElement('button');q.type='button';q.className='chip';q.textContent=T('Queue');q.setAttribute('aria-label',T('Queue')+': '+(customName480(x.id)||x.title||x.id));
-      q.addEventListener('click',function(){if(findIn(lib.queue,x.id)>=0){$('pkMsg').textContent=T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');return;}if(lib.queue.length>=QUEUE_CAP){$('pkMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.push({id:x.id,title:x.title});var okQueueSaid13853_9 = saveLib();renderLib();$('pkMsg').textContent = okQueueSaid13853_9 === false ? T('Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.') : T('Queued:')+' '+x.title;});r.appendChild(q);
+      q.addEventListener('click',function(){if(findIn(lib.queue,x.id)>=0){$('pkMsg').textContent=T('Already in the queue, or the queue is full at ' + QUEUE_CAP + '.');return;}if(lib.queue.length>=QUEUE_CAP){$('pkMsg').textContent=T('The queue is full at ' + QUEUE_CAP + ' videos. Remove some first.');return;}lib.queue.push({id:x.id,title:x.title});var okQueueSaid13853_9 = saveLib();renderLib();$('pkMsg').textContent = okQueueSaid13853_9 === false ? T('Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.') : T('Queued:')+' '+x.title;});r.appendChild(q);
       L.appendChild(r);});
     var rf=document.createElement('button');rf.type='button';rf.className='chip';rf.textContent=T('Refresh picks');rf.addEventListener('click',paint);A.appendChild(rf);}
   card.addEventListener('toggle',function(){if(card.open)paint();});
@@ -50725,7 +50725,7 @@ var addedPEND5 = vpAddedSincePEND(snap);
           var snap = segs(), id0 = curId; var next = snap.filter(function (x, k) { return k !== i; }); var okSkipRm12205 = save(next); paint();
           // Round 12205 (w17): the toast is a claim about the device. save() answers now, so a refusal says so instead -
           // and it says it in this card's own status line, which is where a card that owns one answers (check-card-toasts).
-          if (okSkipRm12205 === false) { var spm12205 = $("spMsg"); spm12205.textContent = T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."); spm12205.dataset.keep = "1"; return; }
+          if (okSkipRm12205 === false) { var spm12205 = $("spMsg"); spm12205.textContent = T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."); spm12205.dataset.keep = "1"; return; }
           toastUndo(T("Skip part removed"), function () { if (curId === id0) { save(snap); paint(); } }, T("Skip part back"));
         });
         li.appendChild(sp); li.appendChild(rm); ul.appendChild(li);
