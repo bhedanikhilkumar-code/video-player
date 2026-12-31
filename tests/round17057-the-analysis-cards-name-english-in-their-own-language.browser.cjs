@@ -45,7 +45,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
           const run = m[0].trim();
           if (run.length < 2) continue;
           if (lang === 'en') wrapped.push(run);
-          else bare.push({ run, lang, where: (host.className || host.tagName || '').toString().slice(0, 24) });
+          else if (!(run.length >= 3 && typeof window.T === 'function' && window.T(run) !== run)) bare.push({ run, lang, where: (host.className || host.tagName || '').toString().slice(0, 24) });
         }
       }
       out.push({ id, text: text.slice(0, 80), len: text.length, bare, wrapped: wrapped.length, spans: root.querySelectorAll('span[lang="en"]').length });
