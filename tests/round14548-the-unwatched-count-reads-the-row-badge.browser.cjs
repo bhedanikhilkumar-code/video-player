@@ -1,5 +1,7 @@
-// GUARD-BUDGET: 35 s - measured 12 to 15 s on this box in the lane's own runs at 2026-12-26 04:3x; the number is the
-// measurement plus a margin, not the measurement.
+// GUARD-BUDGET: 90 s - measured 37 s on this box on 2026-12-31 07:4x with the landing load on it (the old 35 s came from
+// a 12-15 s run at 2026-12-26 04:3x); the number is the measurement plus a margin, not the measurement.
+// Round 16931 (lane w27) repair: the line now ends " in total" ("1 unwatched · 10 min in total"), so the pin reads the
+// numbers it always meant and lets that suffix be there or not; the behaviour it pins is unchanged.
 // Round 14548 (lane w27): the unwatched count reads the same two places the row badge does.
 //
 // Measured on the tip (2026-12-26, app-1.44a166bc93.js): a Watch later row carrying its own done flag drew the badge
@@ -61,19 +63,19 @@ const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
     assert.equal(mixed.rows.length, 2, 'two saved videos must draw two rows - the card drew ' + mixed.rows.length);
     assert.equal(mixed.rows.filter((r) => r.watched).length, 1,
       'the row carrying its own watched flag must carry the badge - the rows read ' + JSON.stringify(mixed.rows.map((r) => r.text.slice(0, 40))));
-    assert.match(mixed.head, /^Watch later1 unwatched · 10 min$/,
+    assert.match(mixed.head, /^Watch later1 unwatched · 10 min( in total)?$/,
       'a row the card badges Watched is not unwatched, and its minutes are not unwatched time - the line read "' + mixed.head + '"');
 
     await boot('w27unwatchedHist' + Date.now(), [row('a0000000011', 'one', 300), row('a0000000012', 'two', 600)], [{ id: 'a0000000011', title: 'one', dur: 300, ts: now - 500, t: 0, done: true }]);
     const fromHist = await read();
     assert.equal(fromHist.rows.filter((r) => r.watched).length, 1, 'the row its history entry calls finished must carry the badge');
-    assert.match(fromHist.head, /^Watch later1 unwatched · 10 min$/,
+    assert.match(fromHist.head, /^Watch later1 unwatched · 10 min( in total)?$/,
       'the app own path - a finished history row - must leave one unwatched too - the line read "' + fromHist.head + '"');
 
     await boot('w27unwatched2' + Date.now(), [row('a0000000011', 'one', 300), row('a0000000012', 'two', 600)]);
     const none = await read();
     assert.equal(none.rows.filter((r) => r.watched).length, 0, 'with no watched row the card must badge none');
-    assert.match(none.head, /^Watch later2 unwatched · 15 min$/,
+    assert.match(none.head, /^Watch later2 unwatched · 15 min( in total)?$/,
       'with nothing watched both rows count - the line read "' + none.head + '"');
     console.log('ok: the count and the badge agree - "' + mixed.head + '" over a badged row, "' + none.head + '" without');
   } finally {
