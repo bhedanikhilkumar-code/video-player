@@ -155,7 +155,11 @@ test('scripts that need Playwright or the browser harness are named .browser.cjs
   // that requires Playwright or a harness is still required to be named .browser.cjs - round445,
   // round518 and round538 all launch Chromium, so all three are named here, and a path to the
   // Playwright module is the same dependency as the bare name, so the path counts too.
-  const loadsBrowser = /require\(\s*(['"])(?:[^'"]*playwright[^'"]*|[^'"]*round445-harness(?:\.cjs)?|[^'"]*round518-harness(?:\.cjs)?|[^'"]*round538-harness(?:\.cjs)?)\1\s*\)/;
+  // Round 17049 (w5), from the w2 red list: the rule read a literal require('<name>') and nothing else, so the shape three
+  // guards use - require(R + 'round538-harness.cjs'), with the directory in a variable - read as no dependency at all.
+  // Those guards boot a page from the Node lane, which is what this rule exists to prevent, and the rule reads the
+  // dependency wherever the call names it, however the path is put together.
+  const loadsBrowser = /require\s*\(\s*[^)]*(['"])[^'"]*(?:playwright|round445-harness|round518-harness|round538-harness)[^'"]*\1/;
   const bad = fs.readdirSync(dir).filter(f => f.endsWith('.test.cjs'))
     .filter(f => loadsBrowser.test(fs.readFileSync(path.join(dir, f), 'utf8')));
   assert.deepEqual(bad, []);

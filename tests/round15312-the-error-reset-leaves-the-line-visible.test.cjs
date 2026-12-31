@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
-const src = fs.readFileSync(path.join(root, 'tests', 'round14118-every-code-reaches-the-card.test.cjs'), 'utf8');
+const src = fs.readFileSync(path.join(root, 'tests', 'round14118-every-code-reaches-the-card-a.browser.cjs'), 'utf8');
 
 const resetLine = src.split('\n').find((l) => /const clearErr\s*=/.test(l));
 assert.ok(resetLine, 'the guard still has a reset line to check: ' + resetLine);
