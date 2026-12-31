@@ -1,4 +1,5 @@
-// GUARD-BUDGET: 90 s - five page loads and two reloads on this box in the lane's own runs at 2026-12-27 02:0x.
+// GUARD-BUDGET: 180 s - five page loads and two reloads. Measured 53-69 s on an idle box, and on a loaded one it went
+// past the 90 s it used to declare and the landing refused the round over a hole it never had (2027-01-01).
 // Round 14729 (lane queue): the undo a reload finishes restores a store that already lost the change.
 //
 // Measured on the tip (2026-12-27, app-1.335972c26a.js): one half-watched row at 0:12. "Start over" zeroes the place,
@@ -15,9 +16,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = (() => {
-  const tries = [process.env.VP_PLAYWRIGHT, 'playwright', '/tmp/gatedeps/node_modules/playwright', '/tmp/vbr-fast/node_modules/playwright'].filter(Boolean);
-  for (const t of tries) { try { return require(t); } catch (e) {} }
-  throw new Error('playwright not found - set VP_PLAYWRIGHT to the playwright package this box has');
+  // Round 17143 (w14): the guard asks its own box for playwright first and only then the package the caller names. The
+  // two /tmp paths of other lanes used to be here, so a rebuilt box died on the require and the landing called the
+  // guard red over a library it never had - a missing library says nothing about the app. Missing is a skip now.
+  for (const t of ['playwright', process.env.VP_PLAYWRIGHT].filter(Boolean)) { try { return require(t); } catch (e) {} }
+  console.error('skip: playwright is not installed on this box and VP_PLAYWRIGHT names nothing usable');
+  process.exit(2);
 })();
 const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
 

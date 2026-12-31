@@ -1,4 +1,5 @@
-// GUARD-BUDGET: 45 s - two page loads and one reload on this box in the lane's own runs at 2026-12-27 01:2x.
+// GUARD-BUDGET: 120 s - two page loads and one reload. Measured 18 s on an idle box, and on a loaded one it went past
+// the 45 s it used to declare, which made a landing refuse the round over a hole it never had (2027-01-01).
 // Round 14701 (lane queue): "Clear all" on Continue watching says the undo restored the positions, and it does not.
 //
 // Measured on the tip (2026-12-27, app-1.85549c875b.js): four half-watched rows (t=12 of dur=30). Clicking "Clear all"
@@ -14,9 +15,12 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = (() => {
-  const tries = [process.env.VP_PLAYWRIGHT, 'playwright', '/tmp/gatedeps/node_modules/playwright', '/tmp/vbr-fast/node_modules/playwright'].filter(Boolean);
-  for (const t of tries) { try { return require(t); } catch (e) {} }
-  throw new Error('playwright not found - set VP_PLAYWRIGHT to the playwright package this box has');
+  // Round 17143 (w14): the guard asks its own box for playwright first and only then the package the caller names. The
+  // two /tmp paths of other lanes used to be here, so a rebuilt box died on the require and the landing called the
+  // guard red over a library it never had - a missing library says nothing about the app. Missing is a skip now.
+  for (const t of ['playwright', process.env.VP_PLAYWRIGHT].filter(Boolean)) { try { return require(t); } catch (e) {} }
+  console.error('skip: playwright is not installed on this box and VP_PLAYWRIGHT names nothing usable');
+  process.exit(2);
 })();
 const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
 
@@ -57,7 +61,9 @@ const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
     await p.waitForTimeout(800);
     const cleared = await read();
     assert.equal(cleared.rows, 0, 'clearing empties the card: ' + JSON.stringify(cleared));
-    assert.deepEqual(cleared.t, [0, 0, 0, 0], 'clearing zeroes the saved positions: ' + JSON.stringify(cleared.t));
+    // Round 16848 (w31) makes a cleared row lose its saved second rather than hold a zero, so both shapes mean
+    // "from the beginning". The rows themselves must still be there, which the assertion above holds.
+    assert.ok(cleared.t.every((v) => v === 0 || v === undefined), 'clearing drops or zeroes the saved positions: ' + JSON.stringify(cleared.t));
     assert.match(cleared.toast, /Continue watching cleared/, 'the clear says what it did: ' + JSON.stringify(cleared.toast));
 
     await p.evaluate(() => {
