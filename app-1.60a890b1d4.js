@@ -71369,6 +71369,25 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     // no string to the Hindi or Gujarati rows.
     function vpUndoArmed9075() { var el = document.getElementById("vpToast"); return !!(el && el.classList.contains("show") && el.querySelector(".vp-undo")); }
     window.__vpUndoArmed9075 = vpUndoArmed9075;
+    /* w2r17326mark (w2): the empty-file pick writes #lpFileErr through emptyFileLine8660() a moment BEFORE the undo toast arms, so
+       that line was handed the plain sentence while #lpSessionMsg carried the Alt+Z offer from the same instant - two lines
+       describing one state differently, measured at +1600 ms with the undo armed. This answers with the offer only once the
+       undo really is armed (never before, so the promise never outlives the key), and calls back so the caller writes it
+       through its own line helper. */
+    window.__vpWhenUndoArmed8660 = function (cb) {
+      var full = vpOfferByPointer16949(
+        "This file is empty (0 bytes). Choose another file. The file that was playing was replaced - press Alt+Z to bring it back.",
+        "This file is empty (0 bytes). Choose another file. The file that was playing was replaced - tap Undo to put it back.");
+      if (typeof cb !== "function") return full;
+      if (vpUndoArmed9075()) { cb(full); return full; }
+      var up8660 = 0;
+      var t8660 = setInterval(function () {
+        up8660++;
+        if (vpUndoArmed9075()) { clearInterval(t8660); cb(full); return; }
+        if (up8660 > 16) clearInterval(t8660);
+      }, 250);
+      return null;
+    };
     function vpReplaceSentence9075(full, plain) {
       if (!vpUndoArmed9075()) return plain;
       var want = full, tries = 0;

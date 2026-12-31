@@ -60,7 +60,7 @@
       // sentence stays for the file it is true of (8604 for links, 8652 for a file that played and lost its bytes).
       if (/^blob:/i.test(vid.currentSrc) && vid.dataset.fileSize5575 === "0" && window.__vpEmptyFileLine8660) {
         var elE8671 = $("lpFileErr");
-        if (elE8671) { elE8671.hidden = false; window.lpSay3451("lpFileErr", window.__vpEmptyFileLine8660()); }
+        if (elE8671) { elE8671.hidden = false; window.lpSay3451("lpFileErr", window.__vpEmptyFileLine8660()); if (window.__vpWhenUndoArmed8660) window.__vpWhenUndoArmed8660(function (full8660) { window.lpSay3451("lpFileErr", full8660); }); }
         if (window.__vpQueueFailMark7617) window.__vpQueueFailMark7617(true);
         return;
       }
