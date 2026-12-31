@@ -1794,6 +1794,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+    "Pick the file again to continue": ["जारी रखने के लिए फ़ाइल फिर चुनें", "ચાલુ રાખવા માટે ફાઇલ ફરી પસંદ કરો"],
     "You were on: {t}": ["तुम यहाँ थे: {t}", "તમે અહીં હતા: {t}"],
     "The page reloads when it imports, so a video playing now stops - your queue and the current row stay.": ["इम्पॉर्ट पर पेज फिर से लोड होता है, इसलिए अभी चल रहा वीडियो रुक जाएगा - तुम्हारी कतार और मौजूदा रो बनी रहती है।", "ઇમ્પોર્ટ પર પેજ ફરી લોડ થાય છે, તેથી અત્યારે ચાલતો વિડિયો બંધ થશે - તમારી કતાર અને હાલની પંક્તિ રહે છે."],
   /* Round 16477 (w19): the recent-downloads export said the file was saved; a browser can swallow the download
@@ -48324,7 +48325,62 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     window.__vpResumeTry9421 = resumeTry9421;
     document.addEventListener("vp-lib-change", function () { setTimeout(resumeTry9421, 0); });
     setTimeout(resumeTry9421, 1500);
+  
+  /* Round (w19): a local file that was watched keeps its position (vp-lp-pos.v1) and the app picks it up again when the
+     same file is chosen, but the Continue watching card only ever listed library rows - so a device whose only unfinished
+     video was a local file was told "Nothing to continue yet". The card now lists those files too, names the position,
+     and says plainly that the file has to be chosen again, because a browser cannot reopen a local file by itself. A file
+     that is no longer on this device (renamed or removed) is not offered: its row is dropped, and the position store is
+     left exactly as the app wrote it. */
+  (function () {
+    function fmt9421(t) { var s = Math.max(0, Math.floor(t)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+    function rows9421() {
+      var ul = document.getElementById("continueFiles9421");
+      if (!ul) return [];
+      var pos = {}, hist = {};
+      try { pos = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "null") || {}; } catch (e1) { pos = {}; }
+      try { hist = JSON.parse(localStorage.getItem("vp-lphist.v1") || "null") || {}; } catch (e2) { hist = {}; }
+      var out = [];
+      Object.keys(pos).forEach(function (k) {
+        var e = pos[k];
+        if (!e || typeof e.t !== "number" || e.t < 10) return;
+        var name = String(k).split("|")[0];
+        var row = hist["file:" + k];
+        if (!row || typeof row.d !== "number" || !row.d) return;
+        if (e.t >= row.d - 2) return;
+        out.push({ name: row.n || name, t: e.t });
+      });
+      out.sort(function (a, b) { return b.t - a.t; });
+      out = out.slice(0, 3);
+      ul.textContent = "";
+      out.forEach(function (x) {
+        var li = document.createElement("li");
+        li.className = "lib-item";
+        var nm = document.createElement("span");
+        nm.className = "hint";
+        nm.textContent = x.name + " - " + T("left at ") + fmt9421(x.t);
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip";
+        b.textContent = T("Pick the file again to continue");
+        b.addEventListener("click", function () {
+          var pick = document.getElementById("lpPickBtn");
+          if (pick) pick.click();
+        });
+        li.appendChild(nm);
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+      ul.hidden = !out.length;
+      var ce = document.getElementById("continueEmpty");
+      if (ce && out.length) ce.hidden = true;
+      return out;
+    }
+    window.__vpContFiles9421 = rows9421;
+    document.addEventListener("vp-lib-change", function () { setTimeout(rows9421, 0); });
+    setTimeout(rows9421, 1800);
   })();
+})();
 })();
   // Let go of favourites (round 249 new 4): Rediscover brings old favourites back, but a long
   // list also needs pruning - the 1-star rating you never removed, the video you saved two years
