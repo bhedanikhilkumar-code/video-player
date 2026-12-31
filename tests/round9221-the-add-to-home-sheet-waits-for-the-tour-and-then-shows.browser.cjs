@@ -25,7 +25,10 @@ const server = http.createServer((req, res) => {
 const READ = () => {
   const tour = document.getElementById('tourOverlay');
   const sheet = document.querySelector('#a2hs.show');
-  const tourUp = !!tour && !!tour.getClientRects().length && !tour.classList.contains('tour-out') && getComputedStyle(tour).pointerEvents !== 'none';
+  // Round 17310 (w16): the overlay is a popover styled pointer-events:none with the card inside it taking the pointer,
+  // so "takes the pointer" was never the question - whether it is visible is.
+  const tst = tour ? getComputedStyle(tour) : null;
+  const tourUp = !!tour && !!tour.getClientRects().length && !tour.classList.contains('tour-out') && !!tst && tst.display !== 'none' && tst.visibility !== 'hidden' && parseFloat(tst.opacity || '1') > 0.05;
   const buttons = sheet ? [...sheet.querySelectorAll('button')].map((b) => {
     const r = b.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -43,7 +46,9 @@ const READ = () => {
     await context.addInitScript(() => {
       if (location.hostname !== 'localhost') return;
       // A real first visit: the language is already chosen (so the picker stays away) and the tour has NOT been seen.
-      localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' }));
+      // Round 17310 (w16): the picker stays away only when the profile says the language was picked - seeded as
+      // {lang:'en'} alone the picker came up and the tour never rendered, so the premise this guard rests on was false.
+      localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true }));
       try { localStorage.removeItem('vp-tour.v1'); } catch (e) {}
     });
     const p = await context.newPage();
