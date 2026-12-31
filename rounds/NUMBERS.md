@@ -4253,3 +4253,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17338 | w4 | 2027-01-01 | Round 17338 (w4): a refused undo says the storage warning instead of staying silent |
 | 17336 | w11 | 2027-01-01 | Round 17336 (w11): remove duplicates answers on an empty queue |
 | 17347 | w3-storage | 2027-01-01 | Round 17347 (w3-storage): the refused-rows guard seeds the scratch pad in its own shape and answers the import |
+| 17346 | w4 | 2027-01-01 | Round 17346 (w4): the version 17338 was given is written down as owed |
