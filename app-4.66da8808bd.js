@@ -180,6 +180,8 @@
   var moreFinderW6 = 1;
   // Round 17045 (w6): five more chips were unfindable by the words on them.
   var fiveFinderW6 = 1;
+  // Round 17081 (w6): the last five chips were unfindable by the words on them.
+  var lastFiveW6 = 1;
   function buildItems() {
     var out = [];
     hidden8405 = [];
@@ -1925,7 +1927,7 @@
       ["Timestamped notes library", "timestamped notes library notes at a time timed notes every video jump first note list all", "#tnoteLibCard382"],
       ["Find in all timed notes", "find in all timed notes search every timed note text words across videos jump second note at a time", "#tnoteFindCard383"],
       ["Bigger history", "bigger history keep more videos longer history size 50 100 200 rows remember older watched cap newest", "#histKeepBtn395"],
-      ["Park the playing video", "park playing video not now watch later skip save for later next queue mood", "#parkBtn296"],
+      ["Park the playing video", "park playing video not now watch later skip save for later next queue mood park this video park video", "#parkBtn296"],
       ["Welcome back", "welcome back greeting yesterday watched queue continue resume first open day hello", "#greetCard296"],
       ["Colour-blind safe look", "colour blind color safe palette accent accessibility underline active state hue vision deuteranopia", "#cbSafe296"],
       ["Automatic backup", "automatic backup auto download export weekly monthly schedule save file protect data", "#autoBkRow296"],
@@ -2129,7 +2131,7 @@
       ["Seek position, with the chapter name", "seek bar hover scrub bubble shows saved moment name time tooltip find favourite spot", "#seekTip"],
       ["Quiet hours", "quiet hours night silent daily alarm play at eye rest do not disturb window from to sleep", "#quietRow293"],
       ["Skip the alarm once", "skip next alarm once tomorrow morning off one day only keep routine late night", "#alarmSkipBtn293"],
-      ["Test the daily alarm", "test daily alarm sound hear check loud volume works morning try listen", "#alarmTestBtn293"],
+      ["Test the daily alarm", "test daily alarm sound hear check loud volume works morning try listen test the alarm sound", "#alarmTestBtn293"],
       ["Sponsor parts on the seek bar", "sponsor parts seek bar red bands segments sponsored see where skip sponsorblock visual show", "#sponBands305"],
       ["Blank screen while listening", "blank screen listening black battery oled save dark clock local files listen sound keep playing", "#lpBlankBtn305"],
       ["Speed in the mini player", "speed mini player docked change faster slower 1.25 1.5 2x lecture small floating", "#miniSpeedBtn305"],
@@ -2177,10 +2179,10 @@
       ["Chapter ticks on the seek bar", "chapter ticks marks seek bar parts community named dots tap jump", "#chapTicks308"],
       ["Undo a skip", "undo skip back sponsor intro outro reminder wrong mark restore toast", "#sponMoreBtn308"],
       ["Note dots on the seek bar", "note dots seek bar times written note amber jump notes timestamps", "#noteSeekBtn315"],
-      ["Share a pack", "share pack link moments note loops together one link send friend import video collection", "#packBtn315"],
+      ["Share a pack", "share pack link moments note loops together one link send friend import video collection copy pack link", "#packBtn315"],
       ["Queue data estimate", "queue data estimate mb gb mobile data cost plan current quality rough how much internet", "#queueData315"],
       ["Back to what I was watching", "back to what I was watching interrupted video return continue where stopped previous video tap", "#back315Btn"],
-      ["Moments that name themselves", "moment spoken line subtitle name itself save no typing caption bookmark quick", "#capMomBtn315"],
+      ["Moments that name themselves", "moment spoken line subtitle name itself save no typing caption bookmark quick moment with the spoken line", "#capMomBtn315"],
       ["Loop the queue", "loop queue repeat whole queue again from the top first video cycle continuous binge marathon replay all when finished ended", "#qLoopBtn317"],
       ["Mix order for saved lists", "mix shuffle random order favourites watch later saved list surprise rediscover jumble", "#favMixBtn317"],
       ["Reverse order for saved lists", "reverse flip order favourites watch later saved list backwards bottom up oldest buried", "#favRevBtn317"],
@@ -2192,7 +2194,7 @@
       ["Jump to the previous saved moment", "jump previous saved moment keyboard key bookmark back before earlier marked spot moment hop your own keys", "#xkRow280"],
       ["Copy link at this time from the keyboard", "copy link at this time keyboard key share timestamp current second url clipboard own keys", "#xkRow280"],
       ["Save a moment from your own key", "save this moment own key keyboard bookmark mark this second remember spot custom key", "#xkRow280"],
-      ["Copy the shortcut list", "copy the shortcut list text share print send shortcuts keyboard list to a friend", "#scCopyBtn"],
+      ["Copy the shortcut list", "copy the shortcut list text share print send shortcuts keyboard list to a friend copy the list", "#scCopyBtn"],
       ["Find a shortcut", "find a shortcut search the list filter keys look up which key", "#scFind"],
       ["MP3 quality choice", "mp3 quality bitrate 128 192 320 kbps sound smaller file best sound download music song size data saver", "#dlMp3QRow536"],
       ["Original-audio download", "audio download original no conversion m4a opus webm fast faster music song sound file keep quality server", "#dl"],
