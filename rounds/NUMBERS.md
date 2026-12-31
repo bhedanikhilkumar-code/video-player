@@ -4230,3 +4230,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17266 | w14 | 2027-01-01 | Round 17266 (w14): the boot does not build the eleven biggest closed cards |
 | 17246 | w5 | 2027-01-01 | Round 17246 (w5): the moments import reads the cap instead of typing thirty |
 | 17314 | w12 | 2027-01-01 | Round 17314 (w12): one guard for the three eye-rest chips, because every other guard set 20 |
+| 17319 | w17 | 2027-01-01 | Round 17319 (w17): the save-spelling guard stops asking for a row round 17022 deleted |
