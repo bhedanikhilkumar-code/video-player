@@ -64325,7 +64325,12 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
           try { localStorage.removeItem(it[0]); cleared8244 = localStorage.getItem(it[0]) === null; } catch (eC8244) { cleared8244 = false; }
           if (!cleared8244) { window.toastFail9064(T("Could not clear that entry - it is still stored. Clear this site's data in your browser settings.")); paint298s(); return; }
           if (it[0] === "vp-stats.v1") { stats = { total: 0, plays: 0, videos: {}, days: {}, hours: {} }; statsCleared15600 = true; }
-          if (it[0] === "vp-restorepoints.v1") { prefs.rpOff = true; savePrefs(); }
+          /* Round 16987 (w3): this press cleared the points and then turned automatic points off for good, while the
+             card's own sentence - and round 16462 that wrote it - promised a new automatic point at the next load, so the
+             space comes back. Measured: Clear, confirm, "Cleared - reloading...", the store gone, rpOff true, and after the
+             reload nothing came back and nothing said automatic points had stopped. Clearing leaves that choice alone;
+             the automatic point comes back as the card says. */
+          /* rpOffClearW3: the clear no longer touches prefs.rpOff. */
           /* Round 16753 (w30): the toast said "Cleared - reloading..." for every entry, including the three the
              app writes back at the next boot. Measured at 390x844: Clear Settings (vp-prefs.v1), confirm, toast
              "Cleared - reloading...", the store 3912 -> 0, and after the reload it is back at 3913. The row says
