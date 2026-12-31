@@ -1154,6 +1154,9 @@
     var request=++localPlayRequest445,source=curUrl,p=vid.play();
     if(p&&p.catch)p.catch(function(error){
       if(request!==localPlayRequest445||source!==curUrl||vid.getAttribute("src")!==source||vid.hidden||!vid.paused||(error&&error.name==="AbortError"))return;
+      /* Round 16897 (w31): the file on screen was refused a moment ago and both surfaces already say why - a rejection
+         that arrives after that must not replace the sentence with the generic one. refusedLineKeepsTODAY */
+      if(vid.dataset.refuse5548&&vid.dataset.refuse5548===source){{delete vid.dataset.refuse5548;return;}}
       sessionMsg.textContent=T(error&&error.name==="NotAllowedError"?"Tap Play on the local player to continue. Your browser blocked automatic playback.":window.__vpCouldNotPlayFile8669());
     });
   }
@@ -2077,6 +2080,11 @@
        still runs and still decides for a file whose type claims media and whose bytes are not. */
     var notMedia5548 = !empty5548 && typeof window.__vpFileLineNotMedia5555 === "function" && window.__vpFileLineNotMedia5555(f5548);
     setFailMsg5553(empty5548?window.__vpEmptyFileLine8660():notMedia5548?window.__vpNotMediaLine8660():stopped5562?window.__vpStoppedFileLine8661():window.__vpCouldNotPlayFile8669());
+    /* Round 16897 (w31): the play() rejection used to write the generic could-not-play sentence over this one, so the
+       same file was explained two ways - the card said it is empty, the player line said its format is unsupported.
+       The refused source is remembered here and the rejection below leaves the line alone for it.
+       refusedLineKeepsTODAY */
+    try {{ vid.dataset.refuse5548 = (empty5548 || notMedia5548) ? src5551 : ""; }} catch (eRefuse16897) {{}}
     if (notMedia5548) { try { vid.dataset.notMedia5737 = "1"; var nm5548 = window.__vpNotMediaLine8660(); if (window.__vpCardNote5593) window.__vpCardNote5593(nm5548); var elNM5548 = $("lpFileErr"); if (elNM5548) { elNM5548.hidden = false; window.lpSay3451("lpFileErr", nm5548); } } catch (eNM5548) {} }
     // Round 5593: a file whose first bytes are not a media container at all - a text file renamed
     // .mp4, say - was answered with "try a format your browser supports", which sends the user
