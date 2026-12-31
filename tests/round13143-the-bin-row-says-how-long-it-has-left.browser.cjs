@@ -6,6 +6,7 @@
 // requires every row to state the window minus its own age, rounded up, so the number tracks the row rather than the
 // string. A row inside its last day says so instead of claiming zero, and the extra text does not push the row's
 // Restore chip outside the panel at 320.
+// GUARD-BUDGET: 300 s
 const assert = require('node:assert');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   const DAY = 86400000, HOUR = 3600000;
@@ -44,9 +45,12 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const stated = [];
   ages.forEach((age, i) => {
     const left = Math.ceil((WINDOW - age) / DAY);
+    /* The last day is stated as "less than a day left", the app's own sentence for a row inside its final day, and it
+       carries no digit - so the guard reads both forms and counts that one as the day that is left. */
     const m = texts[i].match(/(\d+)\s*days?\s+left/i);
-    assert.ok(m, 'row ' + i + ' states how many days it has left before it goes, not only how old it is: ' + JSON.stringify(texts[i]));
-    const got = Number(m[1]);
+    const less = /less than a day left/i.test(texts[i]);
+    assert.ok(m || less, 'row ' + i + ' states how many days it has left before it goes, not only how old it is: ' + JSON.stringify(texts[i]));
+    const got = m ? Number(m[1]) : 1;
     stated.push(got);
     assert.equal(got, left, 'row ' + i + ' states the window minus its own age, rounded up (' + left + '), not another number: ' + got);
     assert.ok(got > 0, 'a row inside its last day states the day it has rather than zero: ' + got);
@@ -60,8 +64,10 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(at28, 'the row states its deadline when it is two days out: ' + JSON.stringify((await rows())[0]));
   await seed({ rows: [{ id: 'binleft0005', age: 29 * DAY, title: 'Same video, a day apart' }] });
   await reload();
-  const at29 = (await rows())[0].match(/(\d+)\s*days?\s+left/i);
-  assert.ok(at29, 'the row states its deadline when it is one day out');
+  const at29raw = (await rows())[0];
+  const at29m = at29raw.match(/(\d+)\s*days?\s+left/i);
+  assert.ok(at29m || /less than a day left/i.test(at29raw), 'the row states its deadline when it is one day out: ' + JSON.stringify(at29raw));
+  const at29 = at29m || [null, '1'];
   assert.equal(Number(at28[1]) - Number(at29[1]), 1, 'one day of age costs the row exactly one day of its deadline: ' + at28[1] + ' then ' + at29[1]);
 
   // 4. the same deadline in the other two languages, so the number is not English-only
