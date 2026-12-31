@@ -1,0 +1,3 @@
+# Round 12427 (w4): the base hashes this round was written against.
+WHOLEFILE_0 = "rounds/NUMBERS.md 6f0f6bacbd35bad6cd75e0333d79330988989bb44b69793001c70ac16f394e21 ae4df97fb1f137e5f3799cbe31592539dcc1b1cacc7c3a9bfc9d7e5edc482cff"
+WHOLEFILE_1 = "scripts/prepush-check.sh 8e4c262a06a772a21185342052b53f1633da021382c74dfec63cfdd45e0e6324 618602ffdc31cab5e16a01d1edd43a82ad78d5eba9daaeada509d020fb6bb98c"
