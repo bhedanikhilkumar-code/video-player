@@ -229,14 +229,21 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  // VP_TEST_POINTER=coarse runs only the coarse-pointer pass, so the half that did not fit a call can be judged in the
  // next one, and a stopped second pass leaves the first pass's verdict standing.
  const coarseOnly=process.env.VP_TEST_POINTER==='coarse';
+ let saidPass=false;
  global.__vpCoarseOnly=coarseOnly;
  const vwFine=coarseOnly?0:await runPass('fine').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});
  if(coarseOnly){console.log('harness: VP_TEST_POINTER=coarse, so only the coarse-pointer pass runs');await runPass('coarse').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});
   // Round 16255 (w3-storage sweep): a coarse-only run ended with exit 0 and no verdict line, so a sweep that read the log
   // saw a bare success and no PASS. The pass that ran says so here, in the same shape the fine path uses.
+  saidPass=true;
   console.log('PASS (coarse-pointer only) :: '+path.basename(process.argv[1]||'?')+' - every assertion passed in the coarse-pointer pass');}
  else if(vwFine<=600&&process.env.VP_TEST_POINTER!=='fine'){console.log('harness: measured at '+vwFine+' wide, so the round runs again with a coarse pointer (hover:none, pointer:coarse)');await runPass('coarse').then((v)=>{passesFinished+=1;global.__vpPassesFinished=passesFinished;return v;});}
  else if(process.env.VP_TEST_POINTER==='both'){await runPass('coarse');}
+ // Round 17303 (w15, guard triage): the fine path printed no verdict at all, so every guard that does not write its own
+ // sentence went green in silence - measured on round17225, whose whole green log was the box line and the teardown line. A
+ // sweep reading that cannot tell a guard that ran and passed from one that never ran. The line below is that verdict: the
+ // guard's own name, printed once, after every assertion of this run passed and before the browser is torn down.
+ if(!saidPass&&passesFinished>0){saidPass=true;console.log('PASS '+path.basename(process.argv[1]||'?')+' - every assertion passed');}
  }catch(e){const msg=String((e&&e.message)||e).split('\n')[0];
  // Round 14776 (w12), from main and w4's 14758: a page a guard keeps from an earlier pass is closed when that
  // pass's context is torn down, so the next pass dies on a closed handle after the first pass finished every

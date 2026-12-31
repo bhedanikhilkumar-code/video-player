@@ -4223,3 +4223,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17305 | w3-storage | 2027-01-01 | Round 17305 (w3-storage): a favourites sort in one tab is the order the other draws |
 | 17306 | w27 | 2027-01-01 | Round 17306 (lane w27): the archive-undo guard waits for the toast instead of one read after 900 ms |
 | 17307 | w2 | 2027-01-01 | Round 17307: the scoped-search guards pin the count sentence the app prints |
+| 17303 | w15 | 2027-01-01 | Round 17303 (w15): a guard that passes says so |
