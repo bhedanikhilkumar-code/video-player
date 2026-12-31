@@ -4144,3 +4144,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17107 | w27 | 2027-01-01 | Round 17107 (lane w27): the refused-archive guard waits for the refusal instead of sampling a 2.4 s window |
 | 17108 | w27 | 2027-01-01 | Round 17108 (lane w27): the refused-delete guard waits for the refusal instead of sampling a 2.7 s window |
 | 17116 | w3-storage | 2027-01-01 | Round 17116 (w3): the queue-modes restore guard proves its confirm was pressed |
+| 17106 | w6 | 2027-01-01 | Round 17106 (w6): the alarm's source select is findable by the option it offers |
