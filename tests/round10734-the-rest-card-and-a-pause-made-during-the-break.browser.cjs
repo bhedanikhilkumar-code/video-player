@@ -35,7 +35,12 @@ require('./round445-harness.cjs')(async({p,pick,files})=>{
 
   await p.evaluate(()=>{window.__n734=Date.now;window.__d734=0;Date.now=()=>window.__n734()+window.__d734;});
   await p.evaluate(()=>{window.__d734=70000;});
-  await p.waitForTimeout(2500);
+  // Lane w2, guard triage: a fixed 2500 ms sleep stood in for "the minute arrives" - the fake clock is already 70 s ahead,
+  // so what the guard needs is the app's own note, not a wall-clock wait that can read an empty toast under load.
+  await p.waitForFunction(() => {
+    const t = document.getElementById('vpToast');
+    return !!t && /Break over/.test(t.innerText || '');
+  }, null, { timeout: 12000 });
   assert.equal(await card(),null,'when the minute arrives the card goes');
   const toast=await p.evaluate(()=>{const t=document.getElementById('vpToast');return t?t.innerText:'';});
   assert.match(toast,/Break over - welcome back!/,'and the app says the break is over: '+JSON.stringify(toast));
