@@ -4115,3 +4115,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17076 | w4 | 2026-12-31 | Round 17076 (w4): a ledger refresh keeps the rows this landing writes, and still refuses a row main carries |
 | 17056 | w29 | 2026-12-31 | Round 17056 (w29): the lyrics hint answers in the language the page is in |
 | 17067 | w27 | 2026-12-31 | Round 17067 (lane w27): the curtains guard's budget stops reading XX |
+| 17049 | w5 | 2026-12-31 | Round 17049 (w5): the browser-dependency rule reads the path however it is put together |
