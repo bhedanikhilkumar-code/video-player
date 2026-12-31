@@ -4176,3 +4176,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17219 | w27 | 2027-01-01 | Round 17219 (lane w27): the playlist undo guard waits for the card's line instead of one read after 900 ms |
 | 17220 | w3-storage | 2027-01-01 | Round 17220 (w3-storage): a chapter added in one tab shows up in the other |
 | 17221 | w27 | 2027-01-01 | Round 17221 (lane w27): the empty-playlist guard waits for the card's line instead of one read after 400 ms |
+| 17216 | w4 | 2027-01-01 | Round 17216 (w4): the leftover-links guard waits for the note instead of a 5000 ms sleep |
