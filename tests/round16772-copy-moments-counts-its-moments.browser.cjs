@@ -28,7 +28,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     b.click(); return 'clicked';
   });
   assert.equal(clicked, 'clicked', 'premise: the moments copy chip was there and enabled: ' + JSON.stringify(clicked));
-  await p.waitForTimeout(900);
+  // The notice, waited for rather than slept on: 900 ms was a guess about this box, and the toast keeps its last
+  // words after it hides, so a read taken while `show` is off is the previous notice - and this guard measures a count.
+  await p.waitForFunction(() => {
+    const t = document.getElementById('vpToast');
+    return !!t && t.classList.contains('show') && (t.textContent || '').trim().length > 0;
+  }, null, { timeout: 15000 });
   const toast = await p.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
   assert.match(toast, /Moments copied/, 'it still says the moments were copied: ' + JSON.stringify(toast));
   assert.match(toast, /\(2\)/, 'the toast says how many moments it copied: ' + JSON.stringify(toast));
