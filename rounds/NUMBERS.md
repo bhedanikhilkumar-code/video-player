@@ -3964,3 +3964,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16846 | w5 | 2026-12-31 | Round 16846 (w17): the moments card names the device-file state |
 | 16849 | w4 | 2026-12-31 | Round 16849 (w4): a deletion is named once, however many times the plan names it |
 | 16850 | w27 | 2026-12-31 | Round 16850 (lane w27): six false rows leave the needs-tag ledger - their tags exist on origin |
+| 16851 | w5 | 2026-12-31 | Round 16851 (w31): the full-history import pin follows the rule the app prints now |
+| 16852 | w5 | 2026-12-31 | Round 16852 (w31): the queued-downloads reload pin follows what the app prints now |
