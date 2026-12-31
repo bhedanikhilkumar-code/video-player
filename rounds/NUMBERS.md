@@ -4032,3 +4032,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16936 | w17 | 2026-12-31 | Round 16936: the archived chip is read by its count after an undo |
 | 16934 | w29 | 2026-12-31 | Round 16934 (w29): one download-card route helper answers the health probe |
 | 16939 | w4 | 2026-12-31 | Round 16939 (w4): 12770's fixture is a repository, because the ledger is read from origin/main |
+| 16923 | w2 | 2026-12-31 | Round 16923: round419 opens the panel and resets before it sets the next plan |

@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 180 s - three language repaints at about 11.5 s each (measured) plus the stopwatch and interval
+// phases below; the trainer's own repaint is the slow part, not this guard's work.
 const languageTap = require('./language-tap.cjs');
 // Run with Playwright and local Chrome: node tests/round419.browser.cjs
 const { chromium } = require('playwright');
@@ -31,11 +33,28 @@ const server = http.createServer((q, r) => {
     assert.match(await page.locator('#swLaps417 li').first().getAttribute('aria-label'), /^Lap 1 /);
     await page.locator('#swReset417').click();
     console.log('Stopwatch: 22 laps, bounded history and reset pass.');
+    // Round 16921 (w2): the interval card sits inside the controls panel, which is hidden at boot now - the card's own
+    // open flag was set and #ivWork419 still had no box, so the fill waited 30 s and the guard timed out. Reveal the
+    // panel the way the other guards do before touching the card.
+    await page.evaluate(() => { const ctl = document.getElementById('controls'); if (ctl) { ctl.hidden = false; ctl.style.display = 'block'; } });
     await page.locator('#intervalCard419').evaluate(e => e.open = true);
     await page.locator('#ivWork419').fill('4'); await page.locator('#ivGo419').click();
     assert.match(await page.locator('#ivError419').textContent(), /whole seconds/);
     assert.equal(await page.locator('#ivWork419').isDisabled(), false);
-    for (const [id, value] of [['ivWork419', '5'], ['ivRest419', '3'], ['ivPrepare419', '2'], ['ivRounds419', '2']]) await page.locator('#' + id).fill(value);
+    // Round 16923 (w2): the trainer repaints its own card while the language repaint lands, and during that repaint the
+    // four fields are disabled for a moment. The old line filled straight into that moment and the fill waited on a
+    // disabled input until it timed out. Wait for the field the app leaves enabled - the repaint ends and it is
+    // editable again - then fill.
+    const PLAN = [['ivWork419', '5'], ['ivRest419', '3'], ['ivPrepare419', '2'], ['ivRounds419', '2']];
+    let filled = false;
+    for (let attempt = 0; attempt < 8 && !filled; attempt++) {
+      try {
+        for (const [id, value] of PLAN) await page.locator('#' + id).fill(value, { timeout: 4000 });
+        filled = await page.evaluate((pairs) => pairs.every(([id, v]) => (document.getElementById(id) || {}).value === v), PLAN);
+      } catch (e) { /* the card was rebuilt under the fill; try again */ }
+      if (!filled) await page.waitForTimeout(1500);
+    }
+    assert.ok(filled, 'the four interval fields took their values');
     await page.clock.install(); await page.locator('#ivGo419').click();
     assert.equal(await page.locator('#ivStage419').textContent(), 'Get ready');
     assert.equal(await page.locator('#ivWork419').isDisabled(), true);
@@ -68,8 +87,16 @@ const server = http.createServer((q, r) => {
     // to start one per language rather than to relax the claim.
     for (const lang of ['hi', 'gu', 'en']) {
       await page.locator('#ivReset419').click();
+      // Round 16843 (w2): the workout has to outlive the language repaint. That repaint is not instant - measured at
+      // 11,552 ms of wall clock - and the trainer counts on the real clock, so a 20-second plan finished inside the
+      // repaint, the trainer said "Intervals complete", and complete is exactly what unlocks the fields: this guard read
+      // that as the lock being lost. A one-minute exercise keeps the same two rounds the rest of this file counts on and
+      // gives the plan 65 seconds, and the stage is checked first so a future failure says which thing happened.
+      await page.locator('#ivWork419').fill('60');
       await page.locator('#ivRounds419').fill('2'); await page.locator('#ivGo419').click();
       await languageTap(page);
+      assert.notEqual((await page.locator('#ivStage419').textContent()).trim(), 'Intervals complete',
+        'the workout is still running after the language repaint, so the lock below is about a running workout');
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('vp-prefs.v1')).lang), lang);
       assert.notEqual(await page.locator('#intervalCard419 > summary').textContent(), '');
       const size = await page.locator('#intervalCard419').evaluate(e => ({ width: e.getBoundingClientRect().width, scroll: e.scrollWidth, client: e.clientWidth }));
@@ -78,7 +105,12 @@ const server = http.createServer((q, r) => {
       assert.notEqual(await page.locator('#ivStage419').textContent(), 'Ready');
       await page.locator('#intervalCard419').screenshot({path:'/tmp/vp419-interval-'+lang+'.png'});
     }
+    // the loop's long exercise interval goes back to the five seconds the rest of this guard uses.
+    // Round 16923 (w2): the workout is still running here, and a running workout locks its fields on purpose
+    // (`input.disabled = !!plan && !complete`), so the fill waited on a disabled field until it timed out. Reset
+    // first - that is what unlocks them - then set the next plan.
     await page.locator('#ivReset419').click();
+    await page.locator('#ivWork419').fill('5');
     await page.evaluate(() => { document.documentElement.classList.add('high-contrast', 'low-fx', 'calm-motion'); });
     await page.locator('#ivGo419').click(); await page.locator('#ivSkip419').click();
     assert.equal(await page.locator('#ivStage419').textContent(), 'Exercise · Round 2 / 2');
