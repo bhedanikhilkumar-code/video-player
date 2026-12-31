@@ -9907,7 +9907,7 @@ def patches_for_check(args):
     BASEFILE_0. The gate already reads the union (gate_patches); this is the same union for the check that runs beside it.
     """
     rounds = getattr(args, 'rounds', None) or []
-    every = [p for r in rounds for p in (r.get('patch') or [])]
+    every = [p for r in rounds for p in round_list(r.get('patch'))]
     return every or list(getattr(args, 'patch', None) or [])
 
 
@@ -13176,6 +13176,23 @@ def gate_refusal_sentence(where, code, patches=(), no_lines=(), output=''):
     return line + ' Its last lines:'
 
 
+def round_list(value):
+    """A per-round list from a --round JSON, whether it was written as a list or as one string.
+
+    Round 16844 (w4), from my own five attempts at a two-round stack: the help says a round names "files", "patch", "delete" and
+    "test", and a lane that writes "test": "tests/probe.test.cjs" instead of a one-item list gets it iterated CHARACTER BY
+    CHARACTER - the landing said "the test t, e, s, t, s, /, r, o, u, n, d, ..." and then refused the landing for a --patch value
+    starting with "-", because a string patch went through list() and became its own characters. A single string is one entry;
+    that is the whole rule, and it is applied where a round's lists are read.
+    """
+    if value is None:
+        return []
+    if isinstance(value, str):
+        # an empty string names nothing: a round that writes "delete": "" means no deletions, not one path called ""
+        return [value] if value.strip() else []
+    return [str(v) for v in value]
+
+
 def stack_patches(rounds):
     """Every patch module the stack's rounds carry, in round order - the list the gate has to read.
 
@@ -13187,7 +13204,7 @@ def stack_patches(rounds):
     edits, and a stack like that is refused earlier by the same-file rule unless every round carries its own prep, so every
     stack that can reach the gate needs the union.
     """
-    return [p for r in (rounds or []) for p in (r.get('patch') or [])]
+    return [p for r in (rounds or []) for p in round_list(r.get('patch'))]
 
 
 def gate_patches(args):
@@ -14369,10 +14386,10 @@ def load_stack(args):
     # Round 13280 (w4): 8939 made that the LAST round's module alone, and a stack whose rounds carry separate modules was then
     # refused by the gate for files the last module never touched. args.patch stays the last round's - it is the module the
     # ledger's row is declared in - and args.gate_patch is the union, which is what the gate reads.
-    args.patch = list(rounds[-1].get('patch') or [])
+    args.patch = round_list(rounds[-1].get('patch'))
     args.gate_patch = stack_patches(rounds)
-    args.delete = [p for r in rounds for p in (r.get('delete') or [])]
-    args.test = [p for r in rounds for p in (r.get('test') or [])]
+    args.delete = [p for r in rounds for p in round_list(r.get('delete'))]
+    args.test = [p for r in rounds for p in round_list(r.get('test'))]
     headlines = []
     for r in rounds:
         with open(r['message_file'], encoding='utf-8') as fh:
