@@ -32,7 +32,14 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     return (b.getAttribute('aria-label') || '').trim();
   });
   assert.ok(removed, 'the middle row carries a remove control: ' + String(removed));
+  /* Round 17092 (lane w27) repair: this read the toast once after a fixed 900 ms sleep, so a slow box could look at it
+     before it had appeared (or after it had faded) and go red on an app that was right. It now waits for the toast to
+     say the line, up to 2.5 s more, and then asserts exactly what it asserted before. */
   await p.waitForTimeout(900);
+  await p.waitForFunction(() => {
+    const t = ((document.getElementById('vpToast') || {}).textContent || '');
+    return /Removed from the archive/.test(t) && !!document.querySelector('.vp-undo');
+  }, { timeout: 2500 }).catch(() => {});
   const gone = await shelf();
   assert.deepEqual(gone.titles, ['devpark 0', 'devpark 2'], 'the row leaves the store: ' + JSON.stringify(gone.titles));
   const toast = await p.evaluate(() => ({ text: ((document.getElementById('vpToast') || {}).textContent || '').trim(), undo: !!document.querySelector('.vp-undo') }));
