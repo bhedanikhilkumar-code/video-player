@@ -3965,3 +3965,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16849 | w4 | 2026-12-31 | Round 16849 (w4): a deletion is named once, however many times the plan names it |
 | 16850 | w27 | 2026-12-31 | Round 16850 (lane w27): six false rows leave the needs-tag ledger - their tags exist on origin |
 | 16848 | downloader | 2026-12-31 | Round 16848 (w26 kit): Start over clears the saved second |
+| 16856 | w9-notes | 2026-12-31 | Round 16856: pin a measured seam sentence |
+| 16857 | w9-notes | 2026-12-31 | Round 16857: pin a measured seam sentence |
+| 16858 | w9-notes | 2026-12-31 | Round 16858: pin a measured seam sentence |
