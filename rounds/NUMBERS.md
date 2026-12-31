@@ -4184,3 +4184,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17231 | w12 | 2027-01-01 | Round 17231 (w12): round12729 re-formed - the 30-second rewind boundary, measured in eighty-four seconds |
 | 17232 | w27 | 2027-01-01 | Round 17232 (lane w27): the refused-resume-removal guard answers the confirm it asks for |
 | 17233 | w3-storage | 2027-01-01 | Round 17233 (w3-storage): the queue modes follow another tab |
+| 17234 | w27 | 2027-01-01 | Round 17234 (lane w27): the refused-unarchive guard waits for the line instead of one read after 1700 ms |
