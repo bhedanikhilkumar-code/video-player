@@ -4102,3 +4102,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17045 | w6 | 2026-12-31 | Round 17045 (w6): five more chips answer to their own words |
 | 17052 | w15 | 2026-12-31 | Round 17052: a queued row keeps the error code the server sent |
 | 17044 | w14 | 2026-12-31 | Round 17044 (w14): every select fits the row it sits in |
+| 17063 | w4 | 2026-12-31 | Round 17063 (w4): a stack asks about its tests after the rounds' own preps, not before |
+| 17050 | w2 | 2026-12-31 | Round 17050: the split press claims part markers only when the device took them |
