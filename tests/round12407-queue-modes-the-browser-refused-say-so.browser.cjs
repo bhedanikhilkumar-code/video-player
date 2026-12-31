@@ -26,6 +26,18 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     Storage.prototype.setItem = function (k, v) { if (String(k) === key) { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } return window.__realSet.call(this, k, v); };
   }, KEY);
   await p.setInputFiles('#libImportFile', { name: 'backup.json', mimeType: 'application/json', buffer: fs.readFileSync(path) });
+  /* Round 17352 (w3-storage): the import asks first and this never answered it, so the card kept the line it had and the
+     guard read that as the app not reporting the refusal. The press is asserted now, before the line is read. */
+  await p.waitForSelector('#vpAskBg button', { timeout: 10000 }).catch(() => {});
+  const answered = await p.evaluate(() => {
+    const bg = document.getElementById('vpAskBg');
+    if (!bg) return false;
+    const b = Array.from(bg.querySelectorAll('button')).find((x) => (x.textContent || '').trim() === 'Import');
+    if (!b) return false;
+    b.click();
+    return true;
+  });
+  assert.ok(answered, 'the import confirm was on screen to press');
   await p.waitForTimeout(3000);
   const report = await p.evaluate(() => { const m = document.getElementById('libBackupMsg'); return m ? m.textContent.replace(/\s+/g, ' ').trim() : 'missing'; });
   assert.ok(report.indexOf('Could not store the queue modes') >= 0, 'the refused modes are reported at all: ' + JSON.stringify(report.slice(0, 400)));
