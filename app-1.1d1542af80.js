@@ -15899,6 +15899,21 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     e.preventDefault();
     zSay17381(T("Not playing from the queue - nothing to remove."));
   });
+  /* Round 17389 (w6): the same early return kept I dead before a video starts. Measured at 390x844 with nothing
+     playing: pressing I showed nothing at all and the clipboard stayed empty, so "Load a video first, then copy its
+     title and link." was never on screen. Q got this in round 10250, E in 17366, Y in 17373 and Z in 17381; I answers
+     there too now, with the failure note the function already owns, which takes the line by itself. */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "i" && e.key !== "I") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvI = $("lpVideo");
+    if (lpvI && !lpvI.hidden && lpvI.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    window.toastFail9064(T("Load a video first, then copy its title and link."));
+  });
   /* Round 17373 (w6): the same early return kept Y dead before a video starts. Measured at 390x844 with nothing
      playing: pressing Y showed nothing at all and the clipboard stayed empty, so "Load a video first, then copy its
      link." was never on screen. Q got this in round 10250 and E in round 17366; Y answers there too now, and its
