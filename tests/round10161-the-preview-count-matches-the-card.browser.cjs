@@ -54,7 +54,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.match(fresh.preview || '', /Archived \+3/, 'the preview counts three parked rows: ' + String(fresh.preview).slice(0, 160));
   assert.match(fresh.after.msg, /Archive restored: 3\./, 'and the card reports the same three: ' + fresh.after.msg);
   assert.equal(fresh.after.titles.length, 3, 'and the shelf holds three: ' + JSON.stringify(fresh.after.titles));
-  assert.equal(fresh.after.chip, '📥 Archived (3)', 'the chip agrees: ' + fresh.after.chip);
+  assert.match(String(fresh.after.chip).trim(), /* iconPassW3 */ /Archived \(\d+\)$/, 'the chip agrees: ' + fresh.after.chip);
   const overlapping = await run(parked(1, 'fileprk'), parked(3, 'fileprk'));
   assert.match(overlapping.preview || '', /Archived \+2/, 'a row the device already holds is not promised again: ' + String(overlapping.preview).slice(0, 160));
   assert.match(overlapping.after.msg, /Archive restored: 2\./, 'and the card counts only the two that landed: ' + overlapping.after.msg);

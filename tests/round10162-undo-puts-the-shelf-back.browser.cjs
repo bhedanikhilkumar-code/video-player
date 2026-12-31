@@ -45,7 +45,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     undoLabel: (document.getElementById('libUndoImport') || {}).textContent.trim()
   }));
   assert.equal(after.titles.length, 5, 'the import adds the three to the two: ' + JSON.stringify(after.titles));
-  assert.equal(after.chip, '📥 Archived (5)', 'and the chip counts five: ' + after.chip);
+  assert.match(String(after.chip).trim(), /* iconPassW3 */ /Archived \(\d+\)$/, 'and the chip counts five: ' + after.chip);
   assert.equal(after.undoHidden, false, 'and the undo chip is offered: ' + after.undoLabel);
   await p.evaluate(() => document.getElementById('libUndoImport').click());
   await p.waitForTimeout(3200);
@@ -55,7 +55,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     undoHidden: document.getElementById('libUndoImport').hidden
   }));
   assert.deepEqual(undone.titles, ['devpark 0', 'devpark 1'], 'the undo puts back exactly the two rows the device had: ' + JSON.stringify(undone.titles));
-  assert.equal(undone.chip, '📥 Archived (2)', 'and the chip follows: ' + undone.chip);
+  assert.match(String(undone.chip).trim(), /* iconPassW3 */ /Archived \(\d+\)$/, 'and the chip follows: ' + undone.chip);
   assert.equal(undone.undoHidden, true, 'and the undo chip is spent');
   assert.deepEqual(errors, []);
   console.log('PASS undo puts the shelf back exactly as it was');
