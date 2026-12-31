@@ -25540,7 +25540,15 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (Object.keys(rmap).length >= 500) return;
             rmap[k] = v; rtn++;
           });
-          if (rtn && !impSet3314("vp-rate.v1", JSON.stringify(rmap))) { rtn = 0; impSilent11301 = true; }
+          if (rtn && !impSet3314("vp-rate.v1", JSON.stringify(rmap))) {
+            /* Round 17390 (w3-storage): the ratings were the one restore path that swallowed a refusal. The count went to
+               zero, so nothing claimed the stars had come back - but nothing said they had not either, and the line went on
+               to "Settings restored." Measured on the tip at 390x844: device holding no rating, the file carrying one for a
+               video, vp-rate.v1 refusing every write - the store stayed empty and the line named no refusal at all, so a
+               restore on a phone with storage blocked lost every star in silence. It counts into the same refusal the raw
+               stores use now, and the sentence the other refused stores already get is said once. */
+            rtn = 0; impSilent11301 = true; impStoreRefused14028++;
+          }
           if (rtn) { try { window.dispatchEvent(new Event("vp-rate-changed")); } catch (e) {} }
         }
         // Round 231 fix 3: restore the recent-downloads list too - an entry already on
