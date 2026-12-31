@@ -6,7 +6,10 @@
 //   - deleting a moment took the row away while the store still held it, so a moment that does exist looked deleted.
 // The clear (9816), the shift (11329) and the rename (12303) all put their change back on a refusal; these two did not.
 const assert = require('node:assert/strict');
-const rows = (s) => (String(s).match(/\u25B6/g) || []).length;
+// Round 17143 (w11): this counted rows by counting the ▶ glyph in the list's text, and the row stopped carrying that
+// glyph (measured: the list reads " 0:05 · intro🔗"), so the guard went red on the base with the moment sitting right
+// there. It counts the list's own rows in the page instead, which is what the sentence always meant.
+const rows = (p) => p.evaluate(() => { const m = document.getElementById('markList'); return m ? [...m.children].filter((c) => !c.classList.contains('mark-x')).length : 0; });
 require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => {
     localStorage.clear();
@@ -41,7 +44,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(answeredAdd, 'answered', 'the add prompt was answered: ' + JSON.stringify(answeredAdd));
   assert.ok(storeAdd.indexOf('first') < 0, 'the store has no such moment, so the write really was refused: ' + JSON.stringify(storeAdd));
   assert.ok(afterAdd.indexOf('first') < 0, 'a refused add leaves no moment in the list: ' + JSON.stringify(afterAdd));
-  assert.equal(rows(afterAdd), 1, 'the list still holds the one moment the device holds: ' + JSON.stringify(afterAdd));
+  assert.equal(await rows(p), 1, 'the list still holds the one moment the device holds: ' + JSON.stringify(afterAdd));
 
   // Delete: the write is refused, and the moment must stay on the list because it is still on the device.
   await p.evaluate(() => {
@@ -54,7 +57,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const noteDel = await p.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
   assert.ok(storeDel.indexOf('intro') >= 0, 'the store still holds the moment, so the delete really was refused: ' + JSON.stringify(storeDel));
   assert.ok(afterDel.indexOf('intro') >= 0, 'a refused delete leaves the moment in the list: ' + JSON.stringify(afterDel));
-  assert.equal(rows(afterDel), 1, 'and the list still has exactly that one moment: ' + JSON.stringify(afterDel));
+  assert.equal(await rows(p), 1, 'and the list still has exactly that one moment: ' + JSON.stringify(afterDel));
   assert.ok(/Could not save/.test(noteDel), 'the card says the delete was refused: ' + JSON.stringify(noteDel));
 
   // A refused delete must not land later: with the store writing again, the next save must not carry the deletion away.
@@ -72,7 +75,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const rowNext = await p.evaluate(() => (document.getElementById('markList') || {}).textContent || '');
   assert.ok(storeNext.indexOf('intro') >= 0, 'the moment the delete was refused for is still stored after the next save: ' + JSON.stringify(storeNext));
   assert.ok(storeNext.indexOf('later') >= 0, 'and the next save stored the moment it was asked to: ' + JSON.stringify(storeNext));
-  assert.equal(rows(rowNext), 2, 'the list shows both moments: ' + JSON.stringify(rowNext));
+  assert.equal(await rows(p), 2, 'the list shows both moments: ' + JSON.stringify(rowNext));
   assert.deepEqual(errors, []);
   console.log('PASS a refused add and a refused delete both leave the list on the device');
 }).catch(e => { console.error(e); process.exitCode = 1; });
