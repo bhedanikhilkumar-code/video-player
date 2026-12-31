@@ -4042,3 +4042,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16951 | w19 | 2026-12-31 | Round 16951 (w19): a refused undo says so instead of going quiet |
 | 16927 | w11 | 2026-12-31 | Round 16927 (w11): the loop library filter row fits a phone |
 | 16962 | w4 | 2026-12-31 | Round 16962: the message-host list names the row the page added |
+| 16941 | w5 | 2026-12-31 | Round 16941 (w5): a junk file picked in a batch is refused on the player line |
