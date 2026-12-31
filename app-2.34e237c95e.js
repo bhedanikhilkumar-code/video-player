@@ -349,7 +349,7 @@
        for one link, so the server ran two downloads of it. The row takes the task the record names instead. */
     function dlTaskAdopt13970(b) {
       var rec = dlTaskRead13970();
-      if (!rec || !rec.id || !b || !b.url || rec.url !== b.url) return null;
+      if (!rec || !rec.id || !b || !b.url || rec.url !== b.url) return null; /* Round 16976 (w29): the record is the request, not the link - a download of the same link in another shape took the first task and never ran. */ try { if (JSON.stringify(rec.body || {}) !== JSON.stringify(b)) return null; } catch (eA) { return null; }
       if (!rec.started || Date.now() - rec.started > 20 * 60 * 1000) return null;
       return { id: rec.id, resumed: true };
     }
@@ -2424,10 +2424,13 @@ function qNext() {
       /* Round 16070 (downloader): the server reuses the running task for an identical request and says so with "reused": true.
          This card never read it, so a second row for the same link said "Downloading N%" over one download, and a Cancel on
          either row ended both - the other row then said "You cancelled this download." about a row nobody had touched. */
-      var rec13970 = dlTaskRead13970() || { body: it.body, kind: (it.body && it.body.kind) || "video", url: (it.body && it.body.url) || "", title: it.title || "", started: Date.now() }; rec13970.id = id; dlTaskSave13970(rec13970);
+      var rec13970 = dlTaskRead13970() || { body: it.body, kind: (it.body && it.body.kind) || "video", url: (it.body && it.body.url) || "", title: it.title || "", started: Date.now() }; rec13970.id = id; dlTaskSave13970(rec13970); it._rec13970 = id;
       if (ans && ans.resumed) it.resumed13970 = true;
       if (ans && ans.reused) { it.shared = true; qRender(); }
     }).then(function (s) {
+        /* Round 16976 (w29): the row that finished is done with its task; the record it left behind let the next start
+           of the same link adopt a finished task instead of running one. */
+        try { var rq13970 = dlTaskRead13970(); if (rq13970 && rq13970.id && rq13970.id === it._rec13970) dlTaskClear13970(); } catch (eQ13970) {}
       /* Round 13837 (lane 13): "done" with no file is not a download. Measured with the task answering done and file "":
          the card said "The download finished.", the row offered Save, and its address was the server root - the store kept
          that too, so the person had a finished download whose file was an HTML page. A done answer that names no path is
@@ -2461,6 +2464,7 @@ function qNext() {
       var frameAuto = document.createElement("iframe"); frameAuto.hidden = true; frameAuto.src = it.file; document.body.appendChild(frameAuto);
       setTimeout(function () { frameAuto.remove(); }, 600000);
     }).catch(function (e) {
+      try { var rf13970 = dlTaskRead13970(); if (rf13970 && rf13970.id && rf13970.id === it._rec13970) dlTaskClear13970(); } catch (eF13970) {}
       clearWakeQ(); it.status = "error"; var c = e && e.code;
       qSrWith(T("The download failed."), it.title || hostOf(it.body.url));
       batchResults8873.set(it.id, "error");
