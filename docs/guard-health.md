@@ -1850,3 +1850,25 @@ way (or not at all) and were not touched - the next spread that finds one red on
 
 The class, for the next reader: an icon that moves from text into markup changes `textContent` and leaves the accessible name
 alone. A guard that pins the words keeps working; a guard that pins the emoji is measuring the markup, not the promise.
+
+## A guard named for 3000 seconds that could not tell 3000 from 5
+
+`round3003-forward-3000-seconds-button-click` is named for the number in the button, and what it measured was the
+button reaching the end of the file. The fixture is a two-second WAV (`round799-sqrt-fixture`), and the handler is
+`Math.min(v.duration || 0, (v.currentTime || 0) + 3000)`, so every step of 1.7 s or more lands on the same position.
+Measured on the base bundle: with the step changed from 3000 to 5 in `app-3`, the guard still passed - `after=2`, the
+end of the file, exactly as before the change.
+
+The repair takes the media element's clock out of the way: `duration` reads 100000 and `currentTime` records what the
+handler writes to it, so the guard reads the number the button asks for, 3000.3, instead of where the file ends up.
+Red-first: with the same 3000-to-5 mutation in place, the repaired guard fails - "the button moves the file forward the
+3000 seconds its name says (asked for 5.3)". The clamp half stays: on the real two-second file the click still lands at
+the end.
+
+The shape to look for elsewhere: a guard whose subject is a step, an offset or a duration, run against a fixture
+shorter than the step. The position it asserts is the clamp, and the number in its name is unchecked. Measured here on
+this one guard; the rest of the "N seconds" seek family in `tests/` has not been mutation-tested, so the others are
+suspect, not proven.
+
+Its sibling `round3002-forward-3000-seconds-button` reads the button's text and never presses it, which is the label
+half of the pair by design. It is green and it stays.
