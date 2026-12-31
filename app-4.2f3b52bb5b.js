@@ -182,6 +182,8 @@
   var fiveFinderW6 = 1;
   // Round 17081 (w6): the last five chips were unfindable by the words on them.
   var lastFiveW6 = 1;
+  // Round 17093 (w6): the own-key select was unfindable by the actions it offers.
+  var keySelectW6 = 1;
   function buildItems() {
     var out = [];
     hidden8405 = [];
@@ -684,6 +686,10 @@
       ["Mark watched up to here", "mark watched up to here row catch up binge bulk done seen history watch later tick all above", "#lhHist"],
       ["CC in the mini player", "captions cc subtitles mini player docked floating toggle on off mute read small", "#miniCcBtn473"],
       ["Cinema mode from your own key", "cinema mode theatre lights dim own key shortcut bind remap custom keyboard letter", "#xkAct280"],
+      /* Round 17093 (w6): the select offers eighteen actions and none of them was
+         searchable - measured at 390x844: "Mute", "Full screen", "Sleep timer: next step" and
+         "Music mode on / off" reached no row. One row names the select and carries every action's words. */
+      ["Choose what your own key does", "mute full screen loop on off loop on / off next in queue previous in queue subtitles on / off speed next step speed next step sleep timer next step sleep timer favourite on / off watch later on / off play or pause next saved moment previous saved moment copy link at this time save this moment cinema mode on / off music mode on / off", "#xkAct280"],
       ["Open on YouTube from your own key", "open on youtube own key shortcut bind custom keyboard like comment description new tab", "#xkAct280"],
       ["Cinema in the mini player", "cinema theatre lights dim mini player docked floating dark small corner watch", "#miniCine474"],
       ["Stop at end of video in the mini player", "stop at end of video sleep bedtime finish song mini player docked floating auto stop", "#miniEnd474"],
