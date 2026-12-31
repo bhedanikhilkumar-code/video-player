@@ -4148,3 +4148,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17105 | w2 | 2027-01-01 | Round 17105: three guards read the app's note instead of sleeping on it |
 | 17118 | w5 | 2027-01-01 | Round 17118 (w5): four card sentences get their Hindi and Gujarati rows |
 | 17121 | w3-storage | 2027-01-01 | Round 17121 (w3): the refused queue-mode import guard proves its confirm was pressed |
+| 17120 | w27 | 2027-01-01 | Round 17120 (lane w27): the history-size guard waits for the chip instead of a fixed 700 ms read |
