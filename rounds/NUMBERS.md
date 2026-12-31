@@ -4241,3 +4241,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17329 | w17 | 2027-01-01 | Round 17329 (w17): the translation-gap page counts the table it has |
 | 17328 | w11 | 2027-01-01 | Round 17328 (w11): the saved-file guard runs on a history the app can read |
 | 17309 | downloader | 2027-01-01 | Round 17309 (test-only): the two-tab save guard records the note instead of reading it after a sleep |
+| 17330 | w4 | 2027-01-01 | Round 17330 (w4): the speed-chip guard fills the channel name before waiting on the title |
