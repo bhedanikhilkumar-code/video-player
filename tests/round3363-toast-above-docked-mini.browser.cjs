@@ -65,8 +65,17 @@ async function run(vw, vh, port, label) {
       const r = chip.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: Math.round(r.height) };
     });
-    await p.touchscreen.tap(rm.x, rm.y);
-    await p.waitForTimeout(500);
+    // w8-guardrepair-press: a coordinate tap that misses looks exactly like a note that never came. The press is made on
+    // the chip itself and then asserted: the row has to leave the list before the note is read. Measured 2027-01-01: with
+    // a coordinate tap the row stayed (2 rows before and after) and the guard blamed the app for a note it never raised.
+    const rowsBefore = await p.evaluate(()=>document.querySelectorAll('#queueList .lib-item').length);
+    const pressed = await p.evaluate(()=>{ const row=document.querySelector('#queueList .lib-item'); if(!row) return false;
+      const chip=[...row.querySelectorAll('.chip')].find(c=>/^Remove/.test(c.getAttribute('aria-label')||'')||(c.textContent||'').trim()==='Remove');
+      if(!chip) return false; chip.click(); return true; });
+    assert.equal(pressed,true,label+': the Remove chip is there to press');
+    const pressLanded = await p.waitForFunction((n)=>document.querySelectorAll('#queueList .lib-item').length<n,rowsBefore,{polling:100,timeout:8000}).then(()=>true).catch(()=>false);
+    assert.equal(pressLanded,true,label+': the press landed - the row left the list');
+    await p.waitForTimeout(300);
     const m = await p.evaluate(() => {
       const t = document.getElementById('vpToast'), tr = t.getBoundingClientRect(), cs = getComputedStyle(t);
       const u = t.querySelector('.vp-undo') || t.querySelector('button');
