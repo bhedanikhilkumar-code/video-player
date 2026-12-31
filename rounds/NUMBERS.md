@@ -4029,3 +4029,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16931 | w27 | 2026-12-31 | Round 16931 (lane w27): the unwatched-count pin reads the line the card prints today |
 | 16932 | w5 | 2026-12-31 | Round 16932 (w26 kit69): nothing blames the format before the bytes are read |
 | 16935 | w4 | 2026-12-31 | Round 16935 (w4): five new source readers go through the helper, and the rule learns what a navigation is |
+| 16936 | w17 | 2026-12-31 | Round 16936: the archived chip is read by its count after an undo |
