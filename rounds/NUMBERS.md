@@ -4291,3 +4291,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17383 | downloader | 2027-01-01 | Round 17383 (test-only): the offline-shelf guard waits for the shelf and answers its confirm |
 | 17389 | w6 | 2027-01-01 | Round 17389 (w6): I answers while nothing is open |
 | 17392 | w9-notes | 2027-01-01 | Round 17392: a guard for the history text file, which nothing pinned |
+| 17390 | w3-storage | 2027-01-01 | Round 17390 (w3-storage): a refused ratings write during import says so |
+| 17327 | w29 | 2027-01-01 | Round 17327 (w29): round16568 declares one budget, the 240 s its own later line carried |
