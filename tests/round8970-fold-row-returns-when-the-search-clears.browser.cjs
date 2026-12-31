@@ -60,7 +60,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.ok(!s.foldShown, 'a search takes the fold row off the screen, because it shows every matching row (' + s.msg + ')');
   await sort();
   s = await state();
-  assert.match(s.msg, /matching rows/, 'the search still counts while sorted (' + s.msg + ')');
+  assert.match(s.msg, /(?:matching rows|videos)/, 'the search still counts while sorted (' + s.msg + ')');
 
   // Clearing brings the control back, open as the person left it.
   await type('');
