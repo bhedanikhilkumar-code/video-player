@@ -1,7 +1,9 @@
-// GUARD-BUDGET: 300 s - measured 97.4 s alone on 2026-12-25 (29 codes x single path, queue row and Hindi, plus boot); the pool step is
+// GUARD-BUDGET: 240 s - a sixth of the 29-code sweep (single path, queue row and Hindi), which measured 97.4 s whole on
+// 2026-12-25; the pool step is roughly twice the solo reading, as 13945 set for browser guards.
 // roughly twice the solo reading, as 13945 set for browser guards.
 //
-// Round 14118 (downloader): every code the server can send reaches its own sentence on the card, on both paths, in Hindi too.
+// Round 14118 (downloader), split by round 17124 (w5): every code the server can send reaches its own sentence on the card,
+// on both paths, in Hindi too - this file carries part e of the six.
 //
 // 14110 proved by reading that the card's ERR table carries a sentence for every code the server names, and a Hindi and Gujarati row
 // for each. That is a claim about two tables. It is not a claim that the card shows either of them: the single-download card reads
@@ -30,6 +32,19 @@ for (const m of server.matchAll(/Bad\(\s*['"]([a-z_]+)['"]/g)) codes.add(m[1]);
 for (const m of server.matchAll(/\bcode\s*=\s*['"]([a-z_]+)['"]/g)) codes.add(m[1]);
 for (const m of server.matchAll(/['"]code['"]\s*:\s*['"]([a-z_]+)['"]/g)) codes.add(m[1]);
 assert.ok(codes.size >= 20, 'the server codes were read (' + codes.size + ')');
+
+// Round 17124 (w5), from the box: this sweep of every server code could not finish inside a 600 s budget here - it drives
+// the card three times per code and this box spends more than that on the same work. The same assertions over a sixth
+// of the codes each: six guards, six budgets, no code left out (part e of 6, by the sorted order).
+const PART = 'e';
+const PARTS = 6;
+{
+  const all = [...codes].sort();
+  const mine = all.filter((_, i) => i % PARTS === PART.charCodeAt(0) - 97);
+  codes.clear();
+  for (const c of mine) codes.add(c);
+  assert.ok(codes.size >= 1, 'part ' + PART + ' carries its share of the ' + all.length + ' codes (' + codes.size + ')');
+}
 
 // The card's table, read from the page the app actually serves.
 const start = src.indexOf('var ERR = {');
@@ -128,15 +143,26 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
     await p.waitForTimeout(200);
     await p.locator('#dlUrl').fill('https://vimeo.com/2' + String(10000000 + seq));
     await p.locator('#dlInfoBtn').click();
-    await p.waitForTimeout(700);
-    await p.locator('#dlQVideoBtn').click();
+    // Round 17124 (w5): the press followed a fixed 700 ms sleep, so on a loaded box it landed before the queue button
+    // existed and the row being measured was never created. The press waits for the button, asserts it is on screen,
+    // and then presses it.
+    const qbtn = p.locator('#dlQVideoBtn');
+    await qbtn.waitFor({ state: 'visible', timeout: 20000 });
+    assert.ok(await qbtn.isVisible(), 'the queue button the guard presses is on screen');
+    await qbtn.click();
     await p.waitForTimeout(200);
     await p.evaluate(() => { const b = document.getElementById('dlQStart'); if (b && !b.hidden) b.click(); });
     // the newest failed row: the older ones are the codes this loop already drove
+    // Round 17124 (w5): the row's sentence lives in span.st, not in a .st.err the row no longer carries - the pin read
+    // a class the app stopped writing, so every code that answered was recorded as "no sentence at all". Measured:
+    // age_restricted renders "This video is age-restricted, and the free server cannot sign in..." in span.st inside
+    // the newest #dlQ li. The wait is for a settled sentence, not for a class name.
     const got = await p.waitForFunction(() => {
       const lis = [...document.querySelectorAll('#dlQ li')];
-      const li = lis.reverse().find((x) => x.querySelector('.st.err'));
-      return li ? li.querySelector('.st.err').textContent.trim() : null;
+      const li = lis[lis.length - 1];
+      const st = li && li.querySelector('.st');
+      const t = st ? st.textContent.trim() : '';
+      return t && !/^(Queued|Downloading|Starting|Waiting)/.test(t) ? t : null;
     }, null, { timeout: 20000 }).then((h) => h.jsonValue()).catch(() => '');
     queueSaid.set(code, got);
     const want = unescape(sentences.get(code) || '');
@@ -170,5 +196,5 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   }
   assert.deepEqual(hbad, [], 'every code answers in Hindi on the card: ' + hbad.join('; '));
 
-  console.log('PASS all ' + codes.size + ' server codes reach their own sentence on the card - single download, queue row and in Hindi');
+  console.log('PASS ' + codes.size + ' server codes (part ' + PART + ' of ' + PARTS + ') reach their own sentence on the card - single download, queue row and in Hindi');
 });
