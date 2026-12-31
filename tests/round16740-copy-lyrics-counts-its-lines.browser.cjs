@@ -21,7 +21,21 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.evaluate(() => { const r = document.querySelector('#queueList .lib-open'); if (r) r.click(); });
   await p.waitForTimeout(2500);
 
-  const toast = () => p.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
+  // Lane w2, guard triage: the copy note was read 900 ms after the press, and the app clears a note's words shortly
+  // after showing them - so a loaded box could read an empty note and blame the chip. Every note this page writes is
+  // recorded as it passes, and the assertions read the recorded one.
+  await p.evaluate(() => {
+    window.__notes16740 = [];
+    setInterval(() => {
+      const t = document.getElementById('vpToast');
+      const s = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (s && window.__notes16740.indexOf(s) < 0) window.__notes16740.push(s);
+    }, 20);
+  });
+  const toast = () => p.evaluate(() => {
+    const said = (window.__notes16740 || []).filter((s) => /Lyrics copied/i.test(s));
+    return said.length ? said[said.length - 1] : ((document.getElementById('vpToast') || {}).textContent || '');
+  });
   const clickCopy = () => p.evaluate(() => {
     const b = document.getElementById('lyricsCopyBtn');
     if (!b) return 'no chip';
@@ -33,7 +47,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(box.split('\n').filter(l => l.trim()).length, 2, 'premise: the box holds two lines: ' + JSON.stringify(box));
 
   assert.equal(await clickCopy(), 'clicked', 'premise: the copy chip was there and enabled');
-  await p.waitForTimeout(900);
+  await p.waitForFunction(() => (window.__notes16740 || []).some((s) => /Lyrics copied/i.test(s)), null, { timeout: 12000, polling: 100 }).catch(() => {});
   const t3 = await toast();
   assert.match(t3, /Lyrics copied/, 'it still says the lyrics were copied: ' + JSON.stringify(t3));
   assert.match(t3, /\(2\)/, 'the toast says how many lines it copied: ' + JSON.stringify(t3));
