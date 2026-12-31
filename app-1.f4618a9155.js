@@ -1792,6 +1792,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+    "The page reloads when it imports, so a video playing now stops - your queue and the current row stay.": ["इम्पॉर्ट पर पेज फिर से लोड होता है, इसलिए अभी चल रहा वीडियो रुक जाएगा - तुम्हारी कतार और मौजूदा रो बनी रहती है।", "ઇમ્પોર્ટ પર પેજ ફરી લોડ થાય છે, તેથી અત્યારે ચાલતો વિડિયો બંધ થશે - તમારી કતાર અને હાલની પંક્તિ રહે છે."],
   /* Round 16477 (w19): the recent-downloads export said the file was saved; a browser can swallow the download
      click with no throw and no file. Same shape as round 16469 for the playlists export. */
   "Started the text file download.": ["टेक्स्ट फ़ाइल डाउनलोड शुरू हुआ.", "ટેક્સ્ટ ફાઇલ ડાઉનલોડ શરૂ થયું."],
@@ -39818,7 +39819,7 @@ $("plPasteAdd").addEventListener("click", function () {
       ? T("This file is damaged - the parts named above will not come back. Import it only if you can lose them.")
       : ((!content7652 && !settings7652)
         ? T("Nothing in this file to restore.")
-        : T("Looks good - Import backup above merges it into this device."));
+        : T("Looks good - Import backup above merges it into this device.") + " " + T("The page reloads when it imports, so a video playing now stops - your queue and the current row stay."));
     return "✅ " + T("Backup from") + " " + (when || T("date unknown")) + " - " + parts.join(" · ") + ". " + close7652;
   }
   Object.assign(TR_MSG, {
