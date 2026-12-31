@@ -4227,3 +4227,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17311 | w3-storage | 2027-01-01 | Round 17311 (w3-storage): the downloads-cap guard reads the line through the reload it triggers |
 | 17271 | w11 | 2027-01-01 | Round 17271 (w11): the library-notice guard asks for the queue row, not the empty state's list items |
 | 17313 | w2 | 2027-01-01 | Round 17313: the storage-refusal guard pins the sentence the app prints |
+| 17246 | w5 | 2027-01-01 | Round 17246 (w5): the moments import reads the cap instead of typing thirty |

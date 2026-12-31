@@ -34813,7 +34813,7 @@ $("plPasteAdd").addEventListener("click", function () {
       toastUndo(T("Moments added from the note: ") + add.length
         + (pastN16489 ? " " + pastN16489 + " " + T("skipped: past the end of the video.") : "")
         + (dupeN16489 ? " " + dupeN16489 + " " + T("skipped: already in the list.") : "")
-        + (capN16489 ? " " + capN16489 + " " + T("skipped: a video keeps up to 30 moments.") : ""), function () {
+        + (capN16489 ? " " + capN16489 + " " + T("skipped: a video keeps up to " + MOMENT_CAP + " moments.") : ""), function () {
         var a2 = marks[id] || [], ts = {}; add.forEach(function (x) { ts[x.t] = x.name; });
         marks[id] = a2.filter(function (x) { return !(x.t in ts && ts[x.t] === x.name); });
         if (!marks[id].length) delete marks[id];
