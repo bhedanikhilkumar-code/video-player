@@ -46170,7 +46170,10 @@ renderLib();renderPlaylists();$('lcMsg').textContent=T('Titles filled:')+' '+n;p
      person whose history was cleared read it as their library coming back. The line names the four the point carries,
      and says nothing about the history it never carried. */
      "Lists restored.": ["लिस्ट वापस आ गईं.", "યાદી પાછી આવી ગઈ."],
-     "Queue, favourites, Watch later and playlists restored.": ["क्यू, पसंदीदा, बाद में देखें और प्लेलिस्ट वापस आ गईं.", "ક્યૂ, મનપસંદ, પછી જુઓ અને પ્લેસલિસ્ટ પાછાં આવ્યાં."],
+     /* Round 17212 (w5), from round 14070's guard: two rows that name the queue still transliterated it as क्यू/ક્યૂ while the
+   app says कतार/કતાર everywhere else - a person switching language saw the queue change name. Round 14070 fixed fifteen
+   rows and its guard names these two; only the words change. */
+    "Queue, favourites, Watch later and playlists restored.": ["कतार, पसंदीदा, बाद में देखें और प्लेलिस्ट वापस आ गईं.", "કતાર, મનપસંદ, પછી જુઓ અને પ્લેસલિસ્ટ પાછાં આવ્યાં."],
     "Could not save your current lists first, so nothing was restored.": ["मौजूदा लिस्ट पहले सेव नहीं हो सकी, इसलिए कुछ भी वापस नहीं लाया गया.", "તમારી હાલની યાદી પહેલાં સેવ થઈ શકી નહીં, તેથી કંઈ પણ પાછું લાવ્યું નથી."],
     "Restore point deleted.": ["रिस्टोर पॉइंट हटाया.", "રિસ્ટોર પોઇન્ટ કાઢ્યો."],
     "Peek": ["देखें", "જુઓ"],
@@ -74914,7 +74917,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       "Watch later keeps YouTube videos.": ["बाद में देखने में YouTube वीडियो ही जाते हैं।", "પછી જોવામાં YouTube વિડિયો જ જાય છે."],
       "Favourites keeps YouTube videos.": ["पसंदीदा में YouTube वीडियो ही जाते हैं।", "પસંદીદામાં YouTube વિડિયો જ જાય છે."],
       "Voice search needs a YouTube video.": ["आवाज़ से खोज के लिए YouTube वीडियो चाहिए।", "અવાજથી શોધ માટે YouTube વિડિયો જોઈએ."],
-      "The queue keeps YouTube videos.": ["क्यू में YouTube वीडियो ही जाते हैं।", "ક્યૂમાં YouTube વિડિયો જ જાય છે."],
+      "The queue keeps YouTube videos.": ["कतार में YouTube वीडियो ही जाते हैं.", "કતારમાં YouTube વિડિયો જ જાય છે."],
       "Cinema mode needs a YouTube video.": ["सिनेमा मोड के लिए YouTube वीडियो चाहिए।", "સિનેમા મોડ માટે YouTube વિડિયો જોઈએ."],
       "Saving a moment needs a YouTube video.": ["पल सेव करने के लिए YouTube वीडियो चाहिए।", "ક્ષણ સેવ કરવા માટે YouTube વિડિયો જોઈએ."],
       "This needs a YouTube video, not a link to a file.": ["इसके लिए YouTube वीडियो चाहिए, फ़ाइल का लिंक नहीं।", "આ માટે YouTube વિડિયો જોઈએ, ફાઇલની લિંક નહીં."],
