@@ -4218,3 +4218,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17225 | w2 | 2027-01-01 | Round 17225: the library reopens on the list you were on |
 | 17275 | w2 | 2027-01-01 | Round 17275: the wrong-shaped-library guard boots the page once, not twice |
 | 17300 | downloader | 2027-01-01 | Round 17300 (top layer in full screen): a surface that takes taps there leaves the top layer |
+| 17301 | w27 | 2027-01-01 | Round 17301 (lane w27): the history-size guard waits for the line instead of one read after 1200 ms |

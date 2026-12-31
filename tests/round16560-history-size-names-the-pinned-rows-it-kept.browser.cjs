@@ -35,7 +35,14 @@ const hist = (n, pinnedFrom) => {
         b.click();
         return 'clicked';
       });
-      await p.waitForTimeout(1200);
+      /* Round 17301 (lane w27) repair: this returned after a fixed 1200 ms and the caller read the toast once, so a loaded
+         box that painted the line later made the guard red on an app that was right. It waits for the line the size chip
+         writes, up to 4 s, and the assertions are unchanged. */
+      await p.waitForFunction(() => {
+        const t = document.getElementById('vpToast');
+        const s = t ? (t.textContent || '') : '';
+        return /History trimmed to the newest/.test(s) || /pinned videos were kept/.test(s);
+      }, { timeout: 4000 }).catch(() => {});
       return r;
     };
     const note = () => p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? (t.textContent || '').trim() : ''; });
