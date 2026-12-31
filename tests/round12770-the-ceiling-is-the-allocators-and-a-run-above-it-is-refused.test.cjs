@@ -11,7 +11,7 @@
 // Two cases, because round 11287 fixed a second half that a simplification would bring back: a single real row cannot lend
 // its neighbours legitimacy, so a run above the believed one is dropped whole.
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -25,6 +25,14 @@ function ledger(rows) {
   fs.mkdirSync(path.join(dir, 'rounds'));
   fs.writeFileSync(path.join(dir, 'rounds', 'NUMBERS.md'),
     '| number | lane | date | round |\n| --- | --- | --- | --- |\n' + rows.join('\n') + '\n');
+  // Round 16939 (w4): highest_round reads the ledger at origin/main through git, so the fixture has to be a repository with that ref -
+  // a plain directory has no ledger and the ceiling came back as 0. The commit subjects are the rows' own titles, which is what a
+  // landing's merge subject looks like.
+  const git = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  git('init', '-q', '-b', 'main');
+  git('-c', 'user.email=a@b', '-c', 'user.name=a', 'add', 'rounds/NUMBERS.md');
+  git('-c', 'user.email=a@b', '-c', 'user.name=a', 'commit', '-q', '-m', 'the ledger');
+  git('update-ref', 'refs/remotes/origin/main', 'HEAD');
   return dir;
 }
 
