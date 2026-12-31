@@ -1794,6 +1794,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+    "You were on: {t}": ["तुम यहाँ थे: {t}", "તમે અહીં હતા: {t}"],
     "The page reloads when it imports, so a video playing now stops - your queue and the current row stay.": ["इम्पॉर्ट पर पेज फिर से लोड होता है, इसलिए अभी चल रहा वीडियो रुक जाएगा - तुम्हारी कतार और मौजूदा रो बनी रहती है।", "ઇમ્પોર્ટ પર પેજ ફરી લોડ થાય છે, તેથી અત્યારે ચાલતો વિડિયો બંધ થશે - તમારી કતાર અને હાલની પંક્તિ રહે છે."],
   /* Round 16477 (w19): the recent-downloads export said the file was saved; a browser can swallow the download
      click with no throw and no file. Same shape as round 16469 for the playlists export. */
@@ -48298,7 +48299,33 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
   $('mfGo').addEventListener('click',go);$('mfIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go();}});
   card.addEventListener('toggle',function(){if(card.open)paint();});
   (window.__relang=window.__relang||[]).push(paint);paint();
+  
+  /* Round (w19): a reload comes back to the empty player even though the app remembers which row was current. When the
+     current row is one the app can open by itself - a link or YouTube row - the player says which one it was, so the
+     person does not have to find it again in the library. A local file cannot be reopened without the person's
+     permission, so it is never named. */
+  (function () {
+    function resumeTry9421() {
+      var el = document.getElementById("lpResumeRow9421");
+      if (!el) return;
+      var v = document.getElementById("lpVideo");
+      var busy = !!(v && v.currentSrc);
+      var cur = null;
+      try { var saved9421 = JSON.parse(localStorage.getItem("vp-library.v1") || "null"); if (saved9421 && typeof saved9421.qcur === "string") cur = saved9421.qcur; } catch (eSaved9421) {}
+      var q = (lib && Array.isArray(lib.queue)) ? lib.queue : [];
+      var row = null;
+      for (var i = 0; i < q.length; i++) { if (q[i] && q[i].id === cur) { row = q[i]; break; } }
+      var openable = !!(row && typeof row.id === "string" && /^[A-Za-z0-9_-]{11}$/.test(row.id));
+      if (!row || busy || !openable) { el.hidden = true; return; }
+      var say = document.getElementById("lpResumeSay9421");
+      if (say) say.textContent = T("You were on: {t}").replace("{t}", row.title || row.id);
+      el.hidden = false;
+    }
+    window.__vpResumeTry9421 = resumeTry9421;
+    document.addEventListener("vp-lib-change", function () { setTimeout(resumeTry9421, 0); });
+    setTimeout(resumeTry9421, 1500);
   })();
+})();
   // Let go of favourites (round 249 new 4): Rediscover brings old favourites back, but a long
   // list also needs pruning - the 1-star rating you never removed, the video you saved two years
   // ago and never once played. This card lists those candidates (rated 1-2 stars, or never
