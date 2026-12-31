@@ -1756,7 +1756,9 @@
       ["Slash focuses the library search", "slash keyboard shortcut focus search library find jump", "#libSearch"],
       ["Trim old Watch later videos", "trim old watch later 30 days clean backlog tidy stale", "#laterTrimBtn"],
       ["Copy the current lyric line", "copy lyric line current sing along karaoke clipboard share quote", "#lyrLineBtn"],
-      ["Rename a saved moment", "rename moment bookmark saved timestamp name edit pencil", "#markAddBtn"],
+      /* Round 16971 (w6): three rows reached this chip and every one of them named an effect, so "Save this moment" -
+         the words on the chip - reached none of them. */
+      ["Save this moment", "save this moment save a moment mark bookmark add a moment timestamp", "#markAddBtn"],
       ["Responsive language switching", "language hindi gujarati switch responsive batching", "#langBtn"],
       ["What's new", "new latest recent additions updates features whats new", "#whatsNewCard"],
       ["Reschedule a watch reminder", "reschedule edit reminder change time date saved alarm cancel edit", "#remindCard517"],
@@ -1865,7 +1867,9 @@
       ["Skip seen parts", "skip seen parts rewatch already watched watched part section skip ahead seen before watch map chip jump past second time", "#sskipBtn"],
       ["Channel volume", "channel volume remember always this channel creator auto apply sound loud quiet level per channel", "#chVolBtn"],
       ["Loop pulse", "loop pulse a-b repeat wrap again ring count practice loop full video repeat turning feedback", "#abLabel"],
-      ["Save pop", "save pop favourite favorite heart watch later clock saved confirm feedback bookmark glass ring hearts floating", "#favBtn"],
+      /* Round 16971 (w6): the only row that reached this chip was the effect that pops when it is pressed, so
+         typing the words printed on the chip found nothing at all. The chip has a row with its own words now. */
+      ["Add to favourites", "add to favourites favourite star save this video to my favourites favs library", "#favBtn"],
       ["Mute pop", "mute pop sound on off unmute icon centre frame confirm feedback speaker waves", "#muteBtn"],
       ["Rotate picture", "rotate picture turn sideways 90 180 270 degrees phone video orientation portrait landscape tilted straighten", "#rotRow"],
       ["Mute break", "mute break timed mute for seconds ad loud intro restore sound automatically temporary quiet", "#muteBreakRow"],
@@ -2048,7 +2052,8 @@
       ["Sort queue A to Z", "sort queue a to z alphabetical title name order album course parts numbers undo z to a sort a to z", "#sortAzQueueBtn"],
       ["Queue a playlist next", "queue playlist next priority insert after current preserve playing upcoming move duplicates undo", "#plList"],
       ["Save unfinished history as playlist", "save unfinished history as playlist started resume continue watching half finished course keep queue unchanged undo save unfinished as playlist", "#histPlBtn"],
-      ["Study sheet export", "study sheet export markdown md notes saved moments timestamp links lesson revision portable download personal annotations", "#studySheetBtn"],
+      /* Round 16971 (w6): the row said "Study sheet export" and never the chip's own "Save ..." words. */
+      ["Save study sheet (.md)", "save study sheet save as md markdown export notes lesson revision", "#studySheetBtn"],
       ["Search notes in Library", "search notes library include private annotations written words find video topic titles ids queue matches pick matches", "#libNotesBtn"],
       ["Compare playlists", "compare playlists overlap common shared unique differences both only course duplicate videos read only", "#plList"],
       ["Clear finished from history", "clear finished history recently watched remove watched done completed tidy keep unfinished resume undo clear watched", "#histDoneBtn"],
