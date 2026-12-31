@@ -47,17 +47,18 @@ const A = 'aaaaaaaaaaa', B = 'bbbbbbbbbbb';
     await boot('qm3');
     await p.setInputFiles('#libImportFile', file);
     await p.waitForTimeout(900);
-    for (let i = 0; i < 20; i++) {
-      let hit = false;
-      try { hit = await p.evaluate(() => {
-        const bg = document.getElementById('vpAskBg'); if (!bg) return false;
-        const b = Array.prototype.slice.call(bg.querySelectorAll('button'));
-        const ok = b.filter(x => (x.textContent || '').trim() === 'Import')[0] || b[b.length - 1];
-        if (ok) { ok.click(); return true; } return false;
-      }); } catch (e) { break; }
-      if (hit) break;
-      await p.waitForTimeout(150);
-    }
+    /* Round 17116 (w3): this pressed the confirm in a twenty-try loop and never checked the press landed, so a card
+       that had not painted yet left the guard measuring an import that never happened and blaming the app for the
+       chips. The press reports whether it found the button, and the guard fails on that instead. */
+    const pressed = await p.evaluate(() => {
+      const bg = document.getElementById('vpAskBg');
+      if (!bg) return false;
+      const b = Array.from(bg.querySelectorAll('button')).find(x => (x.textContent || '').trim() === 'Import');
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    assert.ok(pressed, 'the import confirm was on screen to press');
     await p.waitForTimeout(2500);
     const out = await p.evaluate(() => {
       const st = k => { const el = document.getElementById(k); return el ? { pressed: el.getAttribute('aria-pressed'), text: (el.textContent || '').trim() } : null; };
