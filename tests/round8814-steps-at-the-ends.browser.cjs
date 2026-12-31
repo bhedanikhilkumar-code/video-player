@@ -8,11 +8,19 @@ const assert=require('node:assert/strict');
 const run=require('./round445-harness.cjs');
 const {waitForNote}=require('./toast-reading.cjs');
 run(async({p,boot,pick,files,errors})=>{
+  /* Stale structural pin (downloader): this read the live region's role and aria-live off the toast HOST. Round 14030
+     (w16) moved the region onto the message span inside the host - measured here on the tip at 2026-01-01 01:16 IST: the
+     note arrived and said exactly the right words, and the guard failed with "the sentence is in the live region the toast
+     owns (role=null)", because role="status" and aria-live="polite" now sit on the span the words are painted into
+     (app-1: role="status" on .vp-toast-text3391, with aria-atomic="true"). The region is read where the app puts it, and the
+     claim is asserted more strongly than before: the sentence itself has to be INSIDE that region. */
   const st=()=>p.evaluate(()=>{
     const v=document.querySelector('#lpVideo'),t=document.getElementById('vpToast');
+    const lr=t?t.querySelector('[role="status"],[aria-live]'):null;
     return {t:+v.currentTime.toFixed(2),dur:+v.duration.toFixed(2),
       toast:(t?t.textContent.replace(/\s+/g,' ').trim():''),
-      role:t?t.getAttribute('role'):null,live:t?t.getAttribute('aria-live'):null};
+      role:lr?lr.getAttribute('role'):null,live:lr?lr.getAttribute('aria-live'):null,
+      liveText:lr?(lr.textContent||'').replace(/\s+/g,' ').trim():null};
   });
   const at=async(x)=>{await p.evaluate(v=>{document.querySelector('#lpVideo').currentTime=v;},x);await p.waitForTimeout(250);};
   const quiet=()=>p.waitForFunction(()=>{
@@ -35,6 +43,7 @@ run(async({p,boot,pick,files,errors})=>{
   assert.equal(s.toast,'Already at the start.','and says where the playhead already is: "'+s.toast+'"');
   assert.equal(s.role,'status','the sentence is in the live region the toast owns (role='+s.role+')');
   assert.equal(s.live,'polite','which is a polite live region (aria-live='+s.live+')');
+  assert.equal(s.liveText,'Already at the start.','and the sentence is the text of that region, not of the buttons beside it: "'+s.liveText+'"');
 
   // 2. the same for another chip in the family, so this is the rule rather than one chip
   s=await press('lpBack5Btn',/^Already at the start\.$/);

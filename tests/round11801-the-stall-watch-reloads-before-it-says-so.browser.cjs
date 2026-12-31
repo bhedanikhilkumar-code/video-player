@@ -30,6 +30,17 @@ const ytFrames = (p) => p.frames().map((f) => f.url()).filter((u) => /youtube/.t
   await harness(async ({ p }) => {
     // The page is already booted, so the clock is skewed on the live Date object rather than through addInitScript.
     await p.evaluate(() => { const real = Date.now.bind(Date); window.__skew = 0; Date.now = () => real() + window.__skew; });
+    /* Stale pin (downloader): the notes were read by sampling #vpToast's text, and this guard samples seven seconds after
+       the note goes up. A note lives 2200 ms by default, so the read found an empty list and called a working note missing.
+       Every note that appears is recorded as it appears now, and the assertion reads the record. */
+    await p.evaluate(() => {
+      window.__notes11801 = [];
+      const el = document.getElementById('vpToast');
+      if (el) new MutationObserver(() => {
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t && window.__notes11801[window.__notes11801.length - 1] !== t) window.__notes11801.push(t);
+      }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
     const step = (ms) => p.evaluate((n) => { window.__skew += n; }, ms);
 
     await fake.install(p);
@@ -83,7 +94,7 @@ const ytFrames = (p) => p.frames().map((f) => f.url()).filter((u) => /youtube/.t
     await p.waitForTimeout(7000);
 
     const after = await stall(p);
-    const afterToasts = await toasts(p);
+    const afterToasts = await p.evaluate(() => window.__notes11801 || []);
     assert.equal(after.didFor, 'dQw4w9WgXcQ',
       'the reload the covered stall did not spend is taken once the cover is gone: ' + JSON.stringify(after));
     assert.ok(afterToasts.some((t) => /Buffering for a long time/.test(t)),

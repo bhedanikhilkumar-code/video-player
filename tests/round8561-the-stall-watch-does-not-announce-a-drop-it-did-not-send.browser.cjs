@@ -22,6 +22,18 @@ const toasts = (p) => p.evaluate(() => [...document.querySelectorAll('#vpToast')
 
 (async () => {
   await harness(async ({ p }) => {
+    /* Stale pin (downloader): every note is recorded as it appears, because the assertion below runs seven seconds after
+       the note goes up and a note lives about a second under polling on the tip (measured: there at 50-500 ms, gone by
+       ~1 s) - the live text was empty and a working note was called missing. */
+    await p.evaluate(() => {
+      window.__notes8561 = [];
+      const el = document.getElementById('vpToast');
+      if (!el) return;
+      new MutationObserver(() => {
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t && window.__notes8561[window.__notes8561.length - 1] !== t) window.__notes8561.push(t);
+      }).observe(el, { childList: true, characterData: true, subtree: true });
+    });
     // The harness boots the page before this callback runs, so a clock is patched on the live Date object - addInitScript would
     // only reach the next navigation, which is what made round 8559's step look like a watch that never fires.
     await p.evaluate(() => { const real = Date.now.bind(Date); window.__skew = 0; Date.now = () => real() + window.__skew; });
@@ -55,8 +67,9 @@ const toasts = (p) => p.evaluate(() => [...document.querySelectorAll('#vpToast')
     const afterFirst = await stall(p);
     assert.equal(afterFirst.didFor, 'dQw4w9WgXcQ', 'the watch reloaded once for this video: ' + JSON.stringify(afterFirst));
     assert.equal(afterFirst.bufferingSince, 0, 'and cleared the buffering clock it acted on: ' + JSON.stringify(afterFirst));
-    assert.ok((await toasts(p)).some((t) => /Buffering for a long time/.test(t)),
-      'the note says it is reloading once: ' + JSON.stringify(await toasts(p)));
+    const seen8561 = await p.evaluate(() => window.__notes8561 || []);
+    assert.ok(seen8561.some((t) => /Buffering for a long time/.test(t)),
+      'the note says it is reloading once: ' + JSON.stringify(seen8561));
     const reloaded = p.frames().map((f) => f.url()).filter((u) => /youtube/.test(u));
     assert.ok(reloaded.some((u) => /[?&]start=\d+/.test(u)), 'and the reload keeps the position: ' + JSON.stringify(reloaded));
 
@@ -70,8 +83,9 @@ const toasts = (p) => p.evaluate(() => [...document.querySelectorAll('#vpToast')
       'and it made the reload that applies it: ' + JSON.stringify(afterSecond.lastGate));
     const storedQ = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}').quality; } catch (e) { return null; } });
     assert.equal(storedQ, 'large', 'the saved quality is 480p (large) after the drop: ' + JSON.stringify(storedQ));
-    assert.ok((await toasts(p)).some((t) => /quality lowered once to 480p/.test(t)),
-      'and the note names 480p rather than the quality it did not get: ' + JSON.stringify(await toasts(p)));
+    const seenQ8561 = await p.evaluate(() => window.__notes8561 || []);
+    assert.ok(seenQ8561.some((t) => /quality lowered once to 480p/.test(t)),
+      'and the note names 480p rather than the quality it did not get: ' + JSON.stringify(seenQ8561));
     // Round 8564: this used to print OPEN, because the drop's send left the app and reached no document. The line is gone now, and
     // that it is gone is the assertion - a command that reaches nobody is not a belt, it is a line a future reader would trust.
     const quality = (await fake.commands(p)).filter((c) => c.func === 'setPlaybackQuality');
