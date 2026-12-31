@@ -3316,3 +3316,23 @@ unchanged.
 
 Red first: on the bundle without this round, `tests/round16772-copy-moments-counts-its-moments.browser.cjs` fails at
 "the toast says how many moments it copied", reading "Moments copied".
+
+## Round 16856 - the timed note save names the time it pinned
+
+Test-only. Measured on the tree at 16850: with a video open, "Add a note at this time", a typed line and Save answer
+"Note saved at 0:00" - the second it pinned - and the row in the list and the count line agree with it.
+`tests/stack-s1-tnote-save-says-its-time.browser.cjs`, ~27 s.
+
+## Round 16857 - the timed-notes finder counts and names its hits
+
+Test-only. Measured with a timed note on each of two videos: typing a word both notes hold answers "Showing 2 of 2"
+over two rows, each carrying its video's title, its time and the note's words.
+`tests/stack-s2-the-timed-notes-finder-counts.browser.cjs`, ~19 s.
+
+## Round 16858 - the notes glance line counts both stores
+
+Test-only. Measured with one written note and one timed note on the same video: the line reads
+"2 notes · 1 video · 5 words · Longest: fixture" (round 14915 made it sum both stores).
+`tests/stack-s3-the-notes-glance-counts-both-stores.browser.cjs`, ~17 s.
+
+All three rounds are tooling: nothing in the app changed, so no version and no tag.
