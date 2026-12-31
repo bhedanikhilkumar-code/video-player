@@ -1180,9 +1180,17 @@
   function nameNowPlaying5512(name) {
     var live5512 = document.getElementById("lpNowName5512");
     if (!live5512) return;
+    /* Round 17090 (w29): the line is written when a file becomes current, and a language chosen afterwards left it in the
+       language it was written in - measured with a file loaded: it read "Now playing: clip20.webm" in Hindi and in
+       Gujarati while the rest of the player answered. The name it was said for is kept, so a switch says it again. */
+    live5512.setAttribute("data-name5512", name || "");
     var line5512 = name ? T("Now playing: {t}").replace("{t}", name) : "";
     if (live5512.textContent !== line5512) live5512.textContent = line5512;
   }
+  (window.__relang = window.__relang || []).push(function () {
+    var live5512 = document.getElementById("lpNowName5512");
+    if (live5512) nameNowPlaying5512(live5512.getAttribute("data-name5512") || "");
+  });
   function playLocalAt(i, auto) {
     if (i < 0 || i >= localFiles.length) return;
     // Round 13228 (lane 13): a file becoming current is what a step is. The floating window's re-arm reads this flag so it can
