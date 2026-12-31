@@ -13,7 +13,10 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const src = fs.readFileSync(path.join(root, 'scripts', 'land.py'), 'utf8');
 const early = src.indexOf('if _contends and not args.check_only and not args.gate_only and not args.from_gate:');
-const acq = src.indexOf('acquire_lock(tok, args.branch, root=root, units=_units)', early);
+// Round 16981 (w4): the call gained a keyword (`wait=LOCK_RETRY_WAIT`) and the exact-string anchor stopped matching. The order
+// inside the early block is the subject, not the argument list, so the anchor is the call's shape.
+const _acq = src.slice(early).match(/acquire_lock\(tok, args\.branch[^\n]*\)/);
+const acq = _acq ? early + _acq.index : -1;
 // Round 12933 (w4): the release now prints a phase before it runs, so it is release_lock_phased. This guard's subject was
 // never the function's name - it is where the release sits relative to the work - so the anchor accepts either name and
 // every assertion below is unchanged.
