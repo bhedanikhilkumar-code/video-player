@@ -1794,6 +1794,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
   Object.assign(TR_MSG, {
+    "this file changed since - pick it again to continue": ["यह फ़ाइल बदल चुकी है - जारी रखने के लिए फिर चुनें", "આ ફાઇલ બદલાઈ ગઈ છે - ચાલુ રાખવા ફરી પસંદ કરો"],
     "Pick the file again to continue": ["जारी रखने के लिए फ़ाइल फिर चुनें", "ચાલુ રાખવા માટે ફાઇલ ફરી પસંદ કરો"],
     "You were on: {t}": ["तुम यहाँ थे: {t}", "તમે અહીં હતા: {t}"],
     "The page reloads when it imports, so a video playing now stops - your queue and the current row stay.": ["इम्पॉर्ट पर पेज फिर से लोड होता है, इसलिए अभी चल रहा वीडियो रुक जाएगा - तुम्हारी कतार और मौजूदा रो बनी रहती है।", "ઇમ્પોર્ટ પર પેજ ફરી લોડ થાય છે, તેથી અત્યારે ચાલતો વિડિયો બંધ થશે - તમારી કતાર અને હાલની પંક્તિ રહે છે."],
@@ -48340,7 +48341,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var pos = {}, hist = {};
       try { pos = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "null") || {}; } catch (e1) { pos = {}; }
       try { hist = JSON.parse(localStorage.getItem("vp-lphist.v1") || "null") || {}; } catch (e2) { hist = {}; }
-      var out = [];
+      var byName = {};
       Object.keys(pos).forEach(function (k) {
         var e = pos[k];
         if (!e || typeof e.t !== "number" || e.t < 10) return;
@@ -48348,8 +48349,15 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         var row = hist["file:" + k];
         if (!row || typeof row.d !== "number" || !row.d) return;
         if (e.t >= row.d - 2) return;
-        out.push({ name: row.n || name, t: e.t });
+        /* one row per file: a name with more than one stored size is the same file watched before and after it changed,
+           so the newest position is the one to offer and the row says the file changed rather than listing it twice. */
+        var seen = byName[name];
+        var at = typeof e.a === "number" ? e.a : 0;
+        if (!seen) { byName[name] = { name: row.n || name, t: e.t, at: at, changed: false }; return; }
+        seen.changed = true;
+        if (at >= seen.at) { seen.t = e.t; seen.at = at; }
       });
+      var out = Object.keys(byName).map(function (n) { return byName[n]; });
       out.sort(function (a, b) { return b.t - a.t; });
       out = out.slice(0, 3);
       ul.textContent = "";
@@ -48358,7 +48366,7 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
         li.className = "lib-item";
         var nm = document.createElement("span");
         nm.className = "hint";
-        nm.textContent = x.name + " - " + T("left at ") + fmt9421(x.t);
+        nm.textContent = x.name + " - " + T("left at ") + fmt9421(x.t) + (x.changed ? " \u00b7 " + T("this file changed since - pick it again to continue") : "");
         var b = document.createElement("button");
         b.type = "button";
         b.className = "chip";
