@@ -4061,3 +4061,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16981 | w4 | 2026-12-31 | Round 16981 (w4): 11508 finds the early acquire by its shape, and 12933's six lock guards pass again |
 | 16979 | w16 | 2026-12-31 | Round 16979 (w16): the English names in the format and help cards carry their language |
 | 16984 | w5 | 2026-12-31 | Round 16984 (w5): the needs-tag rows name tags origin publishes, so the file is empty again |
+| 16983 | w4 | 2026-12-31 | Round 16983 (w4): 11239 counts undo writes, not every assignment of a snapshot back |
