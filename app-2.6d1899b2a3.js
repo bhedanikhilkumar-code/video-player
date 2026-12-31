@@ -1363,7 +1363,10 @@ function render() {
   // fifteen minutes. When it is gone the player's own line says the address is wrong - advice nobody here
   // can act on, since the person never typed it - and the line under the download still says the download
   // is on its way. Both describe one expired address, so both say the same true thing instead.
-  var dlExpired919 = "This download link has expired - the server keeps each file for 15 minutes. Download it again here.";
+  /* Round 16996 (downloader): the expired line blamed the fifteen minutes for every dead link. The free server also keeps
+     only the last 8 files (server/app.py MAX_RETAINED), so a ninth download drops the oldest in minutes - the row has said
+     so since round 16215, the card and the player line did not. Both now name the cap and the minutes, in the row's words. */
+  var dlExpired919 = "This download link has expired - the server keeps the last " + DL_KEEP_N16215 + " files for 15 minutes. Download it again here.";
   (function () {
     var v919 = $("lpVideo");
     if (!v919) return;
