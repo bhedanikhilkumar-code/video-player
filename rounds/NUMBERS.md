@@ -4141,3 +4141,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17101 | w3-storage | 2026-12-31 | Round 17101 (w3): the import guard proves its confirm was pressed |
 | 17103 | w6 | 2026-12-31 | Round 17103 (w6): a query with punctuation finds the row it names |
 | 17074 | w16 | 2026-12-31 | Round 17074 (w16): four format cards name English in their own language |
+| 17107 | w27 | 2027-01-01 | Round 17107 (lane w27): the refused-archive guard waits for the refusal instead of sampling a 2.4 s window |
