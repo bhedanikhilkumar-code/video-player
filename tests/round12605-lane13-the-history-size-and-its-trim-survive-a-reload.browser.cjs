@@ -40,7 +40,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(base.stored, 60, 'premise: sixty videos are kept, under the two hundred the phone allows');
 
   await click();
-  await p.waitForTimeout(700);
+  /* Round 17120 (lane w27) repair: this read the chip once, 700 ms after the press, so a loaded box that repainted the
+     new size later made the guard red on an app that was right. It now waits for the chip to say the new size, up to
+     3 s, and then asserts exactly what it asserted before. */
+  await p.waitForFunction(() => {
+    const c = document.getElementById('histKeepBtn395');
+    return !!c && /History size: 20/.test(c.textContent || '');
+  }, { timeout: 3000 }).catch(() => {});
   const shrunk = await read();
   assert.equal(shrunk.chip, 'History size: 20', 'one press moves to the next size: ' + shrunk.chip);
   assert.equal(shrunk.stored, 20, 'and the list is trimmed at once, not at the next video: ' + shrunk.stored);
