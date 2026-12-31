@@ -4152,3 +4152,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17120 | w27 | 2027-01-01 | Round 17120 (lane w27): the history-size guard waits for the chip instead of a fixed 700 ms read |
 | 17124 | w5 | 2027-01-01 | Round 17124 (w5): the every-code sweep is six guards, and the queue row is read where it is written |
 | 17126 | w11 | 2027-01-01 | Round 17126 (w11): the rating guard waits for the app's own note instead of a clock |
+| 17123 | w6 | 2027-01-01 | Round 17123 (w6): the search drops punctuation on both sides |
+| 17125 | w2 | 2027-01-01 | Round 17125: the up-next chip names the countdown the store holds |
+| 17119 | w16 | 2027-01-01 | Round 17119 (w16): a name is not a word the app can translate, and not a sentence |

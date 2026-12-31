@@ -43,7 +43,8 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
         while ((m = re.exec(t))) {
           const run = m[0].trim();
           if (run.length < 2) continue;
-          if (lang === 'en') wrapped.push(run); else bare.push({ run, lang });
+          if (lang === 'en') wrapped.push(run);
+          else if (!(run.length >= 3 && typeof window.T === 'function' && window.T(run) !== run)) bare.push({ run, lang });
         }
       }
       out.push({ id, text: text.slice(0, 60), len: text.length, bare, wrapped: wrapped.length });
