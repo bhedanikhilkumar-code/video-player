@@ -83,6 +83,35 @@ out['long_raised'] = raised
 out['long_slept'] = sum(waited)
 out['long_said'] = 'resets in' in buf.getvalue()
 
+# 3b. Round 16924 (w4): a rate limit that resets inside the cap is waited out, and the same request is sent again.
+# The case above proves a long limit is a number rather than a sleep; this proves the wait itself still works, because a handler
+# that only refuses is as broken as one that only sleeps.
+calls = {'n': 0}
+def fake_urlopen_short(req, timeout=None):
+    calls['n'] += 1
+    if calls['n'] == 1:
+        h = Headers({'x-ratelimit-remaining': '0', 'x-ratelimit-reset': str(int(time.time()) + 5)})
+        raise urllib.error.HTTPError(req.full_url, 403, 'Forbidden', h, io.BytesIO(b'{"message": "API rate limit exceeded"}'))
+    class R:
+        headers = {}
+        def read(self):
+            return b'{"ok": true}'
+        def __enter__(self):
+            return self
+        def __exit__(self, *a):
+            return False
+    return R()
+land.urllib.request.urlopen = fake_urlopen_short
+waited2 = []
+land.time.sleep = lambda s: waited2.append(s)
+buf2 = io.StringIO()
+with contextlib.redirect_stdout(buf2):
+    res2 = land.api('GET', '/repos/x/y', tok='tok')
+out['short_ok'] = res2 == {'ok': True}
+out['short_calls'] = calls['n']
+out['short_slept'] = waited2
+out['short_said'] = 'rate limit' in buf2.getvalue()
+
 # 4. a permission 403 - no rate-limit signal at all - is not retried and not slept through either
 waited.clear()
 def fake_urlopen_perm(req, timeout=None):
@@ -117,6 +146,11 @@ assert.equal(r.survivor_said, true, 'and still says FAILED CLEANUP, so the proof
 assert.equal(r.long_raised, true, 'a rate limit that resets beyond the cap stops the call');
 assert.equal(r.long_slept, 0, 'and does not sleep through it: ' + r.long_slept);
 assert.equal(r.long_said, true, 'and prints the reset it saw');
+assert.equal(r.short_ok, true, 'a rate limit inside the cap is waited out and the same request sent again');
+assert.equal(r.short_calls, 2, 'the request was sent twice: ' + String(r.short_calls));
+assert.ok(r.short_slept.length === 1 && r.short_slept[0] > 3 && r.short_slept[0] <= 5,
+  'and it sleeps the reset it was told, not a fixed pause: ' + JSON.stringify(r.short_slept));
+assert.equal(r.short_said, true, 'saying what it is doing rather than sleeping silently');
 assert.equal(r.perm_raised, true, 'a permission 403 is not retried');
 assert.equal(r.perm_slept, 0, 'and is not slept through: ' + r.perm_slept);
 
