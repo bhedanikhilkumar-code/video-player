@@ -6184,7 +6184,13 @@ function paintQueue12471() {
     for (var si = 0; si < lib.queue.length; si++) if (si !== qPos) pool.push(si);
     if (!pool.length) pool.push(0);
     var idx = pool[Math.floor(Math.random() * pool.length)];
-    /* Round 12856 (playlists lane): the announcements printed the stored title, so a renamed video was announced by its old name. */ toast(T("Shuffle play: ") + (customName480(lib.queue[idx].id) || lib.queue[idx].title || lib.queue[idx].id));
+    /* Round 16907 (w31): the pick's note was replaced in the same toast slot whenever the picked row carried a resume
+       point, because the row's own load raises "Started 10 seconds early to jog your memory" - measured at 390x844 with
+       t=600: the click never showed which video the dice chose. The pick is remembered here and spoken by that note.
+       shufflePickNoticeTODAY */
+    var pickNameSH16907 = customName480(lib.queue[idx].id) || lib.queue[idx].title || lib.queue[idx].id;
+    window.__vpShufflePick16907 = { id: lib.queue[idx].id, name: pickNameSH16907 };
+    toast(T("Shuffle play: ") + pickNameSH16907);
     playQueueAt(idx);
   });
   (window.__relang = window.__relang || []).push(function () { if (shufflePlayBtn) { shufflePlayBtn.textContent = T("🎲 Shuffle play"); shufflePlayBtn.setAttribute("aria-label", T("Play a random video from the queue")); } });
@@ -11700,8 +11706,15 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
     if (typeof favCtlRender === "function") favCtlRender();
     if (rwExact && startSec != null && rwExact > startSec) {
       var exactSpot = rwExact;
-      toastUndo(T("Started 10 seconds early to jog your memory"), function () { manualSeek(exactSpot); });
+      /* Round 16907 (w31): a shuffled row that carries a resume point raised this note over the pick's own, so the person
+         never learned which video the dice chose. The pick speaks first and the Undo stays the resume's own.
+         shufflePickNoticeTODAY */
+      var pickLineSH16907 = "";
+      var pkSH16907 = window.__vpShufflePick16907;
+      if (pkSH16907 && queueId8965 && pkSH16907.id === queueId8965) { pickLineSH16907 = T("Shuffle play: ") + pkSH16907.name + " \u00b7 "; }
+      toastUndo(pickLineSH16907 + T("Started 10 seconds early to jog your memory"), function () { manualSeek(exactSpot); });
     }
+    window.__vpShufflePick16907 = null;
     rwExact = 0;
     armLoadWatch(id);
   }
