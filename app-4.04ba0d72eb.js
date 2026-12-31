@@ -176,6 +176,8 @@
     if (live) live.textContent = (i >= 0 ? T("Pin removed") : T("Pinned")) + " - " + it.label;
   }
 
+  // Round 17037 (w6): four chips were unfindable by the words on them.
+  var moreFinderW6 = 1;
   function buildItems() {
     var out = [];
     hidden8405 = [];
@@ -1490,13 +1492,13 @@
       ["Revert note edits", "revert note edits undo mistake restore old text overwrite typed", "#noteRevertBtn"],
       ["Copy note with link", "copy note link title share paste chat youtu.be clipboard send", "#noteShareBtn"],
       ["Note times to moments", "note times moments save convert timestamps 1:23 bookmarks jump chorus study", "#noteToMarksBtn"],
-      ["Import notes from a file", "import notes text file txt restore another phone load saved notes backup", "#notesImportBtn"],
+      ["Import notes from a file", "import notes text file txt restore another phone load saved notes backup import notes from file", "#notesImportBtn"],
       ["Clear all written notes with Undo", "clear all written notes delete wipe every note undo study session reset", "#notesClearAllBtn"],
       ["Moments mark on lists", "moments mark pill count lists rows library favourites watch later history queue bookmark saved moments at a glance", "#favList .moment-badge"],
-      ["Import moments from a file", "import moments text file txt load chapters timestamps bookmarks restore another device notes app youtu.be", "#markFileBtn"],
+      ["Import moments from a file", "import moments text file txt load chapters timestamps bookmarks restore another device notes app youtu.be import from a text file import a text file", "#markFileBtn"],
       ["Random moment", "random moment jump any saved moment shuffle study chorus bookmark surprise next previous", "#markRandBtn"],
       ["Shift all moments by 5 seconds", "shift move all moments earlier later 5 seconds offset different upload intro ad cut drift bookmarks undo", "#markShiftBackBtn"],
-      ["Clear all moments with Undo", "clear all moments delete every saved moment this video fresh start undo wipe reset bookmarks", "#markClearBtn"],
+      ["Clear all moments with Undo", "clear all moments delete every saved moment this video fresh start undo wipe reset bookmarks clear moments", "#markClearBtn"],
       ["This month in Watch stats", "this month watch stats monthly total data plan habit calendar month time watched", "#statsMonth"],
       ["This month vs last month in Watch stats", "this month vs last month compare watch stats monthly trend up down percent", "#statsMonthCmp"],
       ["Save the download queue as text", "save download queue waiting batch links text file txt download keep move another device status", "#dlQTxtBtn"],
@@ -1595,7 +1597,7 @@
       ["Favourites fold", "favourites fold show all show less long list first 30 library", "#favList"],
       ["Drop a YouTube link", "drop a youtube link anywhere on the page drag and drop play queue desktop drag link from another tab load video load a video open a video play a video paste a video link load a link play a link open a link put a video on load a youtube video", "#link"],
       ["Check for updates", "check for updates new version app update reload latest service worker", "#updateCheckBtn"],
-      ["Save lyrics as .lrc", "save lyrics lrc file download synced karaoke lines timestamp music player", "#lyricsLrcBtn"],
+      ["Save lyrics as .lrc", "save lyrics lrc file download synced karaoke lines timestamp music player save as .lrc save as lrc", "#lyricsLrcBtn"],
       ["Copy lyrics", "copy lyrics text clipboard song words paste chat note", "#lyricsCopyBtn"],
       ["Copy summary", "copy summary video info title channel length current time link share notes", "#infoSumBtn"],
       ["Watch stats as spreadsheet", "watch stats csv spreadsheet excel sheets export per day per video seconds plays download save as spreadsheet (.csv)", "#statsCsvBtn"],
