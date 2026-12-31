@@ -49,7 +49,24 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     'and the card says why the sort did nothing: ' + JSON.stringify(await msg()));
   // unlocked, the same chip really sorts it: the store changes and the box shows the new order, so the guard refuses
   // the lock and not the sort
-  await press('🔒 Locked');
+  /* Stale pin (downloader): this pressed a chip whose exact text was "🔒 Locked". The app carries no such label any more
+     ("🔒 Locked" appears nowhere in the bundles), so the press found nothing, the playlist stayed locked, the sort was
+     refused, and the guard called the SORT broken. The lock chip is found by what it is now, and the press is asserted, so
+     a future rename fails here instead of hiding behind a silent miss. */
+  const unlocked = await p.evaluate(async () => {
+    const li = document.querySelector('#plList .pl-item');
+    let chips = Array.prototype.slice.call(li.querySelectorAll('.pl-acts button'));
+    let hit = chips.filter((b) => /^lock/i.test((b.textContent || '').trim()))[0]
+      || chips.filter((b) => /lock/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')))[0];
+    if (!hit) {
+      const more = chips.filter((b) => /^More/.test((b.textContent || '').trim()))[0];
+      if (more) { more.click(); await new Promise((r) => setTimeout(r, 300)); chips = Array.prototype.slice.call(li.querySelectorAll('.pl-acts button')); hit = chips.filter((b) => /lock/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')))[0]; }
+    }
+    if (hit) hit.click();
+    return hit ? (hit.textContent || '').trim() : null;
+  });
+  assert.ok(unlocked, 'the lock chip is on the card, whatever it is called now');
+  await p.waitForTimeout(900);
   await press('Sort by most played');
   assert.deepEqual(await order(), ['Often', 'Sometimes', 'Rarely'],
     'an unlocked playlist sorts by play count in the store: ' + JSON.stringify(await order()));
