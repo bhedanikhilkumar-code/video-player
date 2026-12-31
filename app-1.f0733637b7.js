@@ -10728,7 +10728,7 @@ var repl124144 = vpAddedSincePEND(snap415);
       // untouched, and letting go re-applies your true speed as before.
       var rushHeld = window.__vpHoldRushT && Date.now() - window.__vpHoldRushT < 2500;
       if (!rushHeld) {
-        prefs.speed = data.info; savePrefs(); markActive(speedChips, String(data.info));
+        prefs.speed = data.info; savePrefs(); markActive(speedChips, String(prefs.speed));
         if (curId) vmemRec({ speed: data.info });
         if (window.__vpChSpeedNote) window.__vpChSpeedNote(data.info);
       }
@@ -10997,7 +10997,7 @@ var repl124144 = vpAddedSincePEND(snap415);
     if (typeof vm.speed === "number") {
       var vmSpeed12477 = vpCapSpeed294(vm.speed);
       if (vmSpeed12477 !== prefs.speed) {
-        send("setPlaybackRate", [vmSpeed12477]); prefs.speed = vmSpeed12477; savePrefs(); markActive(speedChips, String(vmSpeed12477)); window.__vpRateAutoT = Date.now();
+        send("setPlaybackRate", [vmSpeed12477]); prefs.speed = vmSpeed12477; savePrefs(); markActive(speedChips, String(prefs.speed)); window.__vpRateAutoT = Date.now();
       }
     }
     if (typeof vm.cc === "boolean" && (vm.cc !== prefs.cc || (typeof vm.ccLang === "string" && vm.ccLang !== prefs.ccLang))) {
@@ -11290,10 +11290,14 @@ var repl124144 = vpAddedSincePEND(snap415);
   // the video was not playing at. One setter now applies the card's pick to whichever source is playing - the player it
   // already reached, and the file when the file is the source (through the local card's own setter, so that card's row,
   // its saved rate and the per-file memory follow the same number).
+  /* Round 17071 (w2): savePrefs puts the stored value back when the device refuses a write, and every speed writer
+     painted the number it had asked for instead - measured with vp-prefs.v1 refusing: the 1.5 chip went on, the store
+     stayed at 1, and the player showed a pace the device had just refused to remember. Every writer paints prefs.speed
+     after its save now, so the chip is the store's answer and the refusal sentence is still said by savePrefs. */
   function vpCardSpeed(s) {
     var n = Number(s);
     if (!(n > 0)) return;
-    prefs.speed = n; savePrefs(); send("setPlaybackRate", [n]); markActive(speedChips, String(n));
+    prefs.speed = n; savePrefs(); send("setPlaybackRate", [n]); markActive(speedChips, String(prefs.speed));
     if (window.__vpSourceLocal12980 === true) {
       var lv = window.lpVideo;
       if (lv && (lv.currentSrc || lv.src) && Math.abs((lv.playbackRate || 1) - n) > 0.001) {
@@ -16766,8 +16770,8 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
     if (Math.abs(target - cur) < 0.001) { toast(T(dir > 0 ? "Already at the fastest speed" : "Already at the slowest speed") + " (" + cur + "x)"); return; }
     var chip = null;
     [].forEach.call(speedChips.children, function (c) { if (Number(c.dataset.value) === target) chip = c; });
-    if (chip && !chip.disabled) chip.click(); else { prefs.speed = target; savePrefs(); send("setPlaybackRate", [target]); markActive(speedChips, String(target)); }
-    toast(T("Speed ") + target + "x");
+    if (chip && !chip.disabled) chip.click(); else { prefs.speed = target; savePrefs(); send("setPlaybackRate", [target]); markActive(speedChips, String(prefs.speed)); }
+    toast(T("Speed ") + prefs.speed + "x");
   }
 
   // ---- Jump to time: type 1:23, 1:02:03 or 90s to seek the YouTube player ----
@@ -73591,8 +73595,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     var cur401 = 0, dc401 = Infinity;
     list401.forEach(function (s, n) { var dx = Math.abs(s - prefs.speed); if (dx < dc401) { dc401 = dx; cur401 = n; } });
     var next401 = list401[(cur401 + 1) % list401.length];
-    prefs.speed = next401; savePrefs(); send("setPlaybackRate", [next401]); markActive(speedChips, String(next401));
-    toast(T("Speed") + ": " + next401 + "x");
+    prefs.speed = next401; savePrefs(); send("setPlaybackRate", [next401]); markActive(speedChips, String(prefs.speed));
+    toast(T("Speed") + ": " + prefs.speed + "x");
   }
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Your own speed key", "#xkRow280"); }, 1960); });
 
@@ -73856,8 +73860,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       if (!ready || !curId) return;
       applied409 = true; window.__vpSpeedLink409 = null; clearInterval(iv409);
       v409 = vpCapSpeed294(v409);
-      prefs.speed = v409; savePrefs(); send("setPlaybackRate", [v409]); markActive(speedChips, String(v409));
-      toast(T("Playing at {n}x from the shared link.").replace("{n}", v409));
+      prefs.speed = v409; savePrefs(); send("setPlaybackRate", [v409]); markActive(speedChips, String(prefs.speed));
+      toast(T("Playing at {n}x from the shared link.").replace("{n}", prefs.speed));
     }, 500);
     setTimeout(function () { clearInterval(iv409); }, 25000);
   })();
