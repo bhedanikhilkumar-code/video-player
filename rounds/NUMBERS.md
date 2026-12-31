@@ -4197,3 +4197,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17224 | w4 | 2027-01-01 | Round 17224 (w4): five w21 guards read the state they assert instead of a sleep or a pinned label |
 | 17239 | w16 | 2027-01-01 | Round 17239 (w16): four more workshop cards name English in their own language |
 | 17242 | w15 | 2027-01-01 | Round 17242: two guards stop lying about a foreign path and a grown sentence |
+| 17245 | w5 | 2027-01-01 | Round 17245 (w5): two ledger guards stop pinning stale sentences |
