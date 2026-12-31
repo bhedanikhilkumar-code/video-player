@@ -11613,6 +11613,14 @@ def maybe_publish_release(tok, merge_sha, files):
                 return tag_name_for(_carried)
             # Round 16266 (w13), from w21's 16265: this line said the version was owed and wrote nothing down, so a merge carrying 220.8.0
             # with no v220.8 on origin left no row for the backfill to work from. The two branches that end a merge untagged both record now.
+            # Round 16989 (w4), from main: a version lower than the number the landing was given is still a version this merge can
+            # publish, when the merge is what introduced it over its first parent. 16949 and 16965 both merged that way and both left a
+            # row for a tag the merge itself was owed.
+            if merge_introduces_version(tok, merge_sha):
+                print('land: this landing was given %s and the merge %s carries %s, which the merge introduces over its first parent, so '
+                      'the tag is cut for %s and no row is recorded'
+                      % (_claimed, merge_sha[:8], _carried, tag_name_for(_carried) or _carried), flush=True)
+                return publish_release(tok, merge_sha)
             if a_merge_left_without_a_tag_is_recorded():
                 record_needs_tag(tok, _carried, merge_sha,
                                  'the landing was given %s and the merge carries %s, so the version it was given never reached the commit'
@@ -11978,13 +11986,22 @@ def publish_release(tok, merge_sha):
     if _claimed_tag:
         _want = str(_claimed_tag)[1:] if str(_claimed_tag).startswith('v') else str(_claimed_tag)
         if not (str(version) == _want or str(version).startswith(_want + '.')):
-            record_needs_tag(tok, version, merge_sha,
-                             'this merge carries %s and the landing was given %s, so the tag for %s is not this merge\'s to cut'
-                             % (version, _claimed_tag, version))
-            print('land: MERGED-NOT-TAGGED - the merge %s carries %s and this landing was given %s, so the tag for %s belongs to '
-                  'another merge and is not cut here. The merge stands, the version is recorded in %s, and the backfill owns it.'
-                  % (merge_sha[:8], version, _claimed_tag, version, NEEDS_TAG), flush=True)
-            return None
+            # Round 16989 (w4), from main and two merges that left rows: 16949 and 16965 carried a version lower than the number their
+            # landing was given, and the difference alone was recorded - but the question a tag turns on is whether the MERGE introduces
+            # its version over its first parent. A merge that does is a merge this landing can publish, so the tag is cut for the version
+            # the tree carries; a merge that does not, or whose parent cannot be read, is still the backfill's.
+            _intro, _mine, _par = version_the_merge_introduces(tok, merge_sha)
+            if not _intro:
+                record_needs_tag(tok, version, merge_sha,
+                                 'this merge carries %s and the landing was given %s, so the tag for %s is not this merge\'s to cut'
+                                 % (version, _claimed_tag, version))
+                print('land: MERGED-NOT-TAGGED - the merge %s carries %s and this landing was given %s, so the tag for %s belongs to '
+                      'another merge and is not cut here. The merge stands, the version is recorded in %s, and the backfill owns it.'
+                      % (merge_sha[:8], version, _claimed_tag, version, NEEDS_TAG), flush=True)
+                return None
+            print('land: the merge %s carries %s and this landing was given %s; the merge introduces %s over its first parent %s, so '
+                  'the tag is cut for %s and no row is recorded'
+                  % (merge_sha[:8], version, _claimed_tag, version, str(_par or '')[:8], tag_name_for(version) or version), flush=True)
     # Round 16251 (w13), from the fleet: v207.7 was cut on 16242's merge, which carries the same version as its first parent, while 16233
     # was the round that bumped it. A tag names the merge that published the version, so it is cut only where the version is introduced.
     if tag_introduces_version_rule():
