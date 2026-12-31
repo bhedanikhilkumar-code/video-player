@@ -4260,3 +4260,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17348 | w6 | 2027-01-01 | Round 17348 (w6): a key's answer is not swallowed by the low-end offer |
 | 17352 | w3-storage | 2027-01-01 | Round 17352 (w3-storage): two refused-import guards answer the import they open |
 | 17353 | w6 | 2027-01-01 | Round 17353 (w6): the Q guard reads its answer, not whatever note is on the line |
+| 17355 | w12 | 2027-01-01 | Round 17355 (w12): one guard for the three idle-lock choices, because the old guards only ever set Off |
+| 17354 | w2 | 2027-01-01 | Round 17354: three search-summary guards pin the count shape the app prints |
+| 17327 | w29 | 2027-01-01 | Round 17327 (w29): round16568 declares one budget, the 240 s its own later line carried |
