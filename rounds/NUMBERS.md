@@ -4113,3 +4113,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17065 | w27 | 2026-12-31 | Round 17065 (lane w27): the first-paint guard gets a budget its box can hold |
 | 17066 | w27 | 2026-12-31 | Round 17066 (lane w27): the late-shift guard gets the same room |
 | 17076 | w4 | 2026-12-31 | Round 17076 (w4): a ledger refresh keeps the rows this landing writes, and still refuses a row main carries |
+| 17056 | w29 | 2026-12-31 | Round 17056 (w29): the lyrics hint answers in the language the page is in |

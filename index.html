@@ -5464,7 +5464,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.f0733637b7.js"></script>
+<script src="app-1.a98ba23408.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -16137,7 +16137,16 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
       else h.removeAttribute("data-tail15309");
       return;
     }
-    if (!hiBase) { h.setAttribute("data-hi15309", t); return; }
+    /* Round 17042 (w29): the slot held one non-English sentence, so a page in a third language got the second one
+       written back over it - measured with a video loaded: after choosing Gujarati the lyrics hint read Hindi while the
+       card around it read Gujarati. Whatever sentence is on screen now is the one to keep, so a new language replaces
+       the slot instead of being overwritten by it. */
+    if (!hiBase || t.indexOf(hiBase) !== 0) { h.setAttribute("data-hi15309", t); return; }
+    /* Round 17056 (w29): this script used to write the sentence back itself, from a cache it filled in whatever language
+       was on screen when it first ran - so on a page in a third language the second one was written back over it, and the
+       result depended on whether this ran before or after the app's own paint. The app owns the sentence (lyrHintFit
+       re-reads it whenever the page's language changes), so this script only keeps its own note and never writes text. */
+    return;
     if (t.indexOf(hiBase) === 0 && t.length > hiBase.length) {
       var hisays = tail15309(t, hiBase);
       if (hisays.length) h.setAttribute("data-tail15309", hisays.join("|"));
