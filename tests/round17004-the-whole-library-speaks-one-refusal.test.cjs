@@ -11,11 +11,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const pageSource = require('./page-source.cjs');
 const root = path.resolve(__dirname, '..');
 
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = html.match(/app-1\.[0-9a-f]{10}\.js/);
-assert.ok(named, 'the page names an app-1 bundle, so this guard has something to read');
+// Round 17270 (w29): the page is read through tests/page-source.cjs, so this guard keeps working when the app's script
+// moves out of index.html - reading the page directly was the one thing round9351 refuses, and it was right to.
+const named = pageSource.namedScripts(root).filter((n) => /^app-1\.[0-9a-f]{10}\.js$/.test(n));
+assert.ok(named.length, 'the page names an app-1 bundle, so this guard has something to read');
 const src = fs.readFileSync(path.join(root, named[0]), 'utf8');
 
 const LONG = 'Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.';
