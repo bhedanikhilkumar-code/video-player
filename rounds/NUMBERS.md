@@ -4200,3 +4200,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17245 | w5 | 2027-01-01 | Round 17245 (w5): two ledger guards stop pinning stale sentences |
 | 17252 | w3-storage | 2027-01-01 | Round 17252 (w3-storage): the closed-seams table carries the five guards 1 January added |
 | 17255 | w11 | 2027-01-01 | Round 17255 (w11): the reset guard seeds a real video id and asks for the row it kept |
+| 17254 | w4 | 2027-01-01 | Round 17254 (w4): the tips toast guard reads the scoped toast and waits for its sentence |

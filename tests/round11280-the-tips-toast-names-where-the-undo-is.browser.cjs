@@ -5,6 +5,7 @@
    cannot be found. The guard reads the toast and reads the section that holds the button out of the DOM, so moving the
    button later fails here instead of making the sentence quietly wrong again.
 */
+// GUARD-BUDGET: 90 s - two passes (the harness re-runs at 390 wide with a coarse pointer), ~48 s measured on a loaded box.
 const assert = require('node:assert/strict');
 
 require('./round538-harness.cjs')(async ({ p, boot }) => {
@@ -23,13 +24,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(where.heading, 'and it sits in a section with a heading: ' + JSON.stringify(where));
 
   await p.locator('#tipOffBtn').click();
-  await p.waitForTimeout(500);
-  const toast = await p.evaluate(() => {
-    const el = document.querySelector('.toast, #toast, [role="status"]');
-    const all = [...document.querySelectorAll('*')].filter((n) => /turn them back on/i.test(n.textContent || '') && n.children.length === 0);
-    return { text: el ? el.textContent.trim() : '', said: all.length ? all[all.length - 1].textContent.trim() : '' };
-  });
-  const said = (toast.said || toast.text || '');
+  // Read the app's own note, scoped to #vpToast, and wait for the sentence instead of sleeping
+  // 500 ms: the old read asked document.querySelector('.toast, #toast, [role="status"]'), which on
+  // this page answers #langSaid (an sr-only region with no text), so the sentence only ever came
+  // from a leaf-node sweep of the whole document - the guard passed on any node anywhere.
+  const noteText = () => p.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
+  await p.waitForFunction(() => /turn them back on/i.test((document.getElementById('vpToast') || {}).textContent || ''), null, { timeout: 20000 });
+  const said = (await noteText()).trim();
   assert.match(said, /turn them back on/i, 'the toast says where the undo is: ' + said);
   assert.ok(said.includes(where.heading),
     'and it names the section that holds the button - "' + where.heading + '" (in #' + where.sectionId + ') - not somewhere else: ' + said);
