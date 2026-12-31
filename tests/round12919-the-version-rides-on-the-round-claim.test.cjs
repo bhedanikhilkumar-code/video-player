@@ -27,9 +27,12 @@ if out['has_helpers']:
     out['keys'] = [list(land.version_key(v)) if land.version_key(v) else None for v in ('v36.2', '36.2', 'nonsense')]
 
     # a fake origin: the tags, and the claims a lane has already made
-    def drive(tags, claims):
+    def drive(tags, claims, in_file=None):
         land.tags_on_origin = lambda root: set(tags)
         land.versions_claimed = lambda tok: set(claims)
+        # Round 16928 (w4): the third input next_version takes - the version the base already carries - read from origin/main in
+        # the tree the guard runs in. Left real, the fixture measured this repo's 564.3.0 rather than the tags it staged.
+        land.package_version_key_at = lambda root, ref: in_file
         return land.next_version('.', None)
 
     out['from_tags_only'] = drive({'v36.1', 'v35.9'}, set())
@@ -37,6 +40,8 @@ if out['has_helpers']:
     out['tags_beat_claims'] = drive({'v36.1', 'v36.5'}, {'v36.2'})
     out['carries_at_nine'] = drive({'v36.9'}, set())
     out['empty_starts_the_ledger'] = drive(set(), set())
+    # and the base's own version is the third source: a tree carrying v36.3 is bumped past even with no tags and no claims
+    out['from_the_base_file'] = drive(set(), set(), 'v36.3')
 
     # the refusal: a version whose tag exists is not handed out
     land.tags_on_origin = lambda root: {'v36.2'}
@@ -75,6 +80,8 @@ assert.deepEqual(r.keys, [[36, 2], [36, 2], null], 'a tag and a bare number are 
 assert.equal(r.from_tags_only, 'v36.2', 'the next version comes from the tags on origin: ' + r.from_tags_only);
 assert.equal(r.abandoned_still_spent, 'v36.3', 'a version claimed by an abandoned round is still spent: ' + r.abandoned_still_spent);
 assert.equal(r.tags_beat_claims, 'v36.6', 'the higher of the two wins, whichever it came from: ' + r.tags_beat_claims);
+assert.equal(r.from_the_base_file, 'v36.4',
+  'a base carrying v36.3 is bumped past even with no tag and no claim: ' + String(r.from_the_base_file));
 assert.equal(r.carries_at_nine, 'v37.0', 'v36.9 is followed by v37.0, not v36.10: ' + r.carries_at_nine);
 assert.equal(r.empty_starts_the_ledger, 'v36.3', 'an empty ledger starts where main said it starts: ' + r.empty_starts_the_ledger);
 
