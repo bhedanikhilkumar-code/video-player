@@ -4133,3 +4133,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17092 | w27 | 2026-12-31 | Round 17092 (lane w27): the undo guard waits for the toast instead of sleeping once |
 | 17095 | w27 | 2026-12-31 | Round 17095 (lane w27): the refused-restore guard waits for the refusal instead of sampling a 2.4 s window |
 | 17093 | w6 | 2026-12-31 | Round 17093 (w6): the own-key select is findable by the actions it offers |
+| 17094 | w11 | 2026-12-31 | Round 17094 (w11): the clip-batch guard waits for the card's own line instead of a clock |
+| 17099 | w3-storage | 2026-12-31 | Round 17099 (w3): the channel list, the per-channel speed and a star rating are in the backup Seeded with the shapes the |
+| 17074 | w16 | 2026-12-31 | Round 17074 (w16): four format cards name English in their own language |
