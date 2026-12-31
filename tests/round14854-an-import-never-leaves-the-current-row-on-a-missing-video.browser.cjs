@@ -1,3 +1,6 @@
+// Round 16800 (w14): index.html's Label-in-Name pass puts a control's visible words in front of its aria-label, so an
+// accessible name anchored with ^ matches only while the button carries no label - a guard that passes today and races
+// red tomorrow. The match is anchored at the end (or not anchored) so both shapes answer.
 /* Round 14854 (w3-storage): after a backup import the current row is always a video the queue really holds. */
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -18,7 +21,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
     const chooser = await fc;
     await chooser.setFiles(fixture);
     await p.waitForTimeout(900);
-    const b = p.getByRole('button', { name: /^Import$/ }).first();
+    const b = p.getByRole('button', { name: /Import$/ }).first();
     assert.ok(await b.count(), 'the import preview offers its Import button');
     await b.click({ timeout: 8000 });
     await p.waitForTimeout(2500);

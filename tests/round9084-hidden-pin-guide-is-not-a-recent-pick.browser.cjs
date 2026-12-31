@@ -1,4 +1,7 @@
 // Round 9084: visiting the Simple mode switch is not a pick of the hidden command.
+// Round 16800 (w14): index.html's Label-in-Name pass puts a control's visible words in front of its aria-label, so an
+// accessible name anchored with ^ matches only while the button carries no label - a guard that passes today and races
+// red tomorrow. The match is anchored at the end (or not anchored) so both shapes answer.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
   // Round 9125: 'act:backTop' was the back-to-top row's key until the row became 'act:toTop', and a recent that
@@ -19,7 +22,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     return keys.filter((k) => !have.has(k));
   }, recents);
   assert.deepEqual(unresolved, [], 'every seeded recent still names a row (' + JSON.stringify(unresolved) + ')');
-  await p.getByRole('group', { name: 'Pinned', exact: true }).getByRole('option', { name: /^Saved cues for this file/ }).click();
+  await p.getByRole('group', { name: 'Pinned', exact: true }).getByRole('option', { name: /Saved cues for this file/ }).click();
   assert.equal(await p.evaluate(() => document.activeElement.id), 'simpleModeBtn');
   assert.equal(await p.locator('html').evaluate(el => el.classList.contains('simple-mode')), true);
   assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage.getItem('vp-pal-recent.v1'))), recents);
