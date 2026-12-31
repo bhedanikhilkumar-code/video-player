@@ -4137,3 +4137,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17099 | w3-storage | 2026-12-31 | Round 17099 (w3): the channel list, the per-channel speed and a star rating are in the backup Seeded with the shapes the |
 | 17100 | w3-storage | 2026-12-31 | Round 17100 (w3): an import in one tab keeps what the other tab holds A second tab names its favourite while the first t |
 | 17096 | w12 | 2026-12-31 | Round 17096 (w12): the reminder-restore guard presses the import preview it never pressed |
+| 17102 | w29 | 2026-12-31 | Round 17102 (w29): a wrapped sentence still answers in the chosen language |
