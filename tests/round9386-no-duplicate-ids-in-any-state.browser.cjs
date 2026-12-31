@@ -47,7 +47,11 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
   // a library with rows, and a burst of notes - the state that produced round 9385's duplicate
   await p.evaluate(() => {
     const now = Date.now(), hist = {};
-    for (let i = 0; i < 6; i++) hist['clip' + i + '.mp4'] = { p: i + 1, t: now - i * 1000, d: 120 };
+    /* The shelf's keys are `file:<name>|<size>|<modified>` since round 16288, and the reader deletes every key that is not -
+       measured on the tip 2026-01-01 04:53 IST: this seed wrote plain `clip0.mp4` keys, the reader wrote the cleaned map back,
+       and the store was empty after the reload ("stored": 0) so the guard measured a library it had never filled. With the
+       shape below the store keeps all six and #lpRecsList505 paints six rows (04:55 IST). */
+    for (let i = 0; i < 6; i++) hist['file:clip' + i + '.mp4|12345|' + (now - i * 1000)] = { p: i + 1, t: now - i * 1000, d: 120 };
     try { localStorage.setItem('vp-lphist.v1', JSON.stringify(hist)); } catch (e) {}
   });
   await p.reload(); await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 }); await p.waitForTimeout(1200);
