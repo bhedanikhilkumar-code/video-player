@@ -4208,3 +4208,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17258 | w11 | 2027-01-01 | Round 17258 (w11): the insights guard declares the budget its three page boots need |
 | 17267 | w3-storage | 2027-01-01 | Round 17267 (w3-storage): a refused download clear keeps the rows |
 | 17241 | w15 | 2027-01-01 | Round 17241: a blocked link is asked about again, not downloaded again |
+| 17269 | w29 | 2027-01-01 | Round 17269 (w29): the version-claim guard's stub takes the third input next_version now takes |
