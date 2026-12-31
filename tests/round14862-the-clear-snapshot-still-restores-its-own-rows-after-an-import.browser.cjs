@@ -49,6 +49,11 @@ require('./round538-harness.cjs')(async ({ p }) => {
   for (let i = 0; i < 10 && !shown; i++) { await p.waitForTimeout(400); shown = await ib.count().catch(() => 0); }
   if (shown) await ib.click({ timeout: 8000 });
   await p.waitForTimeout(2500);
+  /* A full backup import re-boots the page: the document that answers is a new one, and the library panel, the clear
+     snapshot card and the rest are painted by that boot. The assertions below are about the app that came back, so the
+     guard waits for it instead of reading a document that is still loading. */
+  try { await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 25000 }); } catch (eWait) {}
+  await p.waitForTimeout(800);
   assert.ok(await p.evaluate(() => (document.getElementById('libBackupMsg') || {}).textContent || '').then((t) => t.length >= 0), 'the import line is readable');
   assert.deepEqual(ids(await lib()), [D, E], 'the import leaves the device queue as it was: the file carries the same two rows');
   assert.ok(await p.evaluate(() => localStorage.getItem('vp-clear-restore.v1')) !== null, 'the import does not touch the clear snapshot');
