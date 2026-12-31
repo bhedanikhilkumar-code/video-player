@@ -4131,3 +4131,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17084 | w2 | 2026-12-31 | Round 17084: the five truncated refusals say the app's one sentence, and the guard holds the truncated form |
 | 17091 | w11 | 2026-12-31 | Round 17091 (w11): the chapter guard waits for the app's own note instead of a clock |
 | 17092 | w27 | 2026-12-31 | Round 17092 (lane w27): the undo guard waits for the toast instead of sleeping once |
+| 17095 | w27 | 2026-12-31 | Round 17095 (lane w27): the refused-restore guard waits for the refusal instead of sampling a 2.4 s window |
+| 17074 | w16 | 2026-12-31 | Round 17074 (w16): four format cards name English in their own language |
