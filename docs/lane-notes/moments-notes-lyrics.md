@@ -3336,3 +3336,14 @@ Test-only. Measured with one written note and one timed note on the same video: 
 `tests/stack-s3-the-notes-glance-counts-both-stores.browser.cjs`, ~17 s.
 
 All three rounds are tooling: nothing in the app changed, so no version and no tag.
+
+## Round 17033 - the moments text file says how many moments it took
+
+The moments card has three chips that take the same list: Copy (counts since round 16772, "Moments copied (2)"),
+Clear (counts, "Moments cleared (2)") and Save all as text file, which said only "Started the text file download."
+Measured on the tree at 17000 with two moments on one video: the file chip named no number at all, so a person saving
+a match's marks could not tell whether the whole list went in.
+
+The line now reads "Started the text file download. (2) If no file appears, use Copy list ..." - the count taken from
+the same `ids`/`marks` the file is built from, in the "(N)" shape the two chips beside it use. The download caveat
+(round 16477) is unchanged.
