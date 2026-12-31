@@ -1915,3 +1915,23 @@ noticed. That is the contrast that matters - the same one-number drift in the se
 One guard per family was measured, not all 121 / 308 / 46. What the rest share is the shape, and the shape is the rule for
 telling the two kinds apart when reading a guard: a number in the assertion (`0.5`, `1.25`, `4.5 to 5.5 min`) is a guard
 that can fail; an end (`>= duration - 0.3`, `< 0.2`) is a clamp and will pass whatever the control carries.
+
+## A reminder that fell out of the card in silence
+
+The reminder card's hint promises "Up to 5 reminders stay saved on this device, ride your backup". `clean517` drops a row
+whose time is more than seven days past, and `read517` cleans before every render, so a reminder that came due while the page
+was closed and that nobody acted on stops being listed a week later with no word. The row stays in `vp-remind517.v1`,
+invisible, until the next add or cancel writes the cleaned list back - then it is gone for good.
+
+Measured on the base bundle with two rows seeded, one eight days past and one an hour ahead: the card listed only the future
+one, the store still held both, and nothing on the card mentioned the other. The person's only clue was a reminder that
+quietly stopped existing.
+
+`round17080-a-reminder-older-than-a-week-says-so` seeds the same two rows and requires the card to say what it dropped and
+how many, and to keep listing the one that is still ahead. The card shows "Reminders older than a week were dropped: 1." in
+the app's own translated sentence, above the list. Red-first: on the base bundle the line does not exist and the guard fails
+at "the card says a reminder was dropped for being older than a week".
+
+The cleaner still drops the row - a reminder from eight days ago is not something to fire - but it says so now, which is the
+rule this register keeps arriving at: a thing the app takes away without a word reads as a bug even when the rule behind it
+is right.

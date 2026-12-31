@@ -80666,6 +80666,7 @@ var repl1241414 = vpAddedSincePEND(snap478);
     var KEY517 = "vp-remind517.v1", MAX517 = 5;
     Object.assign(TR_MSG, {
       "Reminder changes could not be saved. Nothing was changed. Try again after freeing storage.": ["रिमाइंडर में बदलाव सेव नहीं हुए. कुछ नहीं बदला. स्टोरेज खाली करके फिर कोशिश करें.", "રિમાઇન્ડરના ફેરફાર સેવ કરી શકાયા નથી. કંઈ બદલાયું નથી. સ્ટોરેજ ખાલી કરીને ફરી પ્રયત્ન કરો."],
+      "Reminders older than a week were dropped: {n}.": ["एक सप्ताह से पुराने रिमाइंडर हटा दिए गए: {n}.", "એક અઠવાડિયાથી જૂના રિમાઇન્ડર કાઢી નાખ્યા: {n}."],
       "This video already has a reminder at that time.": ["इस समय के लिए इस वीडियो का रिमाइंडर पहले से है.", "આ સમય માટે આ વીડિયોનું રિમાઇન્ડર પહેલેથી છે."],
       "Schedule a watch date": ["देखने की तारीख तय करें", "જોવાની તારીખ ગોઠવો"],
       "Watch date (optional)": ["देखने की तारीख (वैकल्पिक)", "જોવાની તારીખ (વૈકલ્પિક)"],
@@ -80710,16 +80711,23 @@ var repl1241414 = vpAddedSincePEND(snap478);
     if (!anchor || document.getElementById("remindCard517")) return;
     function loc517() { var l = document.documentElement.lang; return l === "hi" ? "hi-IN" : l === "gu" ? "gu-IN" : undefined; }
     function clean517(v) {
-      if (!Array.isArray(v)) return [];
-      var now = Date.now(), seen = {};
-      return v.filter(function (r) {
+      /* Round 17080 (w12): a reminder that came due while the page was closed and was never acted on fell out of the
+         card after seven days with no word - the row was still in the store, invisible, and the next add or cancel wrote
+         the cleaned list back and lost it for good. The card promises "Up to 5 reminders stay saved on this device", so
+         the drop is counted here and said out loud in render517. */
+      if (!Array.isArray(v)) { clean517.old = 0; return []; }
+      var now = Date.now(), seen = {}, old = 0;
+      var kept = v.filter(function (r) {
         if (!r || typeof r.id !== "string" || !/^[\w-]{6,15}$/.test(r.id)) return false;
-        if (!Number.isFinite(r.at) || r.at < now - 7 * 864e5 || r.at > now + 30 * 864e5) return false;
+        if (!Number.isFinite(r.at) || r.at > now + 30 * 864e5) return false;
+        if (r.at < now - 7 * 864e5) { old++; return false; }
         var k = r.id + "@" + r.at; if (seen[k]) return false; seen[k] = 1;
         return true;
       }).slice(0, MAX517).map(function (r) {
         return { id: r.id, title: typeof r.title === "string" ? r.title.slice(0, 160) : "", at: Math.round(r.at) };
       });
+      clean517.old = old;
+      return kept;
     }
     window.__vpCleanRemind517 = clean517;
     // Round 8132 (w2): what the cleaner dropped, split by the reason, so a restore can say it. Three
@@ -80835,7 +80843,14 @@ var repl1241414 = vpAddedSincePEND(snap478);
     function render517() {
       dateBounds518(); paintQuickTime518();
       var rows = read517();
+      var dropped517 = clean517.old || 0;
       list517.innerHTML = "";
+      if (dropped517) {
+        var dli517 = document.createElement("li");
+        dli517.className = "hint"; dli517.id = "remDropped517";
+        dli517.textContent = T("Reminders older than a week were dropped: {n}.").replace("{n}", dropped517);
+        list517.appendChild(dli517);
+      }
       if (!rows.length) {
         var li = document.createElement("li"); li.className = "hint"; li.textContent = T("No reminders set.");
         list517.appendChild(li); return;
