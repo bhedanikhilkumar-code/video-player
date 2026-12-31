@@ -188,6 +188,8 @@
   var colonQ = 1;
   // Round 17106 (w6): the alarm select could not be found by the option it offers.
   var alarmSrcW6 = 1;
+  // Round 17123 (w6): a query with punctuation was compared against row text that still carried it.
+  var foldW6 = 1;
   function buildItems() {
     var out = [];
     hidden8405 = [];
@@ -2675,8 +2677,8 @@
     // copies are made once here, when the row is built, and read from there. The palette is rebuilt every time it
     // opens, so this is once per open, not once per key.
     deduped8404.forEach(function (it9113) {
-      it9113.foldLabel9113 = window.__vpFoldHi(it9113.label);
-      it9113.foldKw9113 = it9113.kw ? window.__vpFoldHi(it9113.kw) : "";
+      it9113.foldLabel9113 = window.__vpFoldHi(it9113.label).replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim();   /* Round 17123 (w6): both sides, see below. */
+      it9113.foldKw9113 = it9113.kw ? window.__vpFoldHi(it9113.kw).replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim() : "";
       // Round 9118: the disabled state is read here, once per open, for the same reason the folded text is: it is a
       // property of the page at the moment the palette opened, and reading it per keystroke put a lookup on the typing
       // path this lane just cleared.
@@ -2825,8 +2827,8 @@
     if (q) q = q.replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim();
     // Rows built at open carry their folded text (round 9113); the ones assembled per render - pins, recents, your own
     // videos - are folded here and then, because they are a handful.
-    function foldLabel9113(it) { return it.foldLabel9113 != null ? it.foldLabel9113 : fold6009(it.label); }
-    function foldKw9113(it) { return it.foldKw9113 != null ? it.foldKw9113 : (it.kw ? fold6009(it.kw) : ""); }
+    function foldLabel9113(it) { return it.foldLabel9113 != null ? it.foldLabel9113 : fold6009(it.label).replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim(); }
+    function foldKw9113(it) { return it.foldKw9113 != null ? it.foldKw9113 : (it.kw ? fold6009(it.kw).replace(/[^\p{L}\p{N}\s]+/gu, " ").replace(/\s+/g, " ").trim() : ""); }
     shown = items.filter(function (it) { return !q || foldLabel9113(it).indexOf(q) >= 0 || foldKw9113(it).indexOf(q) >= 0; });
     // Round 8988: filtering alone left the order to the catalogue, so a phrase that names a feature opened
     // whichever earlier row happened to carry the same words - "skip silence" opened "File player keys",
