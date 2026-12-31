@@ -83,7 +83,13 @@ process.chdir(path.join(__dirname, '..'));
       const b = Array.from(d.querySelectorAll('button')).find((x) => !/^cancel$/i.test((x.textContent || '').trim()));
       if (b) b.click();
     });
-    await p.waitForTimeout(1200);
+    /* Round 17140 (lane w27) repair: this read the store and the toast once, 1200 ms after the confirm, so a loaded box that
+       took longer to clear and paint made the guard red on an app that was right. It now waits for the store to empty and
+       then for the toast to say the line, up to 5 s and 3 s, and the assertions below are unchanged. */
+    await p.waitForFunction(() => {
+      try { const prefs = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); return (prefs.never316 || []).length === 0; } catch (e) { return false; }
+    }, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => /Never-suggest list cleared/.test(((document.getElementById('vpToast') || {}).textContent || '')), { timeout: 3000 }).catch(() => {});
     const left = await never();
     assert.equal(left, 0, 'confirming the clear empties the never-suggest list, and it held ' + JSON.stringify(left));
     assert.match(await toast(), /Never-suggest list cleared/, 'the app says the list was cleared: ' + JSON.stringify(await toast()));
