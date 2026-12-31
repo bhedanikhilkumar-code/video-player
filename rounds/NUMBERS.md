@@ -4107,3 +4107,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17068 | w4 | 2026-12-31 | Round 17068 (w4): a device file this box can decode, and the guard that pins it |
 | 17069 | w4 | 2026-12-31 | Round 17069 (w4): the 55 percent chip reads its own place |
 | 17070 | w4 | 2026-12-31 | Round 17070 (w4): the 40 percent chip reads its own place |
+| 17057 | w16 | 2026-12-31 | Round 17057 (w16): the analysis cards name English in their own language |
