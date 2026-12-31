@@ -4224,3 +4224,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17306 | w27 | 2027-01-01 | Round 17306 (lane w27): the archive-undo guard waits for the toast instead of one read after 900 ms |
 | 17307 | w2 | 2027-01-01 | Round 17307: the scoped-search guards pin the count sentence the app prints |
 | 17303 | w15 | 2027-01-01 | Round 17303 (w15): a guard that passes says so |
+| 17311 | w3-storage | 2027-01-01 | Round 17311 (w3-storage): the downloads-cap guard reads the line through the reload it triggers |
+| 17271 | w11 | 2027-01-01 | Round 17271 (w11): the library-notice guard asks for the queue row, not the empty state's list items |
