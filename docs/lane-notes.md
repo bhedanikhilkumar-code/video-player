@@ -56,7 +56,7 @@ got it wrong first, with that round named beside it so the sentence can be check
 | [message-hosts.md](lane-notes/message-hosts.md) | 3 | Every element the app writes a sentence into: the announcing elements in index.html and the hosts the bundle writes, so a guard can ask the right one. |
 | [wait-for-the-signal.md](lane-notes/wait-for-the-signal.md) | 3 | The rule this lane paid for five times in one day: no fixed sleep before a read - wait for the reload, the settling line, the debounced store or the panel's own flag - the five measurements that decided those rounds (16083, 16132, 16135, w11's 12955/12963/12964, 16068), and how to settle the next red guard with a 400 ms poll and a written timeline. |
 | [translation-gaps.md](lane-notes/translation-gaps.md) | 2 | sentences passed to T() with no Hindi/Gujarati row, recomputed by round16143 |
-The rows above sum to 3132 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
+The rows above sum to 3407 sections, and that is this line's only claim: it is the sum of the row numbers, printed by
 `awk -F'|' '/^\| \[/{gsub(/ /,"",$3); s+=$3} END {print s}' docs/lane-notes.md`. A row's number is meant to be the
 number of `## ` headings in its file, `grep -c '^## ' docs/lane-notes/<file>`, and a lane that appends a section
 raises its row and this total with it. Whether each row still matches its file is a separate check, and this line
@@ -184,3 +184,4 @@ asserts every one of them is there.
 A cut tag whose Release never arrived used to be invisible: the sweep only asked whether the tag existed. It asks every recent merge
 about its Release now, names the ones missing and dispatches the workflow for them. In its first hour it found three. When you read a
 landing as finished, read the Release and not only the tag.
+| [at-risk-sentence-pins.md](lane-notes/at-risk-sentence-pins.md) | 275 | The guards whose pinned sentence carries a number or advice: the 275 files that will break when the app rewords a sentence (150 counts, 78 refusals, 61 advice), the 2,589 assertions that already pin a shape, and the rule that came out of 8974/8978/9003/9002 tonight - fix on failure, never convert blind. |
