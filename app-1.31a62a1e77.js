@@ -33778,6 +33778,12 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     pmBtn.setAttribute("aria-pressed", pauseMarks ? "true" : "false");
   }
   if (pmBtn) pmBtn.addEventListener("click", function () {
+    /* Round 17117 (w11): this chip turned pause-at-moments on for any file and answered "The video will pause at
+       each saved moment." Measured with a file opened from this device: its own neighbour "Save this moment" says "This
+       needs a saved video, not a file opened from this device.", the shift and clear chips are disabled because the file
+       has no moments, and the pause loop itself skips every tick while there is no saved video - so the sentence promised
+       a pause this file can never reach. It refuses in the same words now and leaves the setting alone. */
+    if (!curId) { toast(T("This needs a saved video, not a file opened from this device.")); return; }
     pauseMarks = !pauseMarks; pmPrev = -1; pmHold = -1;
     vpSafeSet475(PM_KEY, pauseMarks ? "1" : "0");
     if (typeof vpPop === "function") vpPop(pmBtn);
