@@ -4156,3 +4156,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17125 | w2 | 2027-01-01 | Round 17125: the up-next chip names the countdown the store holds |
 | 17128 | w11 | 2027-01-01 | Round 17128 (w11): the timing-keys guard waits for the row to answer instead of a clock |
 | 17127 | w3-storage | 2027-01-01 | Round 17127 (w3-storage): the recent downloads follow another tab |
+| 17049 | w5 | 2027-01-01 | Round 17049 (w5): the browser-dependency rule reads the path however it is put together |
