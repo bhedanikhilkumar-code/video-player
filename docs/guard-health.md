@@ -2021,3 +2021,24 @@ The section cannot be repaired by re-playing: with the limit spent the app refus
 the break sections take a fresh seed now (`seedFresh`, limit nobody has reached) and the spent seed is applied only to the
 daily-limit section that is about it; the lock section also asserts the file is playing when the lock is taken, so the tap is
 the only thing that can pause it. Before that, this guard's red said nothing about the touch lock.
+
+## Three eye-rest chips, and the guards that only ever set 20
+
+The Eye rest row offers Off, 20, 30 and 45 minutes and promises "After this much watching, the video pauses for a 20 second
+eye break and then continues." Eleven guards drive its tick, and every one that sets the interval sets it to 20: the 30 and
+45 minute chips were never measured at their fire points.
+
+Measured on the tip with the app's own tick (`window.__vpEyeTick268`) driven by hand, two mutations:
+
+- `prefs.eyeRest = Math.min(o[0], 20)` - the chip that says 30 writes 20: `round17314` RED in 20 s, and
+  `round10709-the-eye-rest-off-means-never` GREEN in 27 s;
+- `eyeDue268` clamped to `Math.min(mins, 20)` - the chip writes 30 and the card asks at 20: `round17314` RED in 20 s,
+  "nothing is asked at 29 minutes of watching against the 30-minute choice".
+
+`round17314-every-eye-rest-chip-fires-at-the-minutes-it-names` drives all three chips in one boot: the chip writes its own
+number to `vp-prefs.v1.eyeRest`, the toast says "Eye rest is {n} minutes.", nothing is asked one minute short, and the card is
+up at it. Clean: 21 s, three chips, 0 wrong.
+
+The card's shape is worth writing down next to the break chips': `eyeClose268` leaves `#eyeOverlay268` in the DOM and sets
+`hidden`, so "is the card up" has to read `hidden`, not existence. The first draft of the guard read existence and saw a card
+that had already been dismissed - which is how a guard goes green against nothing.
