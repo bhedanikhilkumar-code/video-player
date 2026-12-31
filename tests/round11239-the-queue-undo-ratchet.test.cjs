@@ -36,7 +36,27 @@ const RATCHET = 2;  // round 12425: a refused-write rollback and a cross-list mo
 // another name, and it will not raise this number: drive the undo instead of counting the name.
 
 const code = html.replace(/\/\/[^\n]*/g, '');  // round 12425: count code, not comments
-const sites = [...code.matchAll(/lib\.queue = snap\w*/g)].map((m) => m[0]);
+
+// Round 16983 (w4): the count is of undo writes, not of every assignment of a snapshot back. The "already lined up next" path assigns
+// the snapshot only after proving the queue already equals it, so it writes what is already there and is not an undo; the refused-write
+// rollback and the toastUndo callback are. An assignment is skipped when the code just before it proves the equality.
+function undoWrites(source) {
+  const out = [];
+  const re = /lib\.queue = (snap\w*)/g;
+  let m;
+  while ((m = re.exec(source))) {
+    const name = m[1];
+    const before = source.slice(Math.max(0, m.index - 320), m.index);
+    const sameLength = new RegExp('lib\\.queue\\.length === ' + name + '\\.length').test(before);
+    const everyId = new RegExp('lib\\.queue\\.every\\(').test(before)
+      && new RegExp(name + '\\[i\\]\\.id').test(before);
+    if (sameLength || everyId) continue;
+    out.push('lib.queue = ' + name);
+  }
+  return out;
+}
+
+const sites = undoWrites(code);
 const by = {};
 sites.forEach((s) => { by[s] = (by[s] || 0) + 1; });
 const named = Object.keys(by).sort((a, b) => by[b] - by[a]).map((k) => by[k] + ' x ' + k).join(', ');
@@ -50,4 +70,14 @@ assert.equal(sites.length, RATCHET,
   'the queue undo ratchet must be lowered in the round that removes a site and raised never - this tree has ' + sites.length + ' and the ratchet says ' + RATCHET + ' (' + named + '). '
   + 'An undo that writes a snapshot back loses a row another tab wrote in between - rounds 9910-9980, 11105, 11210 and '
   + '11212 are the shapes: filter for an add, re-insert for a removal, merge for a reorder.');
+
+// Round 16983 (w4): the counter is driven on both shapes, so a new real undo still raises the number and the no-op shape does not.
+const noopSnippet = 'if (lib.queue.length === snap2.length && lib.queue.every(function (x, i) { return x.id === snap2[i].id; })) '
+  + '{ lib.queue = snap2; return; }';
+assert.equal(undoWrites(noopSnippet).length, 0,
+  'a snapshot assignment that only runs when the queue already equals it was counted as an undo site: ' + JSON.stringify(undoWrites(noopSnippet)));
+const realSnippet = 'toastUndo(msg, function () { lib.queue = snapX; qPos = sp; saveLib(); });';
+assert.equal(undoWrites(realSnippet).length, 1,
+  'a snapshot write inside an undo callback was not counted, so the ratchet cannot see a new undo site: ' + JSON.stringify(undoWrites(realSnippet)));
+
 console.log('round11239 ok');
