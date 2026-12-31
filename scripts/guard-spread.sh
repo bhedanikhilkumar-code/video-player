@@ -79,6 +79,14 @@ environment_skip_reason() {
   return 1
 }
 
+# Round 17027 (w5), from the w2 red list: a guard that boots the page can be named .test.cjs - five require the harness
+# (14118, 14189, 14776, 8577 and one more) and eight more launch chromium themselves - so the name alone put a browser
+# boot in the unit slice, where a spread spent minutes on it and a lane read a page failure as a unit pin. The class is
+# read from the file: a guard that requires the harness or launches chromium is a browser guard whatever its name.
+boots_browser() {
+  grep -qE "require\([^)]*round538-harness\\.cjs|chromium\\.launch\(" "$1" 2>/dev/null
+}
+
 cd "$(dirname "$0")/.." || exit 2
 
 if [ ! -d tests ]; then
@@ -106,12 +114,25 @@ if [ "$RESET" -eq 1 ]; then
 fi
 [ -f "$STATE" ] || : > "$STATE"
 
-# The oldest guards by the commit that last touched them: the ones most likely to carry a stale pin.
-git log --format='%ct %H' --name-only -- "$PATTERN" 2>/dev/null \
+# The oldest guards by the commit that last touched them: the ones most likely to carry a stale pin. The ordered
+# list is built from both names and then split by what each guard does, so a .test.cjs that boots the page lands in
+# the browser slice and never in the unit one (round 17027).
+ALL=$(mktemp)
+trap 'rm -f "$LIST" "$OUT" "$ALL"' EXIT
+git log --format='%ct %H' --name-only -- 'tests/*.browser.cjs' 'tests/*.test.cjs' 2>/dev/null \
   | awk '/^[0-9]+ / {ts=$1; next} /^tests\/.*\.(browser|test)\.cjs$/ {print ts, $0}' \
   | sort -k1,1n \
-  | awk '!seen[$2]++ {print $2}' \
-  | head -n "$COUNT" > "$LIST"
+  | awk '!seen[$2]++ {print $2}' > "$ALL"
+WANT=unit
+[ "$MODE" = browser ] && WANT=browser
+: > "$LIST"
+while IFS= read -r guard; do
+  [ -z "$guard" ] && continue
+  if boots_browser "$guard"; then class=browser; else class=unit; fi
+  [ "$class" = "$WANT" ] || continue
+  echo "$guard" >> "$LIST"
+  [ "$(wc -l < "$LIST")" -ge "$COUNT" ] && break
+done < "$ALL"
 
 if [ ! -s "$LIST" ]; then
   echo "guard-spread: git could not list the guard files; falling back to directory order"

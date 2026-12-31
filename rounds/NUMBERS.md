@@ -4095,3 +4095,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17037 | w6 | 2026-12-31 | Round 17037 (w6): four more chips answer to their own words |
 | 17040 | w11 | 2026-12-31 | Round 17040 (w11): the typed clip batch counts every line it could not read |
 | 17042 | w2 | 2026-12-31 | Round 17042: a forget the device refused is not called done, and is not carried out by a later save |
+| 17027 | w5 | 2026-12-31 | Round 17027 (w5): a guard that boots the page is a browser guard, whatever its name |
