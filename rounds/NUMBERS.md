@@ -4104,3 +4104,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17044 | w14 | 2026-12-31 | Round 17044 (w14): every select fits the row it sits in |
 | 17063 | w4 | 2026-12-31 | Round 17063 (w4): a stack asks about its tests after the rounds' own preps, not before |
 | 17050 | w2 | 2026-12-31 | Round 17050: the split press claims part markers only when the device took them |
+| 17068 | w4 | 2026-12-31 | Round 17068 (w4): a device file this box can decode, and the guard that pins it |
