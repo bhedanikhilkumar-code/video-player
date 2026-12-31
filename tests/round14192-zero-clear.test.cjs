@@ -12,17 +12,21 @@ const html = require('./page-source.cjs')();
 const LATER = 'if (!lib.later.length) { toast(T("Watch later is already empty.")); return; }';
 const HIST = 'if (!lib.hist.length) { toast(T("The history is already empty.")); return; }';
 
-function beforeConfirm(sentence, countPhrase) {
-  const at = html.indexOf(sentence);
+// Round NNNN (w5), from the w2 red list: this pinned the whole sentence, and the confirm grew a pinned-video clause after
+// the round that added pins to the watch-later list - "Clear Watch later? {n} videos will be removed, including {m} pinned
+// videos." The claim is that the empty check comes BEFORE the question, not that the question never grew, so the confirm is
+// found by its opening words.
+function beforeConfirm(opening, countPhrase) {
+  const at = html.indexOf(opening);
   assert.ok(at > 0, 'the confirm that counts ' + countPhrase + ' is where this test expects it');
   const head = html.lastIndexOf('addEventListener("click"', at);
   assert.ok(head > 0, 'and it still hangs off a click');
   return html.slice(head, at);
 }
 
-assert.ok(beforeConfirm('T("Clear Watch later? {n} videos will be removed.")', 'the watch-later list').indexOf(LATER) >= 0,
+assert.ok(beforeConfirm('Clear Watch later? ', 'the watch-later list').indexOf(LATER) >= 0,
   'clearing an empty Watch later says it is already empty instead of asking');
-assert.ok(beforeConfirm('lib.hist.length===1?T("Clear the history? 1 entry will be removed.")', 'the history').indexOf(HIST) >= 0,
+assert.ok(beforeConfirm('Clear the history? ', 'the history').indexOf(HIST) >= 0,
   'clearing an empty history says it is already empty instead of asking');
 
 const rows = [
