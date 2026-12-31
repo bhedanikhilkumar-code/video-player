@@ -19,7 +19,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(500);
   await p.evaluate(() => { const d = document.getElementById('clipCut277'); if (d) d.open = true; });
   await p.waitForTimeout(400);
+  // Round 17094 (w11): the read came after a fixed 900 ms sleep, so a loaded box could read the card's line before the
+  // app had rewritten it and call a working box broken. Each press now waits for the line to become something new than
+  // it was before the press, on the card's own status element, with an 8 s ceiling.
+  const line = () => p.evaluate(() => ((document.getElementById('clipState277') || {}).textContent || '').replace(/\s+/g, ' ').trim());
   const paste = async (txt) => {
+    const was = await line();
     const hit = await p.evaluate((txt) => {
       const box = document.getElementById('clipTypedTa586');
       if (!box) return 'no box';
@@ -30,7 +35,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
       go.click();
       return 'clicked';
     }, txt);
-    await p.waitForTimeout(900);
+    await p.waitForFunction((was) => { const now = ((document.getElementById('clipState277') || {}).textContent || '').replace(/\s+/g, ' ').trim(); return now.length > 0 && now !== was; }, was, { timeout: 8000 });
     const read = await p.evaluate(() => ({
       state: ((document.getElementById('clipState277') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
       batch: document.querySelectorAll('#clipBatchList585 li').length,
