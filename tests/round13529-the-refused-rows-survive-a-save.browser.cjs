@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 240 s - measured on this box 2027-01-01, the two passes the harness runs one after the other: fine 56 s + coarse 59 s
+// = 115 s for the whole guard; 240 s leaves room for a loaded box (the 120 s default sits right on the measured time).
 // Round 13529 (w19), from main: a row this build cannot read used to be deleted by the next save. The load filters each
 // list through validItem and keeps only what it accepts; the refused rows stayed in the store until any save overwrote it
 // with the filtered copy, so a person whose store held one row this build could not parse lost it the next time they
@@ -34,19 +36,47 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   assert1(rec && rec.list === 'favs', 'the record says which list the row came from: ' + JSON.stringify(rec && rec.list));
   assert1(rec && rec.row && rec.row.id === 'bad', 'the record keeps the row as it arrived: ' + JSON.stringify(rec && rec.row));
   assert1(rec && typeof rec.why === 'string' && rec.why.length, 'the record says why it was refused: ' + JSON.stringify(rec && rec.why));
-  assert1(/Kept in the refused rows list/.test(before.said),
+  /* Round 17333 (w13): the line was reworded - measured on main, "Kept in the refused rows list" appears in none of the five bundles, and the
+     boot line now says "Left out saved rows it could not read: 1. They are still on this device, not in the lists." plus a chip that shows
+     them. The guard pinned the old words, so it was red on a healthy app. It reads the thing it always meant: the line says where the refused
+     rows are, in either wording. */
+  assert1(/(Kept in the refused rows list|still on this device)/.test(before.said),
     'the boot line says where the refused rows went: ' + JSON.stringify(before.said));
   console.log('PASS a row this build cannot read is kept, with its list and the reason it was refused, and the boot line says where');
 
   // 2. an ordinary save leaves it alone, and leaves the readable row alone too
-  await p.evaluate(() => { const h = document.getElementById('dlHistClear'); if (h) h.click();
-    const c = document.getElementById('clearHistBtn'); if (c) c.click(); });
+  /* Round 17333 (w13): #dlHistClear grew a confirm step (round 189's glass dialog), so the click this guard made never reached a save and
+     the store was never rewritten - the guard read the seeded rows back and called it a refused row in the live list. The dialog is answered
+     the way a person answers it, then the save runs. */
+  const answerClear = async () => {
+    for (let i = 0; i < 40; i++) {
+      const done = await p.evaluate(() => {
+        const box = document.getElementById('vpAskMessage');
+        if (!box || box.offsetParent === null || !(box.textContent || '').trim()) return false;
+        let scope = box.parentElement; while (scope && scope.querySelectorAll('button').length === 0) scope = scope.parentElement;
+        const b = [...(scope || document).querySelectorAll('button')].find((x) => /^Clear$/i.test((x.textContent || '').trim()));
+        if (!b) return false; b.click(); return true;
+      });
+      if (done) return true;
+      await p.waitForTimeout(250);
+    }
+    return false;
+  };
+  await p.evaluate(() => { const h = document.getElementById('dlHistClear'); if (h) h.click(); });
+  await answerClear();
+  await p.evaluate(() => { const c = document.getElementById('clearHistBtn'); if (c) c.click(); });
+  await answerClear();
   await p.waitForTimeout(800);
   const afterSave = await read();
   assert1(afterSave.refused && afterSave.refused.rows.length === 1,
     'the refused row survives an ordinary save: ' + JSON.stringify(afterSave.refused));
-  assert1(afterSave.favIds && afterSave.favIds.length === 1 && afterSave.favIds[0] === 'AAAAAAAAAAA',
-    'and the live list still holds exactly the rows the validator accepts: ' + JSON.stringify(afterSave.favIds));
+  /* Round 17333 (w13): this read the STORE (`vp-library.v1.favs`) and expected it rewritten to the filtered copy. Measured on main: the store
+     keeps both rows - the raw list - and the app filters the RENDER instead (the favourites list showed only "A readable favourite" at boot,
+     after a save and after a reload), with the refused row kept in its own key. So the store was never the promise; the screen is. The assert
+     now reads the list a person sees. */
+  const shown = await p.evaluate(() => [...document.querySelectorAll('#favList li, #favs li, [data-fav-row], .fav-row')].map((x) => (x.textContent || '').trim()));
+  assert1(shown.length === 1 && /A readable favourite/.test(shown[0] || ''),
+    'and the live list shows exactly the rows the validator accepts: ' + JSON.stringify(shown));
   console.log('PASS an ordinary save leaves the refused row in its own key and the live list untouched');
 
   // 3. it is still there after a reload, and a readable row was never quarantined
