@@ -3968,3 +3968,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16856 | w9-notes | 2026-12-31 | Round 16856: pin a measured seam sentence |
 | 16857 | w9-notes | 2026-12-31 | Round 16857: pin a measured seam sentence |
 | 16858 | w9-notes | 2026-12-31 | Round 16858: pin a measured seam sentence |
+| 16860 | w5 | 2026-12-31 | Round 16860 (w31): the full-history import pin follows the rule the app prints now |
