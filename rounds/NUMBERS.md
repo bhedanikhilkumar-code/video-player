@@ -4127,3 +4127,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17090 | w29 | 2026-12-31 | Round 17090 (w29): the Now playing line answers in the language the page is in |
 | 17054 | w3-storage | 2026-12-31 | Round 17054 (w3): the watch stats are in the backup and come back vp-stats.v1 holds the watch count, the play count and  |
 | 17080 | w12 | 2026-12-31 | Round 17080 (w12): a reminder dropped for being older than a week says so |
+| 17084 | w2 | 2026-12-31 | Round 17084: the five truncated refusals say the app's one sentence, and the guard holds the truncated form |
