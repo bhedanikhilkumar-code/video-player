@@ -16,10 +16,9 @@
    note box is disabled until then - and text that arrives after the switch. Both are named rather than implied. */
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
-  await p.route('**/tasks**', async (route) => {
-    const u = new URL(route.request().url()).pathname;
-    let body = '';
-    try { body = route.request().postData() || ''; } catch (e) {}
+  await require('./fixtures/dl-route.cjs').install(p, async (route, req) => {
+    const u = req.pathname;
+    const body = req.body;
     if (u === '/tasks/i1') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', result: { title: 'Fixture clip', duration: 30, uploader: 'x', site: 'Fixture', formats: [{ id: 'best', ext: 'mp4', kind: 'video+audio', height: 720, width: 1280, fps: 30, tbr: 900, size: 4000000, note: '720p', protocol: 'https' }], subtitles: {} } }) });
     if (u.startsWith('/tasks/d')) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'running', progress: 30 }) });
     if (u === '/tasks' && body.indexOf('"info"') >= 0) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'i1' }) });
@@ -27,7 +26,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     return route.fulfill({ status: 200, headers: { 'content-type': 'video/mp4' }, body: '' });
   });
   await p.evaluate(() => { HTMLAnchorElement.prototype.click = function () {}; });
-  const allowed = new Set(['HD Video Player', 'PiP', 'https://youtube.com/watch?v=...', 'https://site.com/video-link', 'Fixture clip', 'Fixture - 0:30']);
+  const allowed = new Set(['HD Video Player', 'PiP', 'https://youtube.com/watch?v=...', 'https://site.com/video-link', 'Fixture clip', 'Fixture - 0:30',
+  // Round 10450 (w29): four more tokens are data, not sentences. "WebM" and "MKV" are format names the card's chips name as
+  // they are (the label around them translates: "Container WebM" answers as "કન્ટેનર WebM"), and the deck-exchange line lists
+  // the TSV file's own column headers, which the app wraps in <span lang="en"> because a file written in one language has to
+  // import in another. "{title}" is the name pattern's own syntax, shown as the placeholder it is.
+  'WebM', 'MKV', 'TSV', 'Question', 'Answer', 'Video', 'Time.', '{title}']);
   const grab = () => p.evaluate(() => {
     const vis = (n) => {
       if (!n.offsetParent && getComputedStyle(n).position !== 'fixed') return false;

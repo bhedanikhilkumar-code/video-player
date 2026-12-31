@@ -1317,7 +1317,7 @@ function render() {
       batchResults8873.set(rowOne16682.id, "done");
       if (!dlDoneSave8878(rowOne16682)) qRender();
       saveQueued8878(rowOne16682, true);
-      qSrWith(T("Done"), rowOne16682.name || rowOne16682.title || hostOf(rowOne16682.body.url));
+      qSrWith("Done", rowOne16682.name || rowOne16682.title || hostOf(rowOne16682.body.url));
       histAdd({ url: rowOne16682.body.url, title: rowOne16682.title || hostOf(rowOne16682.body.url), kind: rowOne16682.body.kind, t: Date.now() });
       toast(T("The download finished after the page reloaded, so it was saved now."));
       qNext(); if (!qRun) queueResult9061();
@@ -1747,10 +1747,14 @@ function render() {
   // full stop. Nothing else about the sentence changes, and the strings themselves stay as they are because the card
   // prints them whole elsewhere.
   function qSrWith(sentence, name) {
-    var sN = String(sentence || "").replace(/[.\u0964]+$/, "");
-    qSr(sN + ": " + name);
+    /* Round 10450 (w29): the line was composed once, in the language the card was built in, and the sr-only span kept it
+       after a switch - measured with a queue running: the card answered in Hindi and Gujarati while the live region still
+       read "Downloading Fixture clip". The sentence is kept as the key it came from, so a switch says it again in the new
+       language instead of leaving the old one behind. */
+    var sN = String(T(sentence) || "").replace(/[.\u0964]+$/, "");
+    qSr(sN + ": " + name, function () { qSrWith(sentence, name); });
   }
-  function qSr(msg) {
+  function qSr(msg, again) {
     if (!msg) return;
     if (!qSrEl || !qSrEl.isConnected) {
       qSrEl = document.getElementById("dlQSr");
@@ -1765,7 +1769,16 @@ function render() {
       }
     }
     qSrEl.textContent = msg;
+    qSrAgain = typeof again === "function" ? again : null;
   }
+  /* Round 10450 (w29): a language switch repaints the card, and the live region is part of the card. A line that still
+     describes what is happening is said again in the new language; one that was a one-shot announcement has already been
+     spoken, so it is cleared rather than left standing in a language the page no longer uses. */
+  var qSrAgain = null;
+  (window.__relang = window.__relang || []).push(function () {
+    if (!qSrEl || !qSrEl.isConnected || !qSrEl.textContent) return;
+    if (qSrAgain) qSrAgain(); else qSrEl.textContent = "";
+  });
   // Round 13019 (w2): the row lives in app-1's TR_MSG with the rest of the dictionary now, so the sentence answers in
   // Hindi and Gujarati before this path has ever run. It used to be assigned here, on the way to the T() call, because a
   // top-level assign in this file threw "TR_MSG is not defined" on load.
@@ -2464,7 +2477,7 @@ function qNext() {
         toast(T("This site had no caption in that language - the video was saved without captions."));
       }
       it.usedFallback13260 = (s.used === "fallback");
-      qSrWith(T("Done"), it.name || it.title || hostOf(it.body.url));
+      qSrWith("Done", it.name || it.title || hostOf(it.body.url));
       histAdd({ url: it.body.url, title: it.title || hostOf(it.body.url), kind: it.body.kind, t: Date.now() });
       // Round 12984 (worker 8): the same hole as the Save link, on the path almost everyone meets - a queued row
       // saved itself with a real anchor clicked straight at the server's file, so a file the server had forgotten
@@ -2475,7 +2488,7 @@ function qNext() {
     }).catch(function (e) {
       try { var rf13970 = dlTaskRead13970(); if (rf13970 && rf13970.id && rf13970.id === it._rec13970) dlTaskClear13970(); } catch (eF13970) {}
       clearWakeQ(); it.status = "error"; var c = e && e.code;
-      qSrWith(T("The download failed."), it.title || hostOf(it.body.url));
+      qSrWith("The download failed.", it.title || hostOf(it.body.url));
       batchResults8873.set(it.id, "error");
       if (qFailedLastBatch8873.indexOf(it.id) < 0) qFailedLastBatch8873.push(it.id);
       it.err = ERR[c] || (c === "net" || e instanceof TypeError ? "Could not reach the server." : "The download failed, and the free server did not say why. Try again, or try another link.");
