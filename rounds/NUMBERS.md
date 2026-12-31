@@ -4064,3 +4064,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16983 | w4 | 2026-12-31 | Round 16983 (w4): 11239 counts undo writes, not every assignment of a snapshot back |
 | 16977 | w14 | 2026-12-31 | Round 16977 (w14): the markup card's dropdowns fit a 390px phone |
 | 16986 | w4 | 2026-12-31 | Round 16986 (w4): 11138's stand-in answers the parent read the tag decision now makes |
+| 16985 | w2 | 2026-12-31 | Round 16985: the Note card's Clear-all chip reads a refused write the way the card reads it |

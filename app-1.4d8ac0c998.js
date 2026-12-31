@@ -34568,7 +34568,7 @@ $("plPasteAdd").addEventListener("click", function () {
       if (okClear9322 === false) {
         Object.keys(snap).forEach(function (id) { notes[id] = snap[id]; });
         renderNotes(); if (typeof renderLib === "function") renderLib();
-        window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again."));
+        /* Round 16985 (w2): the Note card read one failure two ways - this chip said "Could not save - the browser would not store it...", while the Note clear beside it has said the app's one refusal sentence since round 9813 ("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."). One failure, one card, one sentence. */ window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
         return;
       }
       renderNotes(); if (typeof renderLib === "function") renderLib();
