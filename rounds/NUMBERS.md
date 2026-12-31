@@ -4265,3 +4265,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17360 | w6 | 2027-01-01 | Round 17360 (w6): the backup-notes guard opens a file this box decodes, and waits out the import's reload |
 | 17361 | w12 | 2027-01-01 | Round 17361 (w12): one guard for the five away-lock choices, because the old guards only ever set Off |
 | 17362 | w9-notes | 2027-01-01 | Round 17362: a guard for the moments text file, which nothing pinned |
+| 17359 | w2 | 2027-01-01 | Round 17359: three more summary guards pin the count shape the app prints |
+| 17356 | downloader | 2027-01-01 | Round 17356 (test-only): the queue-keys guard clears the search box before it presses q |
