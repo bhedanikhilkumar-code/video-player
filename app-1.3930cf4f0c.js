@@ -63104,7 +63104,7 @@ if (lib.queue.length - start < 2) { showLibErr(T("Need at least 2 more videos af
     if (back407.length >= 12) { window.toastFail9064(T("You can save 12 loops per video. Remove one first.")); return; }
     if (!practiceLoops[id] && Object.keys(practiceLoops).length >= 200) { window.toastFail9064(T("Loops are kept for 200 videos at most. Remove one video's loops first.")); return; }
               back407.splice(Math.min(ix407, back407.length), 0, lp); practiceLoops[id] = back407;
-              if (!savePracticeLoops()) { if (undoBefore419) practiceLoops[id] = undoBefore419; else delete practiceLoops[id]; paint296(); renderPracticeLoops(); return; }
+              if (!savePracticeLoops()) { if (undoBefore419) practiceLoops[id] = undoBefore419; else delete practiceLoops[id]; paint296(); renderPracticeLoops(); window.toastFail9064(T("Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.")); return; }
               renderPracticeLoops(); toast(T("Practice loop restored"));
             });
           });
