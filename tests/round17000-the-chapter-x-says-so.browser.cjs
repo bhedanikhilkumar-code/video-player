@@ -15,6 +15,11 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     await p.evaluate(() => { const b = document.querySelector('#lp360 .lp360-pick[data-lg="en"]'); if (b && b.getClientRects().length) b.click(); });
     await p.waitForTimeout(400);
   };
+  // Round 17091 (w11): three reads of the note came after a fixed 900 ms sleep, so a loaded box could read the note
+  // before the app had painted it and call a working chip broken. Each read now waits for the sentence the guard is about
+  // to assert, on the app's own note, and the assertion still reports an empty note if the app never says it.
+  const noteSays = (re) => p.waitForFunction((src) => new RegExp(src).test(((document.getElementById('vpToast') || {}).textContent || '')),
+    re.source, { timeout: 8000 });
   const read = () => p.evaluate(() => {
     const store = (() => { try { return JSON.parse(localStorage.getItem('vp-chapters.v1') || '{}'); } catch (e) { return {}; } })();
     const lists = Object.keys(store).map((k) => (store[k] || []).length);
@@ -49,7 +54,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 
   // 2. Its x: the delete is said out loud, the loop is released with the reason, and the undo is offered.
   await p.evaluate(() => { const d = [...document.querySelectorAll('#lpChList .ch-mini')].find((x) => (x.getAttribute('aria-label') || '').startsWith('Delete chapter 1:00')); if (d) d.click(); });
-  await p.waitForTimeout(900);
+  await noteSays(/Chapter 1:00 deleted/);
   const gone = await read();
   assert.deepEqual(gone.rows, ['4:00 · Second'], 'the chapter row is gone - got ' + JSON.stringify(gone.rows));
   assert.equal(gone.stored, 1, 'and the list holds the one chapter left - got ' + JSON.stringify(gone));
@@ -62,7 +67,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 
   // 3. The undo puts the chapter and its loop back.
   await p.evaluate(() => { const u = document.querySelector('#vpToast .vp-undo'); if (u) u.click(); });
-  await p.waitForTimeout(900);
+  await noteSays(/Chapter restored/);
   const back = await read();
   assert.deepEqual(back.rows, ['1:00 · First', '4:00 · Second'], 'the undo restores the chapter - got ' + JSON.stringify(back.rows));
   assert.equal(back.stored, 2, 'and the store holds it again - got ' + JSON.stringify(back));
@@ -71,7 +76,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 
   // 4. A chapter the loop is not on is deleted the same way, without claiming a loop was released.
   await p.evaluate(() => { const d = [...document.querySelectorAll('#lpChList .ch-mini')].find((x) => (x.getAttribute('aria-label') || '').startsWith('Delete chapter 4:00')); if (d) d.click(); });
-  await p.waitForTimeout(900);
+  await noteSays(/Chapter 4:00 deleted/);
   const other = await read();
   assert.deepEqual(other.rows, ['1:00 · First'], 'the other chapter goes - got ' + JSON.stringify(other.rows));
   assert.match(other.toast, /Chapter 4:00 deleted/, 'and is named - got ' + JSON.stringify(other.toast));

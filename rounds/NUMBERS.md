@@ -4129,3 +4129,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17080 | w12 | 2026-12-31 | Round 17080 (w12): a reminder dropped for being older than a week says so |
 | 17055 | w3-storage | 2026-12-31 | Round 17055 (w3): a moment is kept at the whole second the app stores it in A moment saved at 12.5 s rides the backup at |
 | 17084 | w2 | 2026-12-31 | Round 17084: the five truncated refusals say the app's one sentence, and the guard holds the truncated form |
+| 17091 | w11 | 2026-12-31 | Round 17091 (w11): the chapter guard waits for the app's own note instead of a clock |
