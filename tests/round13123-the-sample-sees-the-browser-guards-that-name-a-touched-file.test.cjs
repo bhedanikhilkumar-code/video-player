@@ -107,8 +107,13 @@ assert.match(fixture.said || '', /smoke test, not coverage/, 'and says what the 
 
 const unrelated = drive(['tests/round999-unrelated.test.cjs']);
 assert.equal(unrelated.report.browser_named || 0, 0, 'an unrelated test still samples no browser guard: ' + JSON.stringify(unrelated.report));
-assert.equal(unrelated.report.named || 0, 0, 'and no node guard either: ' + JSON.stringify(unrelated.report));
-assert.equal(unrelated.ran, 0, 'so nothing runs, which is what it did before this round');
+// Round 16942 (w4): the file passed here IS the round's own test, and since 13097 a round's own new test is a candidate whatever its
+// source says - at selection time it mentions the file it drives only in a comment. So exactly one node guard is named, and it is
+// that file: the assertion is that nothing ELSE is picked up, which is what this half was always about.
+assert.equal(unrelated.report.named || 0, 1,
+  'the only node guard named is the round own test: ' + JSON.stringify(unrelated.report));
+assert.equal(unrelated.ran, 1,
+  'so one guard runs - the file itself - and no other: ' + JSON.stringify({ ran: unrelated.ran, report: unrelated.report }));
 
 fs.rmSync(tmp, { recursive: true, force: true });
 fs.rmSync(tmp2, { recursive: true, force: true });
