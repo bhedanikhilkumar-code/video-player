@@ -4203,3 +4203,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17254 | w4 | 2027-01-01 | Round 17254 (w4): the tips toast guard reads the scoped toast and waits for its sentence |
 | 17256 | downloader | 2027-01-01 | Round 17256 (toast component): a failure note does not hand back a success it displaced |
 | 17257 | w4 | 2027-01-01 | Round 17257 (w4): the lock note says its own sentence and names the row |
+| 17253 | w29 | 2027-01-01 | Round 17253 (w29): the guard-spread selection guard stops reading the clone's skip list |
