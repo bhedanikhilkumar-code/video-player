@@ -14415,6 +14415,20 @@ def reapply_budget_for(files):
     return min(240, 60 + 30 * max(0, bundles_declared(files) - 1))
 
 
+def move_tree_sentence(said, tip):
+    """The line a moved tree prints: the sha substituted when the message is a format string, and the message as it is otherwise.
+
+    Round 16914 (w4), from main and 16906: move_tree_onto printed `said % tip[:8]`, so a caller that handed it a message with the tip
+    already substituted - or any other stray '%' - raised TypeError inside the print, after the tree had already moved. That is the
+    worst moment for a landing to die, and the next caller will make the same mistake, so the function holds up instead of the
+    contract being enforced on the callers.
+    """
+    try:
+        return said % str(tip)[:8]
+    except TypeError:
+        return said
+
+
 def move_tree_onto(root, tip, said):
     """Put the tree on `tip` and point the local origin/main at it, so a prep that resets to origin/main applies onto `tip`.
 
@@ -14430,7 +14444,7 @@ def move_tree_onto(root, tip, said):
                 'it would commit on and nothing was committed. Its last lines:'
              % tip[:8], (moved.stderr or moved.stdout or '').strip().splitlines()[-12:])
     subprocess.run(['git', 'update-ref', 'refs/remotes/origin/main', tip], cwd=root, check=False, capture_output=True, text=True)
-    print(said % tip[:8])
+    print(move_tree_sentence(said, tip))
     return True
 
 
