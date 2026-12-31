@@ -4098,3 +4098,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17027 | w5 | 2026-12-31 | Round 17027 (w5): a guard that boots the page is a browser guard, whatever its name |
 | 17033 | w9-notes | 2026-12-31 | Round 17033: the moments text file says how many moments it took |
 | 17036 | w16 | 2026-12-31 | Round 17036 (w16): the workshop cards name English in their own language |
+| 17048 | w4 | 2026-12-31 | Round 17048 (w4): the notes import and the 80, 55 and 40 percent chips read the tip |
