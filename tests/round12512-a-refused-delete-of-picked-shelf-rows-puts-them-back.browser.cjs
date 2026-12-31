@@ -31,12 +31,17 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     Storage.prototype.setItem = function (k, v) { if (String(k) === 'vp-archive388.v1') { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } return real.call(this, k, v); };
   });
   await p.evaluate(() => { const b = document.getElementById('archManyDel392'); if (b) b.click(); });
+  /* Round 17108 (lane w27) repair: this sampled the toast None, 300 ms apart - a 2.7 s window - so a loaded box that painted
+     the refusal later than that made the guard red on an app that was right. It now keeps sampling until the refusal is
+     said or 8 s have gone, and the assertions below are unchanged. */
   const notes = [];
-  for (let i = 0; i < 9; i++) {
+  const until = Date.now() + 8000;
+  do {
     await p.waitForTimeout(300);
     const t = await p.evaluate(() => ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim());
     if (t && notes.indexOf(t) < 0) notes.push(t);
-  }
+    if (notes.some(function (n) { return /Could not remove them/.test(n); })) break;
+  } while (Date.now() < until);
   assert.deepEqual(await arch(), ['aaaaaaaaaa1', 'bbbbbbbbbb2'], 'the store still holds both, because the write was refused: ' + JSON.stringify(await arch()));
   assert.equal(await rows(), 2, 'and the shelf still shows both, instead of showing them gone over a store that has them');
   assert.ok(notes.some(function (t) { return /Could not remove them/.test(t); }), 'the refusal is named: ' + JSON.stringify(notes).slice(0, 300));
