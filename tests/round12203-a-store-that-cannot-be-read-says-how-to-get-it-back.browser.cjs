@@ -34,7 +34,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   const said = seen.join(' | ');
   assert.ok(said.indexOf('Could not read your saved Library') >= 0, 'the damage is reported at all: ' + JSON.stringify(seen));
-  assert.ok(said.indexOf('Import a backup') >= 0 || said.indexOf('import a backup') >= 0, 'the notice says how the data can come back: ' + JSON.stringify(seen));
+  /* Stale pin (downloader): the notice used to send a person to "Import a backup". The app now names the place they
+     actually go - "A copy was kept. You can put it back from Manage app storage." (15 places in the app carry that route
+     name, measured on the tip). The claim this guard holds is that the notice says how the data can come back, so it
+     accepts either route rather than the one word that moved. */
+  assert.ok(/Import a backup|import a backup|Manage app storage/.test(said), 'the notice says how the data can come back: ' + JSON.stringify(seen));
   assert.deepEqual(errors, []);
   console.log('Round 12203: a store that could not be read says a backup can bring it back');
 }).catch(e => { console.error(e); process.exitCode = 1; });
