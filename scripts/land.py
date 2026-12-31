@@ -7629,6 +7629,52 @@ def guard_slice(items, offset, size=None):
                   'sweep, which advances its own offset so no guard stays unchecked' % (len(kept), len(items), k))
 
 
+def guards_naming_files(root, files):
+    """The guards whose source names one of these files - the selection, with nothing run.
+
+    Round 16875 (w4), from main's ask for a finish that does not re-sample: guards_naming both selects and runs, so a --from-gate
+    finish that already holds the gate's sample could not ask whether any of those guards names a file this round touches without
+    paying for the run it is trying to avoid. This is that question, and it is the same scan guards_naming has always done.
+    """
+    touched = guard_match_keys(files)
+    candidates = []
+    for path in sorted(glob.glob(os.path.join(root, 'tests', '*.test.cjs'))):
+        rel = os.path.relpath(path, root)
+        try:
+            src = open(path, encoding='utf-8').read()
+        except OSError:
+            continue
+        if not any(name in strip_comments(src) for name in touched):
+            continue
+        candidates.append((path, rel, src))
+    return candidates
+
+
+def sample_reuse_for_finish(report, root, files, delete=()):
+    """Whether a --from-gate finish may take the gate sample instead of running its own, and why not when it may not.
+
+    Round 16875 (w4), from main and the 120 s wall: a finish pays the gate (35-40 s) plus a 3-guard sample (60-90 s) plus the
+    round's test, and the base moves every minute or two - so the split path the desk needs could not fit a call. The gate has
+    ALREADY sampled this tree; the only question a finish has to answer is whether that sample still speaks for this round. It
+    does when none of the sampled guards names a file this round touches: the same files, the same verdicts, and the round's own
+    test still runs. When one of them does, the finish refuses by name and says to re-gate - a guard that reads this round's bytes
+    has to see them.
+
+    Returns (ran, refusal). `ran` is the set to reuse; `refusal` is a sentence for the lane, or None.
+    """
+    sample = (report or {}).get('sample') or {}
+    ran = set(sample.get('ran') or [])
+    if not ran:
+        return set(), None
+    candidates = {rel for (_p, rel, _src) in guards_naming_files(root, list(files or []) + list(delete or []))}
+    clash = sorted(candidates & ran)
+    if clash:
+        return set(), ('the gate sampled %d guard(s) on this tree, and %s name a file this round touches - so that sample is not '
+                       'about these bytes. Re-gate the re-applied tree (--gate-only again, then --from-gate) rather than finishing '
+                       'on a verdict that was earned on a different tree.' % (len(ran), ', '.join(clash[:4])))
+    return ran, None
+
+
 def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None, subset=None):
     subset = _GUARDS_SUBSET if subset is None else subset
 
@@ -7653,22 +7699,15 @@ def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, re
     # Round w13, from main and w3's 70-guard subset for a two-file round: a docs file, the ledger, or package.json never
     # breaks a guard by being mentioned - and their names appear in comments and assertion strings all over the suite. They are
     # not match keys, and the match itself reads the source with its comments removed.
+    # Round 16875 (w4), from main's ask: the SELECTION is its own function now, because a finish that already holds the gate's
+    # sample must be able to ask "does any of those guards name a file this round touches?" without running anything.
     touched = guard_match_keys(files)
     # Round 13789 (w4): the rounds this landing carries, so the budget can scale with them and each one can be counted.
     _per_round = [list(r.get('files') or []) + list(r.get('delete') or []) for r in (rounds or [])] or [list(files)]
     _cap = guard_sample_cap(files, _per_round)
     ran, skipped, failed = [], [], []
     over = []                                   # round 10809: guards that could not finish inside their own budget
-    candidates = []
-    for path in sorted(glob.glob(os.path.join(root, 'tests', '*.test.cjs'))):
-        rel = os.path.relpath(path, root)
-        try:
-            src = open(path, encoding='utf-8').read()
-        except OSError:
-            continue
-        if not any(name in strip_comments(src) for name in touched):
-            continue
-        candidates.append((path, rel, src))
+    candidates = guards_naming_files(root, files)
     # Round w13, from main and w16's 15212: a guard whose claim is about the landing lock cannot be measured while a landing
     # holds it. 11608 asserts "a free round never creates the lock" - inside a landing that is false by construction, so the
     # landing was refused for breaking a guard it never touched (w16: PASS alone in 9.2 s, abort inside a landing). Such a
@@ -16282,8 +16321,26 @@ def main():
     # guard that rots stays green as far as a landing can see - six of them were red on main tonight. Selection by
     # touched file keeps this proportional; a guard over the budget is named rather than skipped in silence.
     sample_ran, sample_tree, sample_tree_obj = set(), None, None
+    _reused = None
+    if getattr(args, 'from_gate', None):
+        try:
+            with open(args.from_gate, encoding='utf8') as _fh:
+                _gate_rep = json.load(_fh)
+        except Exception:
+            _gate_rep = {}
+        _reused, _refusal = sample_reuse_for_finish(_gate_rep, root, list(args.files) + list(args.delete))
+        if _refusal:
+            stop(2, _refusal)
+        if _reused:
+            sample_ran = set(_reused)
+            sample_tree = ((_gate_rep.get('sample') or {}).get('tree'))
+            sample_tree_obj = ((_gate_rep.get('sample') or {}).get('tree_obj'))
+            print('land: --from-gate takes the gate sample - %d guard(s) ran on tree %s, and none of them names a file this '
+                  'round touches, so the sample is not paid for twice' % (len(sample_ran), str(sample_tree)[:8]), flush=True)
     if args.no_guards:
         print(no_guards_sentence())
+    elif _reused:
+        pass
     else:
         sample = {}
         ran, skipped, failed = guards_naming(root, list(args.files) + list(args.delete), env=env, report=sample)
