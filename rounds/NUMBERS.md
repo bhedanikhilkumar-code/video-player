@@ -4262,3 +4262,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17353 | w6 | 2027-01-01 | Round 17353 (w6): the Q guard reads its answer, not whatever note is on the line |
 | 17355 | w12 | 2027-01-01 | Round 17355 (w12): one guard for the three idle-lock choices, because the old guards only ever set Off |
 | 17354 | w2 | 2027-01-01 | Round 17354: three search-summary guards pin the count shape the app prints |
+| 17360 | w6 | 2027-01-01 | Round 17360 (w6): the backup-notes guard opens a file this box decodes, and waits out the import's reload |

@@ -3,10 +3,11 @@
 // exported, imported on an empty one, and read back from the same file there.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright');
-// Round 15333 (w9-notes): this guard hands the file input a path under /tmp that nothing wrote on a clean box, so it
-// died at "ENOENT: no such file or directory, stat '/tmp/fixture-30s.mp4'" before a single assertion. The shared
-// fixture module writes it once per process, so the guard can fail for the reason it names.
-require('./local-fixture.cjs')();
+// Round 17360 repair (w6): the shared fixture it used to open is an h264 mp4, which this box's Chrome does not decode -
+// measured: the video never reached readyState 2 and the guard died at "page.waitForFunction: Timeout 60000ms exceeded"
+// before a single assertion. It opens tests/fixtures/w30-two-seconds.webm (VP8 + opus, 20.008 s) through the app's own
+// picker now; both devices open the same file, so the note and the lyric are keyed the same way on both.
+const CLIP = path.resolve(__dirname, 'fixtures/w30-two-seconds.webm');
 const root = process.env.ROOT || process.cwd();
 const OUT = '/tmp/guard-backup-keys.json';
 const fail = (m) => { console.log('FAIL ' + m); process.exitCode = 1; };
@@ -25,17 +26,21 @@ const fail = (m) => { console.log('FAIL ' + m); process.exitCode = 1; };
     return { ctx, p };
   };
   const openFile = async (p) => {
-    await p.setInputFiles('#lpFile', '/tmp/fixture-30s.mp4');
-    await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.readyState >= 2 && v.duration > 1; }, null, { timeout: 60000 });
+    await p.setInputFiles('#lpFile', CLIP);
+    await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return !!v && isFinite(v.duration) && v.duration > 0; }, null, { timeout: 30000 });
     await p.waitForTimeout(900);
   };
   try {
     const A = await device();
     await openFile(A.p);
+    // Round 17360 repair (w6): the note was written by setting .value and dispatching input, which the card does not
+    // keep - measured on the base with the same file: the box held "NOTE TEXT ONE" and vp-notes.v1 stayed null while the
+    // status line said nothing, so the guard failed on a drive that never saved anything. Typing into the box saves it
+    // ("Note saved").
+    await A.p.fill('#noteBox', 'NOTE TEXT ONE');
+    await A.p.waitForTimeout(900);
     await A.p.evaluate(() => { const b = document.getElementById('lyricsBox'); b.value = 'LYRIC LINE ONE'; b.dispatchEvent(new Event('input', { bubbles: true })); });
     await A.p.waitForTimeout(1000);
-    await A.p.evaluate(() => { const n = document.getElementById('noteBox'); n.value = 'NOTE TEXT ONE'; n.dispatchEvent(new Event('input', { bubbles: true })); });
-    await A.p.waitForTimeout(900);
     const made = await A.p.evaluate(() => ({ lyrics: localStorage.getItem('vp-lyrics.v1'), notes: localStorage.getItem('vp-notes.v1') }));
     if (!made.lyrics || !made.notes) { fail('the first device did not keep the lyrics or the note: ' + JSON.stringify(made)); return; }
     await A.p.evaluate(() => document.getElementById('libCopyBackup').click());
@@ -48,6 +53,11 @@ const fail = (m) => { console.log('FAIL ' + m); process.exitCode = 1; };
     await B.p.waitForTimeout(2000);
     await B.p.evaluate(() => { const b = [...document.querySelectorAll('#vpAskBg button')].find((x) => /^Import$/i.test((x.textContent || '').trim())); if (b) b.click(); });
     await B.p.waitForTimeout(2500);
+    // Round 17360 repair (w6): an import that restores settings reloads the page 1.2 s later, and opening the file while
+    // that reload was in flight left a page that never reached a duration - measured: "page.waitForFunction: Timeout
+    // 30000ms exceeded" on the second device. The reload is waited out first.
+    await B.p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 30000 }).catch(() => {});
+    await B.p.waitForTimeout(800);
     await openFile(B.p);
     const back = await B.p.evaluate(() => ({ lyrics: (document.getElementById('lyricsBox') || {}).value || '',
       note: (document.getElementById('noteBox') || {}).value || '' }));
