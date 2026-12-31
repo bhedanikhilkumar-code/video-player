@@ -27,7 +27,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     b.click(); return 'clicked';
   });
   assert.equal(clicked, 'clicked', 'premise: the study sheet chip was there and enabled: ' + JSON.stringify(clicked));
-  await p.waitForTimeout(1200);
+  // The notice, waited for rather than slept on: 1200 ms was a guess about this box, and the toast keeps its last
+  // words after it hides, so a text read while `show` is off is not this notice.
+  await p.waitForFunction(() => {
+    const e = document.getElementById('vpToast');
+    return !!e && e.classList.contains('show') && (e.innerText || '').trim().length > 0;
+  }, null, { timeout: 15000 });
   const toast = await p.evaluate(() => { const e = document.getElementById('vpToast'); return e ? (e.innerText || '').trim() : ''; });
   assert.match(toast, /Study sheet saved/, 'it still says the sheet was saved: ' + JSON.stringify(toast));
   assert.match(toast, /fixture/, 'the toast names the video whose sheet it saved: ' + JSON.stringify(toast));
