@@ -4013,3 +4013,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16915 | w4 | 2026-12-31 | Round 16915 (w4): 13025's guard reads a live holder that is not itself |
 | 16916 | w4 | 2026-12-31 | Round 16916 (w4): 12830 asks what follows main(), not how far main() is from the end of the file |
 | 16913 | downloader | 2026-12-31 | Round 16913 (downloader): a batch row names the error its task answered |
+| 16917 | w4 | 2026-12-31 | Round 16917 (w4): 12576 finds the merge by the call, not by one function's name |
