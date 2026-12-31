@@ -15878,6 +15878,21 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     e.preventDefault();
     eSay17366(T("Play a video first, then add it to the queue."));
   });
+  /* Round 17381 (w6): the same early return kept Z dead before a video starts. Measured at 390x844 with nothing
+     playing: pressing Z showed nothing at all, so "Not playing from the queue - nothing to remove." was never on
+     screen. Q got this in round 10250, E in 17366 and Y in 17373; Z answers there too now, and its answer carries the
+     pick-answer flag so a timer note does not hold the line (round 9062). */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "z" && e.key !== "Z") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvZ = $("lpVideo");
+    if (lpvZ && !lpvZ.hidden && lpvZ.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    zSay17381(T("Not playing from the queue - nothing to remove."));
+  });
   /* Round 17373 (w6): the same early return kept Y dead before a video starts. Measured at 390x844 with nothing
      playing: pressing Y showed nothing at all and the clipboard stayed empty, so "Load a video first, then copy its
      link." was never on screen. Q got this in round 10250 and E in round 17366; Y answers there too now, and its
@@ -16094,6 +16109,7 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
   // Round 324 fix 3: this line runs long before the round-283 helper is defined further
   // down the file, so a parse-time call would silently never register. Register on load.
   window.addEventListener("load", function () { setTimeout(function () { if (window.__vpWnew283) window.__vpWnew283("Saved lists on Now playing", "#savedIn324"); }, 0); });
+  function zSay17381(m) { var was17381 = window.__vpPickAnswer9062; window.__vpPickAnswer9062 = true; try { toast(m); } finally { window.__vpPickAnswer9062 = was17381; } }
   function zSkipRemove() {
     // Round 411 fix 5: a video loaded from the link box, a share link or the Continue
     // banner plays with qPos = -1 even when its row sits in the queue, so Z wrongly
@@ -16101,7 +16117,7 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     // first - the same qAdoptPlaying292 the Next button and the clean-up chips use.
     qAdoptPlaying292();
     var item = (qPos >= 0 && qPos < lib.queue.length) ? lib.queue[qPos] : null;
-    if (!item || !curId || item.id !== curId) { toast(T("Not playing from the queue - nothing to remove.")); return; }
+    if (!item || !curId || item.id !== curId) { zSay17381(T("Not playing from the queue - nothing to remove.")); return; }
     var snapQ = lib.queue.slice(), idx = qPos;
     lib.queue.splice(idx, 1);
     var hasNext = lib.queue.length > 0 && (queueModes.shuffle || idx < lib.queue.length || queueModes.repeat);
