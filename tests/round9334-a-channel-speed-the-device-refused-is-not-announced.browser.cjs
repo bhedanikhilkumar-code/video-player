@@ -24,8 +24,13 @@ require('./round538-harness.cjs')(async ({ p, c, boot, errors }) => {
   await boot();
   await p.fill('#linkInput', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
   await p.click('#loadBtn');
-  await p.waitForFunction(() => { const b = document.getElementById('chSpeedBtn'); return b && b.title !== ''; }, null, { timeout: 20000 }).catch((e) => { throw new Error('round9334-a-channel-speed-the-device-refused-is-not-announced: the speed chip never got a title within its timeout - the refusal this guard reads is that title, so a timeout here is the finding, not a slow box: ' + e.message); });
+  /* Stale setup order (downloader): this guard filled the channel name AFTER waiting for the chip's title, and the chip's
+     title IS the channel name (app-1: chSpeedBtn.title = n ? n : ""), so the wait could never finish: measured on the tip
+     at 2026-01-01 02:30 IST, EXIT 1, "the speed chip never got a title within its timeout". The name is filled first now,
+     which is what the guard's own header already says it does ("the test sets that link's text ... before it touches the
+     chip"); every assertion after it is untouched. */
   await p.evaluate(() => { document.getElementById('infoChannel').textContent = 'Test Channel'; });
+  await p.waitForFunction(() => { const b = document.getElementById('chSpeedBtn'); return b && b.title !== ''; }, null, { timeout: 20000 }).catch((e) => { throw new Error('round9334-a-channel-speed-the-device-refused-is-not-announced: the speed chip never got a title within its timeout - the refusal this guard reads is that title, so a timeout here is the finding, not a slow box: ' + e.message); });
   // The app's storage warning holds the toast line for six seconds and a normal note does not replace it, so reading
   // the toast a second after a tap can show the warning instead of the sentence this test is about. Every toast text
   // is recorded instead, and the assertions ask the record.
