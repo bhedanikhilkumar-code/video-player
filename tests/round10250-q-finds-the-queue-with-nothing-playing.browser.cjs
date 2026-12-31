@@ -34,7 +34,7 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx.route('**/*', (r) => r.request().url().startsWith(origin) ? r.continue() : r.abort());
     await ctx.addInitScript(() => { if (location.hostname !== '127.0.0.1') return;
-      localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' })); });
+      localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', lowFxHinted: true })); });
     const p = await ctx.newPage(); p.setDefaultTimeout(25000);
     await p.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
@@ -87,7 +87,7 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
     const ctx2 = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     await ctx2.route('**/*', (r) => r.request().url().startsWith(origin) ? r.continue() : r.abort());
     await ctx2.addInitScript(() => { if (location.hostname !== '127.0.0.1') return;
-      localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en' })); });
+      localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', lowFxHinted: true })); });
     const p2 = await ctx2.newPage(); p2.setDefaultTimeout(25000);
     await p2.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     await p2.waitForFunction(() => window.__vpMainOk325, null, { timeout: 120000 });
@@ -95,7 +95,9 @@ const QUEUE = [{ id: 'aaaaaaaaaaa', title: 'Zebra' }, { id: 'bbbbbbbbbbb', title
     const emptyRows = await p2.evaluate(() => (JSON.parse(localStorage.getItem('vp-library.v1') || '{}').queue || []).length);
     assert.equal(emptyRows, 0, 'the second page starts with an empty queue');
     await p2.keyboard.press('q');
-    await p2.waitForTimeout(700);
+    // Round 17357 repair (w6): a fixed 700 ms then one read caught whatever note happened to be on the line - measured on
+    // a first-visit phone profile it was the Low-end offer, not the answer. The sentence is waited for now.
+    await p2.waitForFunction(() => /The queue is empty\./.test(((document.querySelector('#vpToast') || {}).textContent || '')), null, { timeout: 8000 }).catch(() => {});
     const empty = await p2.evaluate(() => ((document.querySelector('#vpToast') || {}).textContent || '').trim());
     assert.match(empty, /The queue is empty\./, 'an empty queue says so: ' + JSON.stringify(empty));
 
