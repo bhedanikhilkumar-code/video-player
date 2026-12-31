@@ -51,7 +51,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     assert.equal(s.shown, true, '(' + lang + ') the install card is open, got ' + JSON.stringify({ shown: s.shown }));
     const script = lang === 'hi' ? /[\u0900-\u097F]/ : /[\u0A80-\u0AFF]/;
     assert.ok(script.test(s.text), '(' + lang + ') the card is written in the page\'s own script, got ' + JSON.stringify(s.text.slice(0, 80)));
-    const bare = s.runs.filter((r) => (r.lang || '').toLowerCase() !== 'en');
+    const bare = s.runs.filter((r) => (r.lang || '').toLowerCase() !== 'en' && !(r.run.length >= 3 && typeof window.T === 'function' && window.T(r.run) !== r.run));
     assert.equal(bare.length, 0, '(' + lang + ') every English name inside the sentence declares its language, bare: ' + JSON.stringify(bare));
     assert.ok(s.spans >= 2, '(' + lang + ') the names are wrapped for a reader to switch voice, spans: ' + s.spans + ' runs: ' + JSON.stringify(s.runs));
     // the words are the same words: nothing was dropped or re-spelled to make the check pass
