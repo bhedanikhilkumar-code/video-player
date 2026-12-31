@@ -1349,7 +1349,11 @@ function render() {
         if (dlResumeOver13970 === rec.id) return;
         misses = 0;
         if (s.status === "done") return dlTaskFinish13970(rec, s);
-        if (s.status === "error") return dlTaskLost13970(rec, "stalled");
+        /* Round 17077 (w15): the server says why a task failed, and a code the app already has a sentence for was thrown away
+           here - measured with a link the server will not fetch (site_blocked): the card said "This download did not finish. Tap
+           Retry, or try again in a minute." while the app held "This site blocked the free server...". The code is kept when it is
+           one the app knows, and an unknown or empty answer keeps the old line. */
+        if (s.status === "error") return dlTaskLost13970(rec, (typeof s.error === "string" && ERR[s.error]) ? s.error : "stalled");
         /* Round 16717 (downloader): reloadRefused16717 - an answer that carries the server's own error code is an answer,
            and it is not a task still running. Measured: a task whose poll answered HTTP 400 {code:"server_error"} every time
            came back as a plain answer with no status, so the resume loop read it as zero progress and repainted "Finishing
