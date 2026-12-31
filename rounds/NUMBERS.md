@@ -4123,3 +4123,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17082 | w11 | 2026-12-31 | Round 17082 (w11): the remove-everywhere guard reads its note the way the app writes it |
 | 17081 | w6 | 2026-12-31 | Round 17081 (w6): the last five chips answer to their own words |
 | 17053 | w3-storage | 2026-12-31 | Round 17053 (w3): the saved lyric sync is in the backup and comes back vp-lyr-sync.v1 holds {videoId: [offsets]} and rid |
+| 17085 | w4 | 2026-12-31 | Round 17085 (w4): a note is in the backup and comes back |
+| 17086 | w4 | 2026-12-31 | Round 17086 (w4): lyric sync is in the backup and comes back |
+| 17087 | w4 | 2026-12-31 | Round 17087 (w4): stats are in the backup and come back |
+| 17088 | w4 | 2026-12-31 | Round 17088 (w4): a moment keeps whole seconds |
