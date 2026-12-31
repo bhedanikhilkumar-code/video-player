@@ -3943,6 +3943,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     "This is the last file in the list.": ["यह सूची की आख़िरी फ़ाइल है.", "આ યાદીની છેલ્લી ફાઇલ છે."],
     "This file ended. {n} videos wait in the queue.": ["यह फ़ाइल ख़त्म हुई. कतार में {n} वीडियो इंतज़ार कर रहे हैं.", "આ ફાઇલ પૂરી થઈ. કતારમાં {n} વિડિયો રાહ જોઈ રહ્યા છે."],
     "This file ended. 1 video waits in the queue.": ["यह फ़ाइल ख़त्म हुई. कतार में 1 वीडियो इंतज़ार कर रहा है.", "આ ફાઇલ પૂરી થઈ. કતારમાં 1 વિડિયો રાહ જોઈ રહ્યો છે."],
+    "This file ended.": ["यह फ़ाइल ख़त्म हुई.", "આ ફાઇલ પૂરી થઈ."],
     // Round 8738 (re-applied after round 9387's landing rewrote this bundle from a copy taken before 8738 merged):
     // the dock panels' reason lines are the half of this table that never existed - the helper writes them through
     // T(), the guard can name them, and nothing had asked which were missing, so eighteen sentences read in English
@@ -13087,11 +13088,16 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     if (prefs.loop) return;
     var nx = $("lpNext");
     if (nx && !nx.disabled) return;
-    if (!lib.queue.length) return;
     if (typeof window.__vpQLoop317 === "function" && window.__vpQLoop317()) return;
-    sayQueueLine12435(lib.queue.length === 1
-      ? T("This file ended. 1 video waits in the queue.")
-      : T("This file ended. {n} videos wait in the queue.").replace("{n}", lib.queue.length));
+    /* Round 17371 (w11): with nothing following, the end said nothing at all - measured with the twenty-second webm
+       and an empty queue: 0:20 / 0:20, no toast, the queue line still reading the mode summary, and the player still
+       saying "Now playing" while nothing played. A saved video always says when its playback ran out, so a file says it
+       now too, and names the wait when the queue has rows. */
+    sayQueueLine12435(!lib.queue.length
+      ? T("This file ended.")
+      : (lib.queue.length === 1
+        ? T("This file ended. 1 video waits in the queue.")
+        : T("This file ended. {n} videos wait in the queue.").replace("{n}", lib.queue.length)));
   });
 
   /* Repeat this video N times (round 208 new 1): the Loop chip repeats endlessly, but for a
