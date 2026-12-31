@@ -33,7 +33,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.equal(s.hidden, true, 'and the card goes with it, instead of offering the second the mark just zeroed: ' + String(s.hidden));
 
   await p.evaluate(() => { const u = document.querySelector('#vpToast .vp-undo'); if (u) u.click(); });
-  await p.waitForTimeout(700);
+  // Round 17131 (w11): the undo's result was read after a fixed 700 ms sleep, so a loaded box could read it before the
+  // app had put the record back. The read waits for the app's own store to hold the position again, 8 s ceiling.
+  await p.waitForFunction(() => { const r = localStorage.getItem('vp-resume.v1'); try { return !!r && JSON.parse(r).t === 120; } catch (e) { return false; } }, null, { timeout: 8000 });
   s = await state();
   assert.ok(s.rec && JSON.parse(s.rec).t === 120, 'the undo puts the saved position back with the rows: ' + String(s.rec));
 
