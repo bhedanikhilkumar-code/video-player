@@ -6,12 +6,24 @@
 // choice without running anything, so the selection can be checked before a lane spends minutes on it.
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 
+// Round 17253 (w29), from the fleet's recurring red: the spread keeps its "already run" skip list in the clone's git
+// directory (scripts/guard-spread.sh, GUARD_SPREAD_STATE), so a lane that has used the tool - which the tool's own
+// header tells it to do - reads "skipped N guard(s) that already ran in this clone" as the first line and gets a
+// shorter selection, and this guard went red on a tree where nothing was wrong. The state is pointed at a fresh file
+// so the guard measures the selection rules and not what this clone happens to have run.
+const STATE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'guard-spread-17253-'));
+const STATE = path.join(STATE_DIR, 'state.tsv');
+process.on('exit', () => { try { fs.rmSync(STATE_DIR, { recursive: true, force: true }); } catch (e) {} });
+
 function spread(args) {
-  const r = spawnSync('sh', ['scripts/guard-spread.sh'].concat(args), { cwd: ROOT, encoding: 'utf8', timeout: 60000 });
+  const r = spawnSync('sh', ['scripts/guard-spread.sh'].concat(args),
+    { cwd: ROOT, encoding: 'utf8', timeout: 60000, env: Object.assign({}, process.env, { GUARD_SPREAD_STATE: STATE }) });
   return { code: r.status, out: (r.stdout || '') + (r.stderr || '') };
 }
 
