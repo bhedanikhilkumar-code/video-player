@@ -55,13 +55,25 @@ async function drive(browser, { breakBoth }) {
   assert.equal(canRead, true, 'the premise holds: the clipboard can be written and read back');
 
   await p.evaluate(() => { const t = document.getElementById('vpToast'); if (t) { t.textContent = ''; t.classList.remove('show'); } });
+  // Lane w2, guard triage: this read the toast after a fixed 2200 ms sleep, and the app clears the note's words once it
+  // has been up for a moment - so a loaded box read an empty toast and blamed the chip (it went red once in a landing
+  // gate and green on retry). The note is recorded as it is written now, and the assertion asks whether it was ever said;
+  // a note that is never said is still a red, which is the thing this guard exists for.
+  await p.evaluate(() => {
+    const t = document.getElementById('vpToast');
+    window.__notes9230 = [];
+    if (!t) return;
+    const take = () => { const s = (t.textContent || '').replace(/\s+/g, ' ').trim(); if (s && window.__notes9230.indexOf(s) < 0) window.__notes9230.push(s); };
+    new MutationObserver(take).observe(t, { childList: true, characterData: true, subtree: true });
+    take();
+  });
   await p.evaluate(() => { const b = document.getElementById('favCopyBtn'); if (b) { b.hidden = false; b.click(); } });
-  await p.waitForTimeout(2200);   // the helper's 1500ms fallback timer has to have run
+  await p.waitForFunction(() => (window.__notes9230 || []).some((s) => /Could not copy|Copied|copied/.test(s)), null, { timeout: 12000, polling: 100 });
   const result = await p.evaluate(async () => {
     let clip = '';
     try { clip = await window.__realClip.readText(); } catch (e) { clip = '<unreadable>'; }
-    const t = document.getElementById('vpToast');
-    return { toast: t ? t.textContent.replace(/\s+/g, ' ').trim() : null, clip };
+    const said = (window.__notes9230 || []).filter((s) => /Could not copy|Copied|copied/.test(s));
+    return { toast: said.length ? said[said.length - 1] : null, clip };
   });
   await context.close();
   return { ...result, errors: [...new Set(errors)].slice(0, 2) };
