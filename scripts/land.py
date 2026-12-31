@@ -12574,13 +12574,18 @@ def wait_for_mergeable(tok, number, pull=None, sleep=None, pauses=(1, 2, 3, 5), 
     return now
 
 
-def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5, 10), reread=None):
+def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5, 10), reread=None, fix_dirty=None):
     """Ask for the merge, and ask again on a 405 before handing the round back to the caller.
 
     Round 13827 (w4), from w6's 13711 and main: a 405 on this PUT is usually main moving under the landing, and the caller
     answers it by re-applying the whole round - a prep, a gate and a test - when a few seconds and one more ask would do. Only
     405 is retried. A 403 is a fact about permission and is raised on the first refusal, and a 409/422 is a conflict that the
     caller re-applies on purpose.
+
+    Round 16892 (w4), from main and the abort class w3, w14, w8 and w16 all lost rounds to tonight: a pull request that reads dirty
+    with no conflicting file is a base that moved, and the answer merge_once already gives the first ask - let GitHub merge main into
+    the pull request's branch, then ask again - is the answer here too. `fix_dirty(pull)` does that; True means the head moved and
+    the merge is asked again inside this backoff, with no re-apply, no second gate and no closed pull request.
     """
     if sleep is None:
         sleep = time.sleep
@@ -12623,11 +12628,26 @@ def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5,
                     print('land: PR #%s is dirty%s - the files that conflict are %s. A conflict with what landed is not main moving, so this '
                           'merge is not waited out: rebuild the round on the new base, or change the files it touches'
                           % (pull.get('number'), state, ', '.join(_files[:8])), flush=True)
-                else:
-                    print('land: PR #%s reads dirty%s and no conflicting file could be read from %s and %s, so this landing does not call it a '
-                          'conflict: it is a refusal it cannot explain, the round goes back, and the next lane reads the pull request itself'
-                          % (pull.get('number'), state, ((pull.get('base') or {}).get('sha') or 'the base')[:8],
-                             ((pull.get('head') or {}).get('sha') or 'the head')[:8]), flush=True)
+                    raise
+                # Round 16892 (w4): dirty with no conflicting file is a base that moved, and the answer is the one merge_once
+                # already gives the first ask - GitHub merges main into the pull request's branch, and the merge is asked again on
+                # the head that produces. A re-apply here costs a prep, a second gate and a second test for the same move.
+                if fix_dirty is not None:
+                    _fixed = False
+                    try:
+                        _fixed = bool(fix_dirty(pull))
+                    except Exception as _fix_e:
+                        print('land: the pull request branch could not be updated from main (%s), so this merge is refused as it '
+                              'stands and the round goes back' % type(_fix_e).__name__, flush=True)
+                    if _fixed:
+                        print('land: PR #%s reads dirty%s with no conflicting file, so GitHub merged main into its branch and the merge '
+                              'is asked again on the new head - not handed back for a re-apply'
+                              % (pull.get('number'), state), flush=True)
+                        continue
+                print('land: PR #%s reads dirty%s and no conflicting file could be read from %s and %s, so this landing does not call it a '
+                      'conflict: it is a refusal it cannot explain, the round goes back, and the next lane reads the pull request itself'
+                      % (pull.get('number'), state, ((pull.get('base') or {}).get('sha') or 'the base')[:8],
+                         ((pull.get('head') or {}).get('sha') or 'the head')[:8]), flush=True)
                 raise
             if state:
                 print('land: PR #%s before the next ask:%s' % (pull.get('number'), state), flush=True)
@@ -12787,7 +12807,7 @@ def the_commit_the_merge_carries(sha):
     return globals().get('_MERGE_HEAD') or globals().get('_REBUILT_HEAD') or sha
 
 
-def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, pauses=(3, 8, 20, 30)):
+def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, pauses=(3, 8, 20, 30), fix_dirty=None):
     """Refresh the record once, then ask for the merge - and never refresh again.
 
     Round 16470 (w13), from main and w5's 16388: a 405 that says the base branch was modified is GitHub asking for the same merge
@@ -12812,7 +12832,7 @@ def merge_with_ledger_refresh(merge_once, pull, pr_title, refresh, sleep=None, p
     if _number:
         def _reread():
             return api('GET', '/repos/%s/pulls/%s' % (REPO, _number), tok=token())
-    return merge_with_405_backoff(merge_once, pull, pr_title, sleep=sleep, pauses=pauses, reread=_reread)
+    return merge_with_405_backoff(merge_once, pull, pr_title, sleep=sleep, pauses=pauses, reread=_reread, fix_dirty=fix_dirty)
 
 
 def refresh_version_blob(args, root, versioned):
@@ -17488,7 +17508,8 @@ def main():
     # deploy preview, and the app-code path is unchanged.
     wait_for_merge_check(sha, tok, args.tooling, args.files, bool(getattr(args, 'pages_watch', False)))
     try:
-        merge = merge_with_ledger_refresh(merge_once, pr, title, refresh_ledger_at_merge)
+        merge = merge_with_ledger_refresh(merge_once, pr, title, refresh_ledger_at_merge,
+                                            fix_dirty=lambda _p: update_the_branch_from_main(tok, root, (_p or {}).get('number')))
         # Round 14908 (w13), from main and the rate: the lock is the serial point, and a lane that holds it merges only its own
         # PR. The train merges the PRs that are already green against the tip this merge just produced - one acquisition, three
         # merges. It merges only: a tag, a release or a ledger row for another lane's round is that lane's work, and two places
@@ -17774,7 +17795,8 @@ def main():
                           'was given rather than the base\'s bump' % _rewritten, flush=True)
                 sha, pr, title, _stack_shas = push_and_merge(plan['base'], files2, delete2, patches2)
                 try:
-                    merge = merge_with_ledger_refresh(merge_once, pr, title, refresh_ledger_at_merge)
+                    merge = merge_with_ledger_refresh(merge_once, pr, title, refresh_ledger_at_merge,
+                                            fix_dirty=lambda _p: update_the_branch_from_main(tok, root, (_p or {}).get('number')))
                     # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
                     if _held_early:
                         release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
