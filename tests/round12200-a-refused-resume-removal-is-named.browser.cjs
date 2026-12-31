@@ -19,7 +19,20 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     Storage.prototype.removeItem = function (k) { if (String(k) === 'vp-resume.v1') { const e = new Error('SecurityError'); e.name = 'SecurityError'; throw e; } return real.call(this, k); };
   });
   await p.evaluate(() => { const b = document.getElementById('clearHistBtn'); if (b) b.click(); });
-  await p.waitForTimeout(700);
+  /* Round 17232 (lane w27) repair: this guard never answered the "Clear the history?" confirm the clear now asks, so the
+     handler stopped at the dialog and the line it looked for was never written - it has been red since the confirm was
+     added, and the record and card assertions passed over a clear that never ran. It answers the dialog now, and waits for
+     the line instead of one read 700 ms later. */
+  await p.waitForSelector('#vpAskBg .vp-ask-row .chip', { timeout: 5000 }).catch(() => {});
+  await p.evaluate(() => {
+    const cs = Array.from(document.querySelectorAll('#vpAskBg .vp-ask-row .chip'));
+    const b = cs.find((c) => /^Clear$/i.test((c.textContent || '').trim())) || cs[cs.length - 1];
+    if (b) b.click();
+  });
+  await p.waitForFunction(() => {
+    const t = document.getElementById('vpToast');
+    return !!t && /Continue card|could not be removed/i.test(t.textContent || '');
+  }, { timeout: 5000 }).catch(() => {});
   const out = await p.evaluate(() => ({
     rec: localStorage.getItem('vp-resume.v1'),
     toast: ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
