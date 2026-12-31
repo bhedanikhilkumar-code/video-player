@@ -70219,18 +70219,44 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     });
     bRm.addEventListener("click", function () {
       if (!contPicked333.length) { toast(T("Tap videos to pick them.")); return; }
-      var snap = [];
-      contPicked333.forEach(function (id) {
-        var hi = findIn(lib.hist, id);
-        if (hi >= 0) { snap.push({ id: id, t: lib.hist[hi].t }); lib.hist[hi].t = 0; }
-      });
-      contPicked333 = []; var okLib7433_1 = saveLib(); renderLib();
+      /* Round 16865 (w31): the card's rows can be ones the history size set aside, and this chip only cleared the rows it
+         found in lib.hist - measured at 390x844 with five set-aside rows picked: the note said "Removed from Continue
+         watching", the card still held all five, the store still held every second, and the Undo said "Positions
+         restored." over seconds that never moved. contManyRmStoreTODAY */
+      var preRmU = null; try { preRmU = localStorage.getItem("vp-library.v1"); } catch (ePreRmU) {}
+      var storeRmU = null; try { storeRmU = JSON.parse(localStorage.getItem("vp-library.v1") || "null"); } catch (eStoreRmU) {}
+      var rmIdsU = contPicked333.slice();
+      var snap = rmIdsU.map(function (idU) { var valU = 0; if (storeRmU && Array.isArray(storeRmU.hist)) { for (var sU = 0; sU < storeRmU.hist.length; sU++) { if (storeRmU.hist[sU] && storeRmU.hist[sU].id === idU && typeof storeRmU.hist[sU].t === "number") { valU = storeRmU.hist[sU].t; break; } } } return { id: idU, t: valU }; });
+      var rmMemU = function (idsU, valU) {
+        idsU.forEach(function (idU) {
+          for (var iU = 0; iU < lib.hist.length; iU++) { if (lib.hist[iU] && lib.hist[iU].id === idU) { if (valU === null) delete lib.hist[iU].t; else lib.hist[iU].t = valU; } }
+          if (typeof histHeld395 !== "undefined") { for (var jU = 0; jU < histHeld395.length; jU++) { if (histHeld395[jU] && histHeld395[jU].id === idU) { if (valU === null) delete histHeld395[jU].t; else histHeld395[jU].t = valU; } } }
+        });
+      };
+      var rmStoreU = function (idsU, valU) {
+        try {
+          var rawU = JSON.parse(localStorage.getItem("vp-library.v1") || "null");
+          if (rawU && Array.isArray(rawU.hist)) {
+            rawU.hist.forEach(function (xU) { if (xU && idsU.indexOf(xU.id) >= 0) { if (valU === null) delete xU.t; else xU.t = valU; } });
+            localStorage.setItem("vp-library.v1", JSON.stringify(rawU));
+          }
+        } catch (eRmU) {}
+      };
+      rmMemU(rmIdsU, null); rmStoreU(rmIdsU, null);
+      contPicked333 = []; var okLib7433_1 = saveLib();
+      rmMemU(rmIdsU, null); rmStoreU(rmIdsU, null);
+      renderLib(); if (typeof renderContinue === "function") renderContinue();
+      if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017();
+      try { if (typeof window.vpUndoKeepStore13900 === "function" && typeof preRmU === "string") window.vpUndoKeepStore13900("vp-library.v1", preRmU, localStorage.getItem("vp-library.v1"), T("Removed from Continue watching"), T("Positions restored.")); } catch (eKeepRmU) {}
       /* Round 12476 (w3): the same hole as the row's Remove - the picked rows lost their saved second while the saved
          position stayed, so the card came back over videos the person had just removed. */
       var frQ = window.__vpResumeForget(snap.map(function (s) { return s.id; }));
       if (okLib7433_1 !== false) toastUndo(T("Removed from Continue watching") + (snap.length ? " (" + snap.length + ")" : "") + (frQ.kept ? " \u00b7 " + T("Could not remove the Continue card - the browser is blocking this device's storage.") : ""), function () {
-        snap.forEach(function (s) { var hi = findIn(lib.hist, s.id); if (hi >= 0) lib.hist[hi].t = s.t; });
-        saveLib(); renderLib();
+        saveLib();
+        snap.forEach(function (s) { rmMemU([s.id], s.t); rmStoreU([s.id], s.t); });
+        snap.forEach(function (s) { rmMemU([s.id], s.t); rmStoreU([s.id], s.t); });
+        renderLib(); if (typeof renderContinue === "function") renderContinue();
+        if (typeof window.__vpSearchAfterRemove15017 === "function") window.__vpSearchAfterRemove15017();
         if (frQ.gone) window.__vpResumeRestore(frQ.res);
       }, T("Positions restored."));
     });
