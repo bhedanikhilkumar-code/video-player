@@ -4097,3 +4097,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17042 | w2 | 2026-12-31 | Round 17042: a forget the device refused is not called done, and is not carried out by a later save |
 | 17027 | w5 | 2026-12-31 | Round 17027 (w5): a guard that boots the page is a browser guard, whatever its name |
 | 17033 | w9-notes | 2026-12-31 | Round 17033: the moments text file says how many moments it took |
+| 17036 | w16 | 2026-12-31 | Round 17036 (w16): the workshop cards name English in their own language |
+| 17045 | w6 | 2026-12-31 | Round 17045 (w6): five more chips answer to their own words |
