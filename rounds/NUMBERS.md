@@ -4108,3 +4108,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17069 | w4 | 2026-12-31 | Round 17069 (w4): the 55 percent chip reads its own place |
 | 17070 | w4 | 2026-12-31 | Round 17070 (w4): the 40 percent chip reads its own place |
 | 17057 | w16 | 2026-12-31 | Round 17057 (w16): the analysis cards name English in their own language |
+| 17065 | w27 | 2026-12-31 | Round 17065 (lane w27): the first-paint guard gets a budget its box can hold |
+| 17066 | w27 | 2026-12-31 | Round 17066 (lane w27): the late-shift guard gets the same room |
+| 17067 | w27 | 2026-12-31 | Round 17067 (lane w27): the curtains guard's budget stops reading XX |
