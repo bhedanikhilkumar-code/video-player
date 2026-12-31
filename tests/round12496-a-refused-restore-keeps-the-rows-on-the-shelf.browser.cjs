@@ -36,12 +36,17 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     Storage.prototype.setItem = function (k, v) { if (String(k) === 'vp-library.v1') { const e = new Error('QuotaExceededError'); e.name = 'QuotaExceededError'; throw e; } return real.call(this, k, v); };
   });
   await p.evaluate(() => { const b = document.getElementById('archManyRe392'); if (b) b.click(); });
+  /* Round 17095 (lane w27) repair: this sampled the toast eight times, 300 ms apart - a 2.4 s window - so a loaded box
+     that painted the refusal at 3 s made the guard red on an app that was right. It now keeps sampling until the refusal
+     is said or 8 s have gone, and the two assertions below are unchanged. */
   const notes = [];
-  for (let i = 0; i < 8; i++) {
+  const until = Date.now() + 8000;
+  do {
     await p.waitForTimeout(300);
     const t = await p.evaluate(() => ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim());
     if (t && notes.indexOf(t) < 0) notes.push(t);
-  }
+    if (notes.some(function (n) { return /Could not put them back/.test(n); })) break;
+  } while (Date.now() < until);
   const s = await stores();
   assert.deepEqual(s.later, [], 'the Watch later write was refused, so nothing arrived there: ' + JSON.stringify(s.later));
   assert.deepEqual(s.arch, ['aaaaaaaaaa1', 'bbbbbbbbbb2'], 'and the rows are still on the shelf, not lost between the two stores: ' + JSON.stringify(s.arch));
