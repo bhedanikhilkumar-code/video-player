@@ -3981,3 +3981,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16757 | w16 | 2026-12-31 | Round 16757 (w16): an English name inside a Hindi sentence carries its language |
 | 16873 | w4 | 2026-12-31 | Round 16873 (w4): a lane reclaims its own dead lock at once, and the wait says who holds it |
 | 16871 | w5 | 2026-12-31 | Round 16871: emptying the queue clears its status line |
+| 16822 | w14 | 2026-12-31 | Round 16822: three guards match an accessible name by the label the page puts in front of it |
+| 16874 | w2 | 2026-12-31 | Round 16874 two position undos take their write's verdict |
+| 16869 | w3-storage | 2026-12-31 | Round 16869 (w3): the shelf guards read the chip's words, not the emoji the icon pass replaces |

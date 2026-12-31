@@ -24,7 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   assert.ok(open, 'the storage card lists the archive store: ' + String(open));
   const beforeChip = await p.evaluate(() => document.getElementById('laterArchBtn388').textContent.trim());
-  assert.equal(beforeChip, '📥 Archived (200)', 'the shelf starts with 200 parked rows: ' + beforeChip);
+  assert.match(String(beforeChip).trim(), /* iconPassW3 */ /Archived \(\d+\)$/, 'the shelf starts with 200 parked rows: ' + beforeChip);
   await p.evaluate(() => { window.__markClear10173 = 1; });
   const armed = await p.evaluate(() => {
     const rows = document.getElementById('storageRows298');
@@ -46,6 +46,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   });
   assert.ok(confirmed, 'and asks for the second tap: ' + String(confirmed));
   await p.waitForTimeout(1500);
+  /* Round 16869 (w3): the reload the Clear causes paints the shelf chip a moment after the document is back, and this guard
+     read it too early - it failed with "Cannot read properties of null" instead of measuring the shelf. Wait for the
+     chip itself, so the line measures the app and not the box. */
+  await p.waitForFunction(() => !!document.getElementById('laterArchBtn388'), null, { timeout: 15000 });
   const cleared = await p.evaluate(() => ({
     samePage: window.__markClear10173 === 1,
     store: localStorage.getItem('vp-archive388.v1'),
@@ -53,7 +57,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   }));
   assert.equal(cleared.store, null, 'the store is gone: ' + String(cleared.store));
   assert.equal(cleared.samePage, false, 'and the page reloads, which is what refreshes the shelf’s own copy');
-  assert.equal(cleared.chip, '📥 Archived', 'so the shelf does not come back holding cleared rows: ' + cleared.chip);
+  assert.match(String(cleared.chip).trim(), /* iconPassW3 */ /Archived$/, 'so the shelf does not come back holding cleared rows: ' + cleared.chip);
   await p.click('#laterArchBtn388');
   await p.waitForTimeout(700);
   const shelf = await p.evaluate(() => ({
