@@ -76,8 +76,16 @@ const shelf = (page) => page.evaluate(() => {
     const page = await ctx.newPage();
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
-    await page.evaluate(() => { document.getElementById('offlineShelf432').open = true; });
+    await openShelf(page);
     return { ctx, page };
+  };
+  /* Guard's own setup, measured 2026-01-01 05:05-05:08 IST: (a) the shelf is built at idle after load, so it is waited for
+     instead of assumed - setting `.open` right after the ready flag crashed the whole guard; (b) the clear chip asks
+     `window.vpConfirm` first and returns silently when nobody answers, which is why the click left the status empty and the
+     three rows in place. Both are the guard's own state; the app is untouched. */
+  const openShelf = async (page) => {
+    await page.waitForFunction(() => !!document.getElementById('offlineShelf432'), null, { timeout: 20000 });
+    await page.evaluate(() => { document.getElementById('offlineShelf432').open = true; });
   };
   const evictOne = (page) => page.evaluate(async () => {
     const db = await new Promise((res, rej) => { const q = indexedDB.open('vp-offline-media432.v1', 1); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
@@ -98,7 +106,7 @@ const shelf = (page) => page.evaluate(() => {
     await evictOne(a.page);
     await a.page.reload({ waitUntil: 'domcontentloaded' });
     await a.page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
-    await a.page.evaluate(() => { document.getElementById('offlineShelf432').open = true; });
+    await openShelf(a.page);
     await a.page.waitForTimeout(1200);
     const broken = await shelf(a.page);
     // A: offered, with the count of rows it would clear.
@@ -106,6 +114,7 @@ const shelf = (page) => page.evaluate(() => {
     assert.equal(broken.chip.label, 'Remove the broken copies (1)', 'the chip must name what it clears: ' + JSON.stringify(broken.chip.label));
     assert.equal(broken.broken, 1, 'exactly one row is broken: ' + JSON.stringify(broken));
 
+    await a.page.evaluate(() => { window.vpConfirm = async () => true; });
     await a.page.evaluate(() => document.getElementById('offlineClearBroken10511').click());
     await a.page.waitForFunction(() => /Broken copies removed\./.test(document.getElementById('offlineStatus432').textContent), null, { timeout: 30000 });
     await a.page.waitForTimeout(900);
@@ -128,7 +137,7 @@ const shelf = (page) => page.evaluate(() => {
       await evictOne(b.page);
       await b.page.reload({ waitUntil: 'domcontentloaded' });
       await b.page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
-      await b.page.evaluate(() => { document.getElementById('offlineShelf432').open = true; });
+      await openShelf(b.page);
       await b.page.waitForTimeout(1200);
       const s = await shelf(b.page);
       assert.equal(s.chip.hidden, false, 'the chip must be offered in ' + lang + ': ' + JSON.stringify(s.chip));
