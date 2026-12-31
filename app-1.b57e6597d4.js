@@ -25564,7 +25564,24 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (Object.keys(lyrics).length >= LYR_CAP) { lcapN3325++; return; }
             lyrics[id] = v; nl++;
           });
-          if (nl) { if (lyricsSave() === false || (typeof window !== "undefined" && typeof window.__vpLyricsHeld14039 === "function" && !window.__vpLyricsHeld14039(lyrics))) { lyrics = nlSnap10013; nl = 0; impStoreRefused14028++; } renderLyrics(); }
+          if (nl) {
+            /* Round 17357 (w3-storage): the count was the rows the FILE carried. A refused write rolls the map back through
+               vpMergeSave467, which answers the store's own copy - so the held-check passed over a store that kept only the
+               rows the device already had, and the line read "Lyrics restored: 1" beside "Could not store the saved rows".
+               Measured: device holding one lyric, the file carrying one for another video, vp-lyrics.v1 refusing: both
+               stores unchanged and the line still counted one. The count comes from the store now, for the file's own ids. */
+            var heldLy14039 = false;
+            if (lyricsSave() === false || (typeof window !== "undefined" && typeof window.__vpLyricsHeld14039 === "function" && !window.__vpLyricsHeld14039(lyrics))) heldLy14039 = true;
+            var landedLy14039 = 0, nowLy14039 = null;
+            try { nowLy14039 = JSON.parse(localStorage.getItem(LYR_KEY) || "null"); } catch (eLy14039) { nowLy14039 = null; }
+            if (!heldLy14039 && nowLy14039 && typeof nowLy14039 === "object" && !Array.isArray(nowLy14039)) {
+              Object.keys(d.lyrics).forEach(function (id) {
+                if (Object.prototype.hasOwnProperty.call(nowLy14039, id) && typeof lyrics[id] === "string" && nowLy14039[id] === lyrics[id]) landedLy14039++;
+              });
+            }
+            if (heldLy14039 || landedLy14039 < nl) { lyrics = nlSnap10013; nl = 0; impStoreRefused14028++; }
+            else nl = landedLy14039;
+            renderLyrics(); }
         }
         var nSyn = 0;
         var nSynSnap10013 = JSON.parse(JSON.stringify(lyrSync));
@@ -25577,7 +25594,20 @@ var repl124149 = vpAddedSincePEND(snap415);
             if (Object.keys(lyrSync).length >= LYR_CAP) return;
             lyrSync[id] = a; nSyn++;
           });
-          if (nSyn) { if (lyrSyncSave() === false) { lyrSync = nSynSnap10013; nSyn = 0; } renderLyrics(); }
+          if (nSyn) {
+            /* Round 17357 (w3-storage): the same half on the timings - the count is what the store kept for the file's ids,
+               not what the file carried. */
+            var heldSyn14039 = lyrSyncSave() === false;
+            var landedSyn14039 = 0, nowSyn14039 = null;
+            try { nowSyn14039 = JSON.parse(localStorage.getItem(LYR_SYNC_KEY) || "null"); } catch (eSyn14039) { nowSyn14039 = null; }
+            if (!heldSyn14039 && nowSyn14039 && typeof nowSyn14039 === "object" && !Array.isArray(nowSyn14039)) {
+              Object.keys(d.lyricSync).forEach(function (id) {
+                if (Array.isArray(nowSyn14039[id]) && JSON.stringify(nowSyn14039[id]) === JSON.stringify(lyrSync[id])) landedSyn14039++;
+              });
+            }
+            if (heldSyn14039 || landedSyn14039 < nSyn) { lyrSync = nSynSnap10013; nSyn = 0; impStoreRefused14028++; }
+            else nSyn = landedSyn14039;
+            renderLyrics(); }
         }
         // History in backups (round 201): Recently watched (with the spot each video stopped at) and the
         // watch stats come back too. History from the file is added below what is already here and never

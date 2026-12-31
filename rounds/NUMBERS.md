@@ -4266,3 +4266,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17361 | w12 | 2027-01-01 | Round 17361 (w12): one guard for the five away-lock choices, because the old guards only ever set Off |
 | 17362 | w9-notes | 2027-01-01 | Round 17362: a guard for the moments text file, which nothing pinned |
 | 17359 | w2 | 2027-01-01 | Round 17359: three more summary guards pin the count shape the app prints |
+| 17357 | w3-storage | 2027-01-01 | Round 17357 (w3-storage): the import counts the lyrics the device kept, not the rows the file carried |
