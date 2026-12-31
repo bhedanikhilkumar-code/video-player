@@ -1,3 +1,4 @@
+// GUARD-BUDGET: 240 s
 // A saved library that parses as JSON but is the wrong shape used to be read as "nothing saved yet": the app opened with an
 // empty queue, favourites and history, and said nothing - while a store that does not parse at all kept a copy and told the
 // person. Measured with vp-library.v1 set to "just a string": boots, no toast, the store left as it was, the library empty.
@@ -52,9 +53,16 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   // The notice is a one-off: the same session, reloaded once more, must not say it again.
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 20000 });
-  await p.waitForTimeout(2500);
-  const again = await p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? (t.textContent || '') : ''; });
-  assert.ok(!/librar/i.test(again), 'the notice is said once, not on every load, got ' + JSON.stringify(again.slice(0, 60)));
+  /* Round 17222 (w3-storage): this slept 2.5 s and read the note once, so a notice that was shown again and expired inside
+     that window passed as "said once" - the guard was weakest exactly where it was checking a silence. It samples the
+     note across the same window now and fails if it ever names the library. */
+  const saidAgain = [];
+  for (let i = 0; i < 10; i++) {
+    const seen = await p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? (t.textContent || '') : ''; });
+    if (seen) saidAgain.push(seen.replace(/\s+/g, ' ').trim());
+    await p.waitForTimeout(250);
+  }
+  assert.ok(!saidAgain.some((t) => /librar/i.test(t)), 'the notice is said once, not on every load, saw ' + JSON.stringify(saidAgain.slice(0, 3)));
 
   // 2. An object with the wrong types inside.
   const wrongTypes = await bootWith('{"queue":"not an array","fav":null}');
