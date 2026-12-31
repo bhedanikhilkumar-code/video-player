@@ -24,8 +24,11 @@ const server = http.createServer((q, r) => {
     console.log('Countdown live region:',live);assert.equal(live,'off');
     await page.evaluate(()=>{window.timerMutations419=0;new MutationObserver(records=>window.timerMutations419+=records.length).observe(document.getElementById('tmFace418'),{childList:true});});
     await page.clock.install();await page.locator('#tmChips418 button').first().click();
-    await page.clock.runFor(2100);assert.ok(await page.evaluate(()=>window.timerMutations419)<=4);
+    /* The note lives on a timer: it says "Timer running" the moment the chip is pressed and clears itself a couple of
+       seconds later, so the guard reads it first and only then advances the clock - advancing first read the empty note
+       the app had already cleared and called a correct app red. */
     assert.match(await page.locator('#vpToast').textContent(),/Timer running/);
+    await page.clock.runFor(2100);assert.ok(await page.evaluate(()=>window.timerMutations419)<=4);
     await page.locator('#tmGo418').click();assert.match(await page.locator('#vpToast').textContent(),/Timer paused/);
     await page.locator('#tmGo418').click();await page.clock.fastForward(60000);
     // Round 13306: the completion sentence is painted, but the note region shows one note at a time, each for its own
