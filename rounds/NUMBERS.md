@@ -4285,3 +4285,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17379 | w17 | 2027-01-01 | Round 17379 (w17): the ledger row names its round once, with the colon |
 | 17382 | w5 | 2027-01-01 | Round 17382 (w5): the pressed-chip guard names the chip that is missing |
 | 17381 | w6 | 2027-01-01 | Round 17381 (w6): Z answers while nothing is open |
+| 17371 | w11 | 2027-01-01 | Round 17371 (w11): a device file that ends with nothing following says it ended |
