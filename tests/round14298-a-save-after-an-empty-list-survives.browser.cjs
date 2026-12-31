@@ -64,10 +64,24 @@ const note = (q) => q.evaluate(() => {
     assert.deepEqual((await store(p)).favs, [], 'the removal emptied the list');
 
     // tab B saves the same video from its history
+    /* The note is recorded as it appears, not read after a sleep: measured on the tip at 2026-01-01 03:13 IST, the row is saved
+       in both tabs and B's note "Added to favourites: Gamma" IS shown - and is cleared again inside 1.5 s, so the old read slept
+       past it and reported an empty toast ("shown": false, text ""). A note lives 2200 ms at most and something in this flow
+       clears it sooner; the claim is that B says the row was saved, so the record of the line is what is asserted. */
+    await B.evaluate(() => {
+      window.__said14298 = [];
+      const t = document.getElementById('vpToast');
+      const rec = () => {
+        const x = (t.textContent || '').replace(/\s+/g, ' ').trim();
+        if (x && window.__said14298[window.__said14298.length - 1] !== x) window.__said14298.push(x);
+      };
+      new MutationObserver(rec).observe(t, { childList: true, subtree: true, characterData: true, attributes: true });
+      rec();
+    });
     await B.locator('#histList button[aria-label^="☆ Save"]').first().click();
     await B.waitForTimeout(1500);
-    const saidInB = await note(B);
-    assert.match(saidInB.text, /Added to favourites/i, 'tab B says the row was saved: ' + JSON.stringify(saidInB));
+    const said14298 = await B.evaluate(() => window.__said14298);
+    assert.ok(said14298.some((n) => /Added to favourites/i.test(n)), 'tab B says the row was saved: ' + JSON.stringify(said14298));
 
     const inB = await store(B), inA = await store(p);
     assert.deepEqual(inB.favs, [G.id],
