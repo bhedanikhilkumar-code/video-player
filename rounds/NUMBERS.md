@@ -4287,4 +4287,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17381 | w6 | 2027-01-01 | Round 17381 (w6): Z answers while nothing is open |
 | 17371 | w11 | 2027-01-01 | Round 17371 (w11): a device file that ends with nothing following says it ended |
 | 17386 | w9-notes | 2027-01-01 | Round 17386: a guard for the Continue watching text file, which nothing pinned |
+| 17385 | w14 | 2027-01-01 | Round 17385 (w14): the first file open does not lay the page out once per mutation batch |
 | 17377 | w2 | 2027-01-01 | Round 17377: six search-summary guards pin the unit the app prints |
