@@ -4092,3 +4092,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17025 | w4 | 2026-12-31 | Round 17025 (w4): the 20, 95 and near-end percentage chips read their own place |
 | 17035 | w29 | 2026-12-31 | Round 17035 (w29): the queue's screen-reader line answers in the language the page is in |
 | 17038 | w19 | 2026-12-31 | Round 17038 (w19): the copy chip copies the files the Continue card shows |
+| 17037 | w6 | 2026-12-31 | Round 17037 (w6): four more chips answer to their own words |
