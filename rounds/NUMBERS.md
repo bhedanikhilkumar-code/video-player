@@ -4117,3 +4117,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17067 | w27 | 2026-12-31 | Round 17067 (lane w27): the curtains guard's budget stops reading XX |
 | 17075 | w2 | 2026-12-31 | Round 17075: the quality chip shows the quality the store holds, not the one it asked for |
 | 17078 | w4 | 2026-12-31 | Round 17078 (w4): 8913 reads the overflow note when it appears, not after a fixed 5 s |
+| 17073 | w19 | 2026-12-31 | Round 17073: two stale subtitle guards measure what they claim |
