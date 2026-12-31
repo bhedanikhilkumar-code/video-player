@@ -78308,6 +78308,13 @@ var repl1241414 = vpAddedSincePEND(snap478);
       #fmCanvas490:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
       #fmCanvas490{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#10141b;border:1px solid var(--line);border-radius:12px;margin:12px 0}
       #frameMarkup490 .fm-tools490{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:12px 0}
+/* Round 16977 (w14): the markup card's dropdowns hung out of the card at 390px in en/hi/gu.
+   index.html holds every select at box-sizing:content-box !important on purpose - a select draws its own
+   padding and keeps its native look, so the app does not force border-box on form controls anywhere else.
+   fit() (round 423) then writes max-width:100%, which a content-box select applies to its content box only,
+   so the 44px of padding sat outside the column and the card overflowed by 30px. This card's toolbar is a
+   grid of fixed tracks and needs the padding inside, so it takes border-box here and nowhere else. */
+#frameMarkup490 .fm-tools490 select{box-sizing:border-box !important} /* fmToolsFitTODAY */
       #frameMarkup490 label{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:0.8125rem}#frameMarkup490 select,#fmText490{width:100%;min-width:0;box-sizing:border-box;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px}
       #frameMarkup490 .row{flex-wrap:wrap;margin-top:12px}#frameMarkup490 .hint{overflow-wrap:anywhere}
       :root.high-contrast #frameMarkup490,:root.high-contrast #frameMarkup490 select,:root.high-contrast #fmText490{background:var(--bg);border:2px solid currentColor}:root.low-fx #frameMarkup490{backdrop-filter:none}`;
