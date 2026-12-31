@@ -2042,3 +2042,24 @@ up at it. Clean: 21 s, three chips, 0 wrong.
 The card's shape is worth writing down next to the break chips': `eyeClose268` leaves `#eyeOverlay268` in the DOM and sets
 `hidden`, so "is the card up" has to read `hidden`, not existence. The first draft of the guard read existence and saw a card
 that had already been dismissed - which is how a guard goes green against nothing.
+
+## Three idle-lock choices, and the guards that only ever set Off
+
+The touch lock's row offers Off / After 5 idle minutes / After 15 / After 30 and promises the lock comes on after that much
+no touch, typing, scrolling or playback, checked about every 15 seconds while the page is visible. Four guards mention
+`lockIdle345` at all and the values they set are 0 and -1 - off, both of them. The 5, 15 and 30 minute choices were never
+measured at their fire points.
+
+Measured with the idle check clamped to `Math.min(minutes, 5)`: `round17355-every-idle-lock-choice-locks-at-the-minutes-it-names`
+RED in 28 s, "with the lock set to 15 idle minutes, 14:30 of no activity does not lock", because the 15-minute choice locked
+at 5. Clean: 38 s, three choices, 0 wrong.
+
+Two shapes the guard had to get right, both measured here rather than guessed:
+
+- the idle check is a 15 second interval created at page load, so `p.clock.install()` has to happen BEFORE the reload. A clock
+  installed after the page is up never fires that interval, and the guard sits green against a lock that never comes. This is
+  the opposite of the Focus card, whose interval is created by the Start press and can be reached by a clock installed later.
+- a fresh open asks for the PIN whatever the away rule says, so each case unlocks first, and no video plays: the row counts
+  playback as activity, and a playing file keeps the idle clock at zero forever.
+
+Still unmeasured: the away choices (30 s, 1 min, 5 min away). This guard covers the idle half only.
