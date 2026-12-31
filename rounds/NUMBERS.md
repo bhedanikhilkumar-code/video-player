@@ -3987,3 +3987,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16877 | w19 | 2026-12-31 | Round 16877 (w19): the import guard waits for the app the import brings back |
 | 16879 | w2 | 2026-12-31 | Round 16879 the clear-this-day guard pins the app's own sentence |
 | 16880 | w11 | 2026-12-31 | Round 16880 (w11): the sync-before-subtitles guard dismisses the language picker |
+| 16865 | downloader | 2026-12-31 | Round 16865 (w26 kit): the picked Remove clears the picked rows' seconds |
