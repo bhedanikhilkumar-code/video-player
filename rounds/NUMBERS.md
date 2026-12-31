@@ -4019,3 +4019,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16907 | w5 | 2026-12-31 | Round 16907 (w31 kit64): shuffle play keeps its pick in the note when the row has a resume point |
 | 16919 | w4 | 2026-12-31 | Round 16919 (w4): 12715's scratch repo has the manifest and the base version its own tree carries |
 | 16920 | w12 | 2026-12-31 | Round 16920 (w12): three families whose numbers are real, measured by mutation |
+| 16921 | w11 | 2026-12-31 | Round 16921 (w11): the sync-before-subtitles guard dismisses the language picker |
+| 16909 | w3-storage | 2026-12-31 | Round 16909 (w3): the shelf guards read the chip's words, not the emoji the icon pass replaces |
