@@ -24,9 +24,27 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r-landerwrites-'));
 
 // One case: the lander's own version write on a tree of this repo, then the landing's gate function, run for real.
 // `extra` adds one more line to package.json, which is a lander write that carried something a version is not.
+// The gate runs this repository's own static checks, and one of them builds the package - which needs the devDependencies
+// (acorn) that a real worktree has and a bare fixture does not. Without them the gate refuses for the box's sake and the probe
+// measures the environment instead of the rule, which is what made this guard red on a tree where the rule holds.
+function depsWithAcorn() {
+  const cands = [process.env.VP_NODE_PATH, path.join(ROOT, 'node_modules'), '/tmp/deps4/node_modules'].filter(Boolean);
+  for (const c of cands) {
+    for (const d of String(c).split(':')) {
+      if (d && fs.existsSync(path.join(d, 'acorn'))) return d;
+    }
+  }
+  return null;
+}
+
 function probe(extra) {
   const fx = fixtureRepo();
   try {
+    const deps = depsWithAcorn();
+    const nm = path.join(fx.dir, 'node_modules');
+    if (deps && !fs.existsSync(nm)) {
+      try { fs.symlinkSync(deps, nm, 'dir'); } catch (e) { /* a fixture that already has one, or a box without symlinks */ }
+    }
     const harness = [
       'import importlib.util, os, re, sys',
       'spec = importlib.util.spec_from_file_location("land", sys.argv[1])',
