@@ -52,11 +52,25 @@ run(async({p,boot,bytes,errors})=>{
     window.__origDraw=CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage=function(){ window.__draws++; if(window.__draws===3) throw new DOMException('tainted','SecurityError'); return window.__origDraw.apply(this,arguments); };
   });
+  /* Round 17256: this read slept six seconds and then looked at the toast. A note lives 2200 ms, so the failure sentence was gone
+     by then - the guard only ever saw anything because the defect this round fixes put the SUCCESS sentence back on the line 2.6 s
+     after the failure. Measured on the base at 2026-01-01 02:13 IST: notes "Frame download requested..." -> "Frame 3 of 8 could
+     not be captured. Nothing was saved." -> "Frame download requested..." again. The notes are recorded as they appear now, and
+     the round's own claim is asserted on the record: the failure names its frame, says nothing was written, and NO success
+     sentence follows it. */
+  await p.evaluate(()=>{
+    window.__notes7600=[];
+    const rec=()=>{const t=document.querySelector('#vpToast');const x=t?(t.textContent||'').replace(/\s+/g,' ').trim():'';const last=window.__notes7600[window.__notes7600.length-1];if(x&&last!==x)window.__notes7600.push(x);};
+    new MutationObserver(rec).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true}); rec();
+  });
   await p.evaluate(()=>document.querySelector('#lpSaveStrip7600').click());
   await p.waitForTimeout(6000);
-  const failToast=await toastText();
-  assert.match(failToast,/Frame 3 of 8 could not be captured/,'it names the frame that failed: "'+failToast+'"');
-  assert.match(failToast,/Nothing was saved/,'and says nothing was written: "'+failToast+'"');
+  const notes=await p.evaluate(()=>window.__notes7600);
+  const failToast=(notes.filter((n)=>/could not be captured/.test(n)).pop())||'';
+  assert.match(failToast,/Frame 3 of 8 could not be captured/,'it names the frame that failed: '+JSON.stringify(notes));
+  assert.match(failToast,/Nothing was saved/,'and says nothing was written: '+JSON.stringify(notes));
+  const afterFail=notes.slice(notes.indexOf(failToast)+1);
+  assert.deepEqual(afterFail.filter((n)=>/Frame download requested/.test(n)),[],'and no success sentence comes back after the failure: '+JSON.stringify(notes));
   assert.equal(await savedCount(),1,'and no strip is written with a hole in it');
   await p.evaluate(()=>{CanvasRenderingContext2D.prototype.drawImage=window.__origDraw;});
   await p.evaluate(()=>document.querySelector('#lpLoopClear').click());
