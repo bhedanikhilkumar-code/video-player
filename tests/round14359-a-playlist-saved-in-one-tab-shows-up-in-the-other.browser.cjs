@@ -61,8 +61,13 @@ const rows = (q) => q.evaluate(() => [...document.querySelectorAll('#plList .pl-
     await p.click('#plSaveBtn');
     await p.waitForTimeout(900);
     assert.deepEqual(await names(p), ['MixA'], 'the first tab saved its playlist: ' + JSON.stringify(await names(p)));
-    assert.equal(await rows(B), 1,
-      'the other tab paints the row for the playlist this one saved: ' + (await rows(B)) + ' row(s)');
+    /* The row in the other tab is waited for, not read once after a sleep: measured on the tip at 2026-01-01 03:53 IST, the
+       assertion compared 0 rows while the message it built one read later said "1 row(s)" - the paint arrives just after the
+       900 ms sleep. The claim is that the other tab paints the row, so the guard waits for the paint and then asserts it. */
+    try { await B.waitForFunction(() => document.querySelectorAll('#plList .pl-item').length >= 1, null, { timeout: 8000 }); } catch (e) {}
+    const painted = await rows(B);
+    assert.equal(painted, 1,
+      'the other tab paints the row for the playlist this one saved: ' + painted + ' row(s)');
     assert.deepEqual(await names(B), ['MixA'],
       'and reads it from the store without a reload: ' + JSON.stringify(await names(B)));
 
