@@ -35737,6 +35737,14 @@ $("plPasteAdd").addEventListener("click", function () {
     var h = $("lyricsHint"); if (!h) return;
     var base = h.getAttribute("data-base");
     if (base === null) { base = h.textContent; h.setAttribute("data-base", base); }
+    else if (h.getAttribute("data-lang") !== (document.documentElement.lang || "en") ||
+             (h.textContent && h.textContent !== base && h.textContent !== (h.getAttribute("data-said") || ""))) {
+      /* Round 17042 (w29): the sentence the hint goes back to was captured once, in the language the card was built in,
+         so a language switch wrote that sentence back over the translated one - measured with a video loaded: the hint
+         stayed English in Hindi and Gujarati while the card around it answered. The hint adopts whatever the page now
+         says as its own sentence, so the extras are added to the sentence in the language on screen. */
+      base = h.textContent; h.setAttribute("data-base", base); h.setAttribute("data-lang", document.documentElement.lang || "en");
+    }
     var t = (typeof lyrSync === "object" && lyrSync && curId) ? lyrSync[curId] : null;
     var dur = duration > 0 ? duration : 0;
     var over = !!(dur > 5 && Array.isArray(t) && t.length && t[t.length - 1] > dur + 5);
@@ -35748,6 +35756,7 @@ $("plPasteAdd").addEventListener("click", function () {
     if (over) extra += " " + T("The last line is timed past the end of this video, so it may never show.");
     if (dup) extra += " " + T("Two lines share the same time, so only the later one shows.");
     h.textContent = extra ? base + extra : base;
+    h.setAttribute("data-said", h.textContent);
   }
   function renderLyrics() {
     var b = $("lyricsBox"); if (!b || !lyrics) return; // guard: auto-load can call this before the lyrics store is set up
