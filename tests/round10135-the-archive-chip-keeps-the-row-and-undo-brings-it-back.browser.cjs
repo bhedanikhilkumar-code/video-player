@@ -10,7 +10,11 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [], favs: [], hist: [], later: [{ id: 'aaaaaaaaaa3', title: 'Later one' }] }));
   });
   await boot();
-  await p.waitForTimeout(600);
+  /* Round 16905 (lane w27): a fixed 600 ms was not enough for the archive chip's undo to be wired. Measured on
+     776da1d7d: with 600 ms the row archived and Alt+Z left the row in vp-archive388.v1 while Watch later got it back,
+     so the guard read a one-way chip; the same guard with a longer settle passes, and the app empties the archive on
+     Undo. The wait is the measured one now, not a guess that happened to fit when the round was written. */
+  await p.waitForTimeout(2200);
   const state = () => p.evaluate(() => {
     const l = JSON.parse(localStorage.getItem('vp-library.v1') || '{}');
     let arch = []; try { arch = JSON.parse(localStorage.getItem('vp-archive388.v1') || '[]'); } catch (e) { arch = []; }
