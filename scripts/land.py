@@ -12583,6 +12583,10 @@ def reapply_under_the_lock(root, main_now, prep_cmd, env, move=None, run=None):
     died with its attempts spent. The re-apply and the merge are one breath now: this function runs with the lock held, and the caller
     commits and merges on the tree it produced.
 
+    The message is move_tree_onto's format string: that function substitutes the tip itself, and a message with the sha already in
+    it dies inside it with "not all arguments converted during string formatting" - which is how the first landing to take this path
+    lost its round to the fix that was meant to save it.
+
     Returns the completed prep process, so the caller's failure path is unchanged.
     """
     if move is None:
@@ -12590,7 +12594,7 @@ def reapply_under_the_lock(root, main_now, prep_cmd, env, move=None, run=None):
     if run is None:
         run = subprocess.run
     move(root, main_now, 'land: moved the tree to %s, the tip main is on now, before the re-apply - so the prep applies onto the '
-                         'base this retry would commit on' % str(main_now)[:8])
+                         'base this retry would commit on')
     return run(['sh', '-c', prep_cmd], cwd=root, capture_output=True, text=True, env=env)
 
 
