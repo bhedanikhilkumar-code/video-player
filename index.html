@@ -17111,22 +17111,59 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     var r = e.getBoundingClientRect();
     return r.width > 0 && r.height > 0;
   }
+  /* Round 17385 (w14): every host's first drawn control was measured and the host's aria-hidden removed in the same turn,
+     so each removal invalidated the layout the next host's measurement needed - and the observer below watches aria-hidden,
+     so the pass re-ran over a page that had just been laid out again. Opening a file made 201 of these measurements cost
+     2.7 s. The pass now measures every host first and writes after them, so it lays the page out once. What it hides, and
+     what it stops hiding, is unchanged. */
   function fix() {
     var hosts = document.querySelectorAll('[aria-hidden="true"]');
+    var hit = [];
     for (var i = 0; i < hosts.length; i++) {
       var h = hosts[i];
       var live = h.querySelectorAll("button, a[href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
       for (var j = 0; j < live.length; j++) {
         if (!drawn(live[j])) continue;
-        h.removeAttribute("aria-hidden");
-        h.setAttribute("data-r-hidden-w16", "1");
+        hit.push(h);
         break;
       }
     }
+    for (var k = 0; k < hit.length; k++) {
+      hit[k].removeAttribute("aria-hidden");
+      hit[k].setAttribute("data-r-hidden-w16", "1");
+    }
+  }
+  /* Round 17385 (w14): the observer above ran the whole pass for every mutation batch, and the pass measures a bounding
+     rect for the first focusable control inside every hidden host - a layout read. Opening a file makes hundreds of
+     batches, so the open measured 152 to 201 rects for 2.2 to 2.7 s of layout. A batch now runs the pass only when it can
+     have changed the answer (an aria-hidden attribute, a mutation inside a hidden host, or an added node that is or holds
+     one), and the passes that do run are coalesced into one frame. The one-second sweep below is untouched, so a host that
+     becomes drawn is still repaired. */
+  var pend17385 = false;
+  function soon17385() {
+    if (pend17385) return;
+    pend17385 = true;
+    var go = function () { pend17385 = false; fix(); };
+    if (window.requestAnimationFrame) requestAnimationFrame(go); else setTimeout(go, 16);
+  }
+  function touched17385(records) {
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (r.attributeName === "aria-hidden") return true;
+      var t = r.target && (r.target.nodeType === 1 ? r.target : r.target.parentNode);
+      if (t && t.closest && t.closest('[aria-hidden="true"]')) return true;
+      for (var j = 0; j < r.addedNodes.length; j++) {
+        var n = r.addedNodes[j];
+        if (!n || n.nodeType !== 1) continue;
+        if (n.getAttribute && n.getAttribute("aria-hidden") === "true") return true;
+        if (n.querySelector && n.querySelector('[aria-hidden="true"]')) return true;
+      }
+    }
+    return false;
   }
   function watch() {
     fix();
-    if (window.MutationObserver) new MutationObserver(fix).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden', 'class', 'style'] });
+    if (window.MutationObserver) new MutationObserver(function (records) { if (touched17385(records)) soon17385(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden', 'class', 'style'] });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
   else watch();
