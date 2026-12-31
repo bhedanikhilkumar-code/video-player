@@ -26,6 +26,17 @@ require(__dirname + '/round538-harness.cjs')(async ({ p, boot }) => {
     if (/\/files\/d1\.mp4$/.test(url)) return route.fulfill({ status: 200, contentType: 'video/mp4', body: 'x' });
     return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
   });
+  // Lane w2, guard triage: the clear note was read 600 ms after the press, and the app clears a note's words shortly
+  // after showing them - so a loaded box could read an empty note and blame the chip. Every note each load writes is
+  // recorded as it passes, and the batch reads the recorded one.
+  await p.addInitScript(() => {
+    window.__notes16186 = [];
+    setInterval(() => {
+      const t = document.getElementById('vpToast');
+      const s = t ? (t.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      if (s && window.__notes16186.indexOf(s) < 0) window.__notes16186.push(s);
+    }, 20);
+  });
   await boot();
   await p.waitForTimeout(1000);
 
@@ -44,8 +55,11 @@ require(__dirname + '/round538-harness.cjs')(async ({ p, boot }) => {
     await p.evaluate(() => { const b = document.getElementById('dlQStart'); if (b && !b.hidden) b.click(); });
     await p.waitForTimeout(2500);
     await p.locator('#dlQClearFin').click();
-    await p.waitForTimeout(600);
-    return p.evaluate(() => (document.getElementById('vpToast') || {}).textContent || '');
+    await p.waitForFunction(() => (window.__notes16186 || []).some((s) => /^Cleared/.test(s)), null, { timeout: 12000, polling: 100 }).catch(() => {});
+    return p.evaluate(() => {
+      const said = (window.__notes16186 || []).filter((s) => /^Cleared/.test(s));
+      return said.length ? said[said.length - 1] : '';
+    });
   };
 
   const failed = await runBatch(['https://vimeo.com/111111111', 'https://vimeo.com/222222222'], ['fail', 'fail']);

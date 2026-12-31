@@ -35382,7 +35382,11 @@ $("plPasteAdd").addEventListener("click", function () {
       var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.v = n; b.setAttribute("aria-pressed", "false");
       b.addEventListener("click", function () {
         prefs.upnextSecs = n; savePrefs(); upnextSecsRender();
-        sayQueueLine12435(n > 0 ? T("Up-next countdown set to ") + n + "s." : T("Up-next countdown off. The next video starts at once."));
+        /* Round 17125 (w2): the chip repainted from prefs, which savePrefs puts back when the device refuses a write, and
+           then wrote its sentence from the number it had asked for - measured with vp-prefs.v1 refusing: the chip fell
+           back to 5 s while the line beside it said "set to 10s". The sentence reads the stored countdown now. */
+        var kept17125 = prefs.upnextSecs == null ? 5 : prefs.upnextSecs;
+        sayQueueLine12435(kept17125 > 0 ? T("Up-next countdown set to ") + kept17125 + "s." : T("Up-next countdown off. The next video starts at once."));
       });
       upnextSecsChips.appendChild(b);
     });
