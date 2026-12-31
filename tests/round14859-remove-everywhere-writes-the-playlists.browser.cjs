@@ -14,6 +14,9 @@ const ROOT = process.env.VP_ROOT || path.resolve(__dirname, '..');
 const A = 'AAAAAAAAAAA', B = 'BBBBBBBBBBB';
 const EVERYWHERE = 'Removed everywhere';
 const REFUSED = 'Removed everywhere except the playlists - the browser refused that save.';
+// Round 17082 (w11): the app's undo notes carry a hint after the sentence (16530), which also takes the sentence's own
+// full stop, so a note is checked as a phrase inside a note with its trailing period dropped - not as the whole note.
+const saysOneOf = (notes, phrase) => { const p = String(phrase).replace(/\.$/, ''); return (notes || []).some((n) => String(n).indexOf(p) >= 0); };
 
 function serve() {
   return new Promise((res, rej) => {
@@ -125,7 +128,11 @@ const runCheckAndPress = (p) => p.evaluate(async () => {
   assert.deepEqual({ favs: after.favs, later: after.later, queue: after.queue, hist: after.hist, playlists: after.playlists, archive: after.archive },
     { favs: false, later: false, queue: false, hist: false, playlists: false, archive: false },
     'every store, the playlists included, loses the video: ' + JSON.stringify(after));
-  assert.ok(after.notes.includes(EVERYWHERE), 'and the note says exactly what happened: ' + JSON.stringify(after.notes));
+  /* Round 17082 (w11): this read the note list with Array.includes, an exact match on a whole note. Round 16530 gave the
+     undo note its hint, so the note is now "Removed everywhere - press Alt+Z to undo." and the exact match stopped finding
+     it - the guard failed on the base for every lane's sample while the app was saying exactly what happened. The note is
+     read as a phrase inside a note now, which is what the sentence was always meant to check. */
+  assert.ok(saysOneOf(after.notes, EVERYWHERE), 'and the note says exactly what happened: ' + JSON.stringify(after.notes));
   await ctx.close();
 
   // 2. a refused playlist write is named, and the playlist keeps the row so screen and store agree
@@ -134,7 +141,7 @@ const runCheckAndPress = (p) => p.evaluate(async () => {
   assert.match(String(pressed2), /^pressed: A/, 'the press lands on the refused-write page too: ' + pressed2);
   const refused = await where(p);
   assert.equal(refused.playlists, true, 'the refused playlist save leaves the row in the playlist: ' + JSON.stringify(refused));
-  assert.ok(refused.notes.includes(REFUSED), 'and the note names what was left behind: ' + JSON.stringify(refused.notes));
+  assert.ok(saysOneOf(refused.notes, REFUSED), 'and the note names what was left behind: ' + JSON.stringify(refused.notes));
   assert.equal(refused.favs, false, 'the other lists still lost it: ' + JSON.stringify(refused));
   await ctx.close();
 
