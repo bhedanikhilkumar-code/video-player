@@ -11,18 +11,24 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-// A rebuilt box carries no /tmp/vbr-fast and no VP_PLAYWRIGHT, and a guard that hardcodes another lane's path dies on
-// require there - the landing then stops on "guard could not run", which is not a red about the app at all. So the guard
-// asks for its own playwright by name first, then the one this lane points at, and a box that has neither is a SKIP
-// (exit 2), not a failure.
-const playwright = (() => {
-  for (const t of ['playwright', process.env.VP_PLAYWRIGHT].filter(Boolean)) {
-    try { return require(t); } catch (e) {}
+/* Kit (downloader, from main 2027-01-01): this guard named another lane's playwright path
+   (/tmp/vbr-fast/node_modules/playwright), so on any box that did not have that directory it died at require with
+   "Cannot find module '/tmp/vbr-fast/node_modules/playwright'" before a single assertion ran. Measured on a rebuilt box at
+   2026-01-01 00:36 IST: EXIT 1 and no assertion printed - and the gate refuses a guard that could not run, so a landing was
+   blocked by a directory that was never this lane's. The guard now asks its own tree first, then the env var, and when there
+   is no browser library at all it says so and exits 2 (skipped): a missing library is the box, and a skip is not a pass. */
+function vpChromiumKit() {
+  var paths = ['playwright', process.env.VP_PLAYWRIGHT], tried = [];
+  for (var i = 0; i < paths.length; i++) {
+    var p = paths[i];
+    if (!p || tried.indexOf(p) >= 0) continue;
+    tried.push(p);
+    try { return require(p).chromium; } catch (e) {}
   }
-  console.error('SKIP: playwright is not resolvable here - require("playwright") failed and VP_PLAYWRIGHT is unset or broken. Not a red.');
+  console.log('SKIPPED: no playwright on this box (tried ' + tried.join(', ') + ') - a missing browser library is the box, not the round');
   process.exit(2);
-})();
-const { chromium } = playwright;
+}
+const chromium = vpChromiumKit();
 const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
 
 (async () => {
