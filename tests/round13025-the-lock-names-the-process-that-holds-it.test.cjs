@@ -108,9 +108,18 @@ sha2 = land.acquire_lock("tok", LANE, root=".", units={"app-1"})
 out["retook"] = bool(sha2)
 out["message_after_retake"] = COMMITS[REFS[land.LOCK_REF]]["message"]
 
-# 3. the live case: this branch's own process, still running, is not a corpse
-COMMITS[REFS[land.LOCK_REF]]["message"] = "land lock 2026-12-20T11:30:00Z by %s unit app-1 pid %d run live000001" % (LANE, os.getpid())
+# 3. the live cases: a run of this branch that is still running is not a corpse, and this very process is its own case.
+# Round 16900 (w4): this fixture asked about ITS OWN pid and expected 'mine-alive', which 13739 answered 'mine-self' - the guard
+# was pinning the answer from before that refinement and had been red ever since. Both halves are asked now: a live sibling (a
+# process of this branch that is not this one) is 'mine-alive', and this process holding its own lock is 'mine-self', because
+# carrying on with a lock you already hold is the only right answer.
+live = subprocess.Popen(["sh", "-c", "sleep 30"])
+COMMITS[REFS[land.LOCK_REF]]["message"] = "land lock 2026-12-20T11:30:00Z by %s unit app-1 pid %d run live000001" % (LANE, live.pid)
 out["live_state"], _ = _state_of(COMMITS[REFS[land.LOCK_REF]]["message"], LANE)
+out["live_pid"] = live.pid
+COMMITS[REFS[land.LOCK_REF]]["message"] = "land lock 2026-12-20T11:30:00Z by %s unit app-1 pid %d run self000001" % (LANE, os.getpid())
+out["self_state"], _ = _state_of(COMMITS[REFS[land.LOCK_REF]]["message"], LANE)
+live.kill()
 
 # 4. another lane, and an old message with no pid at all
 out["other_state"], _ = _state_of("land lock 2026-12-20T11:30:00Z by w8/round-9 unit app-1 pid 1 run x", LANE)
@@ -142,7 +151,10 @@ assert.strictEqual(out.dead_state, 'mine-dead', 'a lock naming this branch and a
 assert.ok(out.retook, 'acquire_lock breaks it and takes the lock rather than waiting on a ghost');
 assert.ok(out.message_after_retake.indexOf(' pid ') > 0, 'and the lock it took names its own process: ' + out.message_after_retake);
 
-assert.strictEqual(out.live_state, 'mine-alive', 'a live run of this branch is not a corpse - the half that matters more');
+assert.strictEqual(out.live_state, 'mine-alive',
+  'a live run of this branch is not a corpse - the half that matters more: ' + JSON.stringify({pid: out.live_pid, state: out.live_state}));
+assert.strictEqual(out.self_state, 'mine-self',
+  'and this very process holding its own lock is its own case, because carrying on is the only right answer: ' + String(out.self_state));
 assert.strictEqual(out.other_state, 'other', 'another lane\'s lock is not ours');
 assert.strictEqual(out.old_state, 'mine-unknown', 'an old message with no pid is unknown, not guessed dead');
 assert.strictEqual(out.old_pid, null, 'and the parser says so rather than inventing one');
