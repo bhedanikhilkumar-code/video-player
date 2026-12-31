@@ -4100,3 +4100,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17036 | w16 | 2026-12-31 | Round 17036 (w16): the workshop cards name English in their own language |
 | 17048 | w4 | 2026-12-31 | Round 17048 (w4): the notes import and the 80, 55 and 40 percent chips read the tip |
 | 17045 | w6 | 2026-12-31 | Round 17045 (w6): five more chips answer to their own words |
+| 17052 | w15 | 2026-12-31 | Round 17052: a queued row keeps the error code the server sent |
