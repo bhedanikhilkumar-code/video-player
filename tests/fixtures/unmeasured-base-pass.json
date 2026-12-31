@@ -1,0 +1,61 @@
+{
+ "source": "verbatim lines from lane w4's own landing logs, 2026-12-23",
+ "lines": [
+  "land: 2 guard(s) could not be measured at the base because they were killed at the budget they declare for themselves (6baacdf6), so this landing sampled a hole where they would have been and cannot say whether it broke them: tests/round619-discovery.browser.cjs, tests/round666-visual.browser.cjs. A kill is not evidence that the base is red, so none of these is inherited; the declaration is the defect, and the nightly sweep is where it gets fixed.",
+  "land: 1 guard(s) could not be measured at the base because they were killed at the budget they declare for themselves (707d38cf), so this landing sampled a hole where they would have been and cannot say whether it broke them: tests/round12654-a-reapplied-finish-gates-its-own-tree.test.cjs. A kill is not evidence that the base is red, so none of these is inherited; the declaration is the defect, and the nightly sweep is where it gets fixed.",
+  "land: 7 guard(s) fail on the base too (61cc2972) and are not this landing's to fix: tests/round11226-the-claim-goes-with-the-landing.test.cjs, tests/round11236-a-resumed-landing-clears-its-claim.test.cjs, tests/round11334-the-union-fills-a-row-that-landed-without-one.test.cjs, tests/round12774-a-landing-does-not-fail-on-holes-older-than-itself.test.cjs, tests/round8462w4-land-refuses-an-orphaned-test.test.cjs, tests/round8476-land-reapplies-a-conflicted-round.test.cjs",
+  "land: 9 guard(s) fail on the base too (0c6d04d0) and are not this landing's to fix: tests/round11226-the-claim-goes-with-the-landing.test.cjs, tests/round11236-a-resumed-landing-clears-its-claim.test.cjs, tests/round11334-the-union-fills-a-row-that-landed-without-one.test.cjs, tests/round12774-a-landing-does-not-fail-on-holes-older-than-itself.test.cjs, tests/round8462w4-land-refuses-an-orphaned-test.test.cjs, tests/round8503-the-lock-covers-the-commit-and-the-merge-only.test.cjs"
+ ],
+ "guards": {
+  "tests/round619-discovery.browser.cjs": {
+   "declared": null,
+   "kind": "browser",
+   "shape": "killed"
+  },
+  "tests/round666-visual.browser.cjs": {
+   "declared": null,
+   "kind": "browser",
+   "shape": "killed"
+  },
+  "tests/round12654-a-reapplied-finish-gates-its-own-tree.test.cjs": {
+   "declared": null,
+   "kind": "node",
+   "shape": "killed"
+  },
+  "tests/round11226-the-claim-goes-with-the-landing.test.cjs": {
+   "declared": null,
+   "kind": "node",
+   "shape": "red-on-base"
+  },
+  "tests/round11236-a-resumed-landing-clears-its-claim.test.cjs": {
+   "declared": null,
+   "kind": "node",
+   "shape": "red-on-base"
+  },
+  "tests/round11334-the-union-fills-a-row-that-landed-without-one.test.cjs": {
+   "declared": null,
+   "kind": "node",
+   "shape": "red-on-base"
+  },
+  "tests/round12774-a-landing-does-not-fail-on-holes-older-than-itself.test.cjs": {
+   "declared": 15.0,
+   "kind": "node",
+   "shape": "red-on-base"
+  },
+  "tests/round8462w4-land-refuses-an-orphaned-test.test.cjs": {
+   "declared": null,
+   "kind": "node",
+   "shape": "red-on-base"
+  },
+  "tests/round8476-land-reapplies-a-conflicted-round.test.cjs": {
+   "declared": 45.0,
+   "kind": "node",
+   "shape": "red-on-base"
+  },
+  "tests/round8503-the-lock-covers-the-commit-and-the-merge-only.test.cjs": {
+   "declared": null,
+   "kind": "node",
+   "shape": "red-on-base"
+  }
+ }
+}
