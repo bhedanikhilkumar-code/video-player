@@ -3747,6 +3747,15 @@ select { box-sizing: content-box !important; padding: 2px 0 !important; margin: 
 <!-- Round 16424 (lane w27): removing a waiting download still says what is waiting. -->
 <!-- Round 16510 (lane w27): the Compare panel names the playlists that exist now. -->
 <!-- Round 16702 (lane w27): the pointer hides over a local file too. -->
+<style id="r16881-disabled-look">
+/* Round 16881 (w2): three controls the script disables went on looking live - the gallery review's Next button and the two
+   workspace pickers kept opacity 1 and a pointer cursor, so a person pressed a control that could not answer. Every other
+   disabled control in the page changes its look; these three are the ones the guard found. */
+#galReviewNext494:disabled, #wsByteLanePick622:disabled, #wsQuantilePick623:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+</style>
 </head>
 
 

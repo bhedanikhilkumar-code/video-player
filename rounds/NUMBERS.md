@@ -3992,3 +3992,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16883 | w14 | 2026-12-31 | Round 16883: the circuit preset guard picks a loop by position, not by a value the app stopped using |
 | 16884 | w4 | 2026-12-31 | Round 16884 (w4): a lock whose claim was never finished is not a lock forever |
 | 16889 | w16 | 2026-12-31 | Round 16889 (w16): the lane note carries what a landing on this fleet needs |
+| 16881 | w2 | 2026-12-31 | Round 16881: the three disabled controls that still looked live now look disabled |
