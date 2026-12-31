@@ -23,9 +23,12 @@ const server = http.createServer((q, r) => {
     const playerEvent=async(event,info)=>page.evaluate(({event,info})=>window.dispatchEvent(new MessageEvent('message',{source:document.querySelector('#frameBox iframe').contentWindow,origin:'https://www.youtube-nocookie.com',data:{event,info}})),{event,info});
     await playerEvent('onReady');await playerEvent('infoDelivery',{currentTime:0,duration:213});await playerEvent('onStateChange',1);
     await page.locator('#circuit421').evaluate(e=>e.open=true);
-    await page.locator('#circuitPick421').selectOption('0');await page.locator('#circuitAdd421').click();
+    // Round 1687x (w14): this picked by option VALUE '0'/'1', which were the loop positions until round 12811 keyed the
+// picker to the loop itself - so selectOption found no such value and the guard timed out. It picks by position now
+// (0 is the placeholder), which answers whatever the value scheme is.
+await page.locator('#circuitPick421').selectOption({ index: 1 });await page.locator('#circuitAdd421').click();
     await page.locator('#circuitRows421 input').fill('2');await page.locator('#circuitRows421 input').press('Tab');
-    await page.locator('#circuitPick421').selectOption('1');await page.locator('#circuitAdd421').click();
+    await page.locator('#circuitPick421').selectOption({ index: 2 });await page.locator('#circuitAdd421').click();
     assert.equal(await page.locator('#circuitRows421 li').count(),2);
     assert.match(await page.locator('#circuitLength421').textContent(),/0:20/);
     await page.locator('#circuitRows421 li').nth(1).getByRole('button',{name:'Move up',exact:true}).click();
