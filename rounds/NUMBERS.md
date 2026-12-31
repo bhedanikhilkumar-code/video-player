@@ -4239,3 +4239,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17310 | w16 | 2027-01-01 | Round 17310 (w16): the add-to-home sheet waits for a welcome tour that is on screen |
 | 17321 | w27 | 2027-01-01 | Round 17321 (lane w27): the queue-unfinished guard waits for the card's answer instead of one read after 800 ms |
 | 17329 | w17 | 2027-01-01 | Round 17329 (w17): the translation-gap page counts the table it has |
+| 17328 | w11 | 2027-01-01 | Round 17328 (w11): the saved-file guard runs on a history the app can read |
