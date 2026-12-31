@@ -78427,6 +78427,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
       #fmCanvas490:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
       #fmCanvas490{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#10141b;border:1px solid var(--line);border-radius:12px;margin:12px 0}
       #frameMarkup490 .fm-tools490{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:12px 0}
+/* Round 17044 (w14): a select that shares a narrow grid track keeps its padding inside it. The global select rule
+   holds selects at content-box, which is right for a select that owns its row - but these field rows put two
+   controls on one line and the select's padding then lands outside a 187px track inside a 290px row. */
+#mixCard .mx-fields select,#duelCard .du-f select,#weaveCard .wv-r select{box-sizing:border-box !important} /* gridTrackFit17044 */
 /* Round 16977 (w14): the markup card's dropdowns hung out of the card at 390px in en/hi/gu.
    index.html holds every select at box-sizing:content-box !important on purpose - a select draws its own
    padding and keeps its native look, so the app does not force border-box on form controls anywhere else.
