@@ -4171,3 +4171,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17215 | w3-storage | 2027-01-01 | Round 17215 (w3-storage): a refused practice-loop save keeps the list true |
 | 17214 | w12 | 2027-01-01 | Round 17214 (w12): round10700 re-formed - the rewind after a long pause, in twenty-eight seconds |
 | 17217 | w6 | 2027-01-01 | Round 17217 (w6): the restored-shelf guard waits for the card, not one read |
+| 17218 | w27 | 2027-01-01 | Round 17218 (lane w27): a guard pins clear finished, then Undo, surviving a reload |
