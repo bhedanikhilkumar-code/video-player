@@ -4256,3 +4256,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17346 | w4 | 2027-01-01 | Round 17346 (w4): the version 17338 was given is written down as owed |
 | 17345 | w2 | 2027-01-01 | Round 17345: a lane note lists the guards whose pinned sentence carries a number or advice |
 | 17343 | downloader | 2027-01-01 | Round 17343 (import line): a file whose rows were cleared after it was taken is not "already held" |
+| 17351 | w3-storage | 2027-01-01 | Round 17351 (w3-storage): the refused-shelf guard answers the import it opens |
+| 17348 | w6 | 2027-01-01 | Round 17348 (w6): a key's answer is not swallowed by the low-end offer |
+| 17327 | w29 | 2027-01-01 | Round 17327 (w29): round16568 declares one budget, the 240 s its own later line carried |
