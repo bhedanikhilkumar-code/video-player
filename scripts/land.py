@@ -440,6 +440,11 @@ def api(method, path, body=None, tok=None, quiet=False):
                         print('land: that refusal was for the ref %s at commit %s - read the pair, not the code: a ref create names a commit, and a '
                               'body that says the object or the reference does not exist is about that commit being there yet, not about another lane'
                               % (_asked.get('ref') or '(no ref in the request)', _asked.get('sha') or '(no sha in the request)'), flush=True)
+                    # Round 16924 (w4): the rate limit is answered here, where every 4xx leaves - the handler written for it sits
+                    # after this clause and never runs for one. A short wait sends the same request again; a long one raises.
+                    if rate_limit_answer(e, method, path) == 'wait':
+                        attempts += 1
+                        continue
                     raise
                 if transient < 2 and retry_is_safe(method, path, body):
                     transient += 1
@@ -524,6 +529,39 @@ def api_unreachable_sentence(e):
     """
     return ('land: the GitHub API could not be reached from this box (%s). Not waiting on it: retry once, then report the lock '
             'state rather than sitting - a lane told the API is unreachable can act, a lane that sits for two minutes cannot.' % (e,))
+
+
+def rate_limit_answer(e, method, path, sleep=None):
+    """Say what a rate-limited answer says, then wait for a short one or refuse to sleep through a long one.
+
+    Round 16924 (w4), from 12887 and the handler order: api() catches URLError before HTTPError, and HTTPError is a URLError, so every
+    4xx leaves through the first clause and the handler written for HTTP answers never runs - including the sentence that names the
+    reset and the wait that answers it. This is that decision in one place, called from the clause every 4xx actually leaves through.
+
+    Returns 'wait' when the caller should send the same request again, and 'raise' when it should give up.
+    """
+    heads = getattr(e, 'headers', {}) or {}
+    reset = heads.get('x-ratelimit-reset')
+    if str(heads.get('x-ratelimit-remaining')) == '0' and reset:
+        try:
+            when = time.strftime('%H:%M', time.localtime(int(reset)))
+        except (TypeError, ValueError):
+            when = 'an unstated time'
+        print('land: the GitHub API budget is spent (0 of %s left) - this is the rate limit, and it resets at %s, '
+              '%d minutes from now. Nothing was committed by this call; land again after the reset.'
+              % (heads.get('x-ratelimit-limit') or 'an unstated limit', when,
+                 max(0, int((int(reset) - time.time()) / 60))), flush=True)
+    wait = rate_limit_wait(e.code, '', heads)
+    if wait is None:
+        return 'raise'
+    if wait > RATE_LIMIT_MAX_WAIT:
+        print('land: rate limited, and the limit resets in %d s - longer than this call will wait (%d s). Not sleeping '
+              'through it: the request was %s %s. A lane can act on that number; it cannot act on a silent wait.'
+              % (wait, RATE_LIMIT_MAX_WAIT, method, path), flush=True)
+        return 'raise'
+    print('land: that is a rate limit, so this call waits %d s and tries the same request again' % min(wait, 60), flush=True)
+    (sleep or time.sleep)(min(wait, 60))
+    return 'wait'
 
 
 def rate_limit_wait(code, body, headers, now=None):
