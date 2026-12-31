@@ -3363,6 +3363,11 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       var said13057;
       try { said13057 = undoFn(); } catch (e) { threw11213 = true; }
       if (doneMsg && said13057 !== false && !libWriteRefused8851 && !threw11213) toast(doneMsg);
+      /* Round 17338 (w13): a refused undo was silent - measured on main: Clear recent downloads, the device refuses the write, press Undo,
+         and nothing happened at all - the store stayed empty, no sentence came, and the note still read "Recent downloads cleared - press
+         Alt+Z to undo." over a list the undo could not bring back. A refusal now says what every other refused write says, the app's one
+         storage warning, so the person knows the undo did not land. It still never says the restore happened. */
+      else if (libWriteRefused8851 || threw11213) { try { if (typeof window.vpStorageWarning276 === "function") window.vpStorageWarning276(); } catch (eW17338) {} }
       /* Round 14715 (w9-notes): an undo that named no done message left the note it undid standing - measured: Clear lyrics,
          Undo, and the line still read "Lyrics cleared" over words that were back; the Note card did the same. The rule is the
          helper's: once the undo has run, the line may not keep describing the thing that was undone. A surface with words of
