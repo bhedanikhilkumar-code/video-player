@@ -45,6 +45,8 @@
     // large (TED with from=10 to=20 came back too_large), so the sentence no longer offers it.
     too_large: "That video is too large for the free server. Try a shorter video.",
     bad_kind: "The server did not understand that download type. Try the video or MP3 button.",
+    /* Round 16913 (downloader): the code the server itself uses when it could not make the file. */
+    server_error: "The free server could not make that file. Try again, or try another link.",
     // Round 13187 (downloader lane): the server refuses an item index it cannot use, and the card needs a sentence
     // for it rather than "Something went wrong."
     bad_item: "That item is not in this link. Look it up again and pick one.",
@@ -393,7 +395,11 @@
                at all failed in about a minute. The state is what the poll is for; an answer without one is an answer this app
                cannot use, and it counts as one. A status the server does name, even one this build does not know, still rides
                along as progress, so a server that adds a state is not broken by an older page. */
-            if (!s || typeof s.status !== "string" || !s.status) throw { code: "bad_answer", status: 200 };
+            /* Round 16913 (downloader): batchRowErr16913 - an answer that carries the server's own error code is not an unreadable
+               answer. Measured in a batch whose first row finished: the second row's task answered HTTP 400
+               {code:"server_error"} and the row promised "Waking up the free server" for the whole retry schedule, because
+               the code was thrown away with the missing status. The code rides along now, so the row names the failure. */
+            if (!s || typeof s.status !== "string" || !s.status) throw { code: (s && typeof s.code === "string" && s.code) ? s.code : "bad_answer", status: 200 };
             misses = 0;
             /* Round 14493 (downloader): the person stopped this download, so nothing it says may paint over that - the card
                said "You cancelled this download." and one tick later wrote "Downloading... 90%" under it again. The poll
