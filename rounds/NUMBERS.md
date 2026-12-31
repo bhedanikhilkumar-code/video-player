@@ -4034,3 +4034,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16939 | w4 | 2026-12-31 | Round 16939 (w4): 12770's fixture is a repository, because the ledger is read from origin/main |
 | 16923 | w2 | 2026-12-31 | Round 16923: round419 opens the panel and resets before it sets the next plan |
 | 16942 | w4 | 2026-12-31 | Round 16942 (w4): 13123's unrelated case names the round's own test, which 13097 made a candidate |
+| 16940 | w3-storage | 2026-12-31 | Round 16940 (w3): the Clear guard waits for the shelf instead of the clock |
