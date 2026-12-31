@@ -17204,6 +17204,13 @@ def main():
                 root, _number, _lane, _title,
                 _declared_deletions | declared_row_deletions(args.patch, root), _declared_replacements,
                 globals().get('_LEDGER_TEXT'))
+            # Round 17076 (w4), from w3's four-commit stack: every round of a stack records its own row, so the gate-time text carries
+            # rows for all of them and the refresh derives for this landing's number alone - the other rounds' rows read as lost and
+            # the stack refused. A row is lost only when MAIN carries it and the fresh text does not; the rows this landing writes are
+            # its own, and a refresh that does not re-derive them is not a loss.
+            _own_rows = {str(_n) for _n, _t in stack_row_numbers(args.rounds or [])} | {str(_number)}
+            _on_main = {str(_n) for _n in ledger_numbers_at(root, 'origin/main')}
+            _ledger_lost = [_n for _n in _ledger_lost if not (str(_n) in _own_rows and str(_n) not in _on_main)]
             if _ledger_lost:
                 stop(6, 'the ledger text derived again before the commit would drop the row(s) %s that the text derived before '
                         'the gate already had, so nothing was committed. A refresh that trades one lost row for another is not a '
@@ -17553,6 +17560,11 @@ def main():
         _now, _changed, _lost = refresh_ledger_text(
             root, _number, _lane, _title,
             _declared_deletions | declared_row_deletions(args.patch, root), _declared_replacements, current)
+        # Round 17076 (w4): the same question at merge time - a row this landing wrote is not lost because a refresh does not
+        # re-derive it; a row main carries and the fresh text drops is.
+        _own_rows_m = {str(_n) for _n, _t in stack_row_numbers(args.rounds or [])} | {str(_number)}
+        _on_main_m = {str(_n) for _n in ledger_numbers_at(root, 'origin/main')}
+        _lost = [_n for _n in _lost if not (str(_n) in _own_rows_m and str(_n) not in _on_main_m)]
         if _lost:
             stop(6, 'the ledger text derived again at merge time would drop the row(s) %s that the committed text carries, so '
                     'nothing was merged: the record is never refreshed into a loss.' % ', '.join(_lost))
