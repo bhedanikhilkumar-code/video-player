@@ -4206,3 +4206,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17253 | w29 | 2027-01-01 | Round 17253 (w29): the guard-spread selection guard stops reading the clone's skip list |
 | 17263 | w12 | 2027-01-01 | Round 17263 (w12): one guard for the four break chips, because the old one read only one of them |
 | 17258 | w11 | 2027-01-01 | Round 17258 (w11): the insights guard declares the budget its three page boots need |
+| 17267 | w3-storage | 2027-01-01 | Round 17267 (w3-storage): a refused download clear keeps the rows |
