@@ -43,8 +43,11 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   assert.ok(got, 'the Save chip produced a file: ' + JSON.stringify(msg));
   const name = got.suggestedFilename();
   assert.match(name, /^subtitles-synced-minus-0\.5s\.vtt$/, 'the name carries the shift: ' + name);
-  const path = await got.path();
-  const text = fs.readFileSync(path, 'utf8');
+  // download.path() is refused when the browser is driven remotely ("Path is not available when connecting remotely"),
+  // which is how a lane's browser runs on this box. saveAs writes the same file to a local path, so the guard reads that.
+  const local = '/tmp/round8104-synced.vtt';
+  await got.saveAs(local);
+  const text = fs.readFileSync(local, 'utf8');
   assert.match(text, /^WEBVTT/, 'the file is WebVTT: ' + JSON.stringify(text.slice(0, 20)));
   assert.match(text, /00:00:00\.000 --> 00:00:03\.500\nFirst line/, 'the first cue is half a second earlier: ' + JSON.stringify(text));
   assert.match(text, /00:00:03\.500 --> 00:00:07\.500\nSecond line/, 'and so is the second: ' + JSON.stringify(text));
@@ -62,7 +65,9 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
     const sec = (h, mi, se, ms) => (+h) * 3600 + (+mi) * 60 + (+se) + (+ms) / 1000;
     return [sec(m[1], m[2], m[3], m[4]), sec(m[5], m[6], m[7], m[8]), b.split(/\n/).slice(-1)[0].trim()];
   });
-  const a = cues(text), b2 = cues(fs.readFileSync(await other.path(), 'utf8'));
+  const localOther = '/tmp/round8104-own.vtt';
+  await other.saveAs(localOther);
+  const a = cues(text), b2 = cues(fs.readFileSync(localOther, 'utf8'));
   assert.deepEqual(a, b2, 'both save chips write the same cues at the same shift: ' + JSON.stringify({ a, b: b2 }));
 
   console.log('Round 8104 save synced local: both save chips write the same shifted cues for a local file');
