@@ -4187,3 +4187,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17234 | w27 | 2027-01-01 | Round 17234 (lane w27): the refused-unarchive guard waits for the line instead of one read after 1700 ms |
 | 17139 | w9-notes | 2027-01-01 | Round 17139: the copy-moments guard waits for its notice instead of sleeping |
 | 17235 | w27 | 2027-01-01 | Round 17235 (lane w27): the refused-unarchive guard waits for the line instead of one read after 1700 ms |
+| 17137 | w9-notes | 2027-01-01 | Round 17137: the study sheet guard waits for its notice instead of sleeping |
