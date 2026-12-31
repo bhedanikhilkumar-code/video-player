@@ -418,7 +418,12 @@
                answer, not a miss. Measured: a queued task whose poll answered HTTP 400 {code:"server_error"} every time
                was counted as a miss, so the row kept polling under "Waking up the free server" and never named the
                failure the server had already given it. */
-            if (e && e.code && e.status) return rej(e);
+            /* Round 16885 (lane w27): round 16700 made an answer that carries a code and a status end the attempt at once,
+               because a coded answer is the server naming a failure. api() also gives an unreadable body the code
+               bad_answer and keeps the response status on it, so a poll answered with a plain 500 page ended the
+               download with a Retry chip - the behaviour round 15365 removed. An unreadable answer now rides the miss
+               budget and the answered marker instead, and a task-shaped coded answer still ends the attempt. */
+            if (e && e.code && e.status && e.code !== "bad_answer") return rej(e);
             // Round 12801 (w2): ten misses at 2.5 s is about thirty-six seconds, and the line above promises a
             // minute. A free server waking from sleep takes about fifty seconds, so this abandoned requests that would
             // have answered. The budget now lasts the minute the app asked the person to wait.
