@@ -178,6 +178,8 @@
 
   // Round 17037 (w6): four chips were unfindable by the words on them.
   var moreFinderW6 = 1;
+  // Round 17045 (w6): five more chips were unfindable by the words on them.
+  var fiveFinderW6 = 1;
   function buildItems() {
     var out = [];
     hidden8405 = [];
@@ -1489,7 +1491,7 @@
       ["Fit-time quick chips", "fit finish within minutes quick chips 15 30 45 60 one tap time budget speed lecture", "#fitQuickChips"],
       ["Speed step chips", "speed step up down one notch slower faster buttons phone no keyboard plus minus", "#speedStepUp"],
       ["One-tap volume", "one tap volume quick set half full loud 25 50 75 100 percent phone chips", "#volPreChips"],
-      ["Revert note edits", "revert note edits undo mistake restore old text overwrite typed", "#noteRevertBtn"],
+      ["Revert note edits", "revert note edits undo mistake restore old text overwrite typed revert edits revert edit", "#noteRevertBtn"],
       ["Copy note with link", "copy note link title share paste chat youtu.be clipboard send", "#noteShareBtn"],
       ["Note times to moments", "note times moments save convert timestamps 1:23 bookmarks jump chorus study", "#noteToMarksBtn"],
       ["Import notes from a file", "import notes text file txt restore another phone load saved notes backup import notes from file", "#notesImportBtn"],
@@ -1633,7 +1635,7 @@
       ["Rewind after a pause", "rewind pause back seconds break podcast", "#rwPauseRow"],
       ["Often used controls", "often used frequent quick bar controls top shortcuts", "#favCtlBar"],
       ["Playback speed", "speed tez slow fast 2x", "#ctl-speed"],
-      ["Loop B to the video end", "loop b to the video end ab repeat outro tail last part finish end", "#abBEndBtn"],
+      ["Loop B to the video end", "loop b to the video end ab repeat outro tail last part finish end b = end b end", "#abBEndBtn"],
       ["Sort favourites A to Z", "sort favourites a to z z to a order title name arrange starred list alphabet sort a to z", "#favSortAzBtn"],
       ["Channel quality memory", "channel quality remember per channel 1080 720 4k auto applies by itself music movie", "#chQualBtn"],
       ["Sort Watch later A to Z", "sort watch later a to z z to a order title name arrange backlog list alphabet sort a to z", "#laterSortAzBtn"],
@@ -1660,7 +1662,7 @@
       ["Saved moments", "moment chapter bookmark", "#ctl-marks"],
       ["Notes for this video", "note notes write", "#ctl-notes"],
       ["Lyrics", "lyrics song words sing karaoke", "#ctl-lyrics"],
-      ["Tap-to-sync lyrics", "lyrics sync karaoke exact line timing tap", "#lyricsSyncBtn"],
+      ["Tap-to-sync lyrics", "lyrics sync karaoke exact line timing tap sync lines", "#lyricsSyncBtn"],
       ["Big sing-along line", "lyrics big line sing along karaoke large text", "#lyricsBigBtn"],
       ["Music mode", "music audio songs", "#musicModeBtn"],
       ["Cinema mode", "cinema dark theatre theater", "#cinemaBtn"],
@@ -1757,7 +1759,7 @@
       ["Sort Oldest first", "sort order oldest first old date watch later history favourites arrange", "#lhLater"],
       ["Slash focuses the library search", "slash keyboard shortcut focus search library find jump", "#libSearch"],
       ["Trim old Watch later videos", "trim old watch later 30 days clean backlog tidy stale", "#laterTrimBtn"],
-      ["Copy the current lyric line", "copy lyric line current sing along karaoke clipboard share quote", "#lyrLineBtn"],
+      ["Copy the current lyric line", "copy lyric line current sing along karaoke clipboard share quote copy this line", "#lyrLineBtn"],
       /* Round 16971 (w6): three rows reached this chip and every one of them named an effect, so "Save this moment" -
          the words on the chip - reached none of them. */
       ["Save this moment", "save this moment save a moment mark bookmark add a moment timestamp", "#markAddBtn"],
@@ -1781,7 +1783,7 @@
       ["Pause when headphones disconnect", "pause headphones unplug disconnect bluetooth earphones wire out", "#unplugChk"],
       ["Only unwatched in Watch later", "watch later unwatched filter hide watched backlog left to watch", "#laterUnwBtn"],
       ["Sleep countdown on the video", "sleep timer countdown pill video pause time left clock", "#ctl-sleep"],
-      ["Milestone cheers", "milestone progress 25 50 75 percent cheer celebrate halfway done", "#mileBtn"],
+      ["Milestone cheers", "milestone progress 25 50 75 percent cheer celebrate halfway done milestones", "#mileBtn"],
       ["Vinyl look", "vinyl record disc spinning turntable retro music mode song", "#vinylBtn"],
       ["Watch map", "watch map seen parts glow strip seek bar progress watched rewatch skipped", "#wmapBtn"],
       ["Music visualizer", "visualizer dancing bars music sound waves audio animation local file", "#lpVizBtn"],

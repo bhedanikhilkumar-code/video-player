@@ -4099,3 +4099,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17033 | w9-notes | 2026-12-31 | Round 17033: the moments text file says how many moments it took |
 | 17036 | w16 | 2026-12-31 | Round 17036 (w16): the workshop cards name English in their own language |
 | 17048 | w4 | 2026-12-31 | Round 17048 (w4): the notes import and the 80, 55 and 40 percent chips read the tip |
+| 17045 | w6 | 2026-12-31 | Round 17045 (w6): five more chips answer to their own words |
