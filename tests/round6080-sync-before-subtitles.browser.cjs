@@ -13,12 +13,20 @@ await p.evaluate(({bytes})=>{
   const dt=new DataTransfer();dt.items.add(f);
   const inp=document.getElementById('lpFile');inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));},{bytes});
 await p.waitForFunction(()=>window.lpVideo&&lpVideo.readyState>=2,null,{timeout:20000});
+// Round 16880 (w11): the language picker (#lp360) is a real modal and the player's keys are stopped while it is on
+// screen, which is right - but this guard pressed F6 with the picker still up, so the answer it pins was never reached and
+// the guard has been red on every tree. The picker is dismissed here the way a person dismisses it.
+await p.evaluate(()=>{const b=document.querySelector('#lp360 .lp360-pick[data-lg="en"]');if(b&&b.getClientRects().length)b.click();});
+await p.waitForTimeout(500);
 const st=()=>p.evaluate(()=>({val:document.getElementById('lpSubSyncVal').textContent,msg:document.getElementById('lpSubSyncMsg').textContent,store:localStorage.getItem('vp-suboff.v1')||''}));
 assert.equal((await st()).val,'0.0 s','the readout starts at zero');
 await p.keyboard.press('F6');await p.waitForTimeout(400);
 const after=await st();
 assert.equal(after.val,'0.0 s','F6 with no subtitle file leaves the readout at zero');
-assert.match(after.msg,/Load a subtitle file first/,'and says to load a file first');
+// Round 16880 (w11): the refusal moved to a toast in round 13997, so the line under the row stays empty and the
+// answer the person gets is "Subtitle timing needs a subtitle file." - this guard still asked for the old sentence.
+const refused=await p.evaluate(()=>(document.getElementById('vpToast')||{}).textContent||'');
+assert.match(refused,/Subtitle timing needs a subtitle file/,'and says the timing needs a subtitle file - got '+JSON.stringify(refused));
 assert.doesNotMatch(after.store,/-0\.5/,'nothing is stored for a video with no subtitles');
 await p.locator('#lpSubFile').setInputFiles(path.join(__dirname,'f6-sync.vtt'));
 await p.waitForTimeout(1000);
