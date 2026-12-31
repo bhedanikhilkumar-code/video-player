@@ -58299,7 +58299,17 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
       }
       if (!added) { window.toastFail9064(T("No part markers were needed - those spots already have moments.")); if (!arr.length) delete marks[curId]; return; }
       arr.sort(function (a, b) { return a.t - b.t; });
-      marksSave(); renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
+      /* Round 17050 (w2): this press called the save and dropped its answer - measured with vp-marks.v1 refusing, "Added 2
+         part markers - press Alt+Z to undo" went up over a store that held nothing, the list showed the two markers, and
+         the Undo offered to take back markers that were never saved. The note -> moments press next door learned this in
+         17026: read the save, put the list back when the device refuses, and say the refusal instead of the claim. */
+      if (marksSave() === false) {
+        if (snap.length) marks[curId] = snap; else delete marks[curId];
+        renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
+        window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup."));
+        return;
+      }
+      renderMarks(); if (window.__vpSeekMarks) window.__vpSeekMarks();
       var vid = curId;
       toastUndo(T("Added {n} part markers.").replace("{n}", added), function () {
         if (!snap.length) delete marks[vid]; else marks[vid] = snap;
