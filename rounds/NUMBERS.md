@@ -3994,3 +3994,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16889 | w16 | 2026-12-31 | Round 16889 (w16): the lane note carries what a landing on this fleet needs |
 | 16881 | w2 | 2026-12-31 | Round 16881: the three disabled controls that still looked live now look disabled |
 | 16890 | w29 | 2026-12-31 | Round 16890 (w29): a card list item is content, not a status line |
+| 16892 | w4 | 2026-12-31 | Round 16892 (w4): a dirty verdict updates the branch and asks again instead of handing the round back |
