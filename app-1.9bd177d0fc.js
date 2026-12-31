@@ -3384,6 +3384,22 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       return ids(v.queue) + "|" + ids(v.favs) + "|" + ids(v.later) + "|" + ids(v.hist);
     } catch (e) { return ""; }
   }
+  /* Round 17098 (w14): the note is signed from the store as it stands when the note is written, but the clear is not the
+     last write - the merge that puts a stored row back runs after it, and Start over's second save does too. The reload
+     then compared the note against a store it no longer recognised and dropped the offer. The signature is re-taken
+     once those writes have landed. undoResign17100 */
+  function vpUndoResign13900() {
+    try {
+      var raw = sessionStorage.getItem(UNDO_KEEP13900);
+      if (!raw) return;
+      var rec = JSON.parse(raw);
+      if (!rec || rec.store !== LIB_KEY) return;
+      var sig = libSig13900(localStorage.getItem(LIB_KEY));
+      if (!sig || sig === rec.sig) return;
+      rec.sig = sig; rec.at = Date.now();
+      sessionStorage.setItem(UNDO_KEEP13900, JSON.stringify(rec));
+    } catch (e) {}
+  }
   function vpUndoKeep13900(msg, doneMsg) {
     var pre = libPreRaw13900, post = libPostRaw13900;
     libPreRaw13900 = null; libPostRaw13900 = null;
@@ -3395,6 +3411,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
         msg: String(msg || ""), done: doneMsg ? String(doneMsg) : "",
         pre: pre, sig: sig, store: LIB_KEY, at: Date.now()
       }));
+      setTimeout(vpUndoResign13900, 400);
     } catch (e) {}
   }
   /* Round 14142 (w19): the download history keeps its rows in its own store, so its clear could not use the record the
