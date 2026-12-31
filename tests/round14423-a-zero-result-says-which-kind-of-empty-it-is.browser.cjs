@@ -12,7 +12,18 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require(process.env.VP_PLAYWRIGHT || '/tmp/vbr-fast/node_modules/playwright');
+// A rebuilt box carries no /tmp/vbr-fast and no VP_PLAYWRIGHT, and a guard that hardcodes another lane's path dies on
+// require there - the landing then stops on "guard could not run", which is not a red about the app at all. So the guard
+// asks for its own playwright by name first, then the one this lane points at, and a box that has neither is a SKIP
+// (exit 2), not a failure.
+const playwright = (() => {
+  for (const t of ['playwright', process.env.VP_PLAYWRIGHT].filter(Boolean)) {
+    try { return require(t); } catch (e) {}
+  }
+  console.error('SKIP: playwright is not resolvable here - require("playwright") failed and VP_PLAYWRIGHT is unset or broken. Not a red.');
+  process.exit(2);
+})();
+const { chromium } = playwright;
 
 const root = process.env.VP_ROOT || path.resolve(__dirname, '..');
 
