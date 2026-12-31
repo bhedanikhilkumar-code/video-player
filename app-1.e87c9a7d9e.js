@@ -15861,6 +15861,23 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     e.preventDefault();
     qFindPlaying();
   });
+  /* Round 17366 (w6): the player's key handler returns early when nothing is open, so E was a dead key in the
+     state a person is in before they start - measured at 390x844 with nothing playing and the Low-end offer on the
+     line: pressing E showed nothing at all, and the same press after the offer had expired still showed nothing, so
+     the sentence "Play a video first, then add it to the queue." was never on screen. Round 10250 gave Q the same
+     treatment for the same early return; E answers there too now, and the player's handler keeps the key whenever a
+     video is open. */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "e" && e.key !== "E") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvE17366 = $("lpVideo");
+    if (lpvE17366 && !lpvE17366.hidden && lpvE17366.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    eSay17366(T("Play a video first, then add it to the queue."));
+  });
   __vpAddStyle("@keyframes qfRing{0%{box-shadow:0 0 0 0 var(--accent,#3a8a77)}35%{box-shadow:0 0 0 4px var(--accent,#3a8a77)}100%{box-shadow:0 0 0 0 rgba(0,0,0,0)}}"
     + "#queueList .lib-item.q-found{animation:qfRing 1.4s ease-out 1;outline:2px solid var(--accent,#3a8a77);outline-offset:-2px}"
     + "html.calm-motion #queueList .lib-item.q-found,html.low-fx #queueList .lib-item.q-found{animation:none}"
@@ -15945,9 +15962,12 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     "E to queue the playing video": ["चल रहे वीडियो को कतार में डालने के लिए E", "ચાલતા વીડિયોને કતારમાં નાખવા માટે E"],
     "O to open on YouTube": ["YouTube पर खोलने के लिए O", "YouTube પર ખોલવા O"]
   });
+  /* Round 17366 (w6): a note that answers a press takes the line and the note it displaces is put back (round
+     9062), and a live Undo still keeps the line (round 9283). E's two dead ends carry that flag now. */
+  function eSay17366(m) { var was17366 = window.__vpPickAnswer9062; window.__vpPickAnswer9062 = true; try { toast(m); } finally { window.__vpPickAnswer9062 = was17366; } }
   function eQueueThis() {
-    if (!curId) { toast(T("Play a video first, then add it to the queue.")); return; }
-    if (findIn(lib.queue, curId) >= 0) { toast(T("Already in the queue")); return; }
+    if (!curId) { eSay17366(T("Play a video first, then add it to the queue.")); return; }
+    if (findIn(lib.queue, curId) >= 0) { eSay17366(T("Already in the queue")); return; }
     if (lib.queue.length >= QUEUE_CAP) { window.toastFail9064(T("The queue is full (" + QUEUE_CAP + " videos).")); return; }
     var id = curId;
     lib.queue.push({ id: id, title: titleFor(id) });
