@@ -1743,8 +1743,13 @@ break", it starts at 09:00, the toast names it, the video is paused under it, an
 four rounds counted. It passes in 224 s alone, and it declares 220 s - the three rounds it does not run were about 315 s of
 that clock.
 
-`round10718` keeps its own row: it is the guard that runs the whole rhythm end to end, and it needs a lane with ten minutes to
-spare rather than a budget.
+Round 17142 re-formed `round10718` the same way and closed the last gap in it: it seeds the three rounds, then jumps the
+card's clock with `p.clock.fastForward` instead of `runFor`, so the card's 500 ms interval fires once per jump instead of once
+per tick - about 8300 callbacks saved. Measured on the tip: 16 s clean, and two mutations of the rule in `index.html` go red
+in the same 16 s - `begin("break", isLong312 ? 3 : 1)` to `begin("break", 1)` reads "Break" at 03:00, and `rounds % 4 === 0`
+to `rounds % 4 === 1` puts the ordinary break on the fourth round. The length is held honestly too: eight minutes in it is
+still "Long break" with a minute left, and the toast, the pause and the return to Focus are asserted. `round16647` says the
+same thing in 224 s; 10718 is the one a lane can afford.
 
 ## "Rewind on resume" did nothing for a local file
 
@@ -1779,7 +1784,7 @@ The rule this is the second instance of in this lane: a round that changes what 
 that control, not only its own new guard. The landing gate runs the guards that name the files a round touches, and a bundle
 round touches one bundle - so the guards that pin the behaviour inside it are exactly the ones nobody runs.
 
-## Three guards that simulate time, and none of them can run here
+## Three guards that simulate time, and one of them runs here now
 
 The rewind promise is the one this lane has been measuring by hand, so the guards that pin it were run on the tip that carries
 round 16720. None of them finishes:
@@ -1788,7 +1793,7 @@ round 16720. None of them finishes:
 | --- | --- | --- |
 | `round10700-the-rewind-after-a-long-pause` | nothing (60 s default) | killed at 90 s, then at 240 s, no verdict |
 | `round12729-a-pin-that-the-rewind-waits-for-the-30-second-pause` | nothing (60 s default) | killed at 120 s, no verdict |
-| `round10718-the-long-break-comes-every-fourth-round` | nothing | ~9-10 minutes of wall clock (round 16647's row) |
+| `round10718-the-long-break-comes-every-fourth-round` | nothing | 16 s since round 17142 - green, and red under both mutations of the rule |
 
 The reason is the same in all three: they drive the app's own clock forward with a fake timer, and that card costs about 7 s of
 wall time per simulated minute - measured directly, 60 simulated seconds in 7.1 s and 180 in 20.3 s. A thirty-second pause is
@@ -1801,8 +1806,9 @@ and the file path now rewinds with the exact-place Undo (rounds 16673 and 16720,
 rhythm.
 
 None of the three declares a `GUARD-BUDGET`, so a sweep gives each the 60 s default and kills it - the round13053 and 16510
-shape, three times over. They need re-forming, not a bigger budget: a budget that covers nine minutes of clock is a budget no
-sweep will ever give them.
+shape. They need re-forming, not a bigger budget: a budget that covers nine minutes of clock is a budget no sweep will ever
+give them. Round 17142 re-formed the third one: `round10718` seeds the three finished rounds and jumps the clock instead of
+replaying it, and now finishes in 16 s. The shape is proven, and the other two are waiting for the same treatment.
 
 ## The 30-second rule gets a guard that runs
 
