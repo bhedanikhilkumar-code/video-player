@@ -14,7 +14,9 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   };
   const state = () => p.evaluate(() => {
     const a = document.activeElement;
-    return { order: [...document.querySelectorAll('#queueList .lib-open')].map((b) => b.textContent.trim()), tag: a ? a.tagName : 'none', label: a ? (a.getAttribute('aria-label') || a.textContent || '').slice(0, 26) : '', disabled: a ? !!a.disabled : null };
+    /* Round ROUNDNNN (lane w17): the row that plays next carries an aria-hidden "Next" pill inside its open button, so the
+       button's textContent reads "OneNext" - the order is read from the title span instead. */
+    return { order: [...document.querySelectorAll('#queueList .lib-open')].map((b) => ((b.querySelector('span[dir="auto"]') || b).textContent || '').trim()), tag: a ? a.tagName : 'none', label: a ? (a.getAttribute('aria-label') || a.textContent || '').slice(0, 26) : '', disabled: a ? !!a.disabled : null };
   });
   const pressOn = async (rowIndex, label) => {
     const chip = await p.$(`#queueList .lib-item:nth-child(${rowIndex}) button[aria-label^="${label}"]`);
