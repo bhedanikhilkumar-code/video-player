@@ -29,7 +29,10 @@ require('./round445-harness.cjs')(async({p,origin})=>{
  const start=await read();
  assert.equal(start.docked,true,'the mini player docks on scroll, got class "'+start.cls+'"');
  const chip=await p.locator('#miniSizeBtn304');
- await chip.click();await p.waitForTimeout(350);
+ await chip.click();
+ // w8-guardrepair-sleep: a fixed 350 ms is not a wait. The dock repaints after the tap, and on a loaded box the sleep
+ // ended before the paint, so the guard called a working chip a dead one. Wait for the height to move, bounded.
+ await p.waitForFunction((h)=>Math.abs(document.getElementById('playerDock').getBoundingClientRect().height-h)>0.5,start.h,{polling:100,timeout:8000}).catch(()=>{});
  const one=await read();
  assert.ok(Math.abs(one.h-start.h)>0.5,'at 320x568 one tap on the size chip must change the dock: standard '+start.h+'px -> '+one.h+'px ('+one.size+'), and the toast said "'+one.toast+'" - a tap that stores a new size and paints nothing is the defect');
  await chip.click();await p.waitForTimeout(350);
