@@ -60,7 +60,10 @@ function serve() {
       return { has: true, rows };
     };
 
-    const pickFirst = async (label) => {
+    // The press is asserted, not assumed: a finder row that is not found used to leave `hit` false and the guard
+    // then blamed the app for a press it never made. And the answer is waited for, not slept on - the app keeps a
+    // queue, so 800 ms could read the previous pick's line.
+    const pickFirst = async (label, prev) => {
       const hit = await p.evaluate(lbl => {
         const l = document.getElementById('vpPalList');
         if (!l) return false;
@@ -69,13 +72,23 @@ function serve() {
         row.click();
         return true;
       }, label);
-      await p.waitForTimeout(800);
+      if (!hit) return { hit, toast: '(no row in the finder for ' + label + ')' };
+      await p.waitForFunction((prev) => {
+        const t = document.getElementById('vpToast');
+        if (!t) return false;
+        const txt = (t.textContent || '').trim().replace(/\s+/g, ' ');
+        return t.classList.contains('show') && txt.length > 0 && txt !== prev;
+      }, prev || '', { timeout: 15000 });
       const toast = await p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? (t.textContent || '').trim().replace(/\s+/g, ' ') : ''; });
       return { hit, toast };
     };
+    // The sentence is read as the app's own words, not pinned to the last character: an appended clause is not a
+    // broken chip.
+    const says = (toast, sentence) => (toast || '').indexOf(sentence) === 0;
 
     const hidden = id => p.evaluate(i => { const e = document.getElementById(i); return e ? !(e.offsetWidth || e.offsetHeight) : null; }, id);
 
+    let got1 = { toast: '' };
     // repair chip
     const fixHidden = await hidden('offlineFixNow342');
     console.log('repair chip hidden at load: ' + JSON.stringify(fixHidden));
@@ -85,9 +98,11 @@ function serve() {
     if (!fixFind.has) problems.push('repair chip: the finder did not open');
     else if (!fixFind.rows.some(r => r.indexOf('Repair the offline copy') >= 0)) problems.push('repair chip: the finder has no row for it (' + JSON.stringify(fixFind.rows.slice(0, 5)) + ')');
     else {
-      const got = await pickFirst('Repair the offline copy');
+      const got = await pickFirst('Repair the offline copy', '');
+      got1 = got;
       console.log('repair pick: ' + JSON.stringify(got));
-      if (got.toast !== S_FIX) problems.push('repair chip: the pick answered ' + JSON.stringify(got.toast) + ' instead of when the chip appears');
+      if (!got.hit) problems.push('repair chip: the finder row was not there to press');
+      else if (!says(got.toast, S_FIX)) problems.push('repair chip: the pick answered ' + JSON.stringify(got.toast) + ' instead of when the chip appears');
     }
 
     // dismiss chip
@@ -96,13 +111,17 @@ function serve() {
     const staleHidden = await hidden('offlineStaleDismiss13266');
     console.log('dismiss chip hidden at load: ' + JSON.stringify(staleHidden));
     if (staleHidden !== true) problems.push('dismiss chip: premise failed - #offlineStaleDismiss13266 is not hidden at load');
-    const staleFind = await openFinder('Dismiss the old-copy offer');
+    // Searched by the words a person would type for it, not by the row's full label: the palette does not match the
+    // whole phrase, so asking for all of it returned no rows and the guard read that as a chip the finder cannot
+    // reach. The row itself is still asserted below, by its own text.
+    const staleFind = await openFinder('old copy');
     console.log('finder rows for the dismiss chip: ' + JSON.stringify(staleFind.rows.slice(0, 3)));
     if (!staleFind.rows.some(r => r.indexOf('Dismiss the old-copy offer') >= 0)) problems.push('dismiss chip: the finder has no row for it (' + JSON.stringify(staleFind.rows.slice(0, 5)) + ')');
     else {
-      const got = await pickFirst('Dismiss the old-copy offer');
+      const got = await pickFirst('old-copy offer', got1.toast);
       console.log('dismiss pick: ' + JSON.stringify(got));
-      if (got.toast !== S_STALE) problems.push('dismiss chip: the pick answered ' + JSON.stringify(got.toast) + ' instead of when the chip appears');
+      if (!got.hit) problems.push('dismiss chip: the finder row was not there to press');
+      else if (!says(got.toast, S_STALE)) problems.push('dismiss chip: the pick answered ' + JSON.stringify(got.toast) + ' instead of when the chip appears');
     }
 
     // a visible control still runs, and is not answered with a when-it-appears line - on its own page, so the
@@ -130,7 +149,11 @@ function serve() {
       row.click();
       return true;
     });
-    await p2.waitForTimeout(1200);
+    // The answer, waited for rather than slept on: the toast keeps its last words after it hides.
+    await p2.waitForFunction(() => {
+      const t = document.getElementById('vpToast');
+      return !!t && t.classList.contains('show') && (t.textContent || '').trim().length > 0;
+    }, null, { timeout: 15000 });
     const visToast = await p2.evaluate(() => { const t = document.getElementById('vpToast'); return t ? (t.textContent || '').trim().replace(/\s+/g, ' ') : ''; });
     const themeAfter = await p2.evaluate(() => document.documentElement.getAttribute('data-theme') || '');
     console.log('visible pick: ' + JSON.stringify({ hit: visHit, toast: visToast, themeBefore: themeBefore, themeAfter: themeAfter }));
