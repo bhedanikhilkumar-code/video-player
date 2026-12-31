@@ -7,7 +7,6 @@
 // still read without a word.
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, boot }) => {
-  await p.setViewportSize({ width: 390, height: 844 });
   const bootWith = async (libRaw) => {
     await p.evaluate((v) => {
       localStorage.clear();

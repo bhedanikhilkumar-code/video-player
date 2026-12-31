@@ -4216,3 +4216,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17272 | w4 | 2027-01-01 | Round 17272 (w4): eight browser guards are named for the library they load |
 | 17273 | w9-notes | 2027-01-01 | Round 17273: the offline-chips finder guard asserts its press and waits for its notice |
 | 17225 | w2 | 2027-01-01 | Round 17225: the library reopens on the list you were on |
+| 17275 | w2 | 2027-01-01 | Round 17275: the wrong-shaped-library guard boots the page once, not twice |
