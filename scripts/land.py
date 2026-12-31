@@ -12574,6 +12574,26 @@ def wait_for_mergeable(tok, number, pull=None, sleep=None, pauses=(1, 2, 3, 5), 
     return now
 
 
+def reapply_under_the_lock(root, main_now, prep_cmd, env, move=None, run=None):
+    """Move the tree to the tip main is on now and run the round's prep, without giving the lock back.
+
+    Round 16899 (w4), from main and the abort class w2, w3, w14 and w8 all lost rounds to: the retry that follows a refused merge used
+    to release the lock before the prep and take it again for the commit. The prep is the slow half of a bundle landing, and the fleet
+    lands every ninety seconds - so the commit was built on a base that had already moved, the merge was refused again, and the round
+    died with its attempts spent. The re-apply and the merge are one breath now: this function runs with the lock held, and the caller
+    commits and merges on the tree it produced.
+
+    Returns the completed prep process, so the caller's failure path is unchanged.
+    """
+    if move is None:
+        move = move_tree_onto
+    if run is None:
+        run = subprocess.run
+    move(root, main_now, 'land: moved the tree to %s, the tip main is on now, before the re-apply - so the prep applies onto the '
+                         'base this retry would commit on' % str(main_now)[:8])
+    return run(['sh', '-c', prep_cmd], cwd=root, capture_output=True, text=True, env=env)
+
+
 def merge_with_405_backoff(merge_once, pull, pr_title, sleep=None, pauses=(2, 5, 10), reread=None, fix_dirty=None):
     """Ask for the merge, and ask again on a 405 before handing the round back to the caller.
 
@@ -17697,19 +17717,14 @@ def main():
                 main_now = api('GET', '/repos/%s/git/ref/heads/main' % REPO, tok=tok)['object']['sha']
                 print('land: the merge conflicted (%s); main is now %s, so the round is re-applied with --prep '
                       '(attempt %d of 3)' % (why, main_now[:8], attempt))
-                # Round 8503: the prep is the slow half of a bundle landing - a fetch, an apply, a relink and a module
-                # regeneration - and it needs nothing the lock protects. It runs with the lock released, and the lock
-                # is taken again for the commit and the merge only.
-                # Round 11608 (w4), from main and w6: only the lane that took the lock gives it back.
-                if _held_early:
-                    release_lock(tok, lane=args.branch)
-                # Round 13961 (w4), from w22's 13944 and main: 13221 fixed this for the in-lock re-prep and left this path as it
-                # was. A prep that resets to origin/main resets to the LOCAL ref, which is as stale as the tree it stands on - so
-                # the re-apply applied onto 901a5606 while main was 5931b206, and the refusal below read like the prep's fault.
-                move_tree_onto(root, main_now, 'land: moved the tree to %s, the tip main is on now, before the re-apply - so the '
-                                               'prep applies onto the base this retry would commit on')
-                prep = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
-                                      env=prep_env(_title, _message_text, env))
+                # Round 16899 (w4), from main and the class w2, w3, w14 and w8 lost rounds to tonight: this block used to give
+                # the lock back before the prep (Round 8503, so the slow half ran outside it) and take it again for the commit.
+                # Between the two another lane landed, so the commit was built on a base that had already moved, the merge was
+                # refused again, and the round died with its attempts spent and its pull request closed. The re-apply and the
+                # merge are one breath: the lock stays ours through the prep.
+                # Round 13961 (w4), from w22's 13944 and main: a prep that resets to origin/main resets to the LOCAL ref, which is
+                # as stale as the tree it stands on - so the tree is moved to the tip before the prep runs.
+                prep = reapply_under_the_lock(root, main_now, args.prep, prep_env(_title, _message_text, env))
                 tooling_keeps_the_base_version(root, args.base)
                 if prep.returncode != 0:
                     stop(5, 'the --prep command failed (exit %d), so the round was not re-applied. Its last lines:'
