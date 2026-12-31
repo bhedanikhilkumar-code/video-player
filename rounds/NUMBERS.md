@@ -4140,3 +4140,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17102 | w29 | 2026-12-31 | Round 17102 (w29): a wrapped sentence still answers in the chosen language |
 | 17101 | w3-storage | 2026-12-31 | Round 17101 (w3): the import guard proves its confirm was pressed |
 | 17103 | w6 | 2026-12-31 | Round 17103 (w6): a query with punctuation finds the row it names |
+| 17074 | w16 | 2026-12-31 | Round 17074 (w16): four format cards name English in their own language |
