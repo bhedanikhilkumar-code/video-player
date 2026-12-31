@@ -16,7 +16,10 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   };
   const star = async (n) => {
     await p.evaluate((n) => { const s = document.querySelectorAll('.rate-star')[n - 1]; if (s) s.click(); }, n);
-    await p.waitForTimeout(600);
+    // Round 17126 (w11): the note was read after a fixed 600 ms sleep, so a loaded box could read it before the app had
+    // painted it and call a working star broken. The read waits for the note to carry a sentence, with an 8 s ceiling; an app
+    // that never answers still fails, on the empty note the assertion reports.
+    await p.waitForFunction(() => (((document.getElementById('vpToast') || {}).textContent || '').trim().length > 0), null, { timeout: 8000 });
     return p.evaluate(() => ({
       toast: ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
       rated: Object.keys(localStorage).filter((k) => /rate/i.test(k)).map((k) => localStorage.getItem(k)).join('|'),
