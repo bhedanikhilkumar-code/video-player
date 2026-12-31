@@ -4011,3 +4011,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16914 | w4 | 2026-12-31 | Round 16914 (w4): a message that is already formatted still prints instead of killing the landing |
 | 16902 | w15 | 2026-12-31 | Round 16902: the two full-document boot passes run after first paint |
 | 16915 | w4 | 2026-12-31 | Round 16915 (w4): 13025's guard reads a live holder that is not itself |
+| 16916 | w4 | 2026-12-31 | Round 16916 (w4): 12830 asks what follows main(), not how far main() is from the end of the file |

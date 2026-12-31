@@ -28,6 +28,17 @@ out['main_holds'] = [n.name for n in (main.body if main else []) if isinstance(n
 out['helper_top'] = helper is not None
 out['helper_holds'] = [n.name for n in (helper.body if helper else []) if isinstance(n, ast.FunctionDef)]
 out['top_level'] = len(top)
+# Round 16916 (w4): what follows main() at module level, and whether the runner is what calls it. The old check measured the
+# distance to the end of the file, which a runner after main makes false without anything being wrong.
+out['after_main'] = [n.name for n in tree.body
+                     if isinstance(n, ast.FunctionDef) and main and n.lineno > main.end_lineno]
+out['nested_elsewhere'] = [n.name for n in tree.body
+                           if isinstance(n, ast.FunctionDef) and n.name != 'main'
+                           and any(getattr(c, 'name', '') in ('push_and_merge', 'merge_once')
+                                   for c in n.body if isinstance(c, ast.FunctionDef))]
+runner = top.get('run_main')
+out['runner_calls_main'] = bool(runner) and any(isinstance(n, ast.Call) and getattr(n.func, 'id', '') == 'main'
+                                                for n in ast.walk(runner))
 
 # and the helper still does its job on a real tree, because a shape check alone would pass on a helper that was moved
 # and emptied
@@ -53,9 +64,13 @@ assert.ok(line, 'the driver should answer: ' + said.slice(-600));
 const r = JSON.parse(line.slice('RESULT '.length));
 
 assert.ok(r.main_end, 'main() is defined at module level');
-assert.ok(r.total - r.main_end <= 40,
-  'main() runs to the end of the file, and it ends ' + (r.total - r.main_end) + ' lines early of ' + r.total +
-  ' - a def at column 0 inside it would cut it short exactly like that');
+// Round 16916 (w4): a runner after main() is a shape, not a short main(). What must be true is that nothing else follows main
+// at module level - a second function there is exactly the stray def this round exists for - and that the runner is what calls it.
+assert.deepEqual(r.nested_elsewhere, [],
+  'no other top-level function holds push_and_merge or merge_once - a def at column 0 inside main() puts them there, which is ' +
+  'the shape this round exists for: ' + JSON.stringify(r.nested_elsewhere));
+assert.equal(r.runner_calls_main, true,
+  'and the runner is what calls main(), so a crash still reports where a bare call at the bottom would not: ' + String(r.runner_calls_main));
 assert.ok(r.main_holds.includes('push_and_merge'), 'main() holds push_and_merge: ' + JSON.stringify(r.main_holds));
 assert.ok(r.main_holds.includes('merge_once'), 'main() holds merge_once: ' + JSON.stringify(r.main_holds));
 assert.ok(r.helper_top, 'round_steps_from is at module level');
