@@ -2096,3 +2096,11 @@ time picked, the veil really drawn after it, a pointer move brings the light bac
 (the veil goes at once and never returns on a paused page). Two traps the guard carries: a 30 s clip ends
 before a 30 s idle window, so the file loops; and the veil fades in over 1.4 s, so the class arrives before
 the paint and the guard waits for the opacity rather than the class.
+
+## Round 16922 (lane w27): the share row's chips follow the store on load
+
+A video already in favourites, in Watch later and marked watched opened through the link box with "☆ Add to
+favourites" (aria-pressed false) and "🕒 Watch later" (not drawn as on) - measured on addb9f9f8. The chips are
+painted before the load sets curId and the load path repainted none of them; the watched chip only looked
+right when the favourites chip's own paint happened to run. All three are repainted on load now, and a video
+in no list still opens with all three offering to add it.

@@ -11663,6 +11663,13 @@ toast(T("Quality: {q}").replace("{q}", q.label)); });
     if (typeof window.__vpPhotoPaint298 === "function") window.__vpPhotoPaint298();
     if (typeof renderNotes === "function") renderNotes();
     if (typeof renderLyrics === "function") renderLyrics();
+    /* Round 16922 (lane w27): the share row's chips are painted before this load sets curId, and nothing
+       repainted them - a video already in favourites and Watch later opened with "☆ Add to favourites" and
+       "🕒 Watch later" (measured on addb9f9f8), and the watched chip only looked right when the favourites
+       chip's own paint happened to run. The chips follow the store now. updateFavBtn ends by repainting the
+       watched chip, so these two cover all three. */
+    if (typeof updateLaterBtn === "function") updateLaterBtn();
+    if (typeof updateFavBtn === "function") updateFavBtn();
     /* Round 16778 (lane w27): the watched chip was painted before this load set curId, and nothing repainted
        it - so a video already marked watched opened with "Mark as watched" and aria-pressed="false", and the
        press that followed unmarked it ("Marked as not watched"). Measured on a stored done row: the chip read
