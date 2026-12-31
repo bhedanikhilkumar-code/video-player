@@ -186,6 +186,8 @@
   var keySelectW6 = 1;
   // Round 17103 (w6): a query with punctuation found nothing.
   var colonQ = 1;
+  // Round 17106 (w6): the alarm select could not be found by the option it offers.
+  var alarmSrcW6 = 1;
   function buildItems() {
     var out = [];
     hidden8405 = [];
@@ -2132,7 +2134,7 @@
       ["Up next on the mini player", "up next mini player docked floating what plays after this queue title tap to play", "#miniUpNext291"],
       ["Keep only picked", "keep only picked queue pick many drop unpicked clear rest clean down chosen few tidy", "#qPickKeepBtn292"],
       ["Finish the queue by", "finish queue by clock time speed whole evening done over bedtime how fast playlist end", "#qFinishCard292"],
-      ["Alarm plays", "daily alarm playlist pick choose source bhajan morning study wake up plays saved list every day", "#alarmSrcSel292"],
+      ["Alarm plays", "daily alarm playlist pick choose source bhajan morning study wake up plays saved list every day loaded video or queue loaded video queue", "#alarmSrcSel292"],
       ["Sort Watch later by length", "sort watch later by length shortest longest first duration long big quick small video order list arrange organise sort by length", "#laterSortLenBtn"],
       ["Sort favourites by length", "sort favourites by length shortest longest duration order list arrange sort by length", "#favSortLenBtn"],
       ["Try again", "auto retry playback error hiccup try again once flaky network reload video failed", "#playerRetryBtn"],
