@@ -4135,3 +4135,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17093 | w6 | 2026-12-31 | Round 17093 (w6): the own-key select is findable by the actions it offers |
 | 17094 | w11 | 2026-12-31 | Round 17094 (w11): the clip-batch guard waits for the card's own line instead of a clock |
 | 17099 | w3-storage | 2026-12-31 | Round 17099 (w3): the channel list, the per-channel speed and a star rating are in the backup Seeded with the shapes the |
+| 17100 | w3-storage | 2026-12-31 | Round 17100 (w3): an import in one tab keeps what the other tab holds A second tab names its favourite while the first t |
+| 17074 | w16 | 2026-12-31 | Round 17074 (w16): four format cards name English in their own language |
