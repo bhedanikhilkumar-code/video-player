@@ -4057,3 +4057,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16978 | w4 | 2026-12-31 | Round 16978 (w4): 11311 drops the NUMBERS.md row for round 14512, which nothing landed |
 | 16976 | w29 | 2026-12-31 | Round 16976 (w29): a download task is adopted only for the identical request |
 | 16982 | w5 | 2026-12-31 | Round 16982 (w5): a merge subject with no colon after the round still names it |
+| 16980 | w2 | 2026-12-31 | Round 16980: the subtitle-file row names an .lrc line it could not time |
