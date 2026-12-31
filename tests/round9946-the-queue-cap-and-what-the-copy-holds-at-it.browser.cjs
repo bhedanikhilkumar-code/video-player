@@ -19,12 +19,18 @@ require('./round538-harness.cjs')(async ({ p }) => {
   await p.waitForTimeout(200);
   await p.evaluate((t) => { const box = document.getElementById('plPasteBox'); box.value = t; box.dispatchEvent(new Event('input', { bubbles: true })); }, links);
   await p.evaluate(() => document.getElementById('plPasteAdd').click());
-  await p.waitForTimeout(1500);
+  /* Round 17331 (lane w27) repair: this read the toast once, 1500 ms after the paste was added, so a loaded box that wrote
+     the count later made the guard red on an app that was right; and its panel pin had rotted (the panel says "1 did not
+     fit" now, not "1 skipped"). It waits for the count, up to 4 s, and the pins read the panel the card prints today. */
+  await p.waitForFunction(() => {
+    const t = document.getElementById('vpToast');
+    return !!t && /Added 50 to the queue/.test(t.textContent || '');
+  }, { timeout: 4000 }).catch(() => {});
 
   const toast = await p.evaluate(() => { const t = document.getElementById('vpToast'); return t && t.classList.contains('show') ? (t.textContent || '').replace(/\s+/g, ' ').trim() : ''; });
   assert.match(toast, /Added 50 to the queue/, 'the toast says how many were added (' + toast + ')');
   const panel = await p.evaluate(() => (document.getElementById('plPasteMsg') || {}).textContent || '');
-  assert.match(panel, /1 skipped/, 'the panel says one was skipped (' + panel + ')');
+  assert.match(panel, /1 did not fit/, 'the panel says one did not fit (' + panel + ')');
   assert.match(panel, /kept in the box/, 'and that the link is kept so nothing is lost (' + panel + ')');
   const stored = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem('vp-library.v1') || '{}').queue.length; } catch (e) { return -1; } });
   assert.equal(stored, 50, 'the store holds exactly the cap (' + stored + ')');
