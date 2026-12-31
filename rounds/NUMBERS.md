@@ -4183,3 +4183,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17222 | w3-storage | 2027-01-01 | Round 17222 (w3-storage): the damage notice is sampled, not read once after a sleep |
 | 17231 | w12 | 2027-01-01 | Round 17231 (w12): round12729 re-formed - the 30-second rewind boundary, measured in eighty-four seconds |
 | 17232 | w27 | 2027-01-01 | Round 17232 (lane w27): the refused-resume-removal guard answers the confirm it asks for |
+| 17233 | w3-storage | 2027-01-01 | Round 17233 (w3-storage): the queue modes follow another tab |
+| 17139 | w9-notes | 2027-01-01 | Round 17139: the copy-moments guard waits for its notice instead of sleeping |
