@@ -55979,7 +55979,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     "One range per line, like 0:10 - 0:20.": ["हर लाइन में एक रेंज, जैसे 0:10 - 0:20.", "દરેક લાઇનમાં એક રેન્જ, જેમ કે 0:10 - 0:20."],
     "Add these ranges": ["ये रेंज जोड़ें", "આ રેન્જ ઉમેરો"],
     "Added {n} ranges to the batch.": ["बैच में {n} रेंज जुड़ीं.", "બૅચમાં {n} રેન્જ ઉમેરાઈ."],
-    "Added 1 range to the batch.": ["बैच में 1 रेंज जुड़ी.", "બૅચમાં 1 રેન્જ ઉમેરાઈ."],
+    "1 line has no two times in it.": ["1 पंक्ति में दो समय नहीं हैं।", "1 લીટીમાં બે સમય નથી."], "{n} lines have no two times in them.": ["{n} पंक्तियों में दो समय नहीं हैं।", "{n} લીટીઓમાં બે સમય નથી."], "Added 1 range to the batch.": ["बैच में 1 रेंज जुड़ी.", "બૅચમાં 1 રેન્જ ઉમેરાઈ."],
     "{n} skipped (outside the file, too long, or batch full).": ["{n} छोड़ी गईं (फ़ाइल के बाहर, बहुत लंबी या बैच भरा).", "{n} છોડી દેવાઈ (ફાઇલની બહાર, બહુ લાંબી કે બૅચ ભરાયેલો)."],
     "No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.": ["लिस्ट में कोई रेंज उपयोगी नहीं. हर लाइन में एक रेंज, जैसे 0:10 - 0:20, फ़ाइल के अंदर और हर एक अधिकतम 10 मिनट.", "લિસ્ટમાં કોઈ રેન્જ ઉપયોગી નથી. દરેક લાઇનમાં એક રેન્જ, જેમ કે 0:10 - 0:20, ફાઇલની અંદર અને દરેક વધુમાં વધુ 10 મિનિટ."],
     "Merge batch into one clip": ["बैच को एक क्लिप में जोड़ें", "બૅચને એક ક્લિપમાં જોડો"],
@@ -56144,7 +56144,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     $('clipTypedAdd586').addEventListener('click',function(){
       if(batchBusy)return;
       if(!v.currentSrc||!clipLen8888()){state.textContent=T('Choose a local video first.');return;}
-      var ta=$('clipTypedTa586'),added=0,skipped=0;
+      var ta=$('clipTypedTa586'),added=0,skipped=0,noTimes17040=0;
       ta.value.split('\n').forEach(function(line){
         // A leading list marker ("1. ", "2) ") is numbering, not a time - drop it
         // before picking the two times, or "1. 0:02 - 0:04" clipped 0:01 - 0:02.
@@ -56152,13 +56152,17 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
         // Time tokens: a clock or plain number, or a compound duration like 1h30m / 45s.
         // A plain-number match must not split 1m30s into 1 and 30.
         var nums=line.match(/(?:\d+(?:\.\d+)?[hms]\s*)+|\d+(?::\d+)*(?:\.\d+)?/gi);
-        if(!nums||nums.length<2)return;
+        if(!nums||nums.length<2){noTimes17040++;return};
         var a0=window.vpParseTime?window.vpParseTime(nums[0]):NaN,b0=window.vpParseTime?window.vpParseTime(nums[1]):NaN;
         if(!isFinite(a0)||!isFinite(b0)||b0<=a0||b0-a0>600||b0>v.duration+0.5||batch.length>=10){skipped++;return;}
         batch.push({a:a0,b:Math.min(b0,clipLen8888()||b0),audio:!!$('clipAudio277').checked});added++;
       });
       if(added)ta.value='';
-      state.textContent=added?(added===1?T('Added 1 range to the batch.'):T('Added {n} ranges to the batch.').replace('{n}',added))+(skipped?' '+T('{n} skipped (outside the file, too long, or batch full).').replace('{n}',skipped):''):T('No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.');
+      /* Round 17040 (w11): a line with no two times in it was returned on and never counted, so a four-line paste that
+           landed one range said "Added 1 range to the batch. 2 skipped (outside the file, too long, or batch full)." - three
+           lines had gone and the sentence accounted for two. The chapter paste box was fixed for this in 6082; the typed
+           clip batch counts them now and names the reason. */
+      state.textContent=added?(added===1?T('Added 1 range to the batch.'):T('Added {n} ranges to the batch.').replace('{n}',added))+(noTimes17040?(noTimes17040===1?' '+T('1 line has no two times in it.'):' '+T('{n} lines have no two times in them.').replace('{n}',noTimes17040)):'')+(skipped?' '+T('{n} skipped (outside the file, too long, or batch full).').replace('{n}',skipped):''):T('No usable ranges in the list. One range per line, like 0:10 - 0:20, inside this file and at most 10 minutes each.');
       paintBatch();
     });
     // Round 586: merge mode - the queued ranges record back to back into ONE WebM

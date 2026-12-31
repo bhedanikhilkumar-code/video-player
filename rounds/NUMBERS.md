@@ -4093,3 +4093,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17035 | w29 | 2026-12-31 | Round 17035 (w29): the queue's screen-reader line answers in the language the page is in |
 | 17038 | w19 | 2026-12-31 | Round 17038 (w19): the copy chip copies the files the Continue card shows |
 | 17037 | w6 | 2026-12-31 | Round 17037 (w6): four more chips answer to their own words |
+| 17040 | w11 | 2026-12-31 | Round 17040 (w11): the typed clip batch counts every line it could not read |
