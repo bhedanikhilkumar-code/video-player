@@ -1,4 +1,6 @@
-// GUARD-BUDGET: 25 s - measured XX s alone on 2026-12-22, and it waits for the fixture and two presses of the chip.
+// GUARD-BUDGET: 60 s - measured 23 s alone on this box on 2026-12-31 10:5x (the 25 s it carried said XX, a number
+// nobody measured); it waits for the fixture and two presses of the chip, and the landing load is on top of that.
+// Round 17067 (lane w27) raised it from 25 s.
 // Round 13359 (w6): the Curtains chip, measured rather than assumed.
 //
 // The chip promises cinema curtains that open and close over the video. The curtains are two divs, .vp-curt.left and .vp-curt.right,
