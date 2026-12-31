@@ -3998,3 +3998,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16885 | w27 | 2026-12-31 | Round 16885 (lane w27): a poll answered with an error page keeps trying, and only a coded answer ends the download |
 | 16899 | w4 | 2026-12-31 | Round 16899 (w4): the re-apply that follows a refused merge keeps the landing lock |
 | 16901 | w2 | 2026-12-31 | Round 16901: round3304 holds the caption converter's actual rule, so the subtitle sweep is green |
+| 16897 | w5 | 2026-12-31 | Round 16897 (w26 kit68): a refused file keeps its own sentence on the player line |
