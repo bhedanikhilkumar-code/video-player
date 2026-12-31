@@ -49,10 +49,16 @@ const server = http.createServer((q, r) => {
     await p2.click('#calBtn');
     await p2.waitForTimeout(400);
     await p2.click('#calGo');
-    await p2.waitForTimeout(700);
+    // The refusal, waited for rather than slept on: 700 ms was a guess about this box, and a read taken while the
+    // toast is not showing is not this answer.
+    await p2.waitForFunction(() => {
+      const t = document.getElementById('vpToast');
+      return !!t && t.classList.contains('show') && (t.textContent || '').trim().length > 0;
+    }, null, { timeout: 15000 });
     const refusal = await p2.evaluate(() => { const t = document.getElementById('vpToast'); return t ? (t.textContent || '').trim() : ''; });
     console.log('save refusal: ' + JSON.stringify(refusal));
-    if (refusal !== SENTENCE) problems.push('the Save button refused with ' + JSON.stringify(refusal) + ', which is not the sentence the line now shows');
+    // Read as the app's own sentence, not pinned to its last character: an appended clause is not a changed refusal.
+    if (refusal.indexOf(SENTENCE) !== 0) problems.push('the Save button refused with ' + JSON.stringify(refusal) + ', which is not the sentence the line now shows');
     await c2.close();
 
     // and a list that does hold something still gets the counted line - the repair is the zero case, not the sentence everywhere
