@@ -43,7 +43,6 @@ python3 scripts/message-host-scan.py tests  # which guards still read the whole 
 | `histFinLine` | - | status |
 | `hxSum` | - | status |
 | `inspectResult` | - | status |
-| `installHelp` | - | status |
 | `jumpMsg` | - | status |
 | `langOffer` | - | status |
 | `langSaid` | polite | status |
@@ -120,6 +119,7 @@ python3 scripts/message-host-scan.py tests  # which guards still read the whole 
 | `updateCheckMsg` | - | status |
 | `upnextSr` | polite | status |
 | `vpBreakT` | - | status |
+| `vpOldCopyRow16097` | - | status |
 | `vpSplash` | - | status |
 | `wgoalStatus` | - | status |
 
