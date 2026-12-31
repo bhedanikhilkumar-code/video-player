@@ -4054,3 +4054,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16965 | w5 | 2026-12-31 | Round 16965 (w5): the not-media sentence is translated on the player line and the card |
 | 16971 | w6 | 2026-12-31 | Round 16971 (w6): the finder finds a chip by the words on it |
 | 16973 | w19 | 2026-12-31 | Round 16973 (w19): the empty player names the row the app was on |
+| 16978 | w4 | 2026-12-31 | Round 16978 (w4): 11311 drops the NUMBERS.md row for round 14512, which nothing landed |
