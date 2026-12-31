@@ -11317,10 +11317,15 @@ var repl124144 = vpAddedSincePEND(snap415);
     var b = document.createElement("button");
     b.className = "chip"; b.textContent = q.label; b.dataset.value = q.value;
     b.type = "button"; b.setAttribute("aria-pressed", "false");
-    b.addEventListener("click", function () { send("setPlaybackQuality", [q.value]); markActive(qualityChips, q.value); prefs.quality = q.value; savePrefs(); if (window.__vpChQualNote) window.__vpChQualNote(q.value); if (window.__vpQualNote299) window.__vpQualNote299(q.value); /* Round 16580 (lane w17): the press changed the quality in silence - the two note hooks it calls are never defined
+    b.addEventListener("click", function () { send("setPlaybackQuality", [q.value]); prefs.quality = q.value; savePrefs();
+      /* Round 17075 (w2): the chip was marked and the sentence written before the save, so a refused prefs write left the
+         chip and "Quality: ..." naming a quality the store never took. savePrefs puts the stored value back; the chip and
+         the sentence read prefs.quality now, and savePrefs still says the refusal. */
+      markActive(qualityChips, prefs.quality);
+      var qKept17075 = q; QUALITIES.forEach(function (x) { if (x.value === prefs.quality) qKept17075 = x; }); if (window.__vpChQualNote) window.__vpChQualNote(q.value); if (window.__vpQualNote299) window.__vpQualNote299(q.value); /* Round 16580 (lane w17): the press changed the quality in silence - the two note hooks it calls are never defined
    anywhere in the tree - while the grid row, the speed chips and the A-B chips all say their change. It says it in the
    same shape the grid row uses. */
-toast(T("Quality: {q}").replace("{q}", q.label)); });
+toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     qualityChips.appendChild(b);
   });
   // Quality lock (round 204): a picked quality used to hold for one video only - the
