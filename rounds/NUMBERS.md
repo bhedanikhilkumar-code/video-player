@@ -4220,4 +4220,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17300 | downloader | 2027-01-01 | Round 17300 (top layer in full screen): a surface that takes taps there leaves the top layer |
 | 17301 | w27 | 2027-01-01 | Round 17301 (lane w27): the history-size guard waits for the line instead of one read after 1200 ms |
 | 17304 | w29 | 2027-01-01 | Round 17304 (w29): the save-spelling guard owes a translation row only while a code site says its sentence |
+| 17305 | w3-storage | 2027-01-01 | Round 17305 (w3-storage): a favourites sort in one tab is the order the other draws |
 | 17306 | w27 | 2027-01-01 | Round 17306 (lane w27): the archive-undo guard waits for the toast instead of one read after 900 ms |
