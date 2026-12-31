@@ -34706,6 +34706,11 @@ $("plPasteAdd").addEventListener("click", function () {
       if (!curId) return;
       noteFlush();
       var id = curId, arr = marks[id] = marks[id] || [], have = {}, add = [], left = 30 - arr.length;
+      /* Round 17026 (w2): the press added the moments to memory, showed them in the list and only then read the write -
+         so a refusal was announced over a list that already carried them, and the next save that got through stored
+         them too, counted as "already in the list". The copy below is what the list, the store and the sentence fall
+         back to when the device refuses. */
+      var marksSnapPre17026 = JSON.parse(JSON.stringify(marks));
       arr.forEach(function (x) { have[x.t] = 1; });
       /* Round 16489 (w9-notes): the press answered only "Moments added from the note: 1" and the lines it left
          behind were never named - one already a moment, one past the end of the video, one over the cap. Measured on
@@ -34725,6 +34730,7 @@ $("plPasteAdd").addEventListener("click", function () {
       add.forEach(function (x) { arr.push(x); });
       arr.sort(function (a, c) { return a.t - c.t; });
       var okNoteMoments11521 = marksSave(); renderMarks();
+      if (okNoteMoments11521 === false) { marks = marksSnapPre17026; renderMarks(); }
       // Round 11521 (w17): the count is a claim about the device. On a refusal nothing was stored, so it says so
       // instead of counting moments the person will not find after a reload.
       if (okNoteMoments11521 === false) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
