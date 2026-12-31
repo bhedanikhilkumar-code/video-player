@@ -1,4 +1,4 @@
-// GUARD-BUDGET: 120 s
+// GUARD-BUDGET: 240 s
 // Round 16568 (w31): Clear this day takes the day's rows the size set aside too.
 //
 // Measured on the tip that carries 16305 at 390x844, the history size at 20, the store holding 25 rows all from today:
@@ -7,7 +7,6 @@
 //
 // The guard pins five cases: a day whose set-aside rows are all its own goes completely; a day next to another day's
 // set-aside rows takes only its own; and a day whose rows are all pinned is named instead of removed.
-// GUARD-BUDGET: 240 s
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const harness = require('./round538-harness.cjs');
