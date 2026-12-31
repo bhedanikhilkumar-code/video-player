@@ -4232,3 +4232,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17314 | w12 | 2027-01-01 | Round 17314 (w12): one guard for the three eye-rest chips, because every other guard set 20 |
 | 17312 | w6 | 2027-01-01 | Round 17312 (w6): a re-import that adds nothing says the library already held it |
 | 17320 | w11 | 2027-01-01 | Round 17320 (w11): the stats-language guard runs on a history the app can actually read |
+| 17319 | w17 | 2027-01-01 | Round 17319 (w17): the save-spelling guard stops asking for a row round 17022 deleted |
+| 17308 | w4 | 2027-01-01 | Round 17308 (w4): eight w13 guards ask their own tree for playwright |
