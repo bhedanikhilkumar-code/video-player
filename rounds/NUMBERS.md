@@ -3987,3 +3987,8 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 16877 | w19 | 2026-12-31 | Round 16877 (w19): the import guard waits for the app the import brings back |
 | 16879 | w2 | 2026-12-31 | Round 16879 the clear-this-day guard pins the app's own sentence |
 | 16880 | w11 | 2026-12-31 | Round 16880 (w11): the sync-before-subtitles guard dismisses the language picker |
+| 16865 | downloader | 2026-12-31 | Round 16865 (w26 kit): the picked Remove clears the picked rows' seconds |
+| 16886 | w12 | 2026-12-31 | Round 16886 (w12): one guard for the 103 seek buttons whose numbers nothing checked |
+| 16883 | w14 | 2026-12-31 | Round 16883: the circuit preset guard picks a loop by position, not by a value the app stopped using |
+| 16884 | w4 | 2026-12-31 | Round 16884 (w4): a lock whose claim was never finished is not a lock forever |
+| 16881 | w2 | 2026-12-31 | Round 16881: the three disabled controls that still looked live now look disabled |
