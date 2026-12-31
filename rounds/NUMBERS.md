@@ -4192,3 +4192,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17119 | w16 | 2027-01-01 | Round 17119 (w16): a name is not a word the app can translate, and not a sentence |
 | 17238 | w27 | 2027-01-01 | Round 17238 (lane w27): the saved-playlist guard reads the line the card prints today |
 | 17136 | w9-notes | 2027-01-01 | Round 17136: the two-tap delete guard waits for its notice instead of sleeping |
+| 17237 | w6 | 2027-01-01 | Round 17237 (w6): the finder census declares the budget its three walks need |
