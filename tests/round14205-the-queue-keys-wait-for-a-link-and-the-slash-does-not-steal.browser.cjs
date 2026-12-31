@@ -68,6 +68,17 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForTimeout(500);
 
   await quietKeys('with a file open');
+  /* Guard's own state, measured 2026-01-01 04:29 IST: the keydown target was `libSearch` - an INPUT - so both q handlers
+     skipped the key and the app rightly ignored it. A key pressed into a search box is not the app's q at all. The box is
+     cleared and blurred, and the premise is asserted, so a red below is about the app and not about focus. */
+  await p.evaluate(() => {
+    const b = document.getElementById('libSearch');
+    if (b) { b.value = ''; b.dispatchEvent(new Event('input', { bubbles: true })); b.blur(); }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+  await p.waitForTimeout(150);
+  const focused = await p.evaluate(() => { const a = document.activeElement; return a ? (a.id || a.tagName) : 'none'; });
+  assert.ok(!/libSearch|INPUT|TEXTAREA/.test(focused), 'premise: focus is not in a box when q is pressed: ' + focused);
   await press('q', 900);
   s = await state();
   assert.equal(s.pip, true, 'q with a file open turns picture-in-picture on');
