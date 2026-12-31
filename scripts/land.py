@@ -14487,6 +14487,28 @@ def move_tree_sentence(said, tip):
         return said
 
 
+def free_read_only_paths(root, text):
+    """Make the paths git could not write writable, so one reset can be retried. Round 16947 (w2).
+
+    git names them in its own words - "error: unable to unlink old 'tests/fixtures/x': Permission denied" or "error: unable
+    to create file 'tests/fixtures/y': Permission denied" - and only those paths are freed, so a tree a prep deliberately
+    left read-only stays that way everywhere else. Returns True when it freed something, which is what makes the retry worth
+    trying: a reset that failed for another reason must not be run twice for nothing.
+    """
+    names = re.findall(r"unable to (?:unlink old|create file|remove|open) '([^']+)'", text or '')
+    freed = False
+    for name in names:
+        path = os.path.join(root, name)
+        for target in (path, os.path.dirname(path)):
+            try:
+                mode = os.stat(target).st_mode
+                os.chmod(target, mode | 0o200)
+                freed = True
+            except OSError:
+                pass
+    return freed
+
+
 def move_tree_onto(root, tip, said):
     """Put the tree on `tip` and point the local origin/main at it, so a prep that resets to origin/main applies onto `tip`.
 
@@ -14497,6 +14519,15 @@ def move_tree_onto(root, tip, said):
     """
     git_fetch(root, 'origin', '+refs/heads/*:refs/remotes/origin/*', check=False)
     moved = subprocess.run(['git', 'reset', '--hard', '-q', tip], cwd=root, capture_output=True, text=True)
+    if moved.returncode != 0:
+        # Round 16947 (w2): a prep's last step leaves part of the tree read-only (`chmod a-w tests/fixtures`, so the commit
+        # cannot leave a .pyc behind), and git cannot unlink a read-only file - so every landing whose base moved under it
+        # aborted here with "unable to unlink old 'tests/fixtures/...': Permission denied" and nothing committed. Three
+        # aborts in two lanes came from this. Free the paths git names, then retry the reset once; the prep that runs after
+        # this puts the read-only bits back itself.
+        freed = free_read_only_paths(root, (moved.stderr or '') + (moved.stdout or ''))
+        if freed:
+            moved = subprocess.run(['git', 'reset', '--hard', '-q', tip], cwd=root, capture_output=True, text=True)
     if moved.returncode != 0:
         stop(5, 'the base moved to %s and this landing could not put the tree on it, so the round was not re-applied onto the base '
                 'it would commit on and nothing was committed. Its last lines:'
