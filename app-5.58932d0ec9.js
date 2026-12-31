@@ -350,7 +350,19 @@
       if (lrc975 && lrc975.times.length) {
         var cuesL975 = lrc975.times.map(function (t, i) { var e = i + 1 < lrc975.times.length ? lrc975.times[i + 1] : t + 5; return { s: t, e: e > t ? e : t + 1, t: lrc975.lines[i] }; });
         cuesL975.sort(function (x, y) { return x.s - y.s; });
-        parse.dropped9229 = { back: 0, zero: 0, blank: 0, noTime: 0, badTime: 0, trunc: false };
+        // Round 16974 (w2): the LRC reader hands back the lines it could time and says nothing about the rest, so a
+        // lyric line with no stamp vanished and the row counted the survivors. Measured with a three-line .lrc holding
+        // one untimed line: the row read "Subtitles loaded: mixed.lrc (2 lines)" and said nothing about the third. The
+        // .srt/.vtt path has counted this since round 9678 in the same words; this path now counts it too.
+        var lrcNoTime16974 = 0, lrcNoText16974 = 0;
+        text.split(/\r?\n/).forEach(function (row) {
+          var t = row.trim();
+          if (!t || /^\[[a-z]+:/i.test(t)) return;            // a blank row, or a tag like [ar:] and [offset:]
+          var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
+          if (!m) { lrcNoTime16974++; return; }
+          if (!m[2].trim()) lrcNoText16974++;
+        });
+        parse.dropped9229 = { back: 0, zero: 0, blank: lrcNoText16974, noTime: lrcNoTime16974, badTime: 0, trunc: cuesL975.length > 6000 };
         return cuesL975.slice(0, 6000);
       }
     }
