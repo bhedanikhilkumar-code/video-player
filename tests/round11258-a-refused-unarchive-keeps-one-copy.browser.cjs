@@ -35,7 +35,13 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     return (b.getAttribute('aria-label') || '').trim();
   });
   assert.ok(unarchived, 'the shelf row carries its unarchive control');
-  await p.waitForTimeout(1700);
+  /* Round 17234 (lane w27) repair: this read the toast once, 1700 ms after the press, so a loaded box that wrote the line
+     later made the guard red on an app that was right. It now waits for that line, up to 4 s, and the assertions below are
+     unchanged. */
+  await p.waitForFunction(() => {
+    const t = document.getElementById('vpToast');
+    return !!t && /still in the archive/i.test(t.textContent || '');
+  }, { timeout: 4000 }).catch(() => {});
   const out = await p.evaluate(() => ({
     toast: ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
     store: (JSON.parse(localStorage.getItem('vp-archive388.v1') || '[]') || []).length,
