@@ -4193,6 +4193,11 @@
     // Round 12950 (w11): the count above is the cues the browser kept, and on a file with unreadable timing lines that is
     // not the number of lines the file had. The row names the difference in the own row's words.
     if (ex.badTime) line += " " + window.__vpCountLine("1 line had a timing that could not be read.", "{n} lines had a timing that could not be read.", ex.badTime, { n: ex.badTime });
+    // Round 16980 (w2): the same rule one format over. An .lrc line with no stamp is not a caption this row can show, and
+    // the converter dropped it in silence - measured with a three-line file holding one untimed line, the row read
+    // "Subtitles loaded: mixed.lrc (2 lines)" and said nothing about the third. The own-subtitle row has named exactly
+    // this since round 16974; the row beside it now says the same words.
+    if (ex.noTime) line += " " + window.__vpCountLine("1 line had no timing and was left out.", "{n} lines had no timing and were left out.", ex.noTime, { n: ex.noTime });
     subMsg.textContent = line;
   }
   // Round 13997: a local file with no subtitle tracks hid the Subtitles toggle and left this row empty, so the row said
@@ -4426,6 +4431,18 @@
       subReader443 = null;
       var subRaw12950 = subDecode(rd.result);
       var badTiming12950 = window.__vpBadTimingLines12950 ? window.__vpBadTimingLines12950(subRaw12950) : 0;
+      // Round 16980 (w2): an .lrc file's lines that carry no stamp at all. srtToVtt hands .lrc to lrcToVtt, which keeps
+      // only the stamped lines; nothing counted the rest, so the row's count was the cues and the missing line went
+      // unmentioned. Only for an .lrc (no arrow line, a stamp on some line) - a .srt's stray text is a different rule.
+      var noTiming16980 = 0;
+      if (subRaw12950.indexOf("-->") < 0 && /^\s*\[\d+:\d+(?:[.:]\d+)?\]/m.test(subRaw12950)) {
+        subRaw12950.replace(/<\d+:\d+(?:[.:]\d+)?>/g, "").split("\n").forEach(function (row) {
+          var t = row.trim();
+          if (!t || /^\[[a-z]+:/i.test(t)) return;                    // blank, or a tag such as [ar:] / [offset:]
+          var m = /^\s*((?:\[\d+:\d+(?:[.:]\d+)?\]\s*)+)(.*)$/.exec(row);
+          if (!m || !m[2].trim()) noTiming16980++;
+        });
+      }
       var vtt = srtToVtt(subRaw12950);
       // Round 9364 (w2): the same NOTE line the own-subtitle row reads - a file this app saved already has
       // the shift in its cue times, so grab() below must not add the remembered correction again.
@@ -4449,7 +4466,7 @@
       subText9232 = vtt; subName9232 = f.name;
       subHidden = keepHidden9692; subTogglePaint();
       toast(T("Subtitles loaded"));
-      setSubNote443("loaded", f.name, { badTime: badTiming12950 });
+      setSubNote443("loaded", f.name, { badTime: badTiming12950, noTime: noTiming16980 });
       if (window.__vpDropOwn9231) window.__vpDropOwn9231("Your own subtitles were replaced by this file.");
       // Round 9225 (w2): read the cues the browser kept, once they are there, and name the ones that cannot show.
       var noteCues9225 = function () {
@@ -4460,7 +4477,7 @@
         var lenCue = (typeof window.__vpFileLen8849 === "function") ? window.__vpFileLen8849(vid) : null;
         var shapes9230 = (window.__vpShapes9230 && lenCue) ? window.__vpShapes9230(cues, lenCue) : { past: 0, back: 0, zero: 0 };
         var past9225 = shapes9230.past, back9225 = shapes9230.back, blank9225 = shapes9230.blank;
-        setSubNote443("loaded", f.name, { n: cues.length, past: past9225, back: back9225, zero: shapes9230.zero || 0, blank: blank9225, badTime: badTiming12950 });
+        setSubNote443("loaded", f.name, { n: cues.length, past: past9225, back: back9225, zero: shapes9230.zero || 0, blank: blank9225, badTime: badTiming12950, noTime: noTiming16980 });
       };
       if (subTrack.addEventListener) subTrack.addEventListener("load", noteCues9225);
       setTimeout(noteCues9225, 400);
