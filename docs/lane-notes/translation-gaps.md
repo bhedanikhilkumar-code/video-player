@@ -14,7 +14,7 @@ and both the guard and this page read it.
 
 | what | how many |
 | --- | --- |
-| sentences in the table | 13451 |
+| sentences in the table | 13561 |
 | distinct sentences the app passes to T() | 4046 |
 | passed to T() with no table row (shown in English) | 0 |
 
@@ -23,3 +23,4 @@ and both the guard and this page read it.
 A sentence that ends mid-word is a fragment the app builds by concatenation; those need the whole sentence changed,
 not a row added.
 
+<!-- eW16gapcount: the count above is measured, not typed - the guard re-measures it on every run. -->
