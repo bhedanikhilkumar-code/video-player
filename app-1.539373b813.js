@@ -15847,19 +15847,25 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     + "html.high-contrast #queueList .lib-item.q-found{animation:none;outline:3px solid var(--ink)}");
   function qFindPlaying() {
     var ql = $("queueList");
-    if (!lib.queue.length || !ql) { toast(T("The queue is empty.")); return; }
+    /* Round 17339 (w6): the answer to a key queued behind a note that fires on a timer. Measured on a first-visit
+       phone profile at 390x844: the Low-end offer takes the line for 12 s and Q with an empty queue showed nothing at all -
+       "The queue is empty." was on screen only after the offer expired, so the press read as silence. The toast component
+       already has the rule that a note answering a press takes the line and the note it displaces is put back (round 9062,
+       and 14338 for the offer chip), so this answer carries the same flag the favourites chip and the finder already set. */
+    var qSay17339 = function (m) { var was17339 = window.__vpPickAnswer9062; window.__vpPickAnswer9062 = true; try { toast(m); } finally { window.__vpPickAnswer9062 = was17339; } };
+    if (!lib.queue.length || !ql) { qSay17339(T("The queue is empty.")); return; }
     var row = (qPos >= 0 && qPos < lib.queue.length && qPos < ql.children.length) ? ql.children[qPos] : null;
     if (!row || !row.classList || !row.classList.contains("lib-item") || (curId && lib.queue[qPos] && lib.queue[qPos].id !== curId)) {
       row = null;
       var head = $("lhQueue");
       if (head) { try { head.scrollIntoView({ block: "start", behavior: window.vpReducedMotion() ? "auto" : "smooth" }); } catch (err) { head.scrollIntoView(); } }
-      toast(T("Not playing from the queue - here it is."));
+      qSay17339(T("Not playing from the queue - here it is."));
       return;
     }
     try { row.scrollIntoView({ block: "center", behavior: window.vpReducedMotion() ? "auto" : "smooth" }); } catch (err) { row.scrollIntoView(); }
     row.classList.remove("q-found"); void row.offsetWidth; row.classList.add("q-found");
     setTimeout(function () { row.classList.remove("q-found"); }, 1500);
-    toast((qPos + 1) + " / " + lib.queue.length);
+    qSay17339((qPos + 1) + " / " + lib.queue.length);
   }
 
   // Round 164, two practical additions (inside the main app closure, so TR_MSG takes them).
