@@ -25524,7 +25524,15 @@ var repl124149 = vpAddedSincePEND(snap415);
             // imported channels on the card and the summary counted them - "Channels restored: 3." - over a store that took
             // none, and they were gone at the next open. Round 10096 asks this question of the removal and round 11007 of
             // the four per-channel stores; this is the same one on the import's own add path.
-            if (vpChansSave() === false) { vpChans.splice(Math.max(0, vpChans.length - cn), cn); cn = 0; }
+            if (vpChansSave() === false) {
+              /* Round 17404 (w3-storage): the channels were the second restore path that swallowed a refusal. Round 11008
+                 stopped the count claiming channels a refused store never took, but nothing said the channels had not come
+                 back: measured on the tip at 390x844, device holding one channel, the file carrying another, vp-chans.v1
+                 refusing every write - the store kept its own channel and the line went straight on to "Settings restored."
+                 It counts into the same refusal the raw stores use now, so the sentence the other refused stores get is said
+                 once. */
+              vpChans.splice(Math.max(0, vpChans.length - cn), cn); cn = 0; impStoreRefused14028++;
+            }
             chanRowRender(); chanStarRender();
           }
         }
