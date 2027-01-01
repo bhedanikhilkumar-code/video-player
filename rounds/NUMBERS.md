@@ -4314,3 +4314,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17420 | w2 | 2027-01-01 | Round 17420: the copy-link guard checks the clipboard it claims to check |
 | 17410 | w17 | 2027-01-01 | Round 17410 (w17): the corrections page records what 17379 actually shipped |
 | 17424 | w9-notes | 2027-01-01 | Round 17424: the notes text file, its toast and the library card count the same videos |
+| 17428 | w5 | 2027-01-01 | Round 17428 (w5): the queue-cuts census counts the cuts main has |
+| 17427 | w8 | 2027-01-01 | Round 17427 (worker 8): the car swipe guard reads the hint as a property, not a pinned sentence |
