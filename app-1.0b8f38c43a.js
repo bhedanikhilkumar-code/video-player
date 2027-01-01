@@ -7722,6 +7722,16 @@ var repl124141 = vpAddedSincePEND(snapA475);
   // Watch later: Only unwatched filter (round 95). The chip narrows the list to videos not
   // marked watched, so an old backlog is easy to work through. The choice is kept in prefs,
   // so it is remembered on this device and rides the backup export/import.
+  /* round-17643 (lane w11): each Watch later filter chip answered "Showing all saved videos" when it was turned off,
+     written as if it were the only filter on the card. Measured with Only rated and Only unwatched both on: turning
+     Only unwatched off left four of eight rows hidden behind Only rated and still said all were showing. The off
+     answer is now whatever filter still narrows the card, from the strings the chips already carry. */
+  function laterFilterSaid(allMsg) {
+    if (prefs.laterRated333 === true) return T("Showing only rated Watch later videos.");
+    if (prefs.laterUnwatched === true) return T("Showing only unwatched videos.");
+    if (prefs.laterHideShorts330 === true) return T("Short clips hidden in Watch later.");
+    return T(allMsg);
+  }
   var laterUnwBtn = $("laterUnwBtn");
   function laterUnwRender() {
     if (!laterUnwBtn) return;
@@ -7732,8 +7742,8 @@ var repl124141 = vpAddedSincePEND(snapA475);
   }
   if (laterUnwBtn) laterUnwBtn.addEventListener("click", function () {
     prefs.laterUnwatched = !prefs.laterUnwatched; savePrefs(); laterUnwRender(); renderLib();
-    if (typeof libSay === "function") libSay(prefs.laterUnwatched ? T("Showing only unwatched videos.") : T("Showing all saved videos."));
-    toast(prefs.laterUnwatched ? T("Showing only unwatched videos.") : T("Showing all saved videos."));
+    if (typeof libSay === "function") libSay(prefs.laterUnwatched ? T("Showing only unwatched videos.") : laterFilterSaid("Showing all saved videos."));
+    toast(prefs.laterUnwatched ? T("Showing only unwatched videos.") : laterFilterSaid("Showing all saved videos."));
   });
   (window.__relang = window.__relang || []).push(laterUnwRender);
   laterUnwRender();
@@ -8345,6 +8355,14 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     "Showing all history.": ["पूरी हिस्ट्री दिख रही है.", "આખી હિસ્ટ્રી દેખાય છે."],
     "Only unwatched in history": ["हिस्ट्री में सिर्फ अनदेखे", "હિસ્ટ્રીમાં ફક્ત ન જોયેલા"]
   });
+  /* round-17643 (lane w11): the same lie on the Recently watched card - turning one filter off said the whole list
+     was showing while another filter still hid rows. The off answer names the filter that is still on. */
+  function histFilterSaid(allMsg) {
+    if (prefs.histRated333 === true) return T("Showing only rated Recently watched videos.");
+    if (prefs.histUnwatched === true) return T("Showing only unwatched history.");
+    if (prefs.histHideShorts === true) return T("Short clips hidden in history.");
+    return T(allMsg);
+  }
   var histUnwBtn = $("histUnwBtn");
   function histUnwRender() {
     if (!histUnwBtn) return;
@@ -8356,7 +8374,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   }
   if (histUnwBtn) histUnwBtn.addEventListener("click", function () {
     prefs.histUnwatched = !prefs.histUnwatched; savePrefs(); histUnwRender(); renderLib();
-    toast(prefs.histUnwatched ? T("Showing only unwatched history.") : T("Showing all history."));
+    toast(prefs.histUnwatched ? T("Showing only unwatched history.") : histFilterSaid("Showing all history."));
   });
   (window.__relang = window.__relang || []).push(histUnwRender);
   histUnwRender();
@@ -8388,7 +8406,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   }
   if (histShortsBtn) histShortsBtn.addEventListener("click", function () {
     prefs.histHideShorts = !prefs.histHideShorts; savePrefs(); histShortsRender(); renderLib();
-    toast(prefs.histHideShorts ? T("Short clips hidden in history.") : T("Showing all history."));
+    toast(prefs.histHideShorts ? T("Short clips hidden in history.") : histFilterSaid("Showing all history."));
   });
   (window.__relang = window.__relang || []).push(histShortsRender);
   histShortsRender();
@@ -70437,7 +70455,7 @@ var addedPEND6 = vpAddedSincePEND(snapQ);
     }
     btn.addEventListener("click", function () {
       prefs.laterHideShorts330 = !prefs.laterHideShorts330; savePrefs(); paint330(); renderLib();
-      toast(prefs.laterHideShorts330 ? T("Short clips hidden in Watch later.") : T("Showing all of Watch later."));
+      toast(prefs.laterHideShorts330 ? T("Short clips hidden in Watch later.") : laterFilterSaid("Showing all of Watch later."));
     });
     (window.__relang = window.__relang || []).push(paint330);
     paint330();
@@ -71360,7 +71378,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     }
     btn.addEventListener("click", function () {
       prefs.laterRated333 = !on333(); savePrefs(); renderLib();
-      toast(on333() ? T("Showing only rated Watch later videos.") : T("Showing all saved videos."));
+      toast(on333() ? T("Showing only rated Watch later videos.") : laterFilterSaid("Showing all saved videos."));
     });
     laterView = (function (prev) {
       return function () {
@@ -71403,7 +71421,7 @@ var addedPEND10 = vpAddedSincePEND(snapQ);
     }
     btn.addEventListener("click", function () {
       prefs.histRated333 = !on333(); savePrefs(); renderLib();
-      toast(on333() ? T("Showing only rated Recently watched videos.") : T("Showing all saved videos."));
+      toast(on333() ? T("Showing only rated Recently watched videos.") : histFilterSaid("Showing all saved videos."));
     });
     histView = (function (prev) {
       return function () {
