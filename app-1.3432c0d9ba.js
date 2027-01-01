@@ -1138,7 +1138,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
     "1 saved store could not be read and is not in this file.": ["1 \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0917\u092f\u093e \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948.", "1 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac1\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
     "Not in this file: ": ["इस फ़ाइल में नहीं: ", "આ ફાઇલમાં નથી: "],
     "{n} saved stores could not be read and are not in this file.": ["{n} \u0938\u0947\u0935 \u0915\u093f\u090f \u0917\u090f \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u0947 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0947 \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0902.", "{n} \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0abe\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
-   " queued, ": [" कतार में, ", " કતારમાં, "],
+   " queued, ": [" कतार, ", " કતાર, "],
    "Nothing new was added to your lists - this library already held every row in that file.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - इस लाइब्रेरी के पास पहले से ही उस फ़ाइल की हर पंक्ति थी.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - આ લાઇબ્રેરી પાસે પહેલેથી જ એ ફાઇલની દરેક પંક્તિ હતી."],
     /* Round 17343 (import line): the sentence below claims the library already held the file's rows, which is false when
        the rows were cleared after the file was taken - they were held once and then removed on purpose. This one says
@@ -1154,7 +1154,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    carrying no rows, now says so. */
     "Nothing new to import - this backup carries no rows.": ["इम्पोर्ट के लिए कुछ नया नहीं - इस बैकअप में कोई पंक्ति नहीं है.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ બેકઅપમાં કોઈ પંક્તિ નથી."],
     "Nothing new to import - use a backup file made by this app.": ["इम्पोर्ट के लिए कुछ नया नहीं - इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
-   "Imported ": ["इम्पोर्ट किए ", "ઇમ્પોર્ટ થયા "],
+   "Imported ": ["इम्पोर्ट किए: ", "ઇમ્પોર્ટ થયા: "],
    "No backup yet.": ["अभी कोई बैकअप नहीं.", "હજી કોઈ બેકઅપ નહીં."],
    "Last backup: ": ["आखिरी बैकअप: ", "છેલ્લું બેકઅપ: "],
    "today": ["आज", "આજ"],
