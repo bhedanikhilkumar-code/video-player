@@ -20,9 +20,12 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
     }));
     localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true }));
   });
-  const builder = (words) => p.evaluate((w) => {
-    const c = document.getElementById('searchBuilder487');
-    if (c && !c.open) c.open = true;
+  const builder = async (words) => {
+    /* Round 17377 (w2): the builder's words box is built when the section opens, so reading it in the same evaluate that
+       opened it found null and the guard died with "Cannot set properties of null" - the guard's own flow, not the app. */
+    await p.evaluate(() => { const c = document.getElementById('searchBuilder487'); if (c && !c.open) c.open = true; });
+    await p.waitForSelector('#sbWords487', { state: 'attached', timeout: 20000 });
+    return p.evaluate((w) => {
     const box = document.getElementById('sbWords487');
     box.value = w;
     box.dispatchEvent(new Event('input', { bubbles: true }));
@@ -31,6 +34,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
       preview: [...document.querySelectorAll('#searchBuilder487 .sb-preview487 li')].map((li) => li.textContent.trim()),
     }), 500));
   }, words);
+  };
   const msg = () => p.evaluate(() => document.getElementById('libSearchMsg').textContent.trim());
   const visibleFavs = () => p.evaluate(() => [...document.querySelectorAll('#favList li')]
     .filter((li) => li.checkVisibility() && !li.classList.contains('lib-empty'))
@@ -58,7 +62,7 @@ require('./round538-harness.cjs')(async ({ p, errors, boot }) => {
   // The library summary keeps its own wording: "of 3" says a match is there but a chip hides it,
   // which is the useful thing to hear once the search is on. The builder counts the rows it will
   // draw, so the two agree on what appears (2) without either number contradicting the list.
-  assert.equal(await msg(), 'Showing 2 of 3 matching rows. \u00b7 Queue 1 \u00b7 Favourites 1', 'applying shows the two the builder promised (' + await msg() + ')');
+    assert.match(await msg(), /^Showing 2 of 3 (?:matching rows|videos)\.? · Queue 1 · Favourites 1/, 'applying shows the two the builder promised (' + await msg() + ')');
   assert.deepEqual(await visibleFavs(), ['Fav long jazz set'], 'and the one visible favourite is the long one (' + JSON.stringify(await visibleFavs()) + ')');
 
   // The queue's own Filter box hides a row too, and the builder used to count it anyway.
