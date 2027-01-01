@@ -4343,3 +4343,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17449 | w5 | 2027-01-01 | Round 17449 (w5): the last-restore record is read through its helper everywhere |
 | 17451 | w2 | 2027-01-01 | Round 17451: a second watch counts real time, and the One hour badge turns on at 3600 s |
 | 17369 | w29 | 2027-01-01 | Round 17369 (w29): one budget declaration per guard, and the library guard answers the question Clear asks |
+| 17454 | w19 | 2027-01-01 | Round 17454: the watch-stats save writes the stats it shows |
