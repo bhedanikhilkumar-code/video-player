@@ -17721,5 +17721,102 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.addEventListener("load", watch);
 })();
 </script>
+<script id="r17349-tgsweep">
+/* Round 17349 (w16): the whole page names English in its own language.
+   The earlier wrap hooks named a list of cards each, so every host the lists did not name kept the page voice for the
+   English it prints: the boot view alone carried 44 such runs in Hindi and Gujarati - "YouTube" seventeen times, "m3u",
+   "CSV", "VTT", "Shorts", "PNG", "JSON", "MP3", "WebM", "PiP", "PDF", "OPML", "A-B", "bookmarks.html", "HD Player",
+   "HD Video Player" - and a reader reading Hindi reads those names in Hindi phonetics (WCAG 3.1.2). This is the same
+   rule over the whole document instead of a host list: a Latin run the app cannot say in the page's own language, three
+   characters or more, never a whole sentence, wrapped in a span carrying lang="en"; a second pass unwraps any span whose
+   text the app can translate now, because the bundle brings window.T after the first sweep. Text inside script, style,
+   pre, code, textarea, select, option, title and an editable node is left alone, and an English page is left alone.
+   eW16tgsweep17349 */
+(function () {
+  "use strict";
+  var HI = /[\u0900-\u097F]/, GU = /[\u0A80-\u0AFF]/;
+  var LATIN = /[A-Za-z][A-Za-z0-9+&'.\-]*(?:\s+[A-Za-z0-9][A-Za-z0-9+&'.\-]*)*/g;
+  var SKIP = 'pre,script,style,textarea,code,select,option,title,[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"]';
+  function pageLang() { return (document.documentElement.getAttribute("lang") || "en").toLowerCase().slice(0, 2); }
+  function wrapRun(root) {
+    var lg = pageLang();
+    if (lg !== "hi" && lg !== "gu") return 0;
+    var all = root.textContent || "";
+    if (!HI.test(all) && !GU.test(all)) return 0;
+    var made = 0, nodes = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    while (w.nextNode()) nodes.push(w.currentNode);
+    nodes.forEach(function (node) {
+      var t = node.nodeValue || "";
+      if (!t.trim()) return;
+      var host = node.parentElement;
+      if (!host) return;
+      if (host.closest('[lang="en"]')) return;
+      if (host.closest(SKIP)) return;
+      /* Round 17119 (w16): a name, not a word the app can say in the page's own language, and not a whole sentence. */
+      var runT = t.trim();
+      if (runT.length >= 3 && typeof window.T === "function") { try { var trT = window.T(runT); if (trT && trT !== runT) return; } catch (eT) {} }
+      if (!HI.test(t) && !GU.test(t) && runT.split(/\s+/).length > 4) return;
+      LATIN.lastIndex = 0;
+      var m, parts = [], last = 0, changed = false;
+      while ((m = LATIN.exec(t))) {
+        if (m.index > last) parts.push(document.createTextNode(t.slice(last, m.index)));
+        var span = document.createElement("span");
+        span.setAttribute("lang", "en");
+        span.textContent = m[0];
+        parts.push(span);
+        last = m.index + m[0].length;
+        changed = true;
+      }
+      if (!changed) return;
+      if (last < t.length) parts.push(document.createTextNode(t.slice(last)));
+      var frag = document.createDocumentFragment();
+      parts.forEach(function (n) { frag.appendChild(n); });
+      node.parentNode.replaceChild(frag, node);
+      made++;
+    });
+    return made;
+  }
+  function unwrapTranslatable(root) {
+    if (typeof window.T !== "function") return 0;
+    var made = 0, spans = root.querySelectorAll('span[lang="en"]');
+    for (var i = 0; i < spans.length; i++) {
+      var s = spans[i], t = (s.textContent || "").trim();
+      if (!t || t.length < 3) continue;
+      var tr = null;
+      try { tr = window.T(t); } catch (e) { continue; }
+      if (tr && tr !== t) { var tn = document.createTextNode(s.textContent); s.parentNode.replaceChild(tn, s); made++; }
+    }
+    return made;
+  }
+  var pending = 0;
+  function sweep() {
+    pending = 0;
+    var root = document.body;
+    if (!root) return;
+    var obs = root.__vpWrapAllLang;
+    if (obs) obs.disconnect();
+    wrapRun(root);
+    unwrapTranslatable(root);
+    if (obs) obs.observe(root, { childList: true, characterData: true, subtree: true });
+  }
+  function soon() { if (pending) return; pending = setTimeout(sweep, 200); }
+  function watch() {
+    var root = document.body;
+    if (!root) return;
+    if (window.MutationObserver) {
+      if (!root.__vpWrapAllLang) root.__vpWrapAllLang = new MutationObserver(soon);
+      root.__vpWrapAllLang.disconnect();
+      root.__vpWrapAllLang.observe(root, { childList: true, characterData: true, subtree: true });
+    }
+    sweep();
+  }
+  window.addEventListener("vp-lang-done441", function () { setTimeout(watch, 0); });
+  document.addEventListener("vp-lang-done441", function () { setTimeout(watch, 0); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+  setTimeout(watch, 600);
+  setTimeout(watch, 1800);
+  setTimeout(watch, 3000);
+})();
+</script>
 </body>
           </html>
