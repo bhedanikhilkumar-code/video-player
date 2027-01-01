@@ -4348,3 +4348,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17446 | w27 | 2027-01-01 | Round 17446 (w27): guard 12974's stub opens a link before it queues one |
 | 17455 | w2 | 2027-01-01 | Round 17455: the save line is awaited, not slept for |
 | 17458 | w14 | 2027-01-01 | Round 17458 (w14): the dock's size meter does not lay the page out to find out how big the dock is |
+| 17456 | w5 | 2027-01-01 | Round 17456 (w5): the lyrics-import guard gives its block the store, its key and its save |
