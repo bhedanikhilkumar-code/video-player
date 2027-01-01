@@ -14045,16 +14045,41 @@ summary{min-height:28px;box-sizing:border-box}
        attribute record that still carries exactly that name is skipped. */
     try { b.__vpLN17598 = wrote17598; } catch (e) {}
   }
-  function scan(root) {
-    if (!root || root.nodeType !== 1) return;
-    if (root.matches && root.matches("button,[role=button],a[href]")) fix(root);
+  /* Round 17621 (w13): fix() reads a button's children through getComputedStyle and then writes its aria-label, so the next
+     button's read landed after that write and forced a recalculation of the page - 281 of the five-second window's 503
+     recalcs sat in this pass's flush, 365 ms. Every label is worked out first (reads only) and written afterwards (writes
+     only) now, in scan() and across everything flush() has queued. */
+  function targets17621(root, out) {
+    if (!root || root.nodeType !== 1) return out;
+    if (root.matches && root.matches("button,[role=button],a[href]")) out.push(root);
     var all = root.querySelectorAll ? root.querySelectorAll("button[aria-label],[role=button][aria-label],a[href][aria-label]") : [];
-    for (var i = 0; i < all.length; i++) fix(all[i]);
+    for (var i = 0; i < all.length; i++) out.push(all[i]);
+    return out;
+  }
+  function labelFor17621(b) {
+    var al = b.getAttribute("aria-label"); if (!al) return null;
+    var t = visible(b); if (t.length < 2) return null;
+    var nt = norm(t); if (!nt || norm(al).indexOf(nt) >= 0) return null;
+    return [b, t + " - " + al];
+  }
+  function writeAll17621(writes) {
+    for (var i = 0; i < writes.length; i++) {
+      writes[i][0].setAttribute("aria-label", writes[i][1]);
+      try { writes[i][0].__vpLN17598 = writes[i][1]; } catch (e) {}
+    }
+  }
+  function scan(root) {
+    var list = targets17621(root, []), writes = [];
+    for (var i = 0; i < list.length; i++) { var w = labelFor17621(list[i]); if (w) writes.push(w); }
+    writeAll17621(writes);
   }
   var pending = new Set(), queued = false;
   function flush() {
     queued = false; var list = Array.from(pending); pending.clear();
-    list.forEach(function (n) { if (n.isConnected) scan(n); });
+    var targets = [], writes = [];
+    for (var i = 0; i < list.length; i++) if (list[i].isConnected) targets17621(list[i], targets);
+    for (var k = 0; k < targets.length; k++) { var w = labelFor17621(targets[k]); if (w) writes.push(w); }
+    writeAll17621(writes);
   }
   function queue(n) {
     if (!n) return; if (n.nodeType === 3) n = n.parentElement; if (!n || n.nodeType !== 1) return;

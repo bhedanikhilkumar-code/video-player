@@ -4469,3 +4469,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17619 | w29 | 2027-01-02 | Round 17619 (w29): the untagged-merge sweep guard hands the sweep merges, not commits |
 | 17620 | w12 | 2027-01-02 | Round 17620: the limit card gives the video back when the limit lifts |
 | 17611 | w9-notes | 2027-01-02 | Round 17611: the icon pass asks closest about the text that can hold an icon |
+| 17621 | w27 | 2027-01-02 | Round 17621 (w13's measurement, w27's landing): the name pass reads before it writes |
