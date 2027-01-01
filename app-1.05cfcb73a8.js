@@ -28774,7 +28774,15 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var calWrap = $("statsCalWrap"), calEl = $("statsCal");
     if (calWrap && calEl) {
       calWrap.hidden = !hasAny;
-      calEl.innerHTML = "";
+      /* Round 17398 (w11): every renderStats emptied the grid and appended all 103 squares again, and a play calls it -
+         measured on a six-row queue, one advance put 104 childList mutations on #statsCal while at most one square changed
+         (the today square, "1 sec" to "2 sec"), and often none did. The grid on screen is the same window now, so each
+         square is compared and only the ones whose class or title differ are touched; a different window (a new day, a
+         first render, a count that does not match) still rebuilds it whole. */
+      var calFrag3771 = document.createDocumentFragment();
+      var calPrev3771 = calEl.__calPrev3771 || null;
+      var calFull3771 = true, calSlot3771 = 0, calStartT3771 = 0, calDays3771 = 0;
+      if (!hasAny) { calEl.innerHTML = ""; calEl.__calPrev3771 = null; }
       if (hasAny) {
         var calLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         var calGoal = goalMin() * 60;
@@ -28786,6 +28794,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // yesterday: Sat, Mar 13 then Mon, Mar 15. Every square steps calendar days now.
         var calStart = new Date(calToday.getTime());
         calStart.setDate(calStart.getDate() - (((calToday.getDay() + 6) % 7) + 13 * 7));
+        // Round 17398 (w11): the window this render draws, and whether the grid on screen is that same window.
+        calStartT3771 = calStart.getTime(); calDays3771 = 0;
+        for (var cdz3771 = 0; cdz3771 < 98; cdz3771++) { var cdzD3771 = new Date(calStart.getTime()); cdzD3771.setDate(cdzD3771.getDate() + cdz3771); if (cdzD3771 > calToday) break; calDays3771++; }
+        calFull3771 = !calPrev3771 || calPrev3771.start !== calStartT3771 || calPrev3771.n !== (7 + calDays3771) || calEl.children.length !== (7 + calDays3771);
         var calMax = 1;
         for (var ci = 0; ci < 98; ci++) { var cdMax = new Date(calStart.getTime()); cdMax.setDate(cdMax.getDate() + ci); calMax = Math.max(calMax, stats.days[dayKey(cdMax)] || 0); }
         var calScale = calGoal > 0 ? calGoal : calMax, calTodayKey = dayKey(calToday);
@@ -28798,7 +28810,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           wdCell.className = "stats-cal-wd";
           var wdDate = new Date(calStart.getTime()); wdDate.setDate(wdDate.getDate() + wdi);
           wdCell.textContent = wdDate.toLocaleDateString(calLoc, { weekday: "narrow" });
-          calEl.appendChild(wdCell);
+          if (calFull3771) { calFrag3771.appendChild(wdCell); }
+          else { var wdHave3771 = calEl.children[calSlot3771]; if (!wdHave3771) { calFull3771 = true; calFrag3771.appendChild(wdCell); } else if (wdHave3771.textContent !== wdCell.textContent) { wdHave3771.textContent = wdCell.textContent; } }
+          calSlot3771++;
         }
         for (var ci2 = 0; ci2 < 98; ci2++) {
           var cd = new Date(calStart.getTime()); cd.setDate(cd.getDate() + ci2);
@@ -28829,7 +28843,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           // so the Watch calendar squares could not be read on touch screens. They now carry an
           // aria-label and a tap shows the same text under the grid.
           cell.setAttribute("role", "img"); cell.setAttribute("aria-label", cell.title);
-          calEl.appendChild(cell);
+          if (calFull3771) { calFrag3771.appendChild(cell); }
+          else {
+            var have3771 = calEl.children[calSlot3771];
+            if (!have3771) { calFull3771 = true; calFrag3771.appendChild(cell); }
+            else {
+              if (have3771.className !== cell.className) have3771.className = cell.className;
+              if (have3771.title !== cell.title) { have3771.title = cell.title; have3771.setAttribute("aria-label", cell.title); }
+            }
+          }
+          calSlot3771++;
         }
         var calLab = $("statsCalLab");
         if (calLab) {
@@ -28850,6 +28873,10 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         }
         calEl.setAttribute("role", "img");
         calEl.setAttribute("aria-label", T("Watch calendar, last 14 weeks"));
+      }
+      if (hasAny) {
+        if (calFull3771) { calEl.innerHTML = ""; while (calFrag3771.firstChild) calEl.appendChild(calFrag3771.firstChild); }
+        calEl.__calPrev3771 = { start: calStartT3771, n: calSlot3771 };
       }
     }
     var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"), hSum = $("statsHoursSum");
