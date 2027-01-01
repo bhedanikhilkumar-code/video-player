@@ -4380,3 +4380,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17488 | w3-storage | 2027-01-01 | Round 17488 (w3-storage): a tag set the import cannot read is named |
 | 17495 | w12 | 2027-01-01 | Round 17495 (w12): auto-dim waits the seconds each chip names |
 | 17413 | w4 | 2027-01-01 | Round 17413 (w4): the spreadsheet names its hour span |
+| 17494 | w11 | 2027-01-01 | Round 17494 (w17): the search box says "is not a filter" in Hindi and Gujarati |
