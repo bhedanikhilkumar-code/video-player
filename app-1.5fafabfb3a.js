@@ -9482,7 +9482,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   Object.assign(TR_MSG, {
     "Only pinned videos before this one - pinned rows stay.": ["इससे पहले सिर्फ़ पिन किए वीडियो हैं - पिन पंक्तियाँ रहती हैं.", "આ પહેલાં ફક્ત પિન કરેલા વીડિયો - પિન પંક્તિઓ રહે છે."]
   });
-  var clearPlayedBtn = $("clearPlayedBtn");
+  /* round-17650 */ function vpQueueWatched17650(it) { try { if (!it) return false; if (typeof vpWatchedRow17645 === "function") return vpWatchedRow17645(it); if (it.done === true) return true; var hi = findIn(lib.hist, it.id); if (hi < 0) return false; var h = lib.hist[hi]; if (!h) return false; if (h.done === true) return true; var dur = Number(h.dur) || 0, tt = Number(h.t) || 0; if (dur > 0) { var fin = (typeof window.vpFinishAt === "function") ? window.vpFinishAt(dur) : dur - 5; if (tt >= fin) return true; } } catch (eQ17650) {} return false; } var clearPlayedBtn = $("clearPlayedBtn");
   if (clearPlayedBtn) clearPlayedBtn.addEventListener("click", function () {
     // Watched = everything before the queue position of the video playing now.
     // Round 406 fix 2: adopt the playing row first, or qPos = -1 wrongly answers
@@ -9504,7 +9504,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     for (var w16168 = 0; w16168 < lib.queue.length; w16168++) {
       if (w16168 === sp) continue;
       var row16168 = lib.queue[w16168];
-      if (!((sp > 0 && w16168 < sp) || watchedAlso16168[row16168.id])) continue;
+      if (!((sp > 0 && w16168 < sp) || watchedAlso16168[row16168.id] || vpQueueWatched17650(row16168))) continue; /* round-17650 */
       if (row16168.pin) { if (sp > 0 && w16168 < sp) keptPin.push(row16168); else pinsWatched16219++; continue; }
       gone11210.push({ at: w16168, row: row16168 });
     }
