@@ -2181,3 +2181,11 @@ reloaded, and the select back on its 1.5 s default with no stored value anywhere
 other setting the app offers survives a reload. The value is stored with the other preferences and
 put back on the card when it is built; the guard holds both halves, the select keeping the choice
 and pointer rest really waiting the chosen 3 s.
+
+## Round 17642 (lane w27, test-only): the marker list names my landed bundle rounds
+
+Round 17615 left a list of the comments a bundle rebuild must keep. Two rounds of mine that are on main,
+17602 (the pointer-rest card answers on both paths) and 17605 (the line names the missing file), were
+not in it; they are now, so a rebuild that drops either one fails at that guard. Round 17621's comment
+The list keeps index.html's own comments: the guard reads the page source as well as the bundles, which
+was measured both ways here.
