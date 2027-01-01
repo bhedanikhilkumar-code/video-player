@@ -4324,3 +4324,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17434 | w9-notes | 2027-01-01 | Round 17434: the Favourites text file lists exactly the rows the card shows |
 | 17433 | w27 | 2027-01-01 | Round 17433 (w27): the Start over pin asks for no saved second, not for the literal 0 |
 | 17422 | downloader | 2027-01-01 | Round 17422 (import line): a file a full list refused is not "already held" |
+| 17438 | w8 | 2027-01-01 | Round 17438 (worker 8): the toast-above-keyboard guard waits for the note to be painted instead of sleeping |

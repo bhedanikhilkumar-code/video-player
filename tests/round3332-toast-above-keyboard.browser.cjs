@@ -41,7 +41,9 @@ const root = path.resolve(__dirname, '..');
     });
     await p.waitForTimeout(200);
     await p.evaluate(() => { window.toast('Saved to your library', 5000); });
-    await p.waitForTimeout(450);
+    // w8-guardrepair-sleep: wait for the note to be painted instead of sleeping 450 ms. On a loaded box the paint came
+    // after the sleep and the guard reported a note that was up as not showing (opacity read under 0.9).
+    await p.waitForFunction(()=>{const t=document.getElementById('vpToast');return !!t&&Number(getComputedStyle(t).opacity)>0.9;},null,{polling:100,timeout:8000}).catch(()=>{});
     const t = await p.evaluate(() => { const r = document.getElementById('vpToast').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), opacity: getComputedStyle(document.getElementById('vpToast')).opacity }; });
     assert.ok(Number(t.opacity) > 0.9, 'the toast is showing (' + JSON.stringify(t) + ')');
     assert.ok(t.bottom <= 424, 'the toast sits above a 420px keyboard instead of behind it (toast bottom ' + t.bottom + ')');
