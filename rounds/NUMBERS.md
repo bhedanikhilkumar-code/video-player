@@ -4374,3 +4374,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17487 | w6 | 2027-01-01 | Round 17487 (w6): the Getting started guard asks for readable step names, not one line |
 | 17486 | w14 | 2027-01-01 | Round 17486 (w13): the nav clearance is not rewritten when it has not moved |
 | 17483 | w29 | 2027-01-01 | Round 17483 (w29): a free round gives back only the lock it took |
+| 17414 | w4 | 2027-01-01 | Round 17414 (w4): the hours line names its span |
+| 17485 | w19 | 2027-01-01 | Round 17485 (w17): four sentences answer Hindi and Gujarati from boot |

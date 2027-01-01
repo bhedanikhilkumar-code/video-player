@@ -1810,6 +1810,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    so Hindi read "दिख रहे 3 / 51" and Gujarati "દેખાય છે 3 / 51", the verb in front of its own numbers.
    The whole line is one row now, so each language puts the count where it belongs. */
   function showCountOrder(x) { return x; }
+  Object.assign(TR_MSG, {"It loops {a} to {b}.": ["यह {a} से {b} तक लूप करता है.", "તે {a} થી {b} સુધી લૂપ કરે છે."], "1 saved offline session came with this backup. Its copies stay on the device that saved them.": ["इस बैकअप के साथ 1 सेव किया ऑफ़लाइन सत्र आया. उसकी कॉपियाँ उसी डिवाइस पर रहती हैं जिसने उन्हें सेव किया.", "આ બૅકઅપ સાથે 1 સેવ કરેલું ઑફલાઇન સત્ર આવ્યું. તેની નકલો જે ડિવાઇસે સેવ કરી તેના પર જ રહે છે."], "{n} saved offline sessions came with this backup. Their copies stay on the device that saved them.": ["इस बैकअप के साथ {n} सेव किए ऑफ़लाइन सत्र आए. उनकी कॉपियाँ उसी डिवाइस पर रहती हैं जिसने उन्हें सेव किया.", "આ બૅકઅપ સાથે {n} સેવ કરેલાં ઑફલાઇન સત્રો આવ્યાં. તેમની નકલો જે ડિવાઇસે સેવ કરી તેના પર જ રહે છે."], "not saved: browser storage is full or blocked": ["सेव नहीं हुआ: स्टोरेज भरी हुई या बंद है", "સેવ થયું નથી: સ્ટોરેજ ભરેલી છે કે બંધ"]}); // w17 top-level rows
   Object.assign(TR_MSG, {
     "Could not copy - the browser refused the clipboard.": ["कॉपी नहीं हो सका - ब्राउज़र ने क्लिपबोर्ड मना कर दिया।", "કોપી થઈ શક્યું નહીં - બ્રાઉઝરે ક્લિપબોર્ડ નકારી દીધું."],
     "this file changed since - pick it again to continue": ["यह फ़ाइल बदल चुकी है - जारी रखने के लिए फिर चुनें", "આ ફાઇલ બદલાઈ ગઈ છે - ચાલુ રાખવા ફરી પસંદ કરો"],
