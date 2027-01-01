@@ -55,5 +55,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
 
   console.log('PASS multitab-rows store=' + JSON.stringify(after) + ' A=' + JSON.stringify(aPainted) + ' B=' + JSON.stringify(bPainted));
   await B.close();
-  process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });

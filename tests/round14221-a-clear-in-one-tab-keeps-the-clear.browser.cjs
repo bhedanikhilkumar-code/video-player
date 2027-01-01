@@ -69,5 +69,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   }
   console.log('PASS a clear in one tab keeps the clear while the other tab saves in the same instant (store ' + JSON.stringify(after) + ')');
   await B.close();
-  process.exit(0);
 }).catch((e) => { console.error(e); process.exitCode = 1; });

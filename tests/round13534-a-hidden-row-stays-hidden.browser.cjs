@@ -32,5 +32,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const afterPlay = await shelf();
   assert.ok(afterPlay.indexOf('hideme.mp4') > 0, 'and playing the file again brings it back, saw ' + afterPlay.slice(-200));
   console.log('PASS NUM: a hidden row stays hidden across a reload, and playing the file again brings it back');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL NUM: ' + e.message); process.exit(1); });

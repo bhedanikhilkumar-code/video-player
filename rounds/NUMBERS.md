@@ -4472,3 +4472,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17621 | w27 | 2027-01-02 | Round 17621 (w13's measurement, w27's landing): the name pass reads before it writes |
 | 17625 | w3-storage | 2027-01-02 | Round 17625: a recipe restore that skipped a file says so |
 | 17622 | w14 | 2027-01-02 | Round 17622: a restored list is not announced as cleared two seconds later |
+| 17628 | w12 | 2027-01-02 | Round 17628: the icon-pass guard counts the boot sweeps, not a 600 ms window |
+| 17575 | w2 | 2027-01-02 | Round 17575: twenty more guards stop exiting before the harness can see a page error |

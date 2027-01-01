@@ -72,5 +72,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
 
   console.log('PASS undo-reload chipAfterReload=' + JSON.stringify(chipReloaded) + ' noteAfterReload=' + JSON.stringify(saidAfterReload)
     + ' rowsBack=' + JSON.stringify(back.queue) + ' rowsShown=' + rowsShown + ' note=' + JSON.stringify(said));
-  process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });

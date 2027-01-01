@@ -46,5 +46,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(/archive/i.test(notIncluded), 'and names the archive that does carry them: ' + notIncluded.slice(0, 300));
   assert.equal((bk.queue || []).length, 1, 'and the file still carries the queue: ' + JSON.stringify(bk.queue));
   console.log('PASS frames-sentence notIncluded=' + JSON.stringify(notIncluded));
-  process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });
