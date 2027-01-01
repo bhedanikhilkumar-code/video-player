@@ -29874,7 +29874,11 @@ var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"
   Object.assign(TR_MSG, {"Save as spreadsheet (.csv)": ["स्प्रेडशीट में सेव करें (.csv)", "સ્પ્રેડશીટમાં સેવ કરો (.csv)"], "Watch stats saved as a spreadsheet file": ["देखने के आंकड़े स्प्रेडशीट फ़ाइल में सेव हुए", "જોવાના આંકડા સ્પ્રેડશીટ ફાઇલમાં સેવ કર્યા"],
     // Round 8504: the total row says where the day rows start, in the app's language like every other
     // date the exports write.
-    "day rows from {date}": ["{date} से दिन की पंक्तियाँ", "{date} થી દિવસની લાઇનો"]});
+    "day rows from {date}": ["{date} से दिन की पंक्तियाँ", "{date} થી દિવસની લાઇનો"],
+// Round 17399 (lane w30): the hour rows are the all-time hour profile while the day rows cover the kept window,
+// and the note said only where the day rows start - a spreadsheet adding the hour rows got a different total from
+// the same file. Measured: day rows 120 s, hour rows 720 s, nothing in the file explaining it.
+"hour rows cover all your history; day rows cover the last 100 days": ["घंटे की पंक्तियाँ पूरी हिस्ट्री की हैं; दिन की पंक्तियाँ आख़िरी 100 दिनों की हैं", "કલાકની પંક્તિઓ આખી હિસ્ટ્રીની છે; દિવસની પંક્તિઓ છેલ્લા 100 દિવસની છે"]});
   // Round 8542: the note the spreadsheet carries about its own arithmetic.
   // Round 8549: round 8825 made the seconds include local watching while the plays column still counts YouTube
   // plays only, so the total row paired a mixed figure with a YouTube-only one and a spreadsheet dividing them
@@ -29913,7 +29917,7 @@ var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"
       // total, so a column sum can land up to one second per day row short of it. That is a convention,
       // not broken arithmetic, and the file says so in a row of its own rather than leaving the reader
       // to conclude the file is wrong. No figure changes: the card is the reading and this is the record.
-      rows.push(["note", "", T("day rows are floored to whole seconds; the total row is the card's total; the plays column counts YouTube plays only") + (csvGap8734 ? " \u00b7 " + csvGap8734 : ""), "", "", ""]);
+      rows.push(["note", "", T("day rows are floored to whole seconds; the total row is the card's total; the plays column counts YouTube plays only") + " \u00b7 " + T("hour rows cover all your history; day rows cover the last 100 days") + (csvGap8734 ? " \u00b7 " + csvGap8734 : ""), "", "", ""]);
       // Round 3483 fix: each day, hour and video row rounded its seconds to the nearest whole
       // number, while every figure on the card drops the fraction (fmtWatch floors). A day of
       // 29.6 sec was written as 30 in the spreadsheet but read "29 sec" on the card, and a month
