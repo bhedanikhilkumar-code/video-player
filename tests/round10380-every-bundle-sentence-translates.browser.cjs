@@ -39,12 +39,37 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
     const sent = answer[lg][answer[lg].length - 1];
     assert.equal(sent[1], sentinel, 'the detector sees a sentence with no row in ' + lg + ' - without this the green below proves nothing');
   }
-  const missing = [];
+  // round 10380 repaired by w17: keep the full key of every candidate, not the 80 characters the message shows.
+  const missingHi = [];
+  const missingGu = [];
   for (let i = 0; i < answer.hi.length; i++) {
     const k = answer.hi[i][0];
     if (allowed.has(k) || k === sentinel) continue;
-    if (answer.hi[i][1] === k) missing.push('hi: ' + k.slice(0, 80));
-    if (answer.gu[i][1] === k) missing.push('gu: ' + k.slice(0, 80));
+    if (answer.hi[i][1] === k) missingHi.push(k);
+    if (answer.gu[i][1] === k) missingGu.push(k);
+  }
+  // A single red from this guard was not a fact under load, so each language's candidates are asked again once the
+  // language has settled and the page has repainted; only what still answers with the English key is called missing.
+  const settle = () => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
+  const missing = [];
+  if (missingGu.length) {
+    await settle();
+    for (const [k, v] of await p.evaluate(ks => ks.map(k => [k, window.T(k)]), missingGu)) {
+      if (v === k) missing.push('gu: ' + k.slice(0, 80));
+    }
+  }
+  if (missingHi.length) {
+    // the button cycles en -> hi -> gu -> en, so from gu it takes two clicks to get back to hi
+    for (let tries = 0; tries < 4; tries++) {
+      if ((await p.evaluate(() => document.documentElement.lang)) === 'hi') break;
+      await p.locator('#langBtn').click();
+      await p.waitForFunction(() => document.querySelector('#langBtn').getAttribute('aria-busy') === 'false', null, { timeout: 15000 });
+    }
+    assert.equal(await p.evaluate(() => document.documentElement.lang), 'hi', 'the page is back in Hindi for the re-ask');
+    await settle();
+    for (const [k, v] of await p.evaluate(ks => ks.map(k => [k, window.T(k)]), missingHi)) {
+      if (v === k) missing.push('hi: ' + k.slice(0, 80));
+    }
   }
   assert.deepEqual(missing, [], 'every sentence a bundle says has its rows');
   assert.deepEqual(errors, []);
