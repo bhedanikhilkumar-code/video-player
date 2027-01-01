@@ -1,4 +1,4 @@
-/* Round 17266 (w14): boot-defer */
+window.__vpFinishedW6=window.__vpFinishedW6||function(t,dur){/* Round 17626 (w6): "finished" had four definitions in this app - the place store dropped a place at ten seconds from the end, the resume read a place above five, the shelf counted a place only below five from the end, and the end-of-file step called a file finished five seconds short. Measured on a 40 second clip: watched to 0:30, the place was deleted, so reloading offered no Continue for a file with ten seconds left. One rule now: a file is finished when the time left is at most max(5, min(10, 10% of the length)) - five seconds on a short clip, ten on a long one - and every place rule asks this one function. */if(typeof t!=="number"||!isFinite(t)||!isFinite(dur)||dur<=0)return false;var win=Math.max(5,Math.min(10,dur*0.10));return (dur-t)<=win;};/* Round 17266 (w14): boot-defer */
 /* Round 13836 (w11): the app's one message function is window.toast, and until this file has been parsed far enough to
    assign it - about 1.9 s after document start, measured - a caller that raises a note gets nothing at all: no queue, no
    error a person sees, the note simply never exists. That is the same shape as an empty catch, because the caller
@@ -22716,7 +22716,7 @@ qPos = sp; saveLib(); renderLib();
       // it finished. Adopting lets the mark land; a video not in the queue still skips.
       if (prefs.queueConsume === true && queueModes.auto && qPos < 0) qAdoptPlaying292();
       if (prefs.queueConsume !== true || !queueModes.auto || qPos < 0) return;
-      if (!(duration > 0) || curTime < duration - 5) return;
+      if (!(duration > 0) || !window.__vpFinishedW6(curTime, duration)) return;
       var it = lib.queue[qPos];
       if (!it || it.id !== curId) return;
       qConsumeMark = { id: it.id, idx: qPos, item: it };
@@ -38930,7 +38930,7 @@ $("plPasteAdd").addEventListener("click", function () {
       if ((typeof d !== "number" || d <= 0) && hInfo && typeof hInfo.dur === "number" && hInfo.dur > 0) d = hInfo.dur;
       if (typeof d !== "number" || d <= 0) return;
       known++;
-      var pos = hInfo && hInfo.t >= 5 && hInfo.t < d - 5 ? hInfo.t : 0;
+      var pos = hInfo && hInfo.t >= 5 && !window.__vpFinishedW6(hInfo.t, d) ? hInfo.t : 0;
       left += Math.max(0, d - pos);
     });
     return { left: Math.round(left), known: known };
