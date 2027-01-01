@@ -22,5 +22,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(/Continue from 0:1[0-9] · [0-9]{2}%/.test(mine[0]),
     'and it says how far in the file the place is, now that it finds the length, saw ' + JSON.stringify(mine[0]));
   console.log('PASS NUM: one file with a saved place is one row, and the row says where the place is');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL NUM: ' + e.message); process.exit(1); });

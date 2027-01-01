@@ -27,5 +27,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(text.indexOf('Played 2 times'), -1, 'and it does not claim it was played, saw: ' + text.slice(0, 260));
   assert.ok(text.indexOf('Opened once') === -1, 'and the row is not still reading one open, saw: ' + text.slice(0, 260));
   console.log('PASS NUM: the shelf says opened twice for a file opened twice and never played');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL NUM: ' + e.message); process.exit(1); });
