@@ -35414,7 +35414,7 @@ $("plPasteAdd").addEventListener("click", function () {
       var out = [];
       String(text || "").replace(/\r\n?/g, "\n").split(/\n\s*-{4,}\s*\n/).forEach(function (bl) {
         var m = bl.match(/(?:^|\n)\s*https?:\/\/youtu\.be\/([A-Za-z0-9_-]{11})[ \t]*\n([\s\S]*)$/);
-        if (m && m[2].trim()) out.push({ id: m[1], note: m[2].trim().slice(0, 600) });
+        if (m && m[2].trim()) out.push({ id: m[1], note: window.__vpNoteUnescW9(m[2].trim()).slice(0, 600) });
       });
       return out;
     };
@@ -35894,11 +35894,26 @@ $("plPasteAdd").addEventListener("click", function () {
         toast(T(okMsg) + (okSuffix || ""));
       } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     }
+  /* Round 17648 (w9-notes): the notes file joins its blocks with a line of dashes and the importer splits on any line
+     of four or more, so a note whose own text had such a line was cut in two on the way back in - measured with the
+     app's own parser: "line one\n----\nline two" came back as "line one". A line of dashes, and a leading backslash, are
+     escaped on the way out and unescaped on the way in; a file written before this change carries no escapes and reads
+     exactly as it did. */
+  window.__vpNoteEscW9 = function (t) {
+    return String(t == null ? "" : t).split("\n").map(function (ln) {
+      return /^\s*-{4,}\s*$/.test(ln) || ln.charAt(0) === "\\" ? "\\" + ln : ln;
+    }).join("\n");
+  }
+  window.__vpNoteUnescW9 = function (t) {
+    return String(t == null ? "" : t).split("\n").map(function (ln) {
+      return ln.charAt(0) === "\\" ? ln.slice(1) : ln;
+    }).join("\n");
+  }
     var nb = $("noteTxtBtn");
     if (nb) nb.addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
       if (!ids.length) { window.toastFail9064(T("No written notes saved yet.")); return; }
-      dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Started the text file download.", " " + (ids.length === 1 ? "1" + T(" note.") : ids.length + T(" notes.")) + " " + T("If no file appears, use Copy list - it copies the same list to your clipboard."));
+      dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + window.__vpNoteEscW9(notes[id].trim()); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Started the text file download.", " " + (ids.length === 1 ? "1" + T(" note.") : ids.length + T(" notes.")) + " " + T("If no file appears, use Copy list - it copies the same list to your clipboard."));
     });
     // Round 214 new 4: Copy all notes - notes could leave the app only as a downloaded file,
     // while every other list (favourites, history, queue, one note) had a Copy chip. This copies
@@ -35910,7 +35925,7 @@ $("plPasteAdd").addEventListener("click", function () {
     if (nca) nca.addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
       if (!ids.length) { window.toastFail9064(T("No written notes saved yet.")); return; }
-      var text = ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n";
+      var text = ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + window.__vpNoteEscW9(notes[id].trim()); }).join("\n\n----\n\n") + "\n";
       if (window.vpCopySafe) window.vpCopySafe(text, function (ok) { toast(ok ? T("Written notes copied") + " (" + ids.length + ")" : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); });
       else window.toastFail9064(T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand."));
     });
