@@ -57,6 +57,19 @@ for (const rec of doc.guards) {
   if (rec.seconds > budget) over.push({ guard: rec.guard, seconds: rec.seconds, budget, declared });
 }
 
+// Round 17369 (w29): a guard that declares its budget twice is the shape that made round16523 read as 120 s here and
+// 240 s in the record - the leading comment is read with a first match, so the second line is dead text the next reader
+// disagrees with. One declaration per file, checked across the whole tree rather than only the guards the record holds.
+const twice = [];
+for (const f of fs.readdirSync(path.join(ROOT, 'tests')).filter((n) => n.endsWith('.cjs'))) {
+  const head = leadingComment(fs.readFileSync(path.join(ROOT, 'tests', f), 'utf8'));
+  const decls = head.match(/^\s*\/\/\s*GUARD-BUDGET:/gm) || [];
+  if (decls.length > 1) twice.push('tests/' + f + ': ' + decls.length + ' declarations');
+}
+assert.deepEqual(twice, [],
+  'these guards declare their budget more than once, so the reader takes one number and the record another: '
+  + JSON.stringify(twice));
+
 assert.deepEqual(missing, [],
   'the record names guards that no longer exist, so it is stale and measuring nothing: ' + missing.join(', '));
 assert.deepEqual(stale, [],
