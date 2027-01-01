@@ -4376,3 +4376,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17483 | w29 | 2027-01-01 | Round 17483 (w29): a free round gives back only the lock it took |
 | 17414 | w4 | 2027-01-01 | Round 17414 (w4): the hours line names its span |
 | 17493 | w11 | 2027-01-01 | Round 17493 (w11, w13's prep): the deployed check runs as a routine, not as a one-off |
+| 17491 | w14 | 2027-01-01 | Round 17491 (w13): the step-title pass runs only when the step list changes |
