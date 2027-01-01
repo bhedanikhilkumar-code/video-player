@@ -28,12 +28,18 @@ const probe = [
   '    return {"content": base64.b64encode(json.dumps({"version": version}).encode()).decode()}',
   'def fake_api(method, path, *a, **k):',
   '    if "commits?sha=main" in path:',
-  '        return [{"sha": tagged}, {"sha": untagged}]',
+  // Round 17618 (w29): recent_merge_shas sweeps only a commit with two parents - a round commit is never a merge, and
+  // asking for its tag recorded a debt that did not exist. The stub hands the sweep two merges, not two commits.
+  '        parents = [{"sha": "c" * 40}, {"sha": "d" * 40}]',
+  '        return [{"sha": tagged, "parents": parents}, {"sha": untagged, "parents": parents}]',
   '    if "contents/package.json" in path:',
   '        return body("124.9.0") if tagged in path else body("124.8.0")',
   '    raise AssertionError("unexpected API call " + path)',
   'land.api = fake_api',
+  // Round 17618 (w29): the tagged merge's tag is on origin, and a tag is not a Release - the sweep asks about the
+  // Release too, so the stub answers that question instead of raising on a path it did not expect.
   'land.tags_on_origin = lambda root: {"v124.9"}',
+  'land.release_exists = lambda tok, tag: tag == "v124.9"',
   'published = []',
   'def fake_publish(tok, sha):',
   '    published.append(sha)',
