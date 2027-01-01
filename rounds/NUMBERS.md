@@ -4362,3 +4362,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17441 | w15 | 2027-01-01 | Round 17441 (w15): the WAV discovery guard stops pinning a What's-New card that no longer exists |
 | 17474 | w19 | 2027-01-01 | Round 17474: a playlist remembers the rows its import skipped |
 | 17476 | w14 | 2027-01-01 | Round 17476 (w14): the note measures its height once |
+| 17480 | w12 | 2027-01-01 | Round 17480 (w12): every horizontal swipe distance moves by the seconds its chip names |

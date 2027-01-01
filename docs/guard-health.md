@@ -2099,3 +2099,26 @@ The second mutation is the interesting one. The app pauses the video when the pr
 the check at all, so a guard that read the line once would have been green against a rule that was gone - the first version of
 this guard was, and the mutation proved it. The guard now lets the line expire and plays the same video on again before it
 asks.
+
+## Four swipe distances, and the guard that measured one
+
+The gesture pad's "Horizontal swipe distance" row offers 15s / 30s / 60s / 90s (`prefs.swipeStep`) and writes the number into
+the pad's own sentence: "Swipe left or right to jump {n} seconds." The swipe calls `seekBy(... * swipeStep266())`. Three
+guards mention `swipeStep`; the one that measures a swipe (round13070's pin) measures it at the default 30 only, so 15, 60
+and 90 were never measured.
+
+`round17480-every-swipe-distance-moves-by-the-seconds-its-chip-names` drives all four on one page and asserts both halves
+of the pad's own line ("Back {n} seconds, now at M:SS") and the seek the app sends. Clean: 64 s, GUARD-BUDGET 120 s.
+
+Red-first, two ways:
+
+- `swipeStep266()` fixed at 30: RED in 31 s - the pad still says "Swipe left or right: 30s" when the 15s chip is on;
+- the seek fixed at 30 with the sentence left honest: RED in 34 s - "and it asks for 15 back from 59.5: 30.25".
+
+The second is the one that matters: a guard that only read the sentence would have been green against a swipe that moved the
+wrong distance.
+
+Two measurement notes: the fake player's video is 60 s long, so the guard lengthens it to 600 first - a 60 or 90 second step
+back clamps to 0 on a 60 s video and the assertion would then measure the clamp instead of the step; and the position is
+topped up before each step with the pad's own forward taps rather than by teleporting the player, because a player that jumps
+without a seek leaves the app holding two ideas of the time (round13070's note).
