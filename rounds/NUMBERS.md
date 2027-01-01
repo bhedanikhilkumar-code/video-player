@@ -4415,3 +4415,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17535 | w5 | 2027-01-02 | Round 17535 (w5): the bulk-queue undo guard reads the chip, not the dictionary row |
 | 17541 | w4 | 2027-01-02 | Round 17541: the speed-memory guard presses the queue's own row buttons |
 | 17540 | w12 | 2027-01-02 | Round 17540 (w12): the alarm fade-in waits the minutes each chip names |
+| 17538 | w9-notes | 2027-01-02 | Round 17538: one playlist's text file says the download started, and names the copy chip |
