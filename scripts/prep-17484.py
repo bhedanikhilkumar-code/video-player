@@ -80,5 +80,9 @@ open(man_path, 'w', encoding='utf-8', newline='\n').write(man)
 open(os.path.join(cwd, GUARD), 'w', encoding='utf-8', newline='\n').write(GUARD_TEXT)
 subprocess.run(['node', '--check', GUARD], cwd=cwd, check=True)
 
-run(['python3', 'scripts/mkpatch.py', '--tooling', 'package.json', PREP, GUARD, 'index.html', 'scripts/bundles.manifest', new_bundle])
+# Round 17534 (w13): mkpatch's signature is `OUT BASE FILE...`. `--tooling` is land.py's flag, not mkpatch's, so
+# this call wrote a patch module named "--tooling", took package.json as the base, and left that file in the tree.
+base = run(['git', 'rev-parse', 'HEAD'])
+run(['python3', 'scripts/mkpatch.py', 'scripts/patch-module-17484.py', base, '--declarations-only', 'package.json',
+     PREP, GUARD, 'index.html', 'scripts/bundles.manifest', new_bundle])
 print('round 17484: applied, ' + old_bundle + ' -> ' + new_bundle)
