@@ -25,7 +25,7 @@
     // Nothing was downloading, so nothing is called a download.
     stalled_info: "The link could not be read. Try again in a minute.",
     site_blocked: "This site blocked the free server. Try another site.",
-    unsupported: "This site or link is not supported.",
+    unsupported: "That link is a page with no video on it. Open the page it came from and use its download button.",
     too_long: "The video is too long.",
     /* Round 16015 (downloader): a live stream is not a link that may be private or blocked - it is a stream the free server
        cannot record. Measured on the live server 2026-12-29: a live HLS link's lookup answered formats, its download failed

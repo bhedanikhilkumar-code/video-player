@@ -1348,7 +1348,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Still waking the free server - trying again automatically...": ["फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
    "Still waking the free server for {host} - trying again automatically...": ["{host} के लिए फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "{host} માટે ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
    "This site blocked the free server. Try another site.": ["इस साइट ने फ्री सर्वर को रोक दिया. दूसरी साइट आज़माएं.", "આ સાઇટે ફ્રી સર્વરને રોક્યો. બીજી સાઇટ અજમાવો."],
-   "This site or link is not supported.": ["यह साइट या लिंक समर्थित नहीं है.", "આ સાઇટ કે લિંક સપોર્ટેડ નથી."],
+   "That link is a page with no video on it. Open the page it came from and use its download button.": ["वह लिंक ऐसे पेज का है जिसमें कोई वीडियो नहीं है. जिस पेज से यह लिंक आया है उसे खोलें और उसका डाउनलोड बटन इस्तेमाल करें.", "એ લિંક એવા પેજની છે જેમાં કોઈ વિડિયો નથી. જે પેજથી આ લિંક આવી છે તે ખોલો અને તેનું ડાઉનલોડ બટન વાપરો."],
    "The video is too long.": ["वीडियो बहुत लंबा है.", "વીડિયો બહુ લાંબો છે."],
    /* Round 17118 (w5), from the w2 red list: four sentences the card can show had no Hindi and no Gujarati row - the three
       round 16030 added when it split a private video, an age-restricted one and a live stream out of extract_failed, and
