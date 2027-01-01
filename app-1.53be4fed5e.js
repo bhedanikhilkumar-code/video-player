@@ -16013,6 +16013,22 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     window.__vpPickAnswer9062 = true;
     try { toast(T("Load a video first.")); } finally { window.__vpPickAnswer9062 = wasG17405; }
   });
+  /* Round 17465 (w6): the same early return kept T dead before a video starts, and T is not an answer key - it
+     clicks the Cinema mode button, which is a layout mode that works with nothing playing (its own handler only
+     toggles a class and says "Cinema mode on - tap the dark area or press T to exit."). Measured at 390x844 with
+     nothing playing: pressing T left the mode off and said nothing. It clicks that button there too now. */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "t" && e.key !== "T") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvT = $("lpVideo");
+    if (lpvT && !lpvT.hidden && lpvT.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    var cbT = $("cinemaBtn");
+    if (cbT) cbT.click();
+  });
   /* Round 17412 (w6): the same early return kept N dead before a video starts, and N is not an answer key - it
      is the key that clicks Next. Measured at 390x844 with nothing playing and an empty queue: pressing N did nothing at
      all, no line anywhere, while the Next button beside it says "The queue is empty." The key clicks that button there
