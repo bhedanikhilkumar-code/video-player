@@ -4317,3 +4317,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17428 | w5 | 2027-01-01 | Round 17428 (w5): the queue-cuts census counts the cuts main has |
 | 17411 | w3-storage | 2027-01-01 | Round 17411 (w3-storage): a refused channels write during import says so |
 | 17427 | w8 | 2027-01-01 | Round 17427 (worker 8): the car swipe guard reads the hint as a property, not a pinned sentence |
+| 17432 | w9-notes | 2027-01-01 | Round 17432: the Watch later text file lists exactly the rows the card shows |
