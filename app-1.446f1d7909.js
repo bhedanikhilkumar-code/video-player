@@ -22729,7 +22729,9 @@ qPos = sp; saveLib(); renderLib();
       // which is what the load line already counts, so it goes into the same count and is named in the same words.
       if (!(p && typeof p.name === "string" && Array.isArray(p.items))) { badPl9419++; return; }
       if (p && typeof p.name === "string" && Array.isArray(p.items)) { var plKept13808 = p.items.filter(function (x) { return validItem(x); }).length; if (plKept13808 > PL_VID_CAP) overPl13808.push({ name: p.name, n: plKept13808 - PL_VID_CAP }); }
-      if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
+      if (p && typeof p.name === "string" && Array.isArray(p.items)) playlists.push({ name: p.name, pinned: p.pinned === true ? true : undefined, lock: p.lock === true ? true : undefined, vol: typeof p.vol === "number" && [25, 50, 75, 100].indexOf(p.vol) >= 0 ? p.vol : undefined, note: typeof p.note === "string" ? p.note.slice(0, 80) : undefined, group: typeof p.group === "string" && p.group ? p.group.slice(0, 30) : undefined, lastPlay: typeof p.lastPlay === "number" && p.lastPlay > 0 ? p.lastPlay : undefined, speed: typeof p.speed === "number" && p.speed >= 0.25 && p.speed <= 3 ? p.speed : undefined, /* Round 17474 (w19): a saved playlist is rebuilt from this field list, so the skipped count the import recorded is
+               dropped here unless it is named. A playlist saved before the field existed has no number, which reads as
+               nothing skipped and shows no line. */ skipped: typeof p.skipped === "number" && p.skipped > 0 ? Math.floor(p.skipped) : undefined, items: p.items.filter(function (x) { if (validItem(x)) return true; badPl9419++; return false; }).slice(0, PL_VID_CAP).map(function (x) { return { id: x.id, title: typeof x.title === "string" ? x.title : "" }; }) });
     });
   } catch (e) {}
   try { if (badPl9419) window.__vpBadRowsLoad9418 = (window.__vpBadRowsLoad9418 || 0) + badPl9419; } catch (eBadPl9419) {}
@@ -24462,7 +24464,15 @@ pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slic
         })[0];
         if (addQ14985) top.appendChild(addQ14985);
       }
-      li.appendChild(top); if (typeof pl.note === "string" && pl.note) { var plNoteEl = document.createElement("div"); plNoteEl.className = "pl-note"; plNoteEl.textContent = pl.note; li.appendChild(plNoteEl); } li.appendChild(acts); plList.appendChild(li);
+      li.appendChild(top);
+      /* Round 17474 (w19): the import said how many rows it skipped and a reload used to lose that. The same words sit
+         under the row that already shows the playlist's count, so a playlist that dropped rows never looks complete. */
+      if (typeof pl.skipped === "number" && pl.skipped > 0) {
+        var sk = document.createElement("div"); sk.className = "pl-count pl-skipped";
+        sk.textContent = plSkipped9821(pl.skipped);
+        li.appendChild(sk);
+      }
+      if (typeof pl.note === "string" && pl.note) { var plNoteEl = document.createElement("div"); plNoteEl.className = "pl-note"; plNoteEl.textContent = pl.note; li.appendChild(plNoteEl); } li.appendChild(acts); plList.appendChild(li);
     });
     if (window.__plPickRender) window.__plPickRender();
     /* Round 10178: an open Add to playlist popover is a view of the list too, and it read the list once. */
@@ -24534,7 +24544,9 @@ pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slic
             if (!mName) mName = cleanName((f.name || "").replace(/\.m3u8?$/i, ""));
             if (!mName) mName = T("Imported playlist");
             var mBase = mName, mk = 2; while (plFind(mName) >= 0) { mName = (mBase.slice(0, 34) + " (" + mk + ")"); mk++; }
-            playlists.push({ name: mName, items: mItems }); var mSaveOk7425 = savePlaylists(); renderPlaylists();
+            /* Round 17474 (w19): the count rides on the playlist, so the row can still say what the toast said once
+               the page is reloaded. */
+            playlists.push({ name: mName, items: mItems, skipped: (mSkip + mDup9821) || 0 }); var mSaveOk7425 = savePlaylists(); renderPlaylists();
             /* Round 10072: this half read the write's verdict and, when it was false, said nothing at all - the playlist
                stayed on the card until the next reload and then was gone, with no word either way. A refused write takes
                the playlist back out and is named, in the words the app already uses for it. */
