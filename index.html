@@ -9614,6 +9614,13 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       // Round 7398: the queue-mode line is painted again after this note, so the note was wiped before it could be
       // read. It goes to the toast as well, which nothing repaints.
       setTimeout(function () { var m2 = document.getElementById("queueModeMsg"); if (m2) m2.textContent = addedNote; if (window.toast) window.toast(addedNote); }, 0);
+      /* Round 17372 (lane w27): the line above lands on the page's early toast stub, which only queues the words until the
+         app replaces it - measured on the tip, a shared queue link that added 1 of 3 videos said nothing at all. The note is
+         said again once the app is up, so the person hears what happened. */
+      (function again17372(tries) {
+        if (window.__vpMainOk325 || tries > 40) { try { if (window.toast) window.toast(addedNote); } catch (e) {} return; }
+        setTimeout(function () { again17372(tries + 1); }, 150);
+      })(0);
     }
   } catch (e) {}
   var raw = null;
