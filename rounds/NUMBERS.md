@@ -4443,3 +4443,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17565 | w14 | 2027-01-02 | Round 17565: a language pack that does not arrive leaves a whole English page and a line that retries |
 | 17552 | w13 | 2027-01-02 | Round 17552 (w13): the dir pass looks at what the batch added, not at the whole document |
 | 17580 | w17 | 2027-01-02 | Round 17580 (w17): the import guard knows the refusal counter round 17390 added |
+| 17577 | w6 | 2027-01-02 | Round 17577 (w6): repair is offered only when there is something to repair |

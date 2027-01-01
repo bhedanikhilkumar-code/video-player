@@ -75727,6 +75727,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     // Round 437: a portable, uncompressed archive of device-owned media, separate
     // from JSON list backups. Read one file at a time for hashes; never upload bytes.
     Object.assign(TR_MSG, {
+      "Nothing to repair: every copy in this saved session is on this device.": ["ठीक करने को कुछ नहीं: इस सेव सेशन की हर कॉपी इस डिवाइस पर है.", "સુધારવા માટે કંઈ નથી: આ સેવ સેશનની દરેક નકલ આ ડિવાઇસ પર છે."],
       "Saved copy is missing or incomplete. Re-save the original file to repair it.": ["सेव कॉपी गायब या अधूरी है. ठीक करने के लिए मूल फ़ाइल फिर सेव करें.", "સેવ કરેલી નકલ ગુમ કે અધૂરી છે. સુધારવા માટે મૂળ ફાઇલ ફરી સેવ કરો."],
       "That saved copy could not be played. Save the original file again to repair it.": ["वह सेव कॉपी चल नहीं सकी. ठीक करने के लिए मूल फ़ाइल फिर सेव करें.", "એ સેવ કરેલી નકલ ચાલી શકી નહીં. સુધારવા માટે મૂળ ફાઇલ ફરી સેવ કરો."],
       "Offline file bundle": ["ऑफ़लाइन फ़ाइल बंडल", "ઑફલાઇન ફાઇલ બંડલ"],
@@ -75948,7 +75949,20 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
           if(busy||!window.vpConfirm||!await window.vpConfirm(T('Remove this saved session? The draft, playing queue and offline files will stay.'),T('Remove saved session')))return;
           var latest=readSaved435();if(busy)return;if(!unchangedSaved435(item,latest)){savedState435='This saved session changed in another tab. Review it again.';paintSaved435();return;}
           if(writeSaved435(latest.filter(function(x){return x.key!==item.key;})))savedState435='Saved offline session removed.';paintSaved435();
-        });article.append(name,count,actions);box.appendChild(article);
+        });
+        /* Round 17577 (w6): "Repair saved session" was offered on a session with nothing missing - it opened the
+           repair panel and asked for a shelf copy for every position, all of which were already there. Measured on a real
+           https origin with a real worker: one copy, nothing deleted, press repair -> a 268 px panel reading "Repair saved
+           session: Trip - Choose a shelf copy for every position, then review before saving". The chip is offered only
+           when there is something to repair, and the row says why when there is not. */
+        var repairChipW6=actions.querySelector('.offline-saved-repair437435');
+        var repairNoteW6=document.createElement('p');
+        repairNoteW6.className='hint';
+        repairNoteW6.id='offlineRepairNoteW6-'+String(item.key||'').replace(/[^\w-]/g,'');
+        repairNoteW6.textContent=T('Nothing to repair: every copy in this saved session is on this device.');
+        repairNoteW6.hidden=!!missing;
+        if(repairChipW6){repairChipW6.disabled=busy||!missing;if(!missing)repairChipW6.setAttribute('aria-describedby',repairNoteW6.id);else repairChipW6.removeAttribute('aria-describedby');}
+        article.append(name,count,repairNoteW6,actions);box.appendChild(article);
       });
     }
     $('offlineSavedSave435').addEventListener('click',function(){
