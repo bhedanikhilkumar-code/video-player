@@ -76427,7 +76427,20 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       // Round 9071: same as the single-switch card - with nothing open this card is a grid of dead buttons
       // under a line that never said a video was missing, and two of its cells still answered a click with
       // "Action chosen" for an action that could not run.
-      $("dwellStatus432").textContent = !hasSource() ? T("Load a video first, then pointer rest works.") : (dwellMessage432 || T(dwellOn432?"Pointer rest is on. Move onto an action to begin.":"Pointer rest is off. Buttons still work with a click or keyboard."));
+      /* Round 17605 (lane w27): with one device file open the card's two file-step cells are disabled and both
+       point their aria-describedby at this line, and the line said nothing about why - it described pointer rest while
+       the cells were dead for a different reason. Measured at 390x844 with one local file: "Previous file" and
+       "Next file" disabled, describedby=dwellStatus432, line "Pointer rest is off. Buttons still work with a click or
+       keyboard." The app already has the sentence for this state (round 5911's keyboard path), so the line carries it
+       too - next to the pointer-rest line, not instead of it. */
+    function dwellNoOtherFile432() {
+      try {
+        if (window.__vpSourceLocal12980 !== true) return false;
+        var n = $("lpNext"), p = $("lpPrev");
+        return !!(n && p && n.disabled && p.disabled);
+      } catch (e) { return false; }
+    }
+    $("dwellStatus432").textContent = !hasSource() ? T("Load a video first, then pointer rest works.") : (dwellMessage432 || (T(dwellOn432?"Pointer rest is on. Move onto an action to begin.":"Pointer rest is off. Buttons still work with a click or keyboard.") + (dwellNoOtherFile432() ? " " + T("No other file in the list.") : "")));
     }
     function armDwell432(b,a,e) {
       if(!dwellOn432 || b.disabled || dwellFired432===b || (e.pointerType!=="mouse"&&e.pointerType!=="pen") || dwellBlocked432())return;
