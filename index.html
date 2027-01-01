@@ -4180,11 +4180,42 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
         bg.style.paddingBottom = (20 + overlap) + "px";
       }
       if (vv3327) { vv3327.addEventListener("resize", kbFit3327); vv3327.addEventListener("scroll", kbFit3327); kbFit3327(); }
+      // w30: the page behind the dialog kept scrolling while it was open (measured: a wheel moved scrollY
+      // 19033 -> 19633 under an open ask). Lock the page, keep the scrollbar's width so the layout does not
+      // jump sideways when it goes, and count locks so a queued ask that replaces this one does not unlock
+      // the page early.
+      var lockRoot = document.documentElement;
+      if (!window.__vpAskLock435) window.__vpAskLock435 = { n: 0, overflow: "", padRight: "", bodyOverflow: "" };
+      var askLock = window.__vpAskLock435;
+      if (askLock.n === 0) {
+        var sbw435 = window.innerWidth - lockRoot.clientWidth;
+        askLock.overflow = lockRoot.style.overflow;
+        askLock.padRight = lockRoot.style.paddingRight;
+        askLock.bodyOverflow = document.body.style.overflow;
+        lockRoot.style.overflow = "hidden";
+        document.body.style.overflow = "hidden";
+        if (sbw435 > 0) lockRoot.style.paddingRight = sbw435 + "px";
+      }
+      askLock.n++;
+      var askUnlocked = false;
+      function unlockPage435() {
+        if (askUnlocked) return;
+        askUnlocked = true;
+        askLock.n = Math.max(0, askLock.n - 1);
+        if (askLock.n === 0) {
+          lockRoot.style.overflow = askLock.overflow;
+          lockRoot.style.paddingRight = askLock.padRight;
+          document.body.style.overflow = askLock.bodyOverflow || "";
+        }
+      }
       function done(val) {
+        unlockPage435();
         document.removeEventListener("keydown", onKey, true);
         if (vv3327) { vv3327.removeEventListener("resize", kbFit3327); vv3327.removeEventListener("scroll", kbFit3327); }
         if (bg.parentNode) bg.parentNode.removeChild(bg);
-        if (prev && prev.focus) { try { prev.focus(); } catch (e) {} }
+        // w30: hand focus back without dragging the page to the chip - closing the ask must leave the page
+        // exactly where it was (measured on the landing: the hand-back scrolled the page 106 px).
+        if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (e) { try { prev.focus(); } catch (e2) {} } }
         resolve(val);
         window.dispatchEvent(new Event("vp-ask-closed435"));
       }
@@ -4208,7 +4239,8 @@ window.vpEnterFs=function(v){var no=function(){try{window.toast(window.T("Full s
       if(typeof bg.showPopover === "function"){
         try{bg.setAttribute("popover","manual");bg.showPopover();}catch(e){bg.removeAttribute("popover");}
       }
-      if (input) { input.focus(); if (opts.select !== false) input.select(); } else ok.focus();
+      // w30: opening the ask must not scroll the page either.
+      if (input) { input.focus({ preventScroll: true }); if (opts.select !== false) input.select(); } else ok.focus({ preventScroll: true });
     });
   }
   window.vpAsk = function (message, def, opts) {
