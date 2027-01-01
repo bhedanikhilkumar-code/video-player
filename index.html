@@ -16993,6 +16993,7 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 /* Round 15461 (w16): a control whose own name says "Hide with the ` key" carried no aria-keyshortcuts, so a screen reader
    read the sentence as prose and never offered the key as a shortcut. Any control that names its key now declares it in
    the attribute assistive tech reads. */
+/* Round 17425 (w14): textContent */
 (function () {
   "use strict";
   function keyFrom(name) {
@@ -17004,7 +17005,7 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     var els = document.querySelectorAll("button, [role='button'], a[href]");
     for (var i = 0; i < els.length; i++) {
       var e = els[i];
-      var name = (e.getAttribute("aria-label") || e.innerText || e.getAttribute("title") || "").trim();
+      var name = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").trim();
       if (!name) continue;
       var k = keyFrom(name);
       if (!k) continue;
@@ -17021,7 +17022,7 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   var fullMark15461 = mark;
   function one15461(e) {
     if (!e || e.nodeType !== 1 || !e.getAttribute) return;
-    var name = (e.getAttribute("aria-label") || e.innerText || e.getAttribute("title") || "").trim();
+    var name = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("title") || "").trim();
     if (!name) return;
     var k = keyFrom(name);
     if (!k) return;
