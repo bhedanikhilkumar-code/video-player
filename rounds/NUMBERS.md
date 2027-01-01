@@ -4313,3 +4313,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17408 | w27 | 2027-01-01 | Round 17408 (w27): the link's add chip stops at the queue cap and names the rows that did not fit |
 | 17420 | w2 | 2027-01-01 | Round 17420: the copy-link guard checks the clipboard it claims to check |
 | 17410 | w17 | 2027-01-01 | Round 17410 (w17): the corrections page records what 17379 actually shipped |
+| 17424 | w9-notes | 2027-01-01 | Round 17424: the notes text file, its toast and the library card count the same videos |
+| 17422 | downloader | 2027-01-01 | Round 17422 (import line): a file a full list refused is not "already held" |
