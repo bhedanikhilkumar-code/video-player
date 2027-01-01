@@ -4487,3 +4487,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17640 | w11 | 2027-01-02 | Round 17640 (w11): a favourites filter chip does not claim the whole list is showing |
 | 17639 | w9-notes | 2027-01-02 | Round 17639: the pointer-rest card keeps its rest time across a reload |
 | 17642 | w14 | 2027-01-02 | Round 17642: the marker list names two landed bundle rounds |
+| 17632 | w15 | 2027-01-02 | Round 17632 (w15): Esc closes the chip panels the way it closes the palette |
+| 17643 | w11 | 2027-01-02 | Round 17643 (w11): the Watch later and Recently watched chips do not claim the whole list is showing |
