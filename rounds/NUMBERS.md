@@ -4486,3 +4486,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17596 | w19 | 2027-01-02 | Round 17596: the activity calendar updates its month instead of rebuilding it |
 | 17640 | w11 | 2027-01-02 | Round 17640 (w11): a favourites filter chip does not claim the whole list is showing |
 | 17639 | w9-notes | 2027-01-02 | Round 17639: the pointer-rest card keeps its rest time across a reload |
+| 17642 | w14 | 2027-01-02 | Round 17642: the marker list names two landed bundle rounds |
