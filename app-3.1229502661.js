@@ -127,7 +127,10 @@
       function clip3438(s, head, tail) { var cp = Array.from(s), h = cp.slice(0, head), t = cp.slice(cp.length - tail), mk = function (ch) { return /^\p{M}$/u.test(ch); }; while (h.length && mk(h[h.length - 1])) h.pop(); while (t.length && mk(t[0])) t.shift(); return h.join("") + "\u2026" + t.join(""); }
       var shown = nm.length > 40 ? clip3438(nm, 24, 14) : nm;
       var line = d > 0 ? shown + " \u00b7 " + fmtSec3438(vid.currentTime) + " / " + fmtSec3438(d) : shown;
-      if (line !== lastLine) { phText.textContent = line; phText.title = nm; lastLine = line; }
+      // Round 17567 (w4): the page's own language table puts its prompt into this line when the language changes, and the
+      // module only wrote when the text it would write differed from the text it wrote last - so after a switch the
+      // file's name never came back while it played. The comparison is against what is on the line now.
+      if (phText.textContent !== line) { phText.textContent = line; phText.title = nm; lastLine = line; }
       if (info && info.textContent !== nm) info.textContent = nm;
       wrote = nm;
     }
