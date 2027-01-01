@@ -28913,8 +28913,16 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
     var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"), hSum = $("statsHoursSum");
     if (hWrap && hEl && hLab && hSum) {
       hWrap.hidden = !hasAny;
-      hEl.innerHTML = ""; hSum.textContent = "";
+      /* Round 17409 (w11): every renderStats emptied the hour chart and appended all 24 columns again, and a play calls
+         it - measured on a six-row queue, one advance put 25 childList mutations on #statsHours while at most one bar
+         changed (the hour being watched, its tooltip "1 sec" to "2 sec"). The columns on screen are compared now and only
+         the ones whose class, height, title or label differ are touched; a first render, a language change or a count that
+         does not match still rebuilds the chart whole. */
+      var hFrag3772 = document.createDocumentFragment(), hSlot3772 = 0, hFull3772 = true;
+      if (!hasAny) { hEl.innerHTML = ""; hEl.__hPrev3772 = null; }
+      hSum.textContent = "";
       if (hasAny) {
+        hFull3772 = !hEl.__hPrev3772 || hEl.__hPrev3772.lang !== (prefs.lang || "") || hEl.children.length !== 24;
         if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
         var hLoc = prefs.lang === "hi" ? "hi-IN" : prefs.lang === "gu" ? "gu-IN" : "en-US";
         var hTot = 0, hMax = 1, bk = [0, 0, 0, 0], hNames = [];
@@ -28945,8 +28953,23 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           hNames[hh2] = hName;
           var lab2 = document.createElement("span");
           lab2.textContent = (hh2 % 6 === 0) ? (hLoc === "en-US" ? hName.replace(/\s+/g, "") : hName) : "";
-          col2.appendChild(bar2); col2.appendChild(lab2); hEl.appendChild(col2);
+          col2.appendChild(bar2); col2.appendChild(lab2);
+          if (hFull3772) { hFrag3772.appendChild(col2); }
+          else {
+            var hHave3772 = hEl.children[hSlot3772];
+            if (!hHave3772) { hFull3772 = true; hFrag3772.appendChild(col2); }
+            else {
+              var hBar3772 = hHave3772.children[0], hLab3772 = hHave3772.children[1];
+              if (hBar3772 && hBar3772.className !== bar2.className) hBar3772.className = bar2.className;
+              if (hBar3772 && hBar3772.style.height !== bar2.style.height) hBar3772.style.height = bar2.style.height;
+              if (hBar3772 && hBar3772.title !== bar2.title) hBar3772.title = bar2.title;
+              if (hLab3772 && hLab3772.textContent !== lab2.textContent) hLab3772.textContent = lab2.textContent;
+            }
+          }
+          hSlot3772++;
         }
+        if (hFull3772) { hEl.innerHTML = ""; while (hFrag3772.firstChild) hEl.appendChild(hFrag3772.firstChild); }
+        hEl.__hPrev3772 = { lang: prefs.lang || "" };
         hEl.setAttribute("role", "img");
         hEl.setAttribute("aria-label", T("Watch time by hour of day"));
         // Round 3457 feature: the hour chart shows its shape, and the line under it names only the
