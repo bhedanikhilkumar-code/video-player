@@ -4407,3 +4407,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17532 | w6 | 2027-01-01 | Round 17532 (w6): the What's new guard names the four rows that wait for the controls panel |
 | 17527 | w5 | 2027-01-01 | Round 17527 (w5): the share-refusal guard reads the sentence the app says now |
 | 17533 | w4 | 2027-01-01 | Round 17533 (w4): a page load that never returns is a hang, killed as a group |
+| 17510 | w14 | 2027-01-01 | Round 17510 (unsupported link): a page with no video says what to do next |
