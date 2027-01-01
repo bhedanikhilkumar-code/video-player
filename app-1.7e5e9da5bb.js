@@ -25819,8 +25819,21 @@ var repl124149 = vpAddedSincePEND(snap415);
           if (hn) lib.hist.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
         }
         if (d.stats && typeof d.stats === "object" && typeof d.stats.total === "number" && d.stats.videos && typeof d.stats.videos === "object" && !(stats.total > 0) && !(stats.plays > 0)) {
+          var statsPre14028 = stats;
           stats = d.stats; if (!stats.days || typeof stats.days !== "object") stats.days = {}; if (!stats.hours || typeof stats.hours !== "object") stats.hours = {};
           saveStats(); renderStats(); sn = 1;
+          /* Round 17444 (w3-storage): the watch stats were the third restore path that claimed a write the device refused.
+             saveStats()'s answer was never read and sn = 1 fed the "One more kind of saved data restored" clause, so a
+             phone with storage blocked was told a kind of saved data had come back. Measured on the tip at 390x844: an
+             empty device, a file carrying {total:9, plays:9}, vp-stats.v1 refusing every write - the store stayed absent
+             before and after a reload and the line still said "One more kind of saved data restored." The store is read
+             back now: when it does not hold the file's total, the stats this tab had are put back, the claim is dropped and
+             the refusal is counted into the sentence the other refused stores get. */
+          var landedStats14028 = null;
+          try { landedStats14028 = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); } catch (eLanded14028) { landedStats14028 = null; }
+          if (!landedStats14028 || typeof landedStats14028.total !== "number" || landedStats14028.total !== stats.total) {
+            stats = statsPre14028; renderStats(); sn = 0; impStoreRefused14028++;
+          }
         }
         // Round 7653: the per-file, tags and palette counters are filled in the settings block, but the restore
         // line reads them whether or not the file has a settings section - a backup with only lists (no
