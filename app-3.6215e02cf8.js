@@ -1,4 +1,4 @@
-
+window.__vpFinishedW6=window.__vpFinishedW6||function(t,dur){/* Round 17626 (w6): "finished" had four definitions in this app - the place store dropped a place at ten seconds from the end, the resume read a place above five, the shelf counted a place only below five from the end, and the end-of-file step called a file finished five seconds short. Measured on a 40 second clip: watched to 0:30, the place was deleted, so reloading offered no Continue for a file with ten seconds left. One rule now: a file is finished when the time left is at most max(5, min(10, 10% of the length)) - five seconds on a short clip, ten on a long one - and every place rule asks this one function. */if(typeof t!=="number"||!isFinite(t)||!isFinite(dur)||dur<=0)return false;var win=Math.max(5,Math.min(10,dur*0.10));return (dur-t)<=win;};
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -288,7 +288,7 @@
   // to five seconds was written, took one of the thirty keys, and could never be used. One rule now, and
   // the writer refuses to store what the resume would never read.
   window.__vpPosUsable8215 = function (t, dur) {
-    return typeof t === "number" && isFinite(t) && t > 5 && isFinite(dur) && dur > 0 && t < dur - 10;
+    return typeof t === "number" && isFinite(t) && t > 5 && !window.__vpFinishedW6(t, dur);
   };
   var LK = "vp-lp.v1", PK = "vp-lp-pos.v1", lp = { gain: 100, rate: 1, lshuffle: false, lrepeat: 0, viz: false, night: false, bal: 0, fade: 0, hall: "off", wide: "off", vcut: false, eq: { b: 0, m: 0, t: 0 } };
   /* Round 13071 (w3-storage): the place store held 30 records and the recent files list holds 40, so ten files that were still on the
@@ -5965,7 +5965,7 @@
       var stored9384 = m[posKey], storedAt9384 = (stored9384 && typeof stored9384 === "object" && typeof stored9384.a === "number") ? stored9384.a : 0;
       if (storedAt9384 && storedAt9384 > activityAt9384) return;
       if (window.__vpPosUsable8215(pos8215, saveLen8812)) { delete m[posKey]; m[posKey] = { t: pos8215, a: activityAt9384 || Date.now() }; }
-      else if (pos8215 >= saveLen8812 - 10) delete m[posKey];
+      else if (window.__vpFinishedW6(pos8215, saveLen8812)) delete m[posKey];
       window.__vpTrimPlaces13071(m);
       localStorage.setItem(PK, JSON.stringify(m));
       wrotePos14402[posKey] = pos8215;
