@@ -26,5 +26,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     'and that row says the file was opened three times, saw ' + JSON.stringify(hist[rows[0]]));
 
   console.log('PASS 13419: a re-downloaded file is the same file - one row, and the count of every open on it');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13419: ' + e.message); process.exit(1); });

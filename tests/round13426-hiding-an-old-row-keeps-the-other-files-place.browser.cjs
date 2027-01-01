@@ -42,5 +42,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(pos[B], 'the other file under the same name keeps its saved place, saw ' + JSON.stringify(pos) + ' after pressing Hide on "' + pressed + '"');
 
   console.log('PASS 13426: hiding a row written before 13391 hides that row and leaves the other file under the same name its place');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13426: ' + e.message); process.exit(1); });

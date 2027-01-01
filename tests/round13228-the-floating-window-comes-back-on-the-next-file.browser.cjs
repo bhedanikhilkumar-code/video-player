@@ -80,5 +80,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   }
 
   console.log('PASS 13228: the floating window comes back on the next file, and a step that was not floating opens none');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13228: ' + e.message); process.exit(1); });

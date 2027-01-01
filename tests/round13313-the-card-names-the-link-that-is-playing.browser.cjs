@@ -52,5 +52,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   }
 
   console.log('PASS 13313: the card names the link that is playing, not the file that played before it');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13313: ' + e.message); process.exit(1); });

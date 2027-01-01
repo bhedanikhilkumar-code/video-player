@@ -61,5 +61,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     'and a queue of one stops naming a position, as round 13243 set it, saw ' + JSON.stringify(afterSame));
 
   console.log('PASS 13446: the card follows a queue removal made in another tab - "1 of 3" becomes "1 of 2" here without waiting for the next video');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13446: ' + e.message); process.exit(1); });

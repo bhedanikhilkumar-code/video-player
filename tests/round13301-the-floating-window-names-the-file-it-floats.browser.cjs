@@ -54,5 +54,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => { try { documentPictureInPicture.window.close(); } catch (e) {} });
 
   console.log('PASS 13301: the floating window names the file it floats, not the float chip label');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13301: ' + e.message); process.exit(1); });

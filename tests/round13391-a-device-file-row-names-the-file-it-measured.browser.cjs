@@ -91,5 +91,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     'a row written before this round still asks by the bare name it is keyed by, saw ' + JSON.stringify(asked));
 
   console.log('PASS 13391: a device file row is keyed by the file it measured - two same-named files keep their own lengths, a legacy row is left alone, and the row plays the file it names');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13391: ' + e.message); process.exit(1); });

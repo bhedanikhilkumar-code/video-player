@@ -100,5 +100,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await closeWindow();
 
   console.log('PASS 13286: the floating window says 1 of 3 and 2 of 3 through its own Next, and a single video shows no position');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13286: ' + e.message); process.exit(1); });

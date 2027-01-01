@@ -71,5 +71,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await step('CLIP.MP4', 'CLIP', 'a known extension in upper case is stripped: CLIP.MP4 is named CLIP');
 
   console.log('PASS 13207: clip.mp4 -> clip, my.trip.2024 whole, Holiday clip whole, CLIP.MP4 -> CLIP');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13207: ' + e.message); process.exit(1); });

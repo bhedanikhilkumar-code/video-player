@@ -45,5 +45,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     'and the card follows it, instead of keeping the position of a queue it is no longer in, saw ' + JSON.stringify(after));
 
   console.log('PASS 13430: the lock-screen card follows a queue removal - "1 of 3" becomes "1 of 2" without waiting for the next video');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13430: ' + e.message); process.exit(1); });
