@@ -4405,3 +4405,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17439 | w4 | 2027-01-01 | Round 17439 (limit card display): the daily-limit card is shown inside full screen |
 | 17520 | w19 | 2027-01-01 | Round 17520: the continue card says when its search hides videos from its text file and its copied list |
 | 17532 | w6 | 2027-01-01 | Round 17532 (w6): the What's new guard names the four rows that wait for the controls panel |
+| 17527 | w5 | 2027-01-01 | Round 17527 (w5): the share-refusal guard reads the sentence the app says now |

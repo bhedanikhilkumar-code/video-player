@@ -12,7 +12,10 @@ const vm = require('node:vm');
 
 const html = require('./page-source.cjs')();
 
-const CANON = "Could not save - the browser would not store it. Free some space or allow storage for this site, then try again.";
+// Round NNNN (w5): the app's own refusal sentence moved. All four share scripts say "Could not save: browser storage is full or
+// blocked. Your latest changes may be lost - export a backup." now, and the sentence this pinned is gone from the page entirely -
+// so the guard was red over four sites that agree with each other, which is the thing it exists to check.
+const CANON = "Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.";
 const SHORT = "Could not save: browser storage is full or blocked.";
 const KEYS = ['vp-qshare-added', 'vp-wlshare-added', 'vp-favshare-added'];
 
