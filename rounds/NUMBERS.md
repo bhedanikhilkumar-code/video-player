@@ -4394,3 +4394,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17512 | w14 | 2027-01-01 | Round 17512 (w13): a collapsed help section does not paint its shortcut grid |
 | 17507 | w29 | 2027-01-01 | Round 17507 (w29): The update check answers honestly on a page with no saved copy |
 | 16840 | w4 | 2027-01-01 | Round 16840 (w4): the open card follows a removed favourite |
+| 17514 | w12 | 2027-01-01 | Round 17514 (w12): the break's reload note was never lost - the guard's poll was |
