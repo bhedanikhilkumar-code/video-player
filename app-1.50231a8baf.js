@@ -8075,6 +8075,16 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     "Show only unwatched favourites": ["सिर्फ अनदेखे पसंदीदा दिखाएं", "ફક્ત ન જોયેલા મનપસંદ બતાવો"],
     "Only unwatched favourites": ["सिर्फ अनदेखे पसंदीदा", "ફક્ત ન જોયેલા મનપસંદ"]
   });
+  /* round-17640 (lane w11): each favourites filter chip answered "Showing all saved videos" when it was turned off,
+     written as if it were the only filter on the card. Measured with Only rated and Only unwatched both on: turning
+     Only unwatched off left four of eight favourites hidden behind Only rated and still said all were showing. The off
+     answer is now whatever filter still narrows the card, built from the strings the chips already carry. */
+  function favFilterSaid(allMsg) {
+    if (prefs.favRated === true) return T("Showing only rated favourites.");
+    if (prefs.favUnwatched === true) return T("Showing only unwatched videos.");
+    if (prefs.favHideShorts === true) return T("Short clips hidden in favourites.");
+    return T(allMsg);
+  }
   var favUnwBtn = $("favUnwBtn");
   function favUnwRender() {
     if (!favUnwBtn) return;
@@ -8086,7 +8096,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   }
   if (favUnwBtn) favUnwBtn.addEventListener("click", function () {
     prefs.favUnwatched = !prefs.favUnwatched; savePrefs(); favUnwRender(); renderLib();
-    toast(prefs.favUnwatched ? T("Showing only unwatched videos.") : T("Showing all saved videos."));
+    toast(prefs.favUnwatched ? T("Showing only unwatched videos.") : favFilterSaid("Showing all saved videos."));
   });
   (window.__relang = window.__relang || []).push(favUnwRender);
   favUnwRender();
@@ -8114,7 +8124,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   }
   if (favRatedBtn) favRatedBtn.addEventListener("click", function () {
     prefs.favRated = !prefs.favRated; savePrefs(); favRatedRender(); renderLib();
-    toast(prefs.favRated ? T("Showing only rated favourites.") : T("Showing all saved videos."));
+    toast(prefs.favRated ? T("Showing only rated favourites.") : favFilterSaid("Showing all saved videos."));
   });
   window.addEventListener("vp-rate-changed", function () { if (prefs.favRated === true) renderLib(); });
   (window.__relang = window.__relang || []).push(favRatedRender);
@@ -8394,7 +8404,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   }
   if (favShortsBtn) favShortsBtn.addEventListener("click", function () {
     prefs.favHideShorts = !prefs.favHideShorts; savePrefs(); favShortsRender(); renderLib();
-    toast(prefs.favHideShorts ? T("Short clips hidden in favourites.") : T("Showing all favourites."));
+    toast(prefs.favHideShorts ? T("Short clips hidden in favourites.") : favFilterSaid("Showing all favourites."));
   });
   (window.__relang = window.__relang || []).push(favShortsRender);
   favShortsRender();
