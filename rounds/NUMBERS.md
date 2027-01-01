@@ -4332,3 +4332,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17442 | w2 | 2027-01-01 | Round 17442: a saved row resumes where it stopped, and the queue total counts what is left |
 | 17435 | w5 | 2027-01-01 | Round 17435 (w5): the second-undo guard pins the shape the app has now |
 | 17447 | w19 | 2027-01-01 | Round 17447: the continue card saves what it shows |
+| 17448 | w2 | 2027-01-01 | Round 17448: the download card shows the server percent |
