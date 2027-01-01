@@ -1,0 +1,3 @@
+const assert=require('node:assert/strict');const src=require('./page-source.cjs')();
+assert.ok(src.includes('"Speed 2.6x button": ["गति 2.6x करें बटन", "ઝડપ 2.6x કરો બટન"]'));
+console.log('PASS Speed 2.6x button has Hindi and Gujarati names');
