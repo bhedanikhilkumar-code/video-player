@@ -4501,3 +4501,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17655 | w17 | 2027-01-02 | Round 17655 (w17): no two merges that carry a version carry the same one |
 | 17629 | w2 | 2027-01-02 | Round 17629: the undo is taken by the shortcut the toast advertises, and the toast is only read |
 | 17502 | w12 | 2027-01-02 | Round 17502 (worker 8): the mini dock step chips need a queue to step into, not a queue to stand in |
+| 17648 | w9-notes | 2027-01-02 | Round 17648: a note with a line of dashes survives the notes file round trip |
