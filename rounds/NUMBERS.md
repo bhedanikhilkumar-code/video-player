@@ -4294,3 +4294,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17390 | w3-storage | 2027-01-01 | Round 17390 (w3-storage): a refused ratings write during import says so |
 | 17394 | w6 | 2027-01-01 | Round 17394 (w6): U answers while nothing is open |
 | 17377 | w2 | 2027-01-01 | Round 17377: six search-summary guards pin the unit the app prints |
+| 17395 | w3-storage | 2027-01-01 | Round 17395 (w3-storage): a refused restore-points write during import says so |
