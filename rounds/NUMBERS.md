@@ -4360,3 +4360,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17468 | w3-storage | 2027-01-01 | Round 17468 (w3-storage): a channel removed in one tab stays removed |
 | 17471 | w27 | 2027-01-01 | Round 17471 (w27): two guards that read a promise the app keeps - a stub that predates the link lookup, and two wording  |
 | 17441 | w15 | 2027-01-01 | Round 17441 (w15): the WAV discovery guard stops pinning a What's-New card that no longer exists |
+| 17474 | w19 | 2027-01-01 | Round 17474: a playlist remembers the rows its import skipped |
+| 17476 | w14 | 2027-01-01 | Round 17476 (w14): the note measures its height once |
+| 17478 | w6 | 2027-01-01 | Round 17478 (w6): a displaced Low-end offer comes back once, and only while the page is still slow |

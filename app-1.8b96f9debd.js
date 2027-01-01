@@ -27271,7 +27271,22 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       if (cores > 4 && mem > 4) return;
       prefs.lowFxHinted = true; savePrefs();
       var lowFxTries = 0;
-      setTimeout(function lowFxOffer() {
+      /* Round 17478 (w6): when a key's answer took the line off this offer, the chip was displaced and the
+         offer was gone for the whole session - `_displaced` only reset the flag, and the flag is read once per page
+         load. Measured at 390x844 on a first-visit phone profile: the offer was up, Q answered, and the offer never
+         came back in 20 s. It may come back once now, and only on terms that cannot turn it into nagging: at most one
+         more time in a session, never inside the first minute after the dismissal, and only when the page measures
+         slow again at that moment - a measurement that cannot be read counts as "not slow", because staying quiet is
+         the better failure here. */
+      var offersW6 = 0;
+      var stillSlowW6 = function () {
+        try {
+          var cW6 = navigator.hardwareConcurrency, mW6 = navigator.deviceMemory;
+          if (!(cW6 > 0) || !(mW6 > 0)) return false;
+          return !(cW6 > 4 && mW6 > 4);
+        } catch (eW6) { return false; }
+      };
+      var lowFxOffer = function lowFxOffer() {
         // Round 241 fix: on a first launch this toast opened on top of the Welcome tour
         // (two overlays at once, the toast covering the tour's lower half); wait until
         // the tour is closed (checked every 1.5 s for up to a minute) before offering.
@@ -27283,11 +27298,22 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         // and still shows afterwards; only a full minute of non-stop notes drops it.
         var liveToast3286 = toastEl && toastEl.classList && toastEl.classList.contains("show");
         if (((document.getElementById("tourOverlay") && document.getElementById("tourOverlay").parentNode) || document.getElementById("lp360") || liveToast3286) && lowFxTries++ < 40) { setTimeout(lowFxOffer, 1500); return; }
+        offersW6++;
         toast(T("This phone may run smoother in Low-end mode (lighter effects)."), 12000);
         if (!toastEl) return;
         var b = document.createElement("button");
         b.type = "button"; b.className = "chip vp-undo vp-offer";
-        b._displaced = function () { prefs.lowFxHinted = false; savePrefs(); };
+        b._displaced = function () {
+          prefs.lowFxHinted = false; savePrefs();
+          if (offersW6 >= 2) return;
+          var atW6 = Date.now();
+          setTimeout(function () {
+            if (offersW6 >= 2) return;
+            if (Date.now() - atW6 < 60000) return;
+            if (!stillSlowW6()) return;
+            lowFxOffer();
+          }, 60000);
+        };
         b.textContent = T("Turn on");
         b.setAttribute("aria-label", T("Turn on") + ": " + T("Low-end mode"));
         b.addEventListener("click", function () {
@@ -27299,7 +27325,8 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           toast(T("Low-end mode on"));
         }, { once: true });
         toastEl.appendChild(b);
-      }, 4000);
+      };
+      setTimeout(lowFxOffer, 4000);
     } catch (e) {}
   })();
 
