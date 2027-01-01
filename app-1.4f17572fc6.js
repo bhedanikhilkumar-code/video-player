@@ -80398,10 +80398,19 @@ var repl1241414 = vpAddedSincePEND(snap478);
            file under both shapes, so one file is one row. */
         var hk505c = String(k).indexOf("file:") === 0 ? String(k) : ("file:" + String(k));
         if (!name || seen[k] || seen[hk505c] || !(secs > 0)) return;
-        var d = (hist[hk505c] && hist[hk505c].d) || (hist[k] && hist[k].d), sub = T("Continue from ") + fmt(secs);
+        /* Round <N> (w31): the length the Continue row needs was looked up under the place key and its identity form, and a row an
+           older build wrote is under the bare name - so the row said "Continue from 1:34" with no percentage, the same gap
+           round 12992 closed for the identity key. The bare name is read too. */
+        var d = (hist[hk505c] && hist[hk505c].d) || (hist[k] && hist[k].d) || (hist[name] && hist[name].d), sub = T("Continue from ") + fmt(secs);
         if (d > 0) sub += " · " + Math.min(99, Math.round(secs * 100 / d)) + "%";
         items.push({ key: k, name: name, sub: sub, pct: d > 0 ? Math.min(99, Math.round(secs * 100 / d)) : 0 });
         seen[k] = 1; seen[hk505c] = 1;
+        /* legacyPlaceOneRowTODAY */
+        /* Round <N> (w31): a place an older build wrote is keyed "<name>|<size>|<modified>" and the history row it belongs to
+           is keyed by the bare name, so neither mark above matched it and the same file was drawn twice - once as Continue,
+           once as Opened. The bare name is the only thing the two stores share for a row that predates the identity key, so
+           it is marked too; a legacy history store holds one row per name, so nothing else is folded. */
+        if (String(k).indexOf("file:") !== 0) seen[name] = 1;
       });
       Object.keys(hist).sort(function (a, b) { return (hist[b].p - hist[a].p) || (hist[b].t - hist[a].t); }).forEach(function (hk505) {
         var nm505 = (hist[hk505] && hist[hk505].n) || recName505(hk505);
