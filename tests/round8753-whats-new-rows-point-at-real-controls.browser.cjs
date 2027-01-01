@@ -36,7 +36,15 @@ const STATE_GATED = {
   '#lpSinkBtn': 'choosing the speaker is a local player control, and the local player is empty until a local file is open',
   '#lpInfoBtn278': 'file info is a local player control, and the local player is empty until a local file is open',
   '#lpChAutoRow278': 'auto chapters is a local player row, and the local player is empty until a local file is open',
-  '#lpLoopCountRow278': 'the practice loop repeat count is a local player row, and the local player is empty until a local file is open'
+  '#lpLoopCountRow278': 'the practice loop repeat count is a local player row, and the local player is empty until a local file is open',
+  // Round 15195: four rows point into the page's controls panel (#controls), and that panel is hidden in the markup and
+  // is only shown once a video from a link is loaded - this guard's own load does not land one, so the whole panel and
+  // every control in it measure 0x0. The rows are listed here with that one reason, and the round that drives a real
+  // link load measures them for real.
+  '#qAutoNetBtn273': 'the auto-quality chip sits in the Quality card inside the controls panel, which is hidden until a video from a link is loaded',
+  '#hideCurChk286': 'hide pointer while playing is a checkbox in the controls panel, which is hidden until a video from a link is loaded',
+  '#rydSkipChk291': 'skip poorly rated videos is a checkbox in the controls panel, which is hidden until a video from a link is loaded',
+  '#liveCatchChk291': 'speed up to catch live is a checkbox in the controls panel, which is hidden until a video from a link is loaded'
 };
 
 function rows() {
