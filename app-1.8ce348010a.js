@@ -26473,6 +26473,17 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
            the one that did not, because it had no cleaner on the way in. */
         var histDrop505 = 0; try { histDrop505 = window.__vpHistDrop505 || 0; } catch (eHist505) {}
         if (histDrop505) add7650(T("Not added because the recent files list is full at {n}: ").replace("{n}", window.__vpRecentMax12836) + histDrop505 + ".", true);
+        /* Round 17422 (import line): a file whose rows were refused for a full list is not a file the library "already held" -
+           measured on the base 2026-01-01 05:46 IST with a 50-row queue and a 3-row backup: the line said "Nothing new was added
+           to your lists - this library already held every row in that file." and then, in the same breath, "Not added because the
+           queue is full at 50: 3." The rows were refused, not held. When any list refused rows, the sentence says only that
+           nothing was added and the cap clause carries the reason - the same rule round 17343 applied to the clear. */
+        try {
+          if ((capN || 0) + (laterDrop9484 || 0) + (plItemDrop8228 || 0) + (histDrop505 || 0) > 0) {
+            var heldLine17422 = T("Nothing new was added to your lists - this library already held every row in that file.");
+            if (libBackupMsg.textContent.indexOf(heldLine17422) >= 0) libBackupMsg.textContent = libBackupMsg.textContent.replace(heldLine17422, T("Nothing new was added to your lists."));
+          }
+        } catch (eHeld17422) {}
         // Round 8223: rows no reader could ever show were dropped in silence. Named in the same line as what
         // came back, and kept in the ledger the storage card shows, so the count survives the message.
         if (badRows8223) add7650(T("Left out saved rows it could not read: ") + badRows8223 + ".", true);
