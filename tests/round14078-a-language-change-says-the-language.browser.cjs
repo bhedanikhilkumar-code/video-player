@@ -45,6 +45,42 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(said.role, 'status', 'the announcement is a status, not an alarm, got ' + JSON.stringify(said));
   assert.ok(said.text.includes('\u092d\u093e\u0937\u093e') && said.text.includes('\u0939\u093f\u0928\u094d\u0926\u0940'),
     'the change is said in the new language, got ' + JSON.stringify(said.text));
+  // A failure is not quietened. Round 17519 (lane w2): the quiet pass that keeps the repaint out of a reader's ears
+  // exempts anything that reports a failure, so an error standing on screen when the language changes is still said. A
+  // link the app cannot read is an error: #linkError is role="alert" exactly then (round 14063), so it keeps its live
+  // value through the repaint, and the only things heard are the announcement and failures.
+  await p.fill('#linkInput', 'https://example.com/not-a-video');
+  await p.click('#loadBtn');
+  await p.waitForFunction(() => {
+    const e = document.getElementById('linkError');
+    return !!e && !e.hidden && e.getAttribute('role') === 'alert' && (e.textContent || '').trim().length > 0;
+  }, null, { timeout: 20000 });
+  const errBefore = await p.evaluate(() => {
+    const e = document.getElementById('linkError');
+    return { role: e.getAttribute('role'), live: e.getAttribute('aria-live'), text: (e.textContent || '').trim() };
+  });
+  assert.equal(errBefore.role, 'alert', 'premise: a link the app cannot read is an error line: ' + JSON.stringify(errBefore));
+  await p.evaluate(() => { window.__live = []; });
+  await p.click('#langBtn');
+  await p.waitForFunction(() => document.documentElement.lang === 'gu', null, { timeout: 20000 }).catch(() => null);
+  await p.waitForTimeout(1400);
+  const errAfter = await p.evaluate(() => {
+    const e = document.getElementById('linkError');
+    const spoke = [...new Set((window.__live || []).map((x) => x.id))];
+    const loud = spoke.filter((id) => {
+      if (id === 'langSaid') return false;
+      const el = document.getElementById(id);
+      if (!el) return false;
+      const role = (el.getAttribute('role') || '').toLowerCase();
+      const live = (el.getAttribute('aria-live') || '').toLowerCase();
+      return !(role === 'alert' || live === 'assertive');
+    });
+    return { live: e ? e.getAttribute('aria-live') : 'gone', role: e ? e.getAttribute('role') : null,
+      text: e ? (e.textContent || '').trim() : '', spoke: spoke, loud: loud };
+  });
+  assert.notEqual(errAfter.live, 'off', 'the quiet pass muted the error line while the language changed: ' + JSON.stringify(errAfter));
+  assert.deepEqual(errAfter.loud, [], 'only the announcement and a failure may speak while the repaint runs; these did: ' + JSON.stringify(errAfter));
+  console.log('error-line=' + JSON.stringify(errAfter));
   console.log('said=' + JSON.stringify(said) + ' regions=' + JSON.stringify(ids));
   console.log('PASS a language change says the language, and the repaint behind it stays quiet');
 });

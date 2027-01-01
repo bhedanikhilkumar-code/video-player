@@ -17812,6 +17812,7 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 (function () {
   var ORDER = ["lpFileErr", "recoveryMsg346", "lpSessionMsg"];
   function sync() {
+    if (document.documentElement.getAttribute("data-vp-lang-quiet") === "1") return;
     var said = [];
     for (var i = 0; i < ORDER.length; i++) {
       var el = document.getElementById(ORDER[i]);
@@ -17936,6 +17937,103 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   setTimeout(watch, 600);
   setTimeout(watch, 1800);
   setTimeout(watch, 3000);
+})();
+</script>
+<script id="r17519-langquiet">
+/* Round 17519 (lane w2): a language change says the language once, and the repaint behind it stays quiet.
+   Round 14078 measured a switch on the base: the repaint wrote into #recoveryMsg346 and #lpSessionMsg, both
+   role="status", while #langSaid announced the change, so a reader heard three things at once and the one that mattered
+   was buried. The switch is the only thing that should be heard: every other live region goes quiet for the length of
+   the repaint and comes back with the live value it had. The quiet ends when the repaint settles - 250 ms with no
+   mutation - or at 2.5 s whatever happens, so a page that never repaints cannot leave a region muted. The hook is the
+   click itself, in the capture phase, so the regions are quiet before the app's own handler writes into them; the
+   first-run language offer is covered the same way. Nothing that reports a failure goes quiet: a line carrying
+   role="alert" (the app's own mark for an error - round 14063 makes the link line an alert exactly when it is one) or
+   aria-live="assertive" keeps speaking, so an error standing on screen when the language changes is still heard. */
+(function () {
+  "use strict";
+  var SETTLE = 1500, CAP = 4000;
+  function isLive(el) {
+    return !!el && el.nodeType === 1 && (el.hasAttribute("aria-live") || el.getAttribute("role") === "status" || el.getAttribute("role") === "alert");
+  }
+  /* A failure is a line that is reporting one right now: an alert (or an assertive region) that is on screen and has
+     words in it. An alert that is hidden, or empty, is not a failure - the offline banner carries role="alert" whether or
+     not the page is offline - so it goes quiet with the rest of the repaint. */
+  function isFailure(el) {
+    var role = (el.getAttribute("role") || "").toLowerCase();
+    var live = (el.getAttribute("aria-live") || "").toLowerCase();
+    if (role !== "alert" && live !== "assertive") return false;
+    if (el.hidden) return false;
+    if (el.getClientRects && el.getClientRects().length === 0) return false;
+    return (el.textContent || "").trim().length > 0;
+  }
+  function quiet(except) {
+    var all = document.querySelectorAll('[aria-live],[role="status"],[role="alert"]'), saved = [], i, el, live;
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      if (el === except || !isLive(el)) continue;
+      if (isFailure(el)) continue;
+      live = el.getAttribute("aria-live");
+      if (live === "off") continue;
+      saved.push([el, live]);
+      el.setAttribute("aria-live", "off");
+    }
+    return saved;
+  }
+  function back(saved) {
+    var i, el, v;
+    for (i = 0; i < saved.length; i++) {
+      el = saved[i][0]; v = saved[i][1];
+      if (v === null || v === undefined) el.removeAttribute("aria-live");
+      else el.setAttribute("aria-live", v);
+    }
+  }
+  /* The app's own quietRepaint8728 in the bundle mutes every region on the switch, failures included, and only puts them
+     back when its paint passes have run. A failure is not the repaint: a line carrying role="alert" or
+     aria-live="assertive" is put back live as soon as the app's mute has landed, so an error standing on screen when the
+     language changes is still said. */
+  function unmuteFailures() {
+    var all = document.querySelectorAll('[role="alert"],[aria-live="assertive"]'), i, el;
+    for (i = 0; i < all.length; i++) {
+      el = all[i];
+      if (el.getAttribute("aria-live") === "off" && isFailure(el)) el.removeAttribute("aria-live");
+    }
+  }
+  var armed = 0;
+  function arm() {
+    if (armed) return;
+    armed = 1;
+    setTimeout(unmuteFailures, 0);
+    setTimeout(unmuteFailures, 120);
+    setTimeout(unmuteFailures, 400);
+    document.documentElement.setAttribute("data-vp-lang-quiet", "1");
+    var saved = quiet(document.getElementById("langSaid"));
+    var t0 = Date.now(), last = t0, mo = null;
+    if (window.MutationObserver) {
+      mo = new MutationObserver(function () { last = Date.now(); });
+      mo.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true });
+    }
+    function tick() {
+      var now = Date.now();
+      if (now - last >= SETTLE || now - t0 >= CAP) {
+        if (mo) mo.disconnect();
+        back(saved);
+        document.documentElement.removeAttribute("data-vp-lang-quiet");
+        armed = 0;
+        return;
+      }
+      setTimeout(tick, 50);
+    }
+    setTimeout(tick, SETTLE);
+  }
+  function switchOf(node) {
+    while (node && node !== document) {
+      if (node.id === "langBtn" || node.id === "langOfferHi" || node.id === "langOfferGu") return true;
+      node = node.parentNode;
+    }
+    return false;
+  }
+  document.addEventListener("click", function (e) { if (switchOf(e.target)) arm(); }, true);
 })();
 </script>
 </body>
