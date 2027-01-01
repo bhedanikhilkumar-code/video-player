@@ -4322,3 +4322,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17431 | w5 | 2027-01-01 | Round 17431 (w5): the playlist-cuts guard names the eleven cuts main has |
 | 17426 | w2 | 2027-01-01 | Round 17426: ten guards stop asserting things that cannot fail |
 | 17434 | w9-notes | 2027-01-01 | Round 17434: the Favourites text file lists exactly the rows the card shows |
+| 17422 | downloader | 2027-01-01 | Round 17422 (import line): a file a full list refused is not "already held" |
