@@ -17534,15 +17534,25 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 (function () {
   if (window.__vpSelCbW17) return;
   window.__vpSelCbW17 = 1;
+  /* Round 17571 (w13): the name was read from a copy of the row's title span - cloneNode, delete every `.lib-t-when` from
+     the copy, read the copy's text - which is a clone per row per pass (250 of them for twenty added rows). The same string
+     is read from the row itself: walk the child nodes, skip a `.lib-t-when` subtree, collect the rest. Nothing is copied. */
+  function textExceptWhen17571(node) {
+    var out = '';
+    for (var c = node.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 3) { out += c.nodeValue; continue; }
+      if (c.nodeType !== 1) continue;
+      if (c.classList && c.classList.contains('lib-t-when')) continue;
+      out += textExceptWhen17571(c);
+    }
+    return out;
+  }
   function nameOf(li) {
     var split = li.querySelector('.lib-t-split');
     if (split && split.getAttribute('title')) return split.getAttribute('title').trim();
     var open = li.querySelector('.lib-open span') || li.querySelector('.lib-t-split');
     if (!open) return '';
-    var copy = open.cloneNode(true);
-    var when = copy.querySelectorAll ? copy.querySelectorAll('.lib-t-when') : [];
-    for (var i = 0; i < when.length; i++) when[i].parentNode.removeChild(when[i]);
-    var text = (copy.textContent || '').replace(/^…/, '').trim();
+    var text = (textExceptWhen17571(open) || '').replace(/^…/, '').trim();
     if (text) return text;
     return split ? (split.textContent || '').replace(/^…/, '').trim() : '';
   }
