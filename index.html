@@ -7090,7 +7090,12 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     var hint = nav.previousElementSibling, r = row();
     if (hint && hint.classList.contains("nav-caption")) hint.lastElementChild.hidden = r.scrollWidth <= r.clientWidth + 2;
     var top = parseFloat(getComputedStyle(nav).top) || 8;
-    document.documentElement.style.setProperty("--nav-clearance", (nav.offsetHeight + top + 16) + "px");
+    /* Round 17486 (w13): this runs once directly, again from the ResizeObserver's first fire and again on every
+       resize, and it wrote the clearance whether or not it had changed - measured at boot, 82px written twice
+       (the second a no-op) and 84px once, and a resize with nothing moved wrote 84px again. A root variable is
+       inherited, so every one of those writes restyles the whole page. It is written only when it would change. */
+    var clear17486 = (nav.offsetHeight + top + 16) + "px", st17486 = document.documentElement.style;
+    if (st17486.getPropertyValue("--nav-clearance") !== clear17486) st17486.setProperty("--nav-clearance", clear17486);
   }
   if ("ResizeObserver" in window) new ResizeObserver(measureNav).observe(nav);
   window.addEventListener("resize", measureNav, { passive:true });
