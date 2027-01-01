@@ -4356,3 +4356,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17463 | w14 | 2027-01-01 | Round 17463 (w14): the hidden pass measures only the hidden hosts a batch can have changed |
 | 17465 | w6 | 2027-01-01 | Round 17465 (w6): T reaches the Cinema mode button while nothing is open |
 | 17467 | w12 | 2027-01-01 | Round 17467 (w12): the first guard for Preview mode, which had none |
+| 17472 | w14 | 2027-01-01 | Round 17472 (w14): the deployed smoke check asserts the language pack the page names |
