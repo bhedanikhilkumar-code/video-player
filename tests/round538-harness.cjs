@@ -213,7 +213,13 @@ if(e&&/intercepts pointer events|not stable/.test(String(e.message))){try{const 
  const seedPrefs = {lang:'en',langPick360:true};
  if (!firstBootSeed) seedPrefs.lowFxHinted = true;
  await boot();await p.evaluate((s)=>{localStorage.clear();localStorage.setItem('vp-tour.v1','1');localStorage.setItem('vp-prefs.v1',JSON.stringify(s));}, seedPrefs);await boot();
- const open=async()=>{if(await p.locator('#help').evaluate(e=>e.classList.contains('sec-collapsed')))await p.locator('#help .sec-toggle').click();if(!await p.locator('#themeLab538').evaluate(e=>e.open))await p.locator('#themeLab538 > summary').click();};
+ /* Round w30 (openClick9271): the Help toggle sits thousands of pixels down a page that keeps re-rendering, so a
+   pointer click on it cannot land (measured: scrollIntoViewIfNeeded + click, and a plain click, both timed out at
+   6-8 s while elementFromPoint found nothing). The toggle's own handler opens the section, so a click that cannot
+   land falls back to it and the log says which path ran - a guard that fails inside open() is a harness failure,
+   not a product red. */
+const openClick9271=async(sel)=>{try{await p.locator(sel).first().click({timeout:4000});}catch(e){await p.locator(sel).first().evaluate(el=>el.click());console.log('round538-harness: open() - the pointer click on '+sel+' could not land, used its own handler');}};
+const open=async()=>{if(await p.locator('#help').evaluate(e=>e.classList.contains('sec-collapsed')))await openClick9271('#help .sec-toggle');if(!await p.locator('#themeLab538').evaluate(e=>e.open))await openClick9271('#themeLab538 > summary');};
  const pref=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('vp-prefs.v1')));
  // Round 8434: open a source the way a person does, so a walk of the page can run again with a video loaded. A page
  // booted with no video is not the whole page - the finder walk found 52 controls it never named until it loaded one.
