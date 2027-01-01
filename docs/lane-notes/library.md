@@ -2131,3 +2131,12 @@ Watch later [Watched One, Fresh Two, Watched Three, Fav Four], Fav Four also a f
 undo wrote the right order; saveLibInner's cross-tab merge rebuilt it with min(cur, stored) positions, so the
 two rows the store still held kept their stored places and the row the undo brought back landed after them.
 A restore now tells the merge that this tab owns that list's order for that one save.
+
+## Round 17550 (lane w27): the pointer-rest card says when the queue is empty
+
+A YouTube video loaded and the queue empty: the pointer-rest card's "Next video in queue" and
+"Previous video in queue" cells were drawn enabled, and a press answered "Action chosen: Next video in
+queue" in the card's own line while nothing ran. The app's refusal ("The queue is empty.") went to
+#libError in the library card - measured at 390x844 it sat at y=42055 with the page at scrollY 0, and at
+320x568 at y=45730. The dock's step chip already relays that sentence into its own line (round 15201);
+the card now does the same, and only for the two queue steps, so a working cell still names its action.
