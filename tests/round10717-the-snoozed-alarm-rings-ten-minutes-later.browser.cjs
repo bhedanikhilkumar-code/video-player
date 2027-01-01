@@ -50,19 +50,27 @@ require('./round538-harness.cjs')(async ({ p, c, boot }) => {
     }
     return false;
   };
-  await p.evaluate(() => document.getElementById('alarmSnoozeBtn311').click());
+  const snoozedAt = await p.evaluate(() => { document.getElementById('alarmSnoozeBtn311').click(); return Date.now(); });
   await p.waitForTimeout(300);
   assert.equal(await heard(/Snoozed for 10 minutes - keep this tab open, the ring needs it\./, 20000), true,
     'the tap says what was promised (' + await said() + ')');
   assert.equal((await snooze()).hidden, true, 'and the chip hides until the next ring');
   assert.match(await chip(), /Play/, 'and playback is paused (' + await chip() + ')');
 
-  await p.clock.runFor(10 * 60 * 1000 + 5000);
-  await p.waitForTimeout(600);
-  assert.equal(await heard(/The snoozed alarm is playing\./, 10000), true,
+  // Round 17497 (w12): the wait used to be one jump - runFor(10 min + 5 s) - and that jump swallowed the line it was
+  // looking for: the ring fires inside it, and the note's own four second expiry fires inside it too, so the guard read an
+  // empty line after a ring that had happened. Measured on the base: the guard red in 28 s with "()" and the same page, with
+  // the jump stopped four seconds short and the line walked through in 250 ms steps, green in 25 s. The app was never wrong;
+  // the measurement was. Jump to just before the ring and let heard() walk through it.
+  // and the jump is measured from the moment of the tap, not from "now": the sentence above is waited for in 250 ms steps,
+  // so the page clock has already moved on by the time this line runs, and a fixed ten minutes would jump past the ring
+  const nowAt = await p.evaluate(() => Date.now());
+  await p.clock.runFor(Math.max(0, snoozedAt + 10 * 60 * 1000 - nowAt - 4000));
+  assert.equal(await heard(/The snoozed alarm is playing\./, 14000), true,
     'ten minutes later the ring comes back (' + await said() + ')');
   assert.match(await chip(), /Pause/, 'and the video is playing again (' + await chip() + ')');
   assert.equal((await snooze()).hidden, false, 'and the chip is offered again for the new ring');
 
   console.log('PASS the snoozed alarm rings ten minutes later and plays the video again');
 });
+

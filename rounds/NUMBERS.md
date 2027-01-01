@@ -4384,3 +4384,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17485 | w19 | 2027-01-01 | Round 17485 (w17): four sentences answer Hindi and Gujarati from boot |
 | 17490 | w2 | 2027-01-01 | Round 17490: twenty-nine waitForFunction calls pass their timeout third |
 | 17492 | w27 | 2027-01-01 | Round 17492 (w27): guard 10003 waits for the refusal sentence instead of sleeping once |
+| 17497 | w12 | 2027-01-01 | Round 17497 (w12): the snooze guard measured its own jump, not the ring |
