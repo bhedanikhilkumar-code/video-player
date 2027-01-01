@@ -47,7 +47,9 @@ const card = (p) => p.evaluate(() => {
 const openAsk = (p) => p.evaluate(() => {
   const li = document.querySelector('#favList li');
   if (!li) return '(no favourite row)';
-  const b = Array.from(li.querySelectorAll('button')).find((x) => /^\u270e$/.test((x.textContent || '').trim()));
+  // Round 17617 (w5): the chip's label is drawn as an inline SVG now, so its textContent is empty - locate it by the class
+  // the app gives it, and keep the aria-label check so the row still says what the chip does.
+  const b = li.querySelector('.why-chip');
   if (!b) return '(no reason chip)';
   b.click();
   return 'clicked';
