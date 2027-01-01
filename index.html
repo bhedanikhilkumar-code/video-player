@@ -17743,16 +17743,66 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
       if (el.getAttribute('dir') !== 'auto') el.setAttribute('dir', 'auto');
     }
   }
-  var queued = 0;
-  function schedule() {
+  /* Round 17552 (w13): every batch re-scanned the whole document for the eight selectors above - 44 scans in the five
+     seconds after __vpMainOk on an 800-row library, 53 ms of querySelectorAll, each one returning a single element. A batch
+     now looks only at what it added or retyped: the added elements, their descendants, and the parent of a changed text
+     node. The full scan still runs once a second, so an element that starts matching without any child or text change
+     (it gained a class) is still picked up, as it is today. */
+  function applyTo(el) {
+    if (!el || el.nodeType !== 1) return;
+    if (!(el.textContent || '').trim()) return;
+    if (el.getAttribute('dir') !== 'auto') el.setAttribute('dir', 'auto');
+  }
+  function near(list) {
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      if (!n || n.nodeType !== 1) continue;
+      if (n.matches && n.matches(SEL)) applyTo(n);
+      var inner = n.querySelectorAll ? n.querySelectorAll(SEL) : [];
+      for (var j = 0; j < inner.length; j++) applyTo(inner[j]);
+    }
+  }
+  function watched17552(records) {
+    var out = [];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (r.type === 'characterData') {
+        if (r.target && r.target.parentElement) out.push(r.target.parentElement);
+        continue;
+      }
+      for (var j = 0; j < r.addedNodes.length; j++) {
+        var n = r.addedNodes[j];
+        if (!n) continue;
+        if (n.nodeType === 1) out.push(n);
+        else if (n.parentElement) out.push(n.parentElement);
+      }
+    }
+    return out;
+  }
+  var queued = 0, pend17552 = null;
+  function schedule(nodes) {
+    /* Round 17552 (w13): a batch that carries nothing this pass can use must not fall back to the full scan - only the
+       boot call and the one-second sweep pass nothing at all. The first cut of this round did fall back, and twenty added
+       rows still cost seventeen whole-document scans. */
+    if (nodes) {
+      pend17552 = pend17552 || [];
+      for (var i = 0; i < nodes.length; i++) pend17552.push(nodes[i]);
+    }
     if (queued) return;
     queued = 1;
-    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+    (window.requestAnimationFrame || window.setTimeout)(function () {
+      queued = 0;
+      var list = pend17552;
+      pend17552 = null;
+      if (list) near(list); else pass();
+    }, 16);
   }
   schedule();
   if (window.MutationObserver) {
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(function (records) { schedule(watched17552(records)); })
+      .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   }
+  setInterval(pass, 1000);
 })();
 </script>
 <style id="round-w16-gslist-wrap">
