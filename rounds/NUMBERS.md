@@ -4311,3 +4311,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17396 | w4 | 2027-01-01 | Round 17396 (w4): a module can declare the anchor it replaces |
 | 17421 | w5 | 2027-01-01 | Round 17421 (w5): the deadline-row guard reads the sentence the app says now |
 | 17408 | w27 | 2027-01-01 | Round 17408 (w27): the link's add chip stops at the queue cap and names the rows that did not fit |
+| 17420 | w2 | 2027-01-01 | Round 17420: the copy-link guard checks the clipboard it claims to check |
