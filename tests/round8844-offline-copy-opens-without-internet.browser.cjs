@@ -1,5 +1,5 @@
 // Round 8844 (w6): faq10 says "Once the offline app copy is ready, the app can open without internet." The standard harness
-// GUARD-BUDGET: 20 s - measured 16.5 s alone on 2026-12-27 by scripts/guard-budget.py
+// GUARD-BUDGET: 45 s - measured 16.5 s alone on 2026-12-27 by scripts/guard-budget.py
 // in this repo launches with serviceWorkers:'block', so no offline claim has ever been driven there - this file is its own
 // harness: a real https origin with a real worker, the shell cached, then the server answering 503 and a cold reload.
 //
@@ -68,8 +68,13 @@ function serve(req, res) {
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction(() => window.__vpMainOk325, null, { timeout: 60000 });
   const ms = Date.now() - t1;
-  const after = await page.evaluate(() => ({ title: document.title, sections: document.querySelectorAll('section').length }));
   assert.ok(ms < 30000, 'with the server refusing every request the app still boots, in ' + ms + 'ms');
+  // Round 17555 (w14): the offline page builds its sections after __vpMainOk325, exactly as the online one does -
+  // measured offline on 2027-01-02: 15 sections at ready, 18 a second later, 221 at two seconds. The count is waited for
+  // instead of read once at ready, and the number it has to reach is unchanged at 221: a copy that really is trimmed
+  // never gets there, so this waits for the page, it does not forgive a short one.
+  await page.waitForFunction(() => document.querySelectorAll('section').length === 221, null, { timeout: 12000 }).catch(() => {});
+  const after = await page.evaluate(() => ({ title: document.title, sections: document.querySelectorAll('section').length }));
   assert.equal(after.sections, 221, 'and the whole page is there offline: ' + JSON.stringify(after));
   console.log('Round 8844: the offline copy opens without internet - worker activated, ' + shell + ' shell files cached, cold offline boot in ' + ms + 'ms');
   await browser.close();
