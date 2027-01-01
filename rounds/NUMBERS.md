@@ -4447,3 +4447,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17581 | w27 | 2027-01-02 | Round 17581: a loaded language pack's translations reach the screen |
 | 17546 | w29 | 2027-01-02 | Round 17546 (w29): the re-apply guard asks the decision the lander still has |
 | 17574 | w12 | 2027-01-02 | Round 17574: the continue chip pass scans only what changed |
+| 17583 | w9-notes | 2027-01-02 | Round 17583: a pick rebuilds only the row that changed |
