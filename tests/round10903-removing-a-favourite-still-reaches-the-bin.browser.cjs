@@ -21,12 +21,15 @@ harness(async ({ p, boot }) => {
   const after = await p.evaluate(async () => {
     const row = document.querySelector('#favList .lib-item');
     const btn = [...row.querySelectorAll('button')].find((x) => !x.classList.contains('lib-open'));
+    /* Round 17561 (lane w27): a flat 400 ms inside the page and then a read of the store, so a box that took longer to
+       write called a healthy app broken. The write is waited for, on the page's own clock. */
+    const waitFor10903 = async (fn, ms) => { const t0 = Date.now(); while (Date.now() - t0 < (ms || 20000)) { if (fn()) return true; await new Promise((r) => setTimeout(r, 50)); } return false; };
     btn.click();
-    await new Promise((r) => setTimeout(r, 400));
+    await waitFor10903(() => (JSON.parse(localStorage.getItem('vp-library.v1') || '{}').favs || []).length < 2000);
     const st = JSON.parse(localStorage.getItem('vp-library.v1') || '{}');
     const panel = document.getElementById('binPanel');
     const list = document.getElementById('binList');
-    if (panel && panel.hidden) { const b = document.getElementById('binBtn'); if (b) b.click(); await new Promise((r) => setTimeout(r, 200)); }
+    if (panel && panel.hidden) { const b = document.getElementById('binBtn'); if (b) b.click(); await waitFor10903(() => document.querySelectorAll('#binList .bin-row').length > 0); }
     var btnTxt = (document.getElementById('binBtn') || {}).textContent || '';
     var said = (/\((\d+)\)/.exec(btnTxt) || [])[1];
     return { favs: (st.favs || []).length, binText: btnTxt, binRows: document.querySelectorAll('#binList .bin-row').length, binSaid: said ? Number(said) : 0 };
