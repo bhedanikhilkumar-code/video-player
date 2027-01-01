@@ -76374,7 +76374,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         if(!dwellOn432 || dwellBlocked432() || !dwellCard432.open || !a.ok() || !b.contains(document.elementFromPoint(dwellX432,dwellY432))){cancelDwell432();return;}
         var progress=Math.min(1,(performance.now()-dwellSince432)/Number($("dwellTime432").value));b.style.setProperty('--dwell-progress',(progress*100)+'%');
         if(progress<1){dwellTimer432=setTimeout(tick,40);return;}
-        cancelDwell432();dwellFired432=b;a.run();dwellWait9091=b;dwellMessage432=T("Chosen: {action}. Leave the button before choosing again.").replace('{action}',a.name());paintDwell432();
+        cancelDwell432();dwellFired432=b;var dwellFireErrBefore9321=($("libError")||{}).textContent;a.run();dwellWait9091=b;var dwellFireErrAfter9321=($("libError")||{}).textContent;var dwellFireQueueStep9321=(a.name()===T("Next video in queue")||a.name()===T("Previous video in queue"));dwellMessage432=(dwellFireQueueStep9321&&dwellFireErrAfter9321)?dwellFireErrAfter9321:T("Chosen: {action}. Leave the button before choosing again.").replace('{action}',a.name());paintDwell432();
       }
       dwellTimer432=setTimeout(tick,40);
     }
@@ -76386,7 +76386,13 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       b.addEventListener('pointerleave',function(){if(dwellTarget432===b)cancelDwell432();if(dwellFired432===b)dwellFired432=null;if(dwellWait9091===b){dwellWait9091=null;dwellMessage432=null;paintDwell432();}});
       b.addEventListener('pointercancel',cancelDwell432);
       b.addEventListener('pointerdown',function(){cancelDwell432();dwellFired432=b;});
-      b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){a.run();dwellWait9091=null;dwellMessage432=T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
+      /* Round 17550 (lane w27): the pointer-rest card's two queue steps were drawn enabled with an empty queue and
+   answered the press with "Action chosen: Next video in queue" - a report that the choice was made while nothing ran.
+   The app's own refusal went to #libError, which lives in the library card: measured at 390x844 it sat 42055px down
+   the page with the page at scrollY 0, so the person pressing the cell in front of them got no answer where they were
+   looking. The dock's step chip already relays the same refusal into its own line (round 15201, dockStep15201); the
+   card now does the same. Only the two queue steps relay: a cell that works keeps reporting its own action. */
+b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){var dwellErrBefore9321=($("libError")||{}).textContent;a.run();dwellWait9091=null;var dwellErrAfter9321=($("libError")||{}).textContent;var dwellQueueStep9321=(a.name()===T("Next video in queue")||a.name()===T("Previous video in queue"));dwellMessage432=(dwellQueueStep9321&&dwellErrAfter9321)?dwellErrAfter9321:T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
     });
     $("dwellEnable432").addEventListener('click',function(){if(dwellOn432){offDwell432();return;}if(!hasSource()||dwellBlocked432())return;dwellOn432=true;dwellMessage432=null;dwellFired432=null;paintDwell432();revealDwell432();});
     $("dwellTime432").addEventListener('change',cancelDwell432);

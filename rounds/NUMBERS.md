@@ -4421,3 +4421,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17519 | w2 | 2027-01-02 | Round 17519: a language change says the language once, and the repaint behind it stays quiet |
 | 17537 | w3-storage | 2027-01-02 | Round 17537 (w3-storage): a timed note the import cannot read is not counted as restored |
 | 17551 | w11 | 2027-01-02 | Round 17551 (w11): the status lines follow the page language, read from the page itself |
+| 17550 | w17 | 2027-01-02 | Round 17550 (w27): the pointer-rest card says when the queue is empty |
