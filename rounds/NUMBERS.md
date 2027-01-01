@@ -4432,3 +4432,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17561 | w2 | 2027-01-02 | Round 17561: the removal and the bin rows are awaited, not slept for |
 | 17564 | w12 | 2027-01-02 | Round 17564 (w12): the pad's double tap skips the seconds the row names |
 | 17553 | w9-notes | 2027-01-02 | Round 17553: the icon pass asks closest about the text that can hold an icon |
+| 17571 | w12 | 2027-01-02 | Round 17571: the checkbox's name is read from the row, not a copy of it |
