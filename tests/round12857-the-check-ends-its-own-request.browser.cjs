@@ -1,3 +1,5 @@
+// GUARD-BUDGET: 180 s - it boots the app twice over HTTPS with a service worker, holds one document request open and
+// waits for the chip to answer (round 17588).
 // Run with: node tests/round-pending-the-check-ends-its-own-request.browser.cjs
 //
 // Worker 14, round 12857. Measured before this round with the probe kept outside the tree, /downloads/probe-stalled-check.cjs:
@@ -39,6 +41,7 @@ function serve(req, res) {
   } catch (e) { res.statusCode = 404; res.end(); }
 }
 
+const p_evaluateState = (page) => page.evaluate(state);
 const state = () => {
   const b = document.getElementById('updateCheckBtn');
   const m = document.getElementById('updateCheckMsg');
@@ -86,18 +89,26 @@ const state = () => {
       const real = window.setTimeout;
       window.setTimeout = function (fn, ms) {
         window.__askedDelays.push(ms);
-        return real.call(window, fn, ms === 60000 ? 7000 : ms);
+        return real.call(window, fn, ms === 60000 ? 15000 : ms);
       };
     });
     const t0 = Date.now();
     await page.evaluate(() => { document.getElementById('updateCheckBtn').click(); });
-    await page.waitForTimeout(5500);
+    /* Round 17588 (w16): this used to sleep 5500 ms and then demand the document request. The app asks for that document
+       four seconds after the registration's own update() settles, so on a loaded box the request landed after the window and
+       the guard was red for a check that was working exactly as it should - main's gate saw "the check must have put its
+       document request on the wire: 0" on a busy box and this same guard passed on an idle one. The request is waited for. */
+    const wire = Date.now() + 25000;
+    while (checkRequests < 1 && Date.now() < wire) await page.waitForTimeout(200);
     assert.equal(checkRequests, 1, 'the check must have put its document request on the wire: ' + checkRequests);
     assert.equal(openResponses, 1, 'and the server must be holding it open: ' + openResponses);
-    await page.waitForTimeout(6500);
+    /* and the answer is waited for too, for the same reason: the abort this guard asked the app for fires on a timer that
+       starts at the press, and the request it cuts only starts after the fetch's own delay. */
+    const settle = Date.now() + 30000;
+    let answered = await page.evaluate(state);
+    while (answered.disabled !== false && Date.now() < settle) { await page.waitForTimeout(200); answered = await p_evaluateState(page); }
     const asked = await page.evaluate(() => window.__askedDelays || []);
     assert.ok(asked.indexOf(60000) >= 0, 'the app must ask for its own sixty-second timeout: ' + JSON.stringify(asked));
-    const answered = await page.evaluate(state);
     await page.screenshot({ path: '/downloads/abort-check-answered.png' });
     assert.equal(answered.disabled, false, 'the check must answer when the server never does: ' + JSON.stringify(answered));
     assert.equal(answered.msg, 'Could not check. Try again.', 'and it must say the check could not be done: ' + JSON.stringify(answered));
