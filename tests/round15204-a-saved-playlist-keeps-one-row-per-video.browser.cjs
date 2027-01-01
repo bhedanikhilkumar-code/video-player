@@ -66,13 +66,18 @@ function serve() {
   const after = await p.evaluate(() => {
     const pls = JSON.parse(localStorage.getItem('vp-playlists.v1') || '[]');
     const chips = Array.from(document.querySelectorAll('.plv-chip')).map(c => (c.textContent || '').trim());
+    // Round 17593 (w17): the chip's picture is an SVG icon in a .vp-ic holder now, not an emoji character in the text
+    // (the icon pass moves every emoji out of the text node), so the count is what the text says and the icon is checked
+    // where it now lives.
+    const chipIcons = Array.from(document.querySelectorAll('.plv-chip')).map(c => !!c.querySelector('.vp-ic svg'));
     const t = document.querySelector('[class*=toast-text]');
-    return { pls: (pls || []).map(x => ({ name: x.name, ids: (x.items || []).map(i => i.id) })), chips,
+    return { pls: (pls || []).map(x => ({ name: x.name, ids: (x.items || []).map(i => i.id) })), chips, chipIcons,
       note: t ? (t.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70) : null };
   });
   assert.equal(after.pls.length, 1, 'one playlist was saved: ' + JSON.stringify(after));
   assert.deepEqual(after.pls[0].ids, ['DUXAAAAAAAA', 'OTHBBBBBBBB'], 'the same video is kept once, in its place: ' + JSON.stringify(after.pls[0].ids));
-  assert.deepEqual(after.chips, ['\uD83C\uDFAC Videos (2)'], 'and the card counts two videos: ' + JSON.stringify(after.chips));
+  assert.deepEqual(after.chips, ['Videos (2)'], 'and the card counts two videos: ' + JSON.stringify(after.chips));
+  assert.deepEqual(after.chipIcons, [true], 'and the chip still carries its picture, as an icon: ' + JSON.stringify(after.chipIcons));
   assert.match(String(after.note), /\(2\)/, 'and the note counts two: ' + JSON.stringify(after.note));
 
   await ctx.close(); await browser.close(); srv.close();
