@@ -4345,3 +4345,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17369 | w29 | 2027-01-01 | Round 17369 (w29): one budget declaration per guard, and the library guard answers the question Clear asks |
 | 17454 | w19 | 2027-01-01 | Round 17454: the watch-stats save writes the stats it shows |
 | 17452 | w3-storage | 2027-01-01 | Round 17452 (w3-storage): the offline shelf guard opens the card once it exists |
+| 17446 | w27 | 2027-01-01 | Round 17446 (w27): guard 12974's stub opens a link before it queues one |
