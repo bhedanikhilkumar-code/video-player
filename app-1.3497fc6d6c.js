@@ -15309,8 +15309,17 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     // same case - the playing video sits in the queue but was not started from it, so
     // qPos is still -1 until something adopts the row. Count an adoptable row as a place
     // in the queue; the click itself adopts it (Next always did, Previous does now too).
-    var show = lib.queue.length > 1 && (qPos >= 0 || !!(curId && findIn(lib.queue, curId) >= 0));
-    miniPrevB.hidden = !show; miniNextB.hidden = !show;
+    /* Round 17502 (worker 8): the chips asked the queue for a place before it had one. Measured on a phone at
+       390x844 with a link playing and two videos queued: #miniNext and #miniPrev were hidden - rect 0x0,
+       checkVisibility false - while a press on the hidden next chip moved the player to the queued video, and the dock
+       showed its own up-next chip beside them. Next is shown whenever there is a queue to step into: more than one
+       video, or one video that is not the one playing. Previous is shown only when the playing item is itself in the
+       queue, because that is the state it steps in: measured aaaa -> Next -> bbbb -> Next -> cccc -> Previous -> bbbb,
+       and with a link playing the same press moved nothing while the dock still said "Playing: <title>". An empty
+       queue hides both. */
+    var inQ = qPos >= 0 || !!(curId && findIn(lib.queue, curId) >= 0);
+    var show = lib.queue.length > 1 || (lib.queue.length >= 1 && !inQ);
+    miniNextB.hidden = !show; miniPrevB.hidden = !(show && inQ);
   }
   var baseRenderLibQ = renderLib;
   renderLib = function () { baseRenderLibQ(); miniQueueBtns(); };
