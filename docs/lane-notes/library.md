@@ -2122,3 +2122,12 @@ the card listing 1,200 candidates while the store held 1,199 - measured on 798ea
 seconds. The card repaints when renderLib runs, but a favourite's own Remove goes through the
 favourites-only repaint, which never reached it. It repaints from that path now; round10905, red on this
 tip, is the guard and goes green with this round.
+
+## Round 17513 (lane w27): the undo puts the rows back in the order they held
+
+Watch later [Watched One, Fresh Two, Watched Three, Fav Four], Fav Four also a favourite. Tidy Watch later
+-> "Already watched to the end (2)" -> Remove -> Undo said "Watch later restored" and the list came back
+[Watched One, Fresh Two, Fav Four, Watched Three] - measured on bbc1a1959, the same on a second run. The
+undo wrote the right order; saveLibInner's cross-tab merge rebuilt it with min(cur, stored) positions, so the
+two rows the store still held kept their stored places and the row the undo brought back landed after them.
+A restore now tells the merge that this tab owns that list's order for that one save.

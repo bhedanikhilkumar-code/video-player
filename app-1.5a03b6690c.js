@@ -4424,7 +4424,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
   function libWroteDrop7472(ids) {
     for (var i = 0; i < (ids || []).length; i++) delete libWrote7472[ids[i]];
   }
-  function libMergeList7472(storedList, baseList, curList, clearedSince7472, listKey7472) {
+  function libMergeList7472(storedList, baseList, curList, clearedSince7472, listKey7472, forceOrder7472) {
     var stored = Array.isArray(storedList) ? storedList.filter(validItem) : [];
     var cur = Array.isArray(curList) ? curList : [];
     var base = Array.isArray(baseList) ? baseList : [];
@@ -4474,7 +4474,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
     var sharedCur7474 = [], sharedBase7474 = [];
     cur.forEach(function (x) { if (x.id in basePos) sharedCur7474.push(x.id); });
     base.forEach(function (x) { if (x.id in curPos) sharedBase7474.push(x.id); });
-    var reordered7474 = sharedCur7474.join(",") !== sharedBase7474.join(",");
+    var reordered7474 = forceOrder7472 === true || sharedCur7474.join(",") !== sharedBase7474.join(",");
     /* Round 14694 (w2): a row this tab just inserted tied with the row it pushed down, and the tie went to the id -
        so "Play next" put the new row one place late: cur [A,D,B,C] with stored [A,B,C] gave [A,B,D,C], because B's
        key was min(curPos 2, storedPos 1) = 1 and D's was min(curPos 1, BIG) = 1, and B sorts before D. A row the store
@@ -4517,7 +4517,14 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
   // Round 138: a Watch later video parked with its snooze chip stays dimmed at the
   // bottom of the list until its wake-up time passes.
   function laterSnoozed(x) { return !!(x && typeof x.snoozeUntil === "number" && x.snoozeUntil > Date.now()); }
-  function saveLibInner() {
+  /* Round 17513 (lane w27): an Undo that puts rows back is a deliberate order, but the cross-tab merge rebuilt the
+   list from the two copies' positions - the rows the store still held took their stored places and the rows the undo
+   brought back landed after them. Measured: Watch later [Watched One, Fresh Two, Watched Three, Fav Four] with Fav Four
+   also a favourite; Tidy Watch later removed the two watched rows, Undo said "Watch later restored" and the screen
+   came back [Watched One, Fresh Two, Fav Four, Watched Three]. This flag tells the merge that the tab restoring a list
+   owns that list's order for this one save. */
+var libForceOrder7472 = null;
+function saveLibInner() {
     try {
       var qcurNow14534 = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null;
       var raw7472 = null, stored7472 = null;
@@ -4552,10 +4559,10 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
            differs still merges, and a row another tab added still arrives. */
         var queueStoreSame16318 = JSON.stringify((stored7472 && stored7472.queue) || []) === JSON.stringify((libBase7472 && libBase7472.queue) || []);
         var merged7472 = {
-          queue: (queueStoreSame16318 ? lib.queue.slice() : libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue, clearedSince7472("queue"), "queue")).slice(0, QUEUE_CAP),
-          favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs, clearedSince7472("favs"), "favs"),
-          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later, clearedSince7472("later"), "later").slice(0, LATER_CAP),
-          hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist, clearedSince7472("hist"), "hist"),
+          queue: (queueStoreSame16318 ? lib.queue.slice() : libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue, clearedSince7472("queue"), "queue", !!(libForceOrder7472 && libForceOrder7472.queue))).slice(0, QUEUE_CAP),
+          favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs, clearedSince7472("favs"), "favs", !!(libForceOrder7472 && libForceOrder7472.favs)),
+          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later, clearedSince7472("later"), "later", !!(libForceOrder7472 && libForceOrder7472.later)).slice(0, LATER_CAP),
+          hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist, clearedSince7472("hist"), "hist", !!(libForceOrder7472 && libForceOrder7472.hist)),
           qcur: lib.qcur
         };
         Object.keys(stored7472).forEach(function (k) { if (!(k in merged7472)) merged7472[k] = stored7472[k]; });
@@ -4591,6 +4598,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["鄐能
           Object.keys(clearedNow7472).forEach(function (k) { keptCleared7472[k] = clearedNow7472[k]; });
           merged7472.cleared7472 = keptCleared7472;
         }
+        libForceOrder7472 = null;
         var mergedRaw7472 = JSON.stringify(merged7472);
         if (mergedRaw7472 !== raw7472) {
           try {
@@ -8816,6 +8824,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   // without asking the store - the other half of the family round 11000 closed for Watch later. A refused write leaves the
   // device holding the new list while the screen shows the old one, and the sentence claims a restore that did not land.
   function favsRestore11001(snap) {
+    libForceOrder7472 = { favs: true };
     lib.favs = snap;
     if (saveLib() === false) {
       try { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); } catch (e11001) {}
@@ -8824,6 +8833,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     return true;
   }
   function laterRestore11000(snap) {
+    libForceOrder7472 = { later: true };
     lib.later = snap;
     if (saveLib() === false) {
       try { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); } catch (e11000) {}
@@ -43887,10 +43897,10 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
         if (Array.isArray(o[k]) && !o[k].length && Array.isArray(lib[k]) && lib[k].length) { lib[k] = []; base7472[k] = []; cleared7472.push(k); }
       });
       var merged7472 = {
-        queue: libMergeList7472(o.queue, base7472.queue, lib.queue, null, "queue").slice(0, QUEUE_CAP),
-        favs: libMergeList7472(o.favs, base7472.favs, lib.favs, null, "favs"),
-        later: libMergeList7472(o.later, base7472.later, lib.later, null, "later").slice(0, LATER_CAP),
-        hist: libMergeList7472(o.hist, base7472.hist, lib.hist, null, "hist")
+        queue: libMergeList7472(o.queue, base7472.queue, lib.queue, null, "queue", !!(libForceOrder7472 && libForceOrder7472.queue)).slice(0, QUEUE_CAP),
+        favs: libMergeList7472(o.favs, base7472.favs, lib.favs, null, "favs", !!(libForceOrder7472 && libForceOrder7472.favs)),
+        later: libMergeList7472(o.later, base7472.later, lib.later, null, "later", !!(libForceOrder7472 && libForceOrder7472.later)).slice(0, LATER_CAP),
+        hist: libMergeList7472(o.hist, base7472.hist, lib.hist, null, "hist", !!(libForceOrder7472 && libForceOrder7472.hist))
       };
       lib.queue = merged7472.queue; lib.favs = merged7472.favs; lib.later = merged7472.later; lib.hist = merged7472.hist;
       histCapNow();
