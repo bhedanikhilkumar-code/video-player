@@ -4352,3 +4352,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17456 | w5 | 2027-01-01 | Round 17456 (w5): the lyrics-import guard gives its block the store, its key and its save |
 | 17459 | w19 | 2027-01-01 | Round 17459: a malformed list import counts what it skipped |
 | 17462 | w6 | 2027-01-01 | Round 17462 (w6): P reaches the Previous button while nothing is open |
+| 17461 | w2 | 2027-01-01 | Round 17461: the ring read waits two frames |
+| 17463 | w14 | 2027-01-01 | Round 17463 (w14): the hidden pass measures only the hidden hosts a batch can have changed |
