@@ -4337,3 +4337,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17444 | w3-storage | 2027-01-01 | Round 17444 (w3-storage): a refused stats write during import says so |
 | 17450 | w19 | 2027-01-01 | Round 17450: Watch later saves the list it shows |
 | 17443 | w14 | 2027-01-01 | Round 17443 (w14): raising a note does not lay the whole page out to restart an animation |
+| 17453 | w19 | 2027-01-01 | Round 17453: the watch-stats save says so when nothing is watched |
