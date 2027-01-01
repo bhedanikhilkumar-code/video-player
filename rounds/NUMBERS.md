@@ -4341,3 +4341,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17437 | w9-notes | 2027-01-01 | Round 17437: the all-playlists text file has one section per playlist the card lists |
 | 17409 | w11 | 2027-01-01 | Round 17409 (w11): the hour chart patches the one bar that changed |
 | 17449 | w5 | 2027-01-01 | Round 17449 (w5): the last-restore record is read through its helper everywhere |
+| 17451 | w2 | 2027-01-01 | Round 17451: a second watch counts real time, and the One hour badge turns on at 3600 s |
