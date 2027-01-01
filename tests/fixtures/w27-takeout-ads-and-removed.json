@@ -1,0 +1,50 @@
+[
+ {
+  "header": "YouTube",
+  "title": "Watched Alpha imported",
+  "titleUrl": "https://www.youtube.com/watch?v=a0000000011",
+  "subtitles": [
+   {
+    "name": "Chan A",
+    "url": "https://www.youtube.com/channel/UCa"
+   }
+  ],
+  "time": "2026-12-26T10:15:00.000Z",
+  "products": [
+   "YouTube"
+  ]
+ },
+ {
+  "header": "YouTube",
+  "title": "Watched Beta imported",
+  "titleUrl": "https://www.youtube.com/watch?v=a0000000012",
+  "subtitles": [
+   {
+    "name": "Chan B",
+    "url": "https://www.youtube.com/channel/UCb"
+   }
+  ],
+  "time": "2026-12-26T21:05:00.000Z",
+  "products": [
+   "YouTube"
+  ]
+ },
+ {
+  "header": "YouTube",
+  "title": "Watched an ad",
+  "titleUrl": "https://www.youtube.com/watch?v=a0000000013",
+  "time": "2026-12-26T22:00:00.000Z",
+  "products": [
+   "YouTube"
+  ]
+ },
+ {
+  "header": "YouTube",
+  "title": "Watched a video that has been removed",
+  "titleUrl": "https://www.youtube.com/watch?v=a0000000014",
+  "time": "2026-12-26T22:01:00.000Z",
+  "products": [
+   "YouTube"
+  ]
+ }
+]
