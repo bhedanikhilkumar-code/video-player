@@ -4484,4 +4484,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17626 | w6 | 2027-01-02 | Round 17626 (w6): one finish line for a finished file |
 | 17635 | w12 | 2027-01-02 | Round 17635: the limit card lifts when the day rolls over |
 | 17596 | w19 | 2027-01-02 | Round 17596: the activity calendar updates its month instead of rebuilding it |
+| 17640 | w11 | 2027-01-02 | Round 17640 (w11): a favourites filter chip does not claim the whole list is showing |
 | 17634 | w29 | 2027-01-02 | Round 17634 (w29): the landed-version guard names its probe files and asks the fixture for the version |
