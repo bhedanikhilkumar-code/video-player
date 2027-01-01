@@ -2157,3 +2157,20 @@ about the app changed.
 The rule, next to the expired-note one: a guard that jumps the clock must jump to a point before the thing it waits for,
 measured from the event that started the wait, and then walk through it - a jump that covers the event also covers the event's
 own expiry.
+
+## The break's reload note was never lost - the guard's poll was
+
+`round10757-the-break-keeps-its-clock-across-a-reload` was red on the base in 34 s - "and the app says the break is still
+running". Reported as a possible product defect, then measured properly: the app writes the line.
+
+Measured with an observer on `#vpToast`: the element already held "Your break is still counting down." at the first hook, and
+a mutation two seconds later cleared it - the note is written during the reload and lives its own 2.2 s while the page is
+still settling. The guard read the card first and then started polling, so on a loaded box its first poll landed after the
+line had gone: the same shape as the expired-note reds, one step further from the note.
+
+The guard now records every note as it is written (an init script hooks `#vpToast` and pushes each non-empty text), and the
+assertion reads that record. Clean in 38 s. Red-first: with the app's toast call removed the guard goes RED in 23 s, "and the
+app says the break is still running (notes seen: )".
+
+The rule: a note a reload writes can be gone before any poll starts - record it as it is written instead of reading the line
+afterwards.
