@@ -56,7 +56,11 @@ function committedIndex(fx) {
 
 const fixed = landing([4]);
 try {
-  assert.match(fixed.out, /LANDED commit=/, 'the landing reached its finish line: ' + fixed.out.slice(-700));
+  // Round (lane w11): the lander's finish line is "MERGED PR #<n> base=... commit=... merge=...", not the older
+  // "LANDED commit=", so this assertion went red on the format alone and took every tooling round's gate with it. It
+  // reads the line the lander prints now, and still demands the commit it merged.
+  assert.match(fixed.out, /MERGED PR #\d+ .*commit=[0-9a-f]{7,}/,
+    'the landing reached its finish line: ' + fixed.out.slice(-700));
   const carried = committedIndex(fixed.fx);
   assert.match(carried, /The rows above sum to 5 sections/,
     'the commit carries the total its own rows make (2 + 3), not the 4 the sentence said when the landing started: '

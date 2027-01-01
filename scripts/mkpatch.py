@@ -116,7 +116,23 @@ def main(argv):
             removed_here = [line[1:].rstrip("\n") for line in diff.split("\n")
                             if line.startswith("-") and not line.startswith("---")]
         removes = bool(removed_here) or (result is None and base_bytes is not None)
-        if declaration_only or removes:
+        # Round (lane w11): a file that is carried as its diff must be declared ONCE. It used to get WHOLEFILE_n as
+        # well, because a file that removes a line takes the pair branch below, and the hunk branch then added HUNKS_n
+        # for the same path - two declarations, one path. The lander turns each declaration into an addition, so the
+        # commit carried every such file twice: a 1.4 MB index.html went out as 3.7 MB of base64 in a 4.9 MB body, and
+        # createCommitOnBranch dropped it without an error line. The removal is authorised by the diff the hunk carries,
+        # which holds the removed lines the audit reads.
+        hunk_plan = False
+        if (not declaration_only) and result is not None and base_bytes is not None \
+                and len(result) >= HUNKS_FROM and diff.strip():
+            _carrier, _end = carrier_for(diff)
+            if _carrier is not None and len(diff.encode("utf-8")) < len(result):
+                hunk_plan = True
+        if hunk_plan:
+            # A file carried as its diff still declares the base hash it was cut from - that is what stops a stale copy
+            # landing unnoticed - but never the whole-file body, which would carry it a second time.
+            declarations.append('BASEFILE_%d = "%s %s"' % (i, f, base_sha))
+        elif declaration_only or removes:
             # Round 12439 (worker 4), from main and w11: a file the round deletes used to get a BASEFILE line as well, and the
             # gate wants the pair for it - BASEFILE says "this tree's copy, unchanged", which is the opposite of a deletion, and
             # land.py warns on every bundle round that retires its old name. One declaration per file, and the pair is the one
@@ -143,7 +159,7 @@ def main(argv):
             # audit reads; the copy was 92.6% of a 1,034.5 MB tree. A diff that is not smaller than the file - a rewrite - and
             # a text that carries both triple quotes keep today's body, because a body is still the honest record there.
             hunked = False
-            if result is not None and base_bytes is not None and len(result) >= HUNKS_FROM and diff.strip():
+            if hunk_plan and result is not None and base_bytes is not None and len(result) >= HUNKS_FROM and diff.strip():
                 carrier, end = carrier_for(diff)
                 if carrier is not None and len(diff.encode("utf-8")) < len(result):
                     declarations.append('HUNKS_%d = "%s %d %d"' % (
