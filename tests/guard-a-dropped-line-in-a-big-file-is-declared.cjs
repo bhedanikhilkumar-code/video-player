@@ -1,0 +1,26 @@
+// GUARD-BUDGET: 60 s
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const mkpatch = path.join(root, 'scripts', 'mkpatch.py');
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mk39-'));
+const run = (a, cwd) => execFileSync(a[0], a.slice(1), { cwd, encoding: 'utf8' });
+run(['git', 'init', '-q'], tmp);
+run(['git', 'config', 'user.email', 'g@example.com'], tmp);
+run(['git', 'config', 'user.name', 'g'], tmp);
+const oldLine = '<script src="app-1.aaaaaaaaaa.js"></script>';
+const filler = Array.from({length: 100000}, (_, i) => '<!-- filler line ' + i + ' -->').join('\n');
+const page = (s) => '<!-- head -->\n' + filler + '\n' + s + '\n</html>\n';
+fs.writeFileSync(path.join(tmp, 'index.html'), page(oldLine));
+run(['git', 'add', 'index.html'], tmp);
+run(['git', 'commit', '-qm', 'base'], tmp);
+const base = run(['git', 'rev-parse', 'HEAD'], tmp).trim();
+fs.writeFileSync(path.join(tmp, 'index.html'), page('<script src="app-1.bbbbbbbbbb.js"></script>'));
+run(['python3', mkpatch, path.join(tmp, 'mod.py'), base, 'index.html'], tmp);
+const mod = fs.readFileSync(path.join(tmp, 'mod.py'), 'utf8');
+assert.ok(mod.includes('WHOLEFILE_'), 'a big file is declared whole');
+assert.ok(mod.includes(oldLine), 'and the line it drops is in the module REMOVED block');
+console.log('ok - a dropped line in a big file is declared');
