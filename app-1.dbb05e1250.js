@@ -16013,6 +16013,22 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     window.__vpPickAnswer9062 = true;
     try { toast(T("Load a video first.")); } finally { window.__vpPickAnswer9062 = wasG17405; }
   });
+  /* Round 17412 (w6): the same early return kept N dead before a video starts, and N is not an answer key - it
+     is the key that clicks Next. Measured at 390x844 with nothing playing and an empty queue: pressing N did nothing at
+     all, no line anywhere, while the Next button beside it says "The queue is empty." The key clicks that button there
+     too now, so what it does with a queue of rows is what the button does - it starts the next one. */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "n" && e.key !== "N") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvN = $("lpVideo");
+    if (lpvN && !lpvN.hidden && lpvN.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    var nbN = $("nextBtn");
+    if (nbN) nbN.click();
+  });
   /* Round 17373 (w6): the same early return kept Y dead before a video starts. Measured at 390x844 with nothing
      playing: pressing Y showed nothing at all and the clipboard stayed empty, so "Load a video first, then copy its
      link." was never on screen. Q got this in round 10250 and E in round 17366; Y answers there too now, and its
