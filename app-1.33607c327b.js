@@ -1347,7 +1347,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "The free server answered with something that was not a task. Try again in a minute.": ["फ्री सर्वर ने कुछ ऐसा जवाब दिया जो काम नहीं था. एक मिनट में फिर कोशिश करें.", "ફ્રી સર્વરે એવો જવાબ આપ્યો જે કામ ન હતું. એક મિનિટમાં ફરી પ્રયાસ કરો."],
    "Still waking the free server - trying again automatically...": ["फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
    "Still waking the free server for {host} - trying again automatically...": ["{host} के लिए फ्री सर्वर अभी भी जाग रहा है - अपने आप फिर कोशिश हो रही है...", "{host} માટે ફ્રી સર્વર હજી જાગી રહ્યો છે - આપોઆપ ફરી પ્રયાસ થાય છે..."],
-   "This site blocked the free server (common with Vimeo and Facebook). Try another site.": ["इस साइट ने फ्री सर्वर को रोक दिया (Vimeo और Facebook में आम). दूसरी साइट आज़माएं.", "આ સાઇટે ફ્રી સર્વરને રોક્યો (Vimeo અને Facebookમાં સામાન્ય). બીજી સાઇટ અજમાવો."],
+   "This site blocked the free server. Try another site.": ["इस साइट ने फ्री सर्वर को रोक दिया. दूसरी साइट आज़माएं.", "આ સાઇટે ફ્રી સર્વરને રોક્યો. બીજી સાઇટ અજમાવો."],
    "This site or link is not supported.": ["यह साइट या लिंक समर्थित नहीं है.", "આ સાઇટ કે લિંક સપોર્ટેડ નથી."],
    "The video is too long.": ["वीडियो बहुत लंबा है.", "વીડિયો બહુ લાંબો છે."],
    /* Round 17118 (w5), from the w2 red list: four sentences the card can show had no Hindi and no Gujarati row - the three
@@ -1722,7 +1722,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "Cinema mode on / off": ["सिनेमा मोड चालू / बंद", "સિનેમા મોડ ચાલુ / બંધ"],
    "Collapse or expand all sections": ["सारे सेक्शन समेटें या खोलें", "બધા વિભાગ સમેટો કે ખોલો"],
     "About downloads": ["डाउनलोड के बारे में", "ડાઉનલોડ વિશે"],
-    "The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo and Facebook) block free servers. Only download content you have the right to download.": ["सर्वर एक मुफ़़्त प्लान पर है, इसलिए पहला अनुरोध एक मिनट तक ले सकता है. कुछ साइटें (जैसे Vimeo और Facebook) मुफ़़्त सर्वर को रोक देती हैं. सिर्फ़़ वही सामग्री डाउनलोड करें जिसे डाउनलोड करने का अधिकार आपके पास है.", "સર્વર ફ્રી પ્લાન પર છે, તેથી પહેલી વિનંતી એક મિનિટ લઈ શકે છે. કેટલીક સાઇટો (જેમ કે Vimeo અને Facebook) ફ્રી સર્વરને રોકે છે. ફક્ત એ જ સામગ્રી ડાઉનલોડ કરો જે ડાઉનલોડ કરવાનો તમને હક છે."],
+    "The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo) block free servers. Only download content you have the right to download.": ["सर्वर एक मुफ़़्त प्लान पर है, इसलिए पहला अनुरोध एक मिनट तक ले सकता है. कुछ साइटें (जैसे Vimeo) मुफ़़्त सर्वर को रोक देती हैं. सिर्फ़़ वही सामग्री डाउनलोड करें जिसे डाउनलोड करने का अधिकार आपके पास है.", "સર્વર ફ્રી પ્લાન પર છે, તેથી પહેલી વિનંતી એક મિનિટ લઈ શકે છે. કેટલીક સાઇટો (જેમ કે Vimeo) ફ્રી સર્વરને રોકે છે. ફક્ત એ જ સામગ્રી ડાઉનલોડ કરો જે ડાઉનલોડ કરવાનો તમને હક છે."],
     "Every section on this page": ["इस पेज के सारे सेक्शन", "આ પેજના બધા વિભાગ"],
    "search everything": ["सब कुछ खोजें", "બધું શોધો"],
    "Break reminder": ["ब्रेक रिमाइंडर", "બ્રેક રિમાઇન્ડર"],
@@ -12261,7 +12261,7 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     if (!sum && !hint) return;
     function paintAboutDl() {
       if (sum) sum.textContent = T("About downloads");
-      if (hint) hint.textContent = T("The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo and Facebook) block free servers. Only download content you have the right to download.");
+      if (hint) hint.textContent = T("The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo) block free servers. Only download content you have the right to download.");
     }
     (window.__relang = window.__relang || []).push(paintAboutDl);
     paintAboutDl();
@@ -32111,7 +32111,7 @@ var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"
     [".nav-caption span:first-child", "YOUR WORKSPACE", "आपका वर्कस्पेस"],
     [".nav-caption span:last-child", "Scroll to explore →", "देखने के लिए स्क्रॉल करें →"],
     [".dl-more summary", "About downloads", "डाउनलोड के बारे में"],
-    [".dl-more p", "The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo and Facebook) block free servers. Only download content you have the right to download.", "सर्वर फ्री प्लान पर है, इसलिए पहला रिक्वेस्ट एक मिनट तक ले सकता है. कुछ साइटें (जैसे Vimeo और Facebook) फ्री सर्वर को रोकती हैं. सिर्फ वही कंटेंट डाउनलोड करें जिसका हक आपके पास है."],
+    [".dl-more p", "The server is on a free plan, so the first request can take up to a minute. Some sites (such as Vimeo) block free servers. Only download content you have the right to download.", "सर्वर फ्री प्लान पर है, इसलिए पहला रिक्वेस्ट एक मिनट तक ले सकता है. कुछ साइटें (जैसे Vimeo) फ्री सर्वर को रोकती हैं. सिर्फ वही कंटेंट डाउनलोड करें जिसका हक आपके पास है."],
     ["#aboutNoteTitle", "Good to know", "जानना ज़रूरी"],
     ["#aboutNoteText", "Quality is a request - YouTube chooses the closest option based on your network. Volume in the official player goes up to 100% (YouTube's limit); raise your phone volume if you need it louder. This app adds no ads, banners, or pop-ups of its own. YouTube may still show its own ads inside videos; those are controlled by YouTube and cannot be turned off here.", "क्वालिटी एक रिक्वेस्ट है - YouTube आपके नेटवर्क के हिसाब से सबसे करीबी विकल्प चुनता है. ऑफिशियल प्लेयर में वॉल्यूम 100% तक ही जाता है (YouTube की सीमा); और तेज़ चाहिए तो फोन का वॉल्यूम बढ़ाएं. यह ऐप अपनी तरफ से कोई विज्ञापन, बैनर या पॉप-अप नहीं दिखाता. वीडियो के अंदर YouTube अपने विज्ञापन दिखा सकता है; वे YouTube के नियंत्रण में हैं और यहां से बंद नहीं हो सकते."],
     ["#marksH", "Saved moments", "सेव किए गए पल"],
@@ -32758,7 +32758,7 @@ var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"
  ".nav-caption span:first-child": "તમારું વર્કસ્પેસ",
  ".nav-caption span:last-child": "જોવા સ્ક્રોલ કરો →",
  ".dl-more summary": "ડાઉનલોડ વિશે",
- ".dl-more p": "સર્વર ફ્રી પ્લાન પર છે, એટલે પહેલી વિનંતી એક મિનિટ લઈ શકે. કેટલીક સાઇટ્સ (જેમ કે Vimeo અને Facebook) ફ્રી સર્વરને રોકે છે. ફક્ત એ જ કન્ટેન્ટ ડાઉનલોડ કરો જેનો અધિકાર તમારી પાસે છે.",
+ ".dl-more p": "સર્વર ફ્રી પ્લાન પર છે, એટલે પહેલી વિનંતી એક મિનિટ લઈ શકે. કેટલીક સાઇટ્સ (જેમ કે Vimeo) ફ્રી સર્વરને રોકે છે. ફક્ત એ જ કન્ટેન્ટ ડાઉનલોડ કરો જેનો અધિકાર તમારી પાસે છે.",
  "#aboutNoteTitle": "જાણવા જેવું",
  "#aboutNoteText": "ક્વાલિટી એક વિનંતી છે - YouTube તમારા નેટવર્ક મુજબ સૌથી નજીકનો વિકલ્પ પસંદ કરે છે. ઓફિશિયલ પ્લેયરમાં વોલ્યુમ 100% સુધી જ જાય છે (YouTubeની મર્યાદા); વધુ વોલ્યુમ જોઈએ તો ફોનનું વોલ્યુમ વધારો. આ એપ પોતાની કોઈ જાહેરાતો, બેનર કે પોપ-અપ બતાવતી નથી. વીડિયોની અંદર YouTube પોતાની જાહેરાતો બતાવી શકે છે; તે YouTubeના કંટ્રોલમાં છે અને અહીંથી બંધ કરી શકાતી નથી.",
     "#cleanLinkBtn": "લિંક સાફ કરો",

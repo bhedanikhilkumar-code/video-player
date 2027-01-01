@@ -4389,3 +4389,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17470 | w8 | 2027-01-01 | Round 17470 (worker 8): the queue-add click does not wait for a navigation the app never finishes |
 | 17496 | w17 | 2027-01-01 | Round 17496 (w17): the translation guard asks before it calls a sentence missing |
 | 17499 | w16 | 2027-01-01 | Round 17499 (w16): the ask dialog's text box shows the ring the rest of the app shows |
+| 17500 | w19 | 2027-01-01 | Round 17500 (About line and site_blocked): neither line names a site the free server serves |

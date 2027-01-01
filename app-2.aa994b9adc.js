@@ -24,7 +24,7 @@
     // Round 13505 (w19): what a person did when the lookup ran out of polls was paste a link and ask what is in it.
     // Nothing was downloading, so nothing is called a download.
     stalled_info: "The link could not be read. Try again in a minute.",
-    site_blocked: "This site blocked the free server (common with Vimeo and Facebook). Try another site.",
+    site_blocked: "This site blocked the free server. Try another site.",
     unsupported: "This site or link is not supported.",
     too_long: "The video is too long.",
     /* Round 16015 (downloader): a live stream is not a link that may be private or blocked - it is a stream the free server
