@@ -4482,3 +4482,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17607 | w19 | 2027-01-02 | Round 17607: one file is one row on the shelf for a place an older build keyed, again |
 | 17638 | w14 | 2027-01-02 | Round 17638: the marker list names the two landed rounds it was missing |
 | 17626 | w6 | 2027-01-02 | Round 17626 (w6): one finish line for a finished file |
+| 17635 | w12 | 2027-01-02 | Round 17635: the limit card lifts when the day rolls over |

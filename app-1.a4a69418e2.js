@@ -18840,9 +18840,18 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     // the limit never enforced - a 30-minute limit watched past the hour, and the card waiting for the person to
     // come back, which is after the watching it was meant to stop. The pause happens now; only the card, which
     // nobody can read in a hidden tab, waits for the tab to be visible again.
-    if (!prefs.dailyLimit || dlimCard) return;
     var today = dayKey(new Date());
-    if (dlimDay !== today) { dlimDay = today; dlimExtra = 0; dlimGrantSave(0); }
+    /* round-17635 */ /* Round 17635 (w12): the card is a per-day card - a minute after midnight the day's use is zero - but this
+       tick returned early while the card was up, before the day-rollover reset, so the card stayed on screen and the video it
+       had paused stayed dead into the new day. The rollover runs first now: it resets the day, takes the card down, and gives the
+       video back only when the card itself paused it (round 17620's rule). The card's own "Pause" answer still means paused. */
+    if (dlimDay !== today) { dlimDay = today; dlimExtra = 0; dlimGrantSave(0);
+      if (dlimCard) { var hadPaused17635 = dlimPausedLocal || dlimPausedYT;
+        dlimDismiss();
+        if (hadPaused17635) { if (dlimPausedLocal) { var lv17635 = $("lpVideo"); if (lv17635) { try { var pr17635 = lv17635.play(); if (pr17635 && pr17635.catch) pr17635.catch(function () {}); } catch (e) {} } }
+          if (dlimPausedYT && typeof playBtn !== "undefined" && playBtn && !playBtn.disabled) { try { playBtn.click(); } catch (e) {} } }
+        dlimPausedLocal = false; dlimPausedYT = false; } }
+    if (!prefs.dailyLimit || dlimCard) return;
     // Round 10756 (w12): the grant is a fact about the day, not about the tab that made it. "+15 min more" in one tab
     // was invisible to a tab opened before it, which still believed the limit you set and interrupted you at the same
     // minute the other tab had just excused. Read from the store on every tick, so whichever tab grants, all of them know.
