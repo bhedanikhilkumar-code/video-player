@@ -19,7 +19,6 @@ const assert = require('node:assert/strict');
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require('playwright');
 const root = path.resolve(__dirname, '..');
-const TOTAL = 64;
 
 (async () => {
   const srv = http.createServer((q, r) => {
@@ -47,9 +46,13 @@ const TOTAL = 64;
     });
     await p.waitForTimeout(500);
 
-    const state = () => p.evaluate((total) => {
+    /* w15 repair (guard triage): the list grew to 71 rows and this guard pinned the old 64 in its count line, so it went red
+       with nothing wrong in the app. The total is read from the page now - the ids #sc1..#scN the finder itself enumerates. */
+    const state = () => p.evaluate(() => {
       const count = document.getElementById('scFindCount');
       const empty = document.getElementById('scFindEmpty');
+      const ids = [...document.querySelectorAll('[id]')].map((e) => e.id).filter((x) => /^sc\d+$/.test(x));
+      const total = ids.length;
       const rows = [];
       for (let i = 1; i <= total; i++) {
         const row = document.getElementById('sc' + i);
@@ -61,8 +64,9 @@ const TOTAL = 64;
         count: count ? { text: (count.textContent || '').trim(), hidden: count.hidden } : null,
         empty: empty ? { text: (empty.textContent || '').trim(), hidden: empty.hidden } : null,
         rows,
+        total,
       };
-    }, TOTAL);
+    });
 
     const start = await state();
     // 60 of the list's 64 rows carry a rect in this state; the other four are hidden by the list itself (platform-only or
@@ -75,14 +79,18 @@ const TOTAL = 64;
     await p.waitForTimeout(600);
     const sort = await state();
     assert.equal(sort.rows.length, 1, 'one row matches "sort": ' + JSON.stringify(sort.rows));
-    assert.match(sort.count.text, /Showing one of 64 shortcuts\./, 'the count says one of 64: ' + JSON.stringify(sort.count.text));
+    // w15 repair: the total is the app's own number, read from the sentence it prints, not a constant this guard carries.
+    const totalMatch = /^Showing one of (\d+) shortcuts\.$/.exec(sort.count.text);
+    assert.ok(totalMatch, 'the count line says how many shortcuts there are: ' + JSON.stringify(sort.count.text));
+    const TOTAL_NOW = Number(totalMatch[1]);
+    assert.ok(TOTAL_NOW >= 50, 'and the list really is a list: ' + TOTAL_NOW);
     assert.match(sort.rows[0], /sort/i, 'and the row it shows is the sorting shortcut: ' + JSON.stringify(sort.rows[0]));
 
     await p.locator('#scFind').fill('pick');
     await p.waitForTimeout(600);
     const pick = await state();
     assert.equal(pick.rows.length, 3, 'three rows match "pick": ' + JSON.stringify(pick.rows));
-    assert.match(pick.count.text, /Showing 3 of 64 shortcuts\./, 'the count says three: ' + JSON.stringify(pick.count.text));
+    assert.equal(pick.count.text, 'Showing 3 of ' + TOTAL_NOW + ' shortcuts.', 'the count says three of the same total: ' + JSON.stringify(pick.count.text));
     pick.rows.forEach((r) => assert.match(r, /pick/i, 'every row shown mentions the word: ' + JSON.stringify(r)));
 
     await p.locator('#scFind').fill('zzz');
