@@ -70938,35 +70938,44 @@ var addedPEND8 = vpAddedSincePEND(snapQ);
       bar.hidden = !on333();
       if (on333()) { prune333(); count.textContent = plPicked333.length ? pickCountN(plPicked333.length) : T("Open a playlist's Videos box, then tap videos to pick them."); }
     }
-    function toggle333(pl, id) {
+    function toggle333(pl, id, row17583) {
       var i = pickIx333(pl, id);
       if (i >= 0) plPicked333.splice(i, 1); else plPicked333.push({ pl: pl, id: id });
-      decorate333(); paint333();
+      decorate333(row17583); paint333();
     }
-    function decorate333() {
-      Array.prototype.forEach.call(document.querySelectorAll("#plList .plv-box .plv-row[data-vid]"), function (row) {
+    function decorate333(only17583) {
+      var rows17583 = only17583 ? [only17583] : Array.prototype.slice.call(document.querySelectorAll("#plList .plv-box .plv-row[data-vid]"));
+      Array.prototype.forEach.call(rows17583, function (row) {
         var id = row.getAttribute("data-vid");
         var pl = plOfRow333(row);
-        var old = row.querySelector(".pl-pick-box333"); if (old) old.remove();
-        row.classList.remove("q-picked");
-        if (!pl) return;
+        var old = row.querySelector(".pl-pick-box333");
+        if (!pl) { if (old) old.remove(); row.classList.remove("q-picked"); return; }
         var open = row.querySelector(".plv-open");
         if (open && !open.dataset.pm333) {
           open.dataset.pm333 = "1";
           open.addEventListener("click", function (e) {
             if (!on333()) return;
             e.preventDefault(); e.stopPropagation();
-            toggle333(plOfRow333(row), id);
+            toggle333(plOfRow333(row), id, row);
           }, true);
         }
-        if (!on333()) return;
+        if (!on333()) { if (old) old.remove(); row.classList.remove("q-picked"); return; }
         var on = pickIx333(pl, id) >= 0;
+        /* Round 17583 (w13): the box was deleted and rebuilt for every row on every repaint - one pick added 30 of them to
+           a 30-video playlist. A box that already says what the row says (same state, same name) is kept; only a row that
+           really changed gets a new one. */
+        var want17583 = T("Pick") + ": " + (titleFor(id) || id);
+        if (old && old.classList.contains("on") === on && old.getAttribute("aria-label") === want17583) {
+          row.classList.toggle("q-picked", on);
+          return;
+        }
+        if (old) old.remove();
         var box = document.createElement("button");
         box.type = "button"; box.className = "q-pick-box pl-pick-box333";
         box.classList.toggle("on", on); box.textContent = on ? "\u2713" : "";
         box.setAttribute("aria-pressed", String(on));
         box.setAttribute("aria-label", T("Pick") + ": " + (titleFor(id) || id));
-        box.addEventListener("click", function (e) { e.stopPropagation(); toggle333(pl, id); });
+        box.addEventListener("click", function (e) { e.stopPropagation(); toggle333(pl, id, row); });
         row.insertBefore(box, row.firstChild);
         row.classList.toggle("q-picked", on);
       });
