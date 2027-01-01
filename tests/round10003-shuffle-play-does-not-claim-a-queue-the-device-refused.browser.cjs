@@ -56,6 +56,14 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   });
   const sh = await press('Shuffle play');
   assert.equal(sh.found, true, 'the Shuffle play chip is on the card: ' + JSON.stringify(sh.chips));
+  /* Round 17492 (w27): the press waited a flat 600 ms and then read the toast, and the refusal sentence lands after
+     that - measured on this tree, the toast is there at 1500 ms and the guard read an empty string. The read waits for
+     the sentence instead of sleeping once. */
+  for (let i = 0; i < 20; i++) {
+    const seen = await p.evaluate(() => (window.__t10003 || []).join(' | '));
+    if (/Could not save|storage is full or blocked/.test(seen)) break;
+    await p.waitForTimeout(200);
+  }
   const toasts = await p.evaluate(() => (window.__t10003 || []).join(' | '));
   assert.ok(/Could not save: browser storage is full or blocked/.test(toasts),
     'the app says the device refused the write: ' + JSON.stringify(toasts));

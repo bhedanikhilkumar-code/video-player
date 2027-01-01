@@ -4381,3 +4381,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17495 | w12 | 2027-01-01 | Round 17495 (w12): auto-dim waits the seconds each chip names |
 | 17413 | w4 | 2027-01-01 | Round 17413 (w4): the spreadsheet names its hour span |
 | 17494 | w11 | 2027-01-01 | Round 17494 (w17): the search box says "is not a filter" in Hindi and Gujarati |
+| 17485 | w19 | 2027-01-01 | Round 17485 (w17): four sentences answer Hindi and Gujarati from boot |
+| 17492 | w27 | 2027-01-01 | Round 17492 (w27): guard 10003 waits for the refusal sentence instead of sleeping once |
