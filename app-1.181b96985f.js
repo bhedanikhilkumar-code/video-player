@@ -89864,7 +89864,14 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
       var t = n.nodeValue || '';
       if (!t) continue;
       var p = n.parentElement;
-      if (!p || p.closest('script,style,textarea,svg,.vp-ic')) continue;
+      if (!p) continue;
+      /* Round 17553 (w13): the skip test ran before the text was looked at, so every text node on the page paid a
+         closest() walk to learn it was not an icon: 29,127 calls for one sweep over 7,280 text nodes, 231 ms of the five
+         seconds after __vpMainOk. Only a text node that holds an icon character needs the answer, and the test for that is
+         a string test on text the walker already has, so it runs first and closest() runs only for the few that pass. */
+      re.lastIndex = 0;
+      if (!re.test(t)) continue;
+      if (p.closest('script,style,textarea,svg,.vp-ic')) continue;
       if (t.indexOf('\ufe0f') >= 0) { n.nodeValue = t.replace(/\ufe0f/g, ''); t = n.nodeValue; }
       re.lastIndex = 0;
       if (re.test(t)) todo.push(n);
