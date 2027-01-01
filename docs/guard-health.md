@@ -2174,3 +2174,22 @@ app says the break is still running (notes seen: )".
 
 The rule: a note a reload writes can be gone before any poll starts - record it as it is written instead of reading the line
 afterwards.
+
+## Three alarm fade-in choices, and the guards that only ever set 1 min
+
+"Alarm fade-in" offers Off / 1 min / 3 min (`prefs.alarm290.fade`) and promises the alarm starts soft and rises to the ring
+volume over that long. Two guards touch the row and both read 1 min: round16707 checks the chip's word and the keyboard,
+round10766 checks that a one-minute fade reaches a downloaded alarm. The ring's step interval is
+`Math.max(5000, Math.round(span * 1000 / steps))` over five steps, so 3 min rises over three minutes - and nothing measured it.
+Fixed at a minute's worth, 3 min rises in one minute with both guards green.
+
+`round17540-alarm-fade-in-waits-the-minutes-each-chip-names` clicks each chip, rings the alarm with a downloaded file
+playing and drives the page clock: Off is at the ring volume at once, 1 min is soft at 20, one step up at twelve seconds and at
+the ring volume a minute in, 3 min is still one step up a whole minute in and reaches the ring volume three minutes in. Clean:
+27 s, GUARD-BUDGET 90 s.
+
+Red-first: step interval fixed at a minute RED in 27 s ("a whole minute in a three minute fade is still one step up, not the
+ring volume, at 80"), 3 min clamped to 1 min RED in 25 s, the Off gate dropped RED in 18 s ("with the fade off the alarm starts
+at the ring volume, not soft, at 20"). round10766 stays green under the first mutation.
+
+The clock goes in after boot: the fade's step interval is created by the ring, not at page load.
