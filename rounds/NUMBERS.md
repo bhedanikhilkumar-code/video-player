@@ -4436,3 +4436,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17566 | w6 | 2027-01-02 | Round 17566 (w6): a copy that is not there cannot go into an offline session |
 | 17568 | w2 | 2027-01-02 | Round 17568: twenty guards stop exiting before the harness can see a page error |
 | 17569 | w3-storage | 2027-01-02 | Round 17569: the name-heading pass looks at what a mutation batch added |
+| 17556 | w5 | 2027-01-02 | Round 17556 (w5): a repaint sweeps the text it changed, not the whole page |

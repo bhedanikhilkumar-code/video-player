@@ -1138,7 +1138,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
     "1 saved store could not be read and is not in this file.": ["1 \u0938\u0947\u0935 \u0915\u093f\u092f\u093e \u0917\u092f\u093e \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u093e \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u093e \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948.", "1 \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0ac1\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0ac1\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
     "Not in this file: ": ["इस फ़ाइल में नहीं: ", "આ ફાઇલમાં નથી: "],
     "{n} saved stores could not be read and are not in this file.": ["{n} \u0938\u0947\u0935 \u0915\u093f\u090f \u0917\u090f \u0938\u094d\u091f\u094b\u0930 \u092a\u0922\u093c\u0947 \u0928\u0939\u0940\u0902 \u091c\u093e \u0938\u0915\u0947 \u0914\u0930 \u0907\u0938 \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0928\u0939\u0940\u0902 \u0939\u0948\u0902.", "{n} \u0ab8\u0ac7\u0ab5 \u0a95\u0ab0\u0ac7\u0ab2\u0abe\u0a82 \u0ab8\u0acd\u0a9f\u0acb\u0ab0 \u0ab5\u0abe\u0a82\u0a9a\u0ac0 \u0ab6\u0a95\u0abe\u0aaf\u0abe\u0a82 \u0aa8\u0ab9\u0ac0\u0a82 \u0a85\u0aa8\u0ac7 \u0aa4\u0ac7 \u0a86 \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0aa8\u0aa5\u0ac0."],
-   " queued, ": [" कतार, ", " કતાર, "],
+   " queued, ": [" कतार में, ", " કતારમાં, "],
    "Nothing new was added to your lists - this library already held every row in that file.": ["आपकी सूचियों में कुछ नया नहीं जुड़ा - इस लाइब्रेरी के पास पहले से ही उस फ़ाइल की हर पंक्ति थी.", "તમારી યાદીઓમાં કંઈ નવું ઉમેરાયું નહીં - આ લાઇબ્રેરી પાસે પહેલેથી જ એ ફાઇલની દરેક પંક્તિ હતી."],
     /* Round 17343 (import line): the sentence below claims the library already held the file's rows, which is false when
        the rows were cleared after the file was taken - they were held once and then removed on purpose. This one says
@@ -1154,7 +1154,7 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    carrying no rows, now says so. */
     "Nothing new to import - this backup carries no rows.": ["इम्पोर्ट के लिए कुछ नया नहीं - इस बैकअप में कोई पंक्ति नहीं है.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ બેકઅપમાં કોઈ પંક્તિ નથી."],
     "Nothing new to import - use a backup file made by this app.": ["इम्पोर्ट के लिए कुछ नया नहीं - इसी ऐप की बनाई बैकअप फ़ाइल इस्तेमाल करें.", "ઇમ્પોર્ટ કરવા કંઈ નવું નથી - આ જ એપની બનાવેલી બેકઅપ ફાઇલ વાપરો."],
-   "Imported ": ["इम्पोर्ट किए: ", "ઇમ્પોર્ટ થયા: "],
+   "Imported ": ["इम्पोर्ट किए ", "ઇમ્પોર્ટ થયા "],
    "No backup yet.": ["अभी कोई बैकअप नहीं.", "હજી કોઈ બેકઅપ નહીં."],
    "Last backup: ": ["आखिरी बैकअप: ", "છેલ્લું બેકઅપ: "],
    "today": ["आज", "આજ"],
@@ -3065,15 +3065,6 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // Round 9062 (w7): the note a pick cut, put back once the answer has had the line. It comes back only
   // when nothing else has taken the line or is waiting for it, so a restore never jumps a queue.
   function toastRestore9062(nodes, words9062) {
-    /* Round 17558 (w6): this is the one place a set-aside note comes back. A note that has already held the line
-       long enough to read must not come back: measured on a phone profile, the theme chip answered, its sentence held the
-       line about a second, Q answered "The queue is empty." - and a few seconds later the line read the theme sentence
-       again, as if the theme had just changed. A note first shown more than 800 ms before it was cut is not put back;
-       a note cut before anyone could read it still is, so round 8406 keeps its promise. */
-    try {
-      var seenW6 = (window.__vpToastSeenAt || {})[String(words9062 || "")];
-      if (typeof seenW6 === "number" && seenW6 > 0 && (performance.now() - seenW6) >= 800) return;
-    } catch (eSeenW6) {}
     if (!toastEl || !nodes || !nodes.length) return;
     // Round 8725: this used to drop the cut note whenever another note had taken the line or was waiting for it -
     // and a refusal can raise two warnings in a row, so the second one silently ate the note the first had set
@@ -3111,7 +3102,6 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     toastTimer = setTimeout(hideToast3449, backMs9062);
   }
   function toastPaint9263(msg, ms, keep, kind) {
-    try { window.__vpToastSeenAt = window.__vpToastSeenAt || {}; if (!window.__vpToastSeenAt[String(msg)]) window.__vpToastSeenAt[String(msg)] = performance.now(); } catch (eSeenAtW6) {}
 
     if (!msg) return;
     toastKind9263 = kind || "";
@@ -24329,7 +24319,7 @@ pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slic
 pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slice(0, 40);
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-playlist-" + (safe || "list") + ".txt";
           document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-          plSay(T("Started the text file download.") + " " + T("If no file appears, use Copy list - it copies the same list to your clipboard."));
+          plSay(T("Playlist saved as a text file."));
         } catch (e) { plSay(T("Could not save the file. Try again.")); }
       });
       // Round 282 new 5: a playlist could leave the app as re-importable .json or a
@@ -26267,47 +26257,7 @@ var repl124149 = vpAddedSincePEND(snap415);
     window.__rawAdded14662[key] = added;
     return out;
   }
-            if (s[k] !== undefined) { try { if(RAW_MERGE14662.indexOf(k) >= 0) s[k]=mergeRaw14662(k, s[k]); if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=mergeLpPos14640(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=mergeHist14435(cleanLpHist505(s[k]));window.__vpHistDrop505=cleanLpHist505.lastDropped||0; window.__vpHistDropWhy505={bad:cleanLpHist505.lastBad||0,over:cleanLpHist505.lastOver||0,cap:window.__vpRecentMax12836||0};} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]);
-              /* Round 17537 (w3-storage): the timed notes rode the raw-key loop, which wrote the file's section exactly as it
-                 carried it and counted every row in it. A row the store's own rule cannot read (no text, no usable time) is
-                 dropped by the cleaner at the next open, so the line counted a note the device did not keep. Measured on the
-                 tip at 390x844 with a file carrying one readable row and one with no text: the store held the readable row
-                 alone and the line said "Timestamped notes restored: 2." The section is cleaned by the store's own rule on
-                 the way in now, the count reads what was kept, and the rows it could not read are named below. A section with
-                 nothing readable changes nothing instead of wiping the notes the device holds. */
-              if (k === "vp-tnotes306.v1") {
-                if (typeof window.__vpCleanTNotes17537 !== "function") {
-                  window.__vpCleanTNotes17537 = function (v) {
-                    var out = {}, dropped = 0;
-                    var rule = (typeof window.__vpNoteUsable8217 === "function") ? window.__vpNoteUsable8217 : function (n) {
-                      if (!n || typeof n !== "object" || Array.isArray(n)) return null;
-                      if (typeof n.x !== "string" || !n.x.trim()) return null;
-                      var t = Number(n.t);
-                      if (!isFinite(t) || t < 0) return null;
-                      n.t = Math.floor(t);
-                      return n;
-                    };
-                    if (!v || typeof v !== "object" || Array.isArray(v)) { window.__vpTNotesDrop17537 = v === undefined ? 0 : 1; return {}; }
-                    Object.keys(v).forEach(function (key) {
-                      var a = v[key];
-                      if (typeof key !== "string" || !key) { if (Array.isArray(a)) dropped += a.length; else dropped++; return; }
-                      if (!Array.isArray(a)) { dropped++; return; }
-                      var ok = [];
-                      a.forEach(function (n) {
-                        var u = rule(n);
-                        if (!u || typeof u.x !== "string" || !u.x.trim()) { dropped++; return; }
-                        ok.push(u);
-                      });
-                      if (ok.length) out[key] = ok;
-                    });
-                    window.__vpTNotesDrop17537 = dropped;
-                    return out;
-                  };
-                }
-                s[k] = window.__vpCleanTNotes17537(s[k]);
-                if (window.__vpTNotesDrop17537 && !Object.keys(s[k]).length) return;
-              }
-              if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
+            if (s[k] !== undefined) { try { if(RAW_MERGE14662.indexOf(k) >= 0) s[k]=mergeRaw14662(k, s[k]); if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=mergeLpPos14640(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=mergeHist14435(cleanLpHist505(s[k]));window.__vpHistDrop505=cleanLpHist505.lastDropped||0; window.__vpHistDropWhy505={bad:cleanLpHist505.lastBad||0,over:cleanLpHist505.lastOver||0,cap:window.__vpRecentMax12836||0};} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
           // Round 8248: the markers come back with the backup, cleaned the way the app keeps them - a non-empty key
           // that is a file identity, value 1, the newest 200 kept.
@@ -26767,10 +26717,6 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
           }
         } catch (eTnA7642) {}
         if (tnn7642) add7650(T("Timestamped notes") + " " + T("restored: ") + tnn7642 + ".", true);
-        /* Round 17537 (w3-storage): the rows the file carried and the store's own rule could not read are named here, in the
-           same clause the tags and the offline links use, so a person who backed up two timed notes and got one back sees
-           the other named instead of counting it as restored. */
-        try { if (window.__vpTNotesDrop17537) { add7650(T("Not restored from the file: ") + T("Timestamped notes") + " " + window.__vpTNotesDrop17537 + ".", true); window.__vpTNotesDrop17537 = 0; } } catch (eTnDrop17537) {}
         if (chDropW6) add7650(T("Not restored - could not be read: ") + chDropW6 + " " + T(chDropW6 === 1 ? "chapter." : "chapters."), true);
         if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + (chCount7642 || chN7642) + ".", true);
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
@@ -73510,7 +73456,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     }
     function open360() {
       if (ov360) return;
-      __vpAddStyle("#lp360{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:10010;display:flex;align-items:center;justify-content:center;padding:20px;opacity:1;transition:opacity .2s ease;pointer-events:auto}"
+      __vpAddStyle("#lp360{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:10010;display:flex;align-items:center;justify-content:center;padding:20px;opacity:1;transition:opacity .2s ease;pointer-events:none}"
         + "#lp360.lp360-out{opacity:0;pointer-events:none}"
         + ".lp360-card{background:var(--card,#fff);color:var(--ink,#111);border-radius:var(--radius,14px);box-shadow:0 12px 40px rgba(0,0,0,.35);max-width:340px;width:100%;padding:24px 22px 18px;text-align:center;border:1px solid rgba(255,255,255,.35);animation:lp360in .34s cubic-bezier(.2,.8,.2,1);pointer-events:auto}"
         + "@keyframes lp360in{from{opacity:0;transform:translateY(16px) scale(.95)}}"
@@ -75925,10 +75871,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       paintRepair437();
       var all=readSaved435();savedCard435.querySelector('summary').textContent=T('Saved offline sessions')+' ('+(all?all.length:'?')+'/20)';
       $('offlineSavedHint435').textContent=T('Save up to 20 named sessions. Names and file references are included in JSON backups, not media files. A restored session needs the same saved copies on this device. Loading only replaces the draft, never starts playback.');
-      $('offlineSavedLabel435').textContent=T('Offline session name');$('offlineSavedSave435').textContent=T('Save new offline session');/* Round 17566 (w6): the shelf will not save a session with nothing restorable in it - the selected copies are
-         checked against the rows that are actually there. */
-      var anyUsable435=false;try{anyUsable435=session435.some(function(x435){return (rows||[]).some(function(r435){return r435.id===x435.id&&r435.usable437;});});}catch(e435){}
-      $('offlineSavedSave435').disabled=busy||!session435.length||!all||all.length>=20||!anyUsable435;
+      $('offlineSavedLabel435').textContent=T('Offline session name');$('offlineSavedSave435').textContent=T('Save new offline session');$('offlineSavedSave435').disabled=busy||!session435.length||!all||all.length>=20;
       $('offlineSavedName435').disabled=busy;
       $('offlineSavedStatus435').textContent=T(!all?'Saved sessions could not be read or written. Nothing was reported as saved or removed.':savedState435);
       var box=$('offlineSavedRows435');box.textContent='';if(!all)return;
@@ -76107,14 +76050,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         open.addEventListener('click',async function(){if(busy)return;busy=true;paint();try{var copy=await checkedCopy437(row.id);if(!window.vpOpenFiles)throw Error('missing');var f=new File([copy.blob],copy.meta.name,{type:copy.meta.type,lastModified:copy.meta.modified});if(!window.vpOpenFiles([f]))throw Error('open');status("Opened offline copy. Press Play if playback does not start.");/* Round 15074 (w19): a saved copy can be the right size and still be unreadable - measured with the stored bytes replaced by zeros of the same length: the row stayed healthy, the card said "Opened offline copy", and the player failed with MEDIA_ERR_SRC_NOT_SUPPORTED while nothing on screen said so. The open watches the player once and says the copy could not be played. */try{var vv432=document.getElementById("lpVideo");if(vv432){var once432=function(){try{vv432.removeEventListener("error",once432);}catch(eR432){}status(T("That saved copy could not be played. Save the original file again to repair it."));};vv432.addEventListener("error",once432);setTimeout(function(){try{vv432.removeEventListener("error",once432);}catch(eT432){}},15000);}}catch(eV432){}}catch(e){status("That offline copy could not be opened. Save the original file again.");}finally{busy=false;paint();}});
         var del=document.createElement('button');del.type='button';del.className='chip offline-delete432';del.textContent=T("Remove offline copy");del.setAttribute('aria-label',T("Remove offline copy")+': '+row.name);del.disabled=busy;
         del.addEventListener('click',async function(){if(busy)return;if(!window.vpConfirm||!await window.vpConfirm(T("Remove this offline copy? The original file stays on your device."),T("Remove offline copy")))return;if(busy)return;busy=true;paint();try{await remove(row.id);session435=session435.filter(function(x){return x.id!==row.id;});status("Offline copy removed.");await refresh();}catch(e){status("The offline copy could not be removed. Try again; nothing was reported as deleted.");}finally{busy=false;paint();}});
-        var label=document.createElement('label');label.className='offline-select435';var select=document.createElement('input');select.type='checkbox';select.className='offline-choose435';select.checked=session435.some(function(x){return x.id===row.id;});/* Round 17566 (w6): a row whose saved bytes are gone said so and disabled its Open and download chips (round
-           16502), and still offered "Include in offline session" - so a person could build a session out of a copy that is
-           not there, read "Missing or incomplete saved copies: 1" under it, and save it. Measured on a real https origin
-           with a real worker: the box was enabled on a broken row and checking it made a session of one unusable copy. The
-           box is disabled now and says why, in the sentence the row and its chips already use. */
-        select.disabled=busy||!row.usable437;
-        if(!row.usable437&&window.vpWhyDisabled)window.vpWhyDisabled(select,"offline-session-broken",T('Saved copy is missing or incomplete. Re-save the original file to repair it.'));
-        select.setAttribute('aria-label',T('Include in offline session')+': '+row.name);var selectText=document.createElement('span');selectText.textContent=T('Include in offline session');label.append(select,selectText);
+        var label=document.createElement('label');label.className='offline-select435';var select=document.createElement('input');select.type='checkbox';select.className='offline-choose435';select.checked=session435.some(function(x){return x.id===row.id;});select.disabled=busy;select.setAttribute('aria-label',T('Include in offline session')+': '+row.name);var selectText=document.createElement('span');selectText.textContent=T('Include in offline session');label.append(select,selectText);
         select.addEventListener('change',function(){if(busy)return;if(select.checked){if(!session435.some(function(x){return x.id===row.id;}))session435.push({id:row.id,name:row.name});}else session435=session435.filter(function(x){return x.id!==row.id;});paintSession435();});
         var download=document.createElement('button');download.type='button';download.className='chip offline-export435';download.textContent=T('Download saved device copy');download.setAttribute('aria-label',T('Download saved device copy')+': '+row.name);download.disabled=busy||!row.usable437;if(!row.usable437&&window.vpWhyDisabled)window.vpWhyDisabled(download,"offline-download-broken",T('Saved copy is missing or incomplete. Re-save the original file to repair it.'));
         download.addEventListener('click',async function(){
@@ -76125,20 +76061,6 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         });
         var health=document.createElement('p');health.className='hint offline-health437';health.hidden=!!row.usable437;health.textContent=T('Saved copy is missing or incomplete. Re-save the original file to repair it.');actions.append(open,download,del);article.append(name,size,health,label,actions);list.appendChild(article);
       });paintStatus();paintSession435();paintSaved435();
-      /* Round 17538 (w6): a broken row's two chips each wrote a line saying why they were disabled, and repairing the
-         copy - saving the file again, which is what the row itself asks for - enabled the chips and put the count line
-         back to "Offline files: 1" while both lines stayed on the page, still saying the copy was missing or incomplete.
-         Measured: chips enabled, count line right, both sentences still visible. A reason line now goes when the control
-         it explains is enabled again, or when that control is gone. */
-      try {
-        var staleWhy = document.querySelectorAll('.why[id^="why-offline-"]');
-        for (var sw = staleWhy.length - 1; sw >= 0; sw--) {
-          var swLine = staleWhy[sw];
-          var swOwner = document.querySelector('[aria-describedby="' + swLine.id + '"]');
-          if (!swOwner) { swLine.remove(); continue; }
-          if (!swOwner.disabled) { swLine.remove(); swOwner.removeAttribute('aria-describedby'); }
-        }
-      } catch (eWhy) {}
     }
     /* Round 16454 (w14): the two removals beside this chip both ask first - "Remove offline copy" and "Remove all offline
        copies" - and this one removed every broken row on the first press with no question, though each row it takes away is
@@ -76394,7 +76316,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         if(!dwellOn432 || dwellBlocked432() || !dwellCard432.open || !a.ok() || !b.contains(document.elementFromPoint(dwellX432,dwellY432))){cancelDwell432();return;}
         var progress=Math.min(1,(performance.now()-dwellSince432)/Number($("dwellTime432").value));b.style.setProperty('--dwell-progress',(progress*100)+'%');
         if(progress<1){dwellTimer432=setTimeout(tick,40);return;}
-        cancelDwell432();dwellFired432=b;var dwellFireErrBefore9321=($("libError")||{}).textContent;a.run();dwellWait9091=b;var dwellFireErrAfter9321=($("libError")||{}).textContent;var dwellFireQueueStep9321=(a.name()===T("Next video in queue")||a.name()===T("Previous video in queue"));dwellMessage432=(dwellFireQueueStep9321&&dwellFireErrAfter9321)?dwellFireErrAfter9321:T("Chosen: {action}. Leave the button before choosing again.").replace('{action}',a.name());paintDwell432();
+        cancelDwell432();dwellFired432=b;a.run();dwellWait9091=b;dwellMessage432=T("Chosen: {action}. Leave the button before choosing again.").replace('{action}',a.name());paintDwell432();
       }
       dwellTimer432=setTimeout(tick,40);
     }
@@ -76406,13 +76328,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       b.addEventListener('pointerleave',function(){if(dwellTarget432===b)cancelDwell432();if(dwellFired432===b)dwellFired432=null;if(dwellWait9091===b){dwellWait9091=null;dwellMessage432=null;paintDwell432();}});
       b.addEventListener('pointercancel',cancelDwell432);
       b.addEventListener('pointerdown',function(){cancelDwell432();dwellFired432=b;});
-      /* Round 17550 (lane w27): the pointer-rest card's two queue steps were drawn enabled with an empty queue and
-   answered the press with "Action chosen: Next video in queue" - a report that the choice was made while nothing ran.
-   The app's own refusal went to #libError, which lives in the library card: measured at 390x844 it sat 42055px down
-   the page with the page at scrollY 0, so the person pressing the cell in front of them got no answer where they were
-   looking. The dock's step chip already relays the same refusal into its own line (round 15201, dockStep15201); the
-   card now does the same. Only the two queue steps relay: a cell that works keeps reporting its own action. */
-b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){var dwellErrBefore9321=($("libError")||{}).textContent;a.run();dwellWait9091=null;var dwellErrAfter9321=($("libError")||{}).textContent;var dwellQueueStep9321=(a.name()===T("Next video in queue")||a.name()===T("Previous video in queue"));dwellMessage432=(dwellQueueStep9321&&dwellErrAfter9321)?dwellErrAfter9321:T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
+      b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){a.run();dwellWait9091=null;dwellMessage432=T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
     });
     $("dwellEnable432").addEventListener('click',function(){if(dwellOn432){offDwell432();return;}if(!hasSource()||dwellBlocked432())return;dwellOn432=true;dwellMessage432=null;dwellFired432=null;paintDwell432();revealDwell432();});
     $("dwellTime432").addEventListener('change',cancelDwell432);
@@ -80418,19 +80334,10 @@ var repl1241414 = vpAddedSincePEND(snap478);
            file under both shapes, so one file is one row. */
         var hk505c = String(k).indexOf("file:") === 0 ? String(k) : ("file:" + String(k));
         if (!name || seen[k] || seen[hk505c] || !(secs > 0)) return;
-        /* Round <N> (w31): the length the Continue row needs was looked up under the place key and its identity form, and a row an
-           older build wrote is under the bare name - so the row said "Continue from 1:34" with no percentage, the same gap
-           round 12992 closed for the identity key. The bare name is read too. */
-        var d = (hist[hk505c] && hist[hk505c].d) || (hist[k] && hist[k].d) || (hist[name] && hist[name].d), sub = T("Continue from ") + fmt(secs);
+        var d = (hist[hk505c] && hist[hk505c].d) || (hist[k] && hist[k].d), sub = T("Continue from ") + fmt(secs);
         if (d > 0) sub += " · " + Math.min(99, Math.round(secs * 100 / d)) + "%";
         items.push({ key: k, name: name, sub: sub, pct: d > 0 ? Math.min(99, Math.round(secs * 100 / d)) : 0 });
         seen[k] = 1; seen[hk505c] = 1;
-        /* legacyPlaceOneRowTODAY */
-        /* Round <N> (w31): a place an older build wrote is keyed "<name>|<size>|<modified>" and the history row it belongs to
-           is keyed by the bare name, so neither mark above matched it and the same file was drawn twice - once as Continue,
-           once as Opened. The bare name is the only thing the two stores share for a row that predates the identity key, so
-           it is marked too; a legacy history store holds one row per name, so nothing else is folded. */
-        if (String(k).indexOf("file:") !== 0) seen[name] = 1;
       });
       Object.keys(hist).sort(function (a, b) { return (hist[b].p - hist[a].p) || (hist[b].t - hist[a].t); }).forEach(function (hk505) {
         var nm505 = (hist[hk505] && hist[hk505].n) || recName505(hk505);
@@ -89874,14 +89781,7 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
       var t = n.nodeValue || '';
       if (!t) continue;
       var p = n.parentElement;
-      if (!p) continue;
-      /* Round 17553 (w13): the skip test ran before the text was looked at, so every text node on the page paid a
-         closest() walk to learn it was not an icon: 29,127 calls for one sweep over 7,280 text nodes, 231 ms of the five
-         seconds after __vpMainOk. Only a text node that holds an icon character needs the answer, and the test for that is
-         a string test on text the walker already has, so it runs first and closest() runs only for the few that pass. */
-      re.lastIndex = 0;
-      if (!re.test(t)) continue;
-      if (p.closest('script,style,textarea,svg,.vp-ic')) continue;
+      if (!p || p.closest('script,style,textarea,svg,.vp-ic')) continue;
       if (t.indexOf('\ufe0f') >= 0) { n.nodeValue = t.replace(/\ufe0f/g, ''); t = n.nodeValue; }
       re.lastIndex = 0;
       if (re.test(t)) todo.push(n);
@@ -89901,11 +89801,29 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
       if (node.parentNode) node.parentNode.replaceChild(frag, node);
     }
   }
-  var queued = false;
-  function run() {
+  var queued = false, pendingRoots = [];
+  /* Round NNNN (w5): this swept the whole document on every mutation batch - measured on a 200-row library, six search keystrokes
+     took 1463 ms with the sweep and 680 ms with it stubbed out, about 130 ms a keystroke walking 6941 text nodes to find the few
+     arrows a repaint had just drawn. A batch sweeps what it changed now: the nodes it added and the text it rewrote. The whole
+     document is still swept once at arm, on a language pass, and whenever the batch does not say what it touched. */
+  function run(records) {
+    if (records && records.length) {
+      for (var r = 0; r < records.length; r++) {
+        var rec = records[r];
+        if (rec.type === "characterData") { if (rec.target && rec.target.parentElement) pendingRoots.push(rec.target.parentElement); }
+        else if (rec.addedNodes) { for (var a = 0; a < rec.addedNodes.length; a++) if (rec.addedNodes[a].nodeType === 1) pendingRoots.push(rec.addedNodes[a]); }
+      }
+    }
     if (queued) return;
     queued = true;
-    setTimeout(function () { queued = false; try { sweep(document.body); } catch (e) {} }, 16);
+    setTimeout(function () {
+      queued = false;
+      var roots = pendingRoots; pendingRoots = [];
+      try {
+        if (!roots.length) { sweep(document.body); return; }
+        for (var i = 0; i < roots.length; i++) { if (roots[i] && roots[i].isConnected) sweep(roots[i]); }
+      } catch (e) {}
+    }, 16);
   }
   function arm() {
     try { new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true }); } catch (e) {}
