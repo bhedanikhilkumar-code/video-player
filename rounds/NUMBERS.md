@@ -4350,3 +4350,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17458 | w14 | 2027-01-01 | Round 17458 (w14): the dock's size meter does not lay the page out to find out how big the dock is |
 | 17412 | w6 | 2027-01-01 | Round 17412 (w6): N reaches the Next button while nothing is open |
 | 17456 | w5 | 2027-01-01 | Round 17456 (w5): the lyrics-import guard gives its block the store, its key and its save |
+| 17459 | w19 | 2027-01-01 | Round 17459: a malformed list import counts what it skipped |
