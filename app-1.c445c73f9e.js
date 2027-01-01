@@ -9205,10 +9205,10 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
      and the playlist card shows the name the person gave the video, as its three exports now do too (rounds 10093,
      11791, 11800). It takes a name resolver instead of assuming one, so the card that knows the person's name can
      hand it over and the lists that do not are unchanged. */
-  function copyLibList(items, emptyMsg, okMsg, btn, lineExtra, nameOf, cardEl) {
+  function copyLibList(items, emptyMsg, okMsg, btn, lineExtra, nameOf, cardEl, afterMsg) {
     if (!items.length) { var cardRows14604 = cardEl && cardEl.querySelectorAll ? cardEl.querySelectorAll("li[data-vid]").length : 0; showLibErr(T(cardRows14604 ? "The filters hide every video - nothing to save." : emptyMsg)); return; }
     var text = items.map(function (x, i) { return (i + 1) + ". " + (nameOf ? nameOf(x) : (x.title || x.id)) + (lineExtra ? lineExtra(x) : "") + "\nhttps://youtu.be/" + x.id; }).join("\n");
-    function done(ok) { if (ok) copyTick(btn); toast(ok ? T(okMsg) : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
+    function done(ok) { if (ok) copyTick(btn); toast(ok ? T(okMsg) + (afterMsg || "") : T("Could not copy - the browser would not let this page use the clipboard. Select the text and copy it by hand.")); }
     function fallback() {
       try { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;opacity:0;top:0;left:0"; document.body.appendChild(ta); ta.select(); var ok2 = document.execCommand("copy"); ta.remove(); done(!!ok2); } catch (e) { done(false); }
     }
@@ -9238,7 +9238,7 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     "Continue watching list copied": ["जारी देखने की सूची कॉपी हुई", "ચાલુ જોવાની યાદી કોપી થઈ"],
     "Copy the continue watching list": ["जारी देखने की सूची कॉपी करें", "ચાલુ જોવાની યાદી કોપી કરો"]
   });
-  if (contCopyBtn) contCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(typeof continueItems !== "undefined" && continueItems ? continueItems : [], $("continueList")), (lib.hist.filter(continueEligible266).length ? "The filters hide every video - nothing to save." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here."), "Continue watching list copied", contCopyBtn, function (x) { return typeof x.t === "number" && x.t >= 10 ? " (" + T("left at ") + fmt(x.t) + ")" : ""; }, null, $("continueList")); });
+  if (contCopyBtn) contCopyBtn.addEventListener("click", function () { copyLibList(libSearchNarrow5638(typeof continueItems !== "undefined" && continueItems ? continueItems : [], $("continueList")), (lib.hist.filter(continueEligible266).length ? "The filters hide every video - nothing to save." : "Nothing to continue yet. Watch any video for 10 seconds and it will wait for you here."), "Continue watching list copied", contCopyBtn, function (x) { return typeof x.t === "number" && x.t >= 10 ? " (" + T("left at ") + fmt(x.t) + ")" : ""; }, null, $("continueList"), (window.__contHidden5600 ? window.__contHidden5600() : "")); });
   // Round 228 fix: Copy list scanned raw lib.later, so with the Only-unwatched or the length
   // filter on, or a view sort picked, the clipboard held videos the card was not showing (and
   // missed the on-screen order) - the same class of bug the Continue watching chips had.
@@ -33634,6 +33634,20 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
     "left at ": ["\u092f\u0939\u093e\u0902 \u0924\u0915 \u0926\u0947\u0916\u093e: ", "\u0a85\u0ab9\u0ac0\u0a82 \u0ab8\u0ac1\u0aa7\u0ac0 \u0a9c\u0acb\u0aaf\u0ac1\u0a82: "],
     "Save continue watching as a text file": ["\u091c\u093e\u0930\u0940 \u0926\u0947\u0916\u0928\u093e \u091f\u0947\u0915\u094d\u0938\u094d\u091f \u092b\u093c\u093e\u0907\u0932 \u092e\u0947\u0902 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902", "\u0a9a\u0abe\u0ab2\u0ac1 \u0a9c\u0acb\u0ab5\u0abe\u0aa8\u0ac1\u0a82 \u0a9f\u0ac7\u0a95\u0acd\u0ab8\u0acd\u0a9f \u0aab\u0abe\u0a87\u0ab2\u0aae\u0abe\u0a82 \u0ab8\u0ac7\u0ab5\u0020\u0a95\u0ab0\u0acb"]
   });
+  // Round <N>: the library search narrows this card too (rounds 222 and 5630), so Save as text file and Copy list act
+  // on the rows it draws - and when it hides some of them the file and the copied list hold fewer videos with nothing
+  // said. The all-hidden case already spoke ("The filters hide every video"); the line now names the rows it hides.
+  Object.assign(TR_MSG, {
+    "1 video is hidden by the filters.": ["1 \u0935\u0940\u0921\u093f\u092f\u094b \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u0938\u0947 \u091b\u093f\u092a\u093e \u0939\u0941\u0906 \u0939\u0948.", "1 \u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0\u0aa5\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0aaf\u0ac7\u0ab2\u0acb \u0a9b\u0ac7."],
+    "videos are hidden by the filters.": ["\u0935\u0940\u0921\u093f\u092f\u094b \u092b\u093c\u093f\u0932\u094d\u091f\u0930 \u0938\u0947 \u091b\u093f\u092a\u0947 \u0939\u0941\u090f \u0939\u0948\u0902.", "\u0ab5\u0abf\u0aa1\u0abf\u0aaf\u0acb \u0aab\u0abf\u0ab2\u0acd\u0a9f\u0ab0\u0aa5\u0ac0 \u0a9b\u0ac1\u0aaa\u0abe\u0aaf\u0ac7\u0ab2\u0abe \u0a9b\u0ac7."]
+  });
+  function contHidden5600() {
+    var all5600 = (typeof continueItems !== "undefined" && continueItems) ? continueItems.filter(continueEligible266) : [];
+    var shown5600 = contVisible().filter(continueEligible266);
+    var n5600 = Math.max(0, all5600.length - shown5600.length);
+    return n5600 ? " " + (n5600 === 1 ? T("1 video is hidden by the filters.") : n5600 + " " + T("videos are hidden by the filters.")) : "";
+  }
+  window.__contHidden5600 = contHidden5600;
   var contTxtBtn = $("contTxtBtn");
   if (contTxtBtn) contTxtBtn.addEventListener("click", function () {
     var hit = [];
@@ -33646,7 +33660,7 @@ var repl1241410 = vpAddedSincePEND(snapSh412);
     try {
       var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-continue.txt";
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      toast(T("Started the text file download.") + " " + T("If no file appears, use Copy list - it copies the same list to your clipboard."));
+      toast(T("Started the text file download.") + " " + T("If no file appears, use Copy list - it copies the same list to your clipboard.") + (window.__contHidden5600 ? window.__contHidden5600() : ""));
     } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
   });
   (window.__relang = window.__relang || []).push(function () { if (contTxtBtn) { contTxtBtn.textContent = T("Save as text file"); contTxtBtn.setAttribute("aria-label", T("Save the continue watching list as a text file")); } });

@@ -4403,3 +4403,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17518 | w14 | 2027-01-01 | Round 17518: round14064 measures the page instead of racing it |
 | 17517 | w11 | 2027-01-01 | Round 17517 (w11): the library search does not repaint marks that already answer the word |
 | 17439 | w4 | 2027-01-01 | Round 17439 (limit card display): the daily-limit card is shown inside full screen |
+| 17520 | w19 | 2027-01-01 | Round 17520: the continue card says when its search hides videos from its text file and its copied list |
