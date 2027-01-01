@@ -26257,7 +26257,47 @@ var repl124149 = vpAddedSincePEND(snap415);
     window.__rawAdded14662[key] = added;
     return out;
   }
-            if (s[k] !== undefined) { try { if(RAW_MERGE14662.indexOf(k) >= 0) s[k]=mergeRaw14662(k, s[k]); if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=mergeLpPos14640(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=mergeHist14435(cleanLpHist505(s[k]));window.__vpHistDrop505=cleanLpHist505.lastDropped||0; window.__vpHistDropWhy505={bad:cleanLpHist505.lastBad||0,over:cleanLpHist505.lastOver||0,cap:window.__vpRecentMax12836||0};} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]); if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
+            if (s[k] !== undefined) { try { if(RAW_MERGE14662.indexOf(k) >= 0) s[k]=mergeRaw14662(k, s[k]); if(k==="vp-playback-cues.v1")s[k]=window.__vpCleanCueSheets509(s[k]); if(k==="vp-hsort5654.v1"||k==="vp-lensort5645.v1"||k==="vp-qsort5648.v1"||k==="vp-sortaz5646.v1"||k==="vp-favdir5655.v1"||k==="vp-qdir5655.v1"||k==="vp-ldir5655.v1")s[k]=cleanSortModes7460(s[k]); if(k==="vp-restorepoints.v1")s[k]=cleanRestorePoints483(s[k]); if(k==="vp-lp-pos.v1")s[k]=mergeLpPos14640(s[k]); if(k==="vp-offline-links.v1")s[k]=cleanOfflineLinks484(s[k]); if(k==="vp-pal-pins.v1")s[k]=cleanPalKeys486(s[k],8); if(k==="vp-remind517.v1")s[k]=window.__vpCleanRemind517(s[k]); if(k==="vp-pal-recent.v1")s[k]=cleanPalKeys486(s[k],5); if(k==="vp-lphist.v1"){s[k]=mergeHist14435(cleanLpHist505(s[k]));window.__vpHistDrop505=cleanLpHist505.lastDropped||0; window.__vpHistDropWhy505={bad:cleanLpHist505.lastBad||0,over:cleanLpHist505.lastOver||0,cap:window.__vpRecentMax12836||0};} if(k==="vp-media-shelf346.v1")s[k]=mergeShelf14209(cleanMediaShelf346(s[k])); if(k==="vp-media-progress347.v1")s[k]=mergePos14269(cleanMediaProgress347(s[k])); if(k==="vp-media-collections349.v1")s[k]=mergeColl14269(cleanMediaCollections349(s[k])); if(k==="vp-circuit-presets421.v1")s[k]=cleanCircuitPresets421(s[k]); if(k==="vp-interval-routines440.v1")s[k]=cleanIntervalRoutines440(s[k]); if(k==="vp-offline-sessions435.v1")s[k]=cleanOfflineSessions435(s[k]);
+              /* Round 17537 (w3-storage): the timed notes rode the raw-key loop, which wrote the file's section exactly as it
+                 carried it and counted every row in it. A row the store's own rule cannot read (no text, no usable time) is
+                 dropped by the cleaner at the next open, so the line counted a note the device did not keep. Measured on the
+                 tip at 390x844 with a file carrying one readable row and one with no text: the store held the readable row
+                 alone and the line said "Timestamped notes restored: 2." The section is cleaned by the store's own rule on
+                 the way in now, the count reads what was kept, and the rows it could not read are named below. A section with
+                 nothing readable changes nothing instead of wiping the notes the device holds. */
+              if (k === "vp-tnotes306.v1") {
+                if (typeof window.__vpCleanTNotes17537 !== "function") {
+                  window.__vpCleanTNotes17537 = function (v) {
+                    var out = {}, dropped = 0;
+                    var rule = (typeof window.__vpNoteUsable8217 === "function") ? window.__vpNoteUsable8217 : function (n) {
+                      if (!n || typeof n !== "object" || Array.isArray(n)) return null;
+                      if (typeof n.x !== "string" || !n.x.trim()) return null;
+                      var t = Number(n.t);
+                      if (!isFinite(t) || t < 0) return null;
+                      n.t = Math.floor(t);
+                      return n;
+                    };
+                    if (!v || typeof v !== "object" || Array.isArray(v)) { window.__vpTNotesDrop17537 = v === undefined ? 0 : 1; return {}; }
+                    Object.keys(v).forEach(function (key) {
+                      var a = v[key];
+                      if (typeof key !== "string" || !key) { if (Array.isArray(a)) dropped += a.length; else dropped++; return; }
+                      if (!Array.isArray(a)) { dropped++; return; }
+                      var ok = [];
+                      a.forEach(function (n) {
+                        var u = rule(n);
+                        if (!u || typeof u.x !== "string" || !u.x.trim()) { dropped++; return; }
+                        ok.push(u);
+                      });
+                      if (ok.length) out[key] = ok;
+                    });
+                    window.__vpTNotesDrop17537 = dropped;
+                    return out;
+                  };
+                }
+                s[k] = window.__vpCleanTNotes17537(s[k]);
+                if (window.__vpTNotesDrop17537 && !Object.keys(s[k]).length) return;
+              }
+              if (!impSet3314(k, JSON.stringify(s[k]))) { rawRefused11288++; return; } if(k==="vp-circuit-presets421.v1")document.dispatchEvent(new Event("vp-circuit-presets421-change")); if(k==="vp-interval-routines440.v1")document.dispatchEvent(new Event("vp-interval-routines440-change")); if(k==="vp-offline-sessions435.v1")document.dispatchEvent(new Event("vp-offline-sessions435-change")); if(k==="vp-media-shelf346.v1")document.dispatchEvent(new Event("vp-media-shelf346-change")); if(k==="vp-media-collections349.v1")document.dispatchEvent(new Event("vp-media-collections349-change")); if(k==="vp-playback-cues.v1")document.dispatchEvent(new Event("vp-playback-cues509-change")); if(k==="vp-activity.v1"&&window.__vpActivityReload262)window.__vpActivityReload262(); if(k==="vp-restorepoints.v1")document.dispatchEvent(new Event("vp-restorepoints483-change")); if(k==="vp-offline-links.v1")document.dispatchEvent(new Event("vp-offline-links484-change")); if(k==="vp-remind517.v1")document.dispatchEvent(new Event("vp-remind517-change")); gotSettings = true; } catch (e) {} }
           });
           // Round 8248: the markers come back with the backup, cleaned the way the app keeps them - a non-empty key
           // that is a file identity, value 1, the newest 200 kept.
@@ -26717,6 +26757,10 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
           }
         } catch (eTnA7642) {}
         if (tnn7642) add7650(T("Timestamped notes") + " " + T("restored: ") + tnn7642 + ".", true);
+        /* Round 17537 (w3-storage): the rows the file carried and the store's own rule could not read are named here, in the
+           same clause the tags and the offline links use, so a person who backed up two timed notes and got one back sees
+           the other named instead of counting it as restored. */
+        try { if (window.__vpTNotesDrop17537) { add7650(T("Not restored from the file: ") + T("Timestamped notes") + " " + window.__vpTNotesDrop17537 + ".", true); window.__vpTNotesDrop17537 = 0; } } catch (eTnDrop17537) {}
         if (chDropW6) add7650(T("Not restored - could not be read: ") + chDropW6 + " " + T(chDropW6 === 1 ? "chapter." : "chapters."), true);
         if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + (chCount7642 || chN7642) + ".", true);
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);

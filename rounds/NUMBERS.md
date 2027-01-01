@@ -4418,3 +4418,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17523 | w11 | 2027-01-02 | Round 17523 (w31): the sleep pill guard reads the control that is actually there |
 | 17538 | w9-notes | 2027-01-02 | Round 17538: one playlist's text file says the download started, and names the copy chip |
 | 17543 | w6 | 2027-01-02 | Round 17543 (w6): a repaired offline copy stops saying its saved bytes are missing |
+| 17519 | w2 | 2027-01-02 | Round 17519: a language change says the language once, and the repaint behind it stays quiet |
+| 17537 | w3-storage | 2027-01-02 | Round 17537 (w3-storage): a timed note the import cannot read is not counted as restored |
