@@ -4328,3 +4328,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17436 | w2 | 2027-01-01 | Round 17436: a reload does not finish a refused download |
 | 17429 | w19 | 2027-01-01 | Round 17429: the presets guard says the budget it needs |
 | 17423 | w4 | 2027-01-01 | Round 17423 (w4): an anchor declaration counts as declared |
+| 17445 | w19 | 2027-01-01 | Round 17445: the queue card saves the rows it holds |
