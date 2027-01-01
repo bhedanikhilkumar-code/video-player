@@ -4413,3 +4413,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17536 | w6 | 2027-01-02 | Round 17536 (w6): the broken-copy guard measures the disabled chips and the row's own sentence |
 | 17534 | w14 | 2027-01-02 | Round 17534: two preps call mkpatch with the wrong signature, and one leaves a file named --tooling |
 | 17535 | w5 | 2027-01-02 | Round 17535 (w5): the bulk-queue undo guard reads the chip, not the dictionary row |
+| 17541 | w4 | 2027-01-02 | Round 17541: the speed-memory guard presses the queue's own row buttons |
