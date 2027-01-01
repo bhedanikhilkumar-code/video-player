@@ -8926,7 +8926,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
     // Round 9382: the English put the verb after the number, so it had to agree with it - "1 added since were removed" is
     // not a sentence. The verb comes first now and needs no agreement: "removed 1 added later", "removed 3 added later".
     if (replaced9378) said9378 += " \u00b7 " + T("removed {n} added later").replace("{n}", replaced9378);
-    window.toast(said9378);
+    window.toast(said9378); /* round-17622 */ try { sessionStorage.removeItem(UNDO_KEEP13900); } catch (eU17622) {} /* round-17622 */ try { for (var q17622 = toastQueue9263.length - 1; q17622 >= 0; q17622--) { if (String((toastQueue9263[q17622] || {}).msg || "").indexOf("Alt+Z") >= 0) toastQueue9263.splice(q17622, 1); } } catch (eQ17622) {}
     return true;
   }
   function paintRestore9378() {
