@@ -60,5 +60,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(stopped.artwork.length >= 1, 'a stop keeps the artwork the session had during playback');
 
   console.log('PASS 13168: the lock screen keeps the app\'s name (' + loaded.title + ' / ' + loaded.artist + ') through playback and a stop, and the artwork capture still lands');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13168: ' + e.message); process.exit(1); });

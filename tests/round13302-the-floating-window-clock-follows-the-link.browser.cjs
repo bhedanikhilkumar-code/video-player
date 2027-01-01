@@ -77,5 +77,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => { try { documentPictureInPicture.window.close(); } catch (e) {} });
 
   console.log('PASS 13302: the floating window clock follows the link that is playing, not the file that played before it');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13302: ' + e.message); process.exit(1); });

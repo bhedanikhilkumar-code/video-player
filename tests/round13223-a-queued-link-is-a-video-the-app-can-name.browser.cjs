@@ -73,5 +73,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     });
 
   console.log('PASS 13223: a queued link is named from the answered lookup, its session controls register, and its moment saves');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13223: ' + e.message); process.exit(1); });

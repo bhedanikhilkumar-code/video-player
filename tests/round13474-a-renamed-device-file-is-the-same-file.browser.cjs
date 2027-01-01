@@ -56,5 +56,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(legacy[0].p >= 6, 'and its count still counts this open, saw ' + JSON.stringify(legacy[0]));
 
   console.log('PASS NUM: a renamed device file keeps its row, its count and its place; same-size different files stay apart; a row from before this round still counts');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL NUM: ' + e.message); process.exit(1); });

@@ -31,5 +31,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(result.request, 0, 'and it does not ask for fullscreen again, saw request called ' + result.request + ' time(s)');
 
   console.log('PASS 13357: the fullscreen chip leaves fullscreen when pressed while the page is fullscreen');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13357: ' + e.message); process.exit(1); });

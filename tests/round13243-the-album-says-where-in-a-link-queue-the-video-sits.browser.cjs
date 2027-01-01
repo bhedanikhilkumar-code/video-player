@@ -85,5 +85,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   }
 
   console.log('PASS 13243: a link queue says 1 of 3 and 2 of 3 through a Next, and a single link still reads HD Video Player');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13243: ' + e.message); process.exit(1); });

@@ -4434,3 +4434,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17553 | w9-notes | 2027-01-02 | Round 17553: the icon pass asks closest about the text that can hold an icon |
 | 17571 | w12 | 2027-01-02 | Round 17571: the checkbox's name is read from the row, not a copy of it |
 | 17566 | w6 | 2027-01-02 | Round 17566 (w6): a copy that is not there cannot go into an offline session |
+| 17568 | w2 | 2027-01-02 | Round 17568: twenty guards stop exiting before the harness can see a page error |

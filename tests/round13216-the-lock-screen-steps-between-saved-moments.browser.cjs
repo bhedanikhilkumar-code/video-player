@@ -152,5 +152,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     });
 
   console.log('PASS 13216: next and previous step the saved moments from the session, and a video with none still steps the queue');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13216: ' + e.message); process.exit(1); });

@@ -41,5 +41,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(!forgot.some((n) => n.indexOf('file:') === 0 || n.indexOf('|') >= 0), 'and no key is handed to the forget path, saw ' + JSON.stringify(forgot));
 
   console.log('PASS 13422: the cap names the file it forgot - "' + said + '"');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13422: ' + e.message); process.exit(1); });
