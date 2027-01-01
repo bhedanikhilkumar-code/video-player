@@ -18830,7 +18830,7 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
       b.className = "chip" + (n === prefs.dailyLimit ? " active" : "");
       b.setAttribute("aria-pressed", String(n === prefs.dailyLimit));
       b.textContent = n === 0 ? T("Off") : (n >= 60 ? (n / 60) + " " + T("hr") : n + " " + T("min"));
-      b.onclick = function () { prefs.dailyLimit = n; savePrefs(); dlimExtra = 0; dlimGrantSave(0); dlimDismiss(); dlimRender(); };
+      b.onclick = function () { prefs.dailyLimit = n; savePrefs(); dlimExtra = 0; dlimGrantSave(0); dlimDismiss(); dlimRender(); /* round-17620 */ /* Round 17620 (w12): the card pauses what it found playing, and round 8821 made the card's own two answers give the video back - but changing the limit here dismissed the same card and left the video dead, so turning the limit off killed what the person was watching. What this card paused comes back when the new limit no longer crosses the day; when it still crosses, the video stays paused and the card comes back as soon as anything plays again. */ if (dlimPausedLocal || dlimPausedYT) { if (!(prefs.dailyLimit && dlimTodaySecs() >= prefs.dailyLimit * 60 + dlimExtra)) { if (dlimPausedLocal) { var lv17620 = $("lpVideo"); if (lv17620) { try { var pr17620 = lv17620.play(); if (pr17620 && pr17620.catch) pr17620.catch(function () {}); } catch (e) {} } } if (dlimPausedYT && typeof playBtn !== "undefined" && playBtn && !playBtn.disabled) { try { playBtn.click(); } catch (e) {} } } dlimPausedLocal = false; dlimPausedYT = false; } };
       dlimChips.append(b);
     });
   }
