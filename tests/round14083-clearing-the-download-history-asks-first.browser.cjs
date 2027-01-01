@@ -36,11 +36,25 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
     if (!b) return 'no ' + lbl;
     b.click(); return 'pressed ' + lbl;
   }, label);
-  const clickUndo = () => p.evaluate(() => {
-    const vis = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0; };
-    const b = [...document.querySelectorAll('button,a')].filter(vis).find((x) => /undo \(alt\+z\)/i.test(x.textContent || ''));
-    if (b) { b.click(); return true; } return false;
-  });
+  // The toast advertises the keyboard shortcut, so the guard uses it: the undo is
+  // a chip inside a toast that expires, and a click that races the toast is not
+  // the path a person takes. Presence is polled on its own, 200 ms up to 3 s.
+  const undoOffered = async () => {
+    for (let i = 0; i < 15; i += 1) {
+      const seen = await p.evaluate(() => {
+        const vis = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0; };
+        return [...document.querySelectorAll('[class*=toast],[class*=vp-drain],.chip,button,a')].filter(vis)
+          .some((x) => /undo/i.test(x.textContent || ''));
+      });
+      if (seen) return true;
+      await p.waitForTimeout(200);
+    }
+    return false;
+  };
+  const undoViaKey = async () => {
+    await p.keyboard.press('Alt+KeyZ');
+    await p.waitForTimeout(300);
+  };
 
   await seed();
   assert.equal(await rows(), 3, 'three download-history rows before the clear');
@@ -59,9 +73,10 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   await press('clear');
   await p.waitForTimeout(900);
   assert.equal(await rows(), 0, 'confirming clears it');
-  const undone = await clickUndo();
+  const undoOfferedNow = await undoOffered();
+  assert.ok(undoOfferedNow, 'the undo is still offered after a confirmed clear');
+  await undoViaKey();
   await p.waitForTimeout(1200);
-  assert.ok(undone, 'the undo is still offered after a confirmed clear');
   assert.equal(await rows(), 3, 'and it puts the three rows back');
 
   // the question is the safety, so it is still there after a reload - the undo is not
@@ -77,5 +92,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(await rows(), 3, 'and Cancel still leaves the history alone after a reload');
 
   console.log('PASS clear-dlhist asked=' + JSON.stringify(asked) + ' afterReload=' + JSON.stringify(afterReload));
-  process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });

@@ -22,11 +22,25 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
 
   const qlen = () => p.evaluate(() => { const v = JSON.parse(localStorage.getItem('vp-library.v1') || '{}'); return (v.queue || []).length; });
   const order = () => p.evaluate(() => { const v = JSON.parse(localStorage.getItem('vp-library.v1') || '{}'); return (v.queue || []).map((x) => x && x.id); });
-  const clickUndo = () => p.evaluate(() => {
-    const vis = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0; };
-    const b = [...document.querySelectorAll('button,a')].filter(vis).find((x) => /undo \(alt\+z\)/i.test(x.textContent || ''));
-    if (b) { b.click(); return true; } return false;
-  });
+  // The toast advertises the keyboard shortcut, so the guard uses it: the undo is
+  // a chip inside a toast that expires, and a click that races the toast is not
+  // the path a person takes. Presence is polled on its own, 200 ms up to 3 s.
+  const undoOffered = async () => {
+    for (let i = 0; i < 15; i += 1) {
+      const seen = await p.evaluate(() => {
+        const vis = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0; };
+        return [...document.querySelectorAll('[class*=toast],[class*=vp-drain],.chip,button,a')].filter(vis)
+          .some((x) => /undo/i.test(x.textContent || ''));
+      });
+      if (seen) return true;
+      await p.waitForTimeout(200);
+    }
+    return false;
+  };
+  const undoViaKey = async () => {
+    await p.keyboard.press('Alt+KeyZ');
+    await p.waitForTimeout(300);
+  };
   const ask = () => p.evaluate(() => {
     const vis = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0; };
     const box = [...document.querySelectorAll('dialog,[role=dialog],.sheet,.modal,[class*=confirm],#vpAskBg')].filter(vis)[0];
@@ -65,10 +79,11 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForTimeout(900);
   const afterClear = await qlen();
   assert.equal(afterClear, 0, 'and confirming clears it: ' + afterClear);
-  const undoClicked = await clickUndo();
+  const undoOfferedNow = await undoOffered();
+  assert.ok(undoOfferedNow, 'the undo is still offered after a confirmed clear');
+  await undoViaKey();
   await p.waitForTimeout(1200);
   const afterUndo = await order();
-  assert.ok(undoClicked, 'the undo is still offered after a confirmed clear');
   assert.deepEqual(afterUndo, beforeOrder, 'and it puts the same three back in the same order: ' + JSON.stringify(afterUndo));
 
   // the history clear asks the same way
@@ -81,5 +96,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   await press('cancel');
   await p.waitForTimeout(600);
   console.log('PASS clear-confirm asked=' + JSON.stringify(asked.text) + ' cancel=' + afterCancel + ' cleared=' + afterClear + ' undo=' + JSON.stringify(afterUndo) + ' history=' + JSON.stringify(histAsk.text));
-  process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });

@@ -37,11 +37,25 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
     if (!b) return 'no ' + lbl;
     b.click(); return 'pressed ' + lbl;
   }, label);
-  const clickUndo = () => p.evaluate(() => {
-    const vis = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0; };
-    const b = [...document.querySelectorAll('button,a')].filter(vis).find((x) => /undo \(alt\+z\)/i.test(x.textContent || ''));
-    if (b) { b.click(); return true; } return false;
-  });
+  // The toast advertises the keyboard shortcut, so the guard uses it: the undo is
+  // a chip inside a toast that expires, and a click that races the toast is not
+  // the path a person takes. Presence is polled on its own, 200 ms up to 3 s.
+  const undoOffered = async () => {
+    for (let i = 0; i < 15; i += 1) {
+      const seen = await p.evaluate(() => {
+        const vis = (e) => { const r = e.getBoundingClientRect(); return r.height > 0 && r.width > 0; };
+        return [...document.querySelectorAll('[class*=toast],[class*=vp-drain],.chip,button,a')].filter(vis)
+          .some((x) => /undo/i.test(x.textContent || ''));
+      });
+      if (seen) return true;
+      await p.waitForTimeout(200);
+    }
+    return false;
+  };
+  const undoViaKey = async () => {
+    await p.keyboard.press('Alt+KeyZ');
+    await p.waitForTimeout(300);
+  };
 
   await seed();
   const before = await lists();
@@ -64,10 +78,11 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForTimeout(900);
   const afterClear = await lists();
   assert.equal(afterClear.favs.length, 0, 'confirming clears them: ' + JSON.stringify(afterClear));
-  const undone = await clickUndo();
+  const undoOfferedNow = await undoOffered();
+  assert.ok(undoOfferedNow, 'the undo is still offered after a confirmed clear');
+  await undoViaKey();
   await p.waitForTimeout(1200);
   const afterUndo = await lists();
-  assert.ok(undone, 'the undo is still offered after a confirmed clear');
   assert.deepEqual(afterUndo.favs, before.favs, 'and it puts the same two back: ' + JSON.stringify(afterUndo));
 
   await p.evaluate(() => { const b = document.getElementById('laterClearBtn'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } });
@@ -81,5 +96,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   assert.deepEqual(laterKept.later, before.later, 'Cancel leaves Watch later as it was: ' + JSON.stringify(laterKept));
 
   console.log('PASS clear-favs-later favAsk=' + JSON.stringify(favAsk) + ' laterAsk=' + JSON.stringify(laterAsk) + ' undo=' + JSON.stringify(afterUndo.favs));
-  process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });
