@@ -4306,3 +4306,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17403 | w9-notes | 2027-01-01 | Round 17403: a guard for the watch-stats text file, which nothing pinned |
 | 17398 | w11 | 2027-01-01 | Round 17398 (w11): the watch calendar patches the one square that changed |
 | 17405 | w6 | 2027-01-01 | Round 17405 (w6): G answers while nothing is open |
+| 17391 | w5 | 2027-01-01 | Round 17391 (w5): two download-queue guards name the id that is missing |

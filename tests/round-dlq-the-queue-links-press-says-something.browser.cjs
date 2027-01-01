@@ -32,12 +32,20 @@ const root = path.resolve(__dirname, '..');
     await p.goto(origin + '/', { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => window.__vpMainOk325, null, { timeout: 90000 });
     await p.waitForTimeout(1600);
-    await p.evaluate(() => {
+    // Round NNNN (w5): the download box and its queue-all chip were read inside the page with no check, so a page that did
+    // not draw either of them killed this guard with "Cannot read properties of null (setting 'value')" - the guard's own
+    // JavaScript, not a verdict about the app. This guard is about what the queue says after the press, so a missing id is
+    // now a named failure that says which one was not there.
+    const queued = await p.evaluate(() => {
       const u = document.getElementById('dlUrl');
+      const b = document.getElementById('dlQAllBtn');
+      if (!u || !b) return 'missing: ' + (!u ? '#dlUrl' : '') + (!b ? ' #dlQAllBtn' : '');
       u.value = 'https://vimeo.com/123456789';
       u.dispatchEvent(new Event('input', { bubbles: true }));
-      document.getElementById('dlQAllBtn').click();
+      b.click();
+      return 'ok';
     });
+    assert.equal(queued, 'ok', 'the download box draws its url field and its queue-all chip: ' + queued);
     const after = await p.evaluate(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       await wait(34000);
