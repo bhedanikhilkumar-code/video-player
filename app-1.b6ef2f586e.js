@@ -29084,7 +29084,9 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
         calEl.__calPrev3771 = { start: calStartT3771, n: calSlot3771 };
       }
     }
-    var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"), hSum = $("statsHoursSum");
+    // Round 17414 (lane w30): the sentence under the hour chart names the span of the pattern.
+Object.assign(TR_MSG, { "hours cover all your history": ["\u0918\u0902\u091f\u0947 \u092a\u0942\u0930\u0940 \u0939\u093f\u0938\u094d\u091f\u094d\u0930\u0940 \u0915\u0947 \u0939\u0948\u0902", "\u0a95\u0ab2\u0abe\u0a95\u0acb \u0a86\u0a96\u0ac0 \u0ab9\u0abf\u0ab8\u0acd\u0a9f\u0acd\u0ab0\u0ac0\u0aa8\u0abe \u0a9b\u0ac7"] });
+var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"), hSum = $("statsHoursSum");
     if (hWrap && hEl && hLab && hSum) {
       hWrap.hidden = !hasAny;
       /* Round 17409 (w11): every renderStats emptied the hour chart and appended all 24 columns again, and a play calls
@@ -29204,10 +29206,12 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
           var topPct7522 = Math.round(topShare * 100);
           var topBks8535 = [0, 1, 2, 3].filter(function (i) { return bk[i] > 0 && Math.round(bk[i] / hTot * 100) === topPct7522; });
           var partWord8535 = [T("morning"), T("afternoon"), T("evening"), T("night")];
-          hSum.textContent = topPct7522 < 40 ? T("Your watching is spread across the day.")
+          hSum.textContent = (topPct7522 < 40 ? T("Your watching is spread across the day.")
             : topBks8535.length > 1
               ? T("Mostly") + ": " + topBks8535.map(function (i) { return partWord8535[i]; }).join(", ") + " (" + topPct7522 + "% " + T("each") + ")"
-              : bFull[topBk] + " (" + topPct7522 + "%)";
+              : bFull[topBk] + " (" + topPct7522 + "%)") // Round 17414 (lane w30): the day totals are kept to the last 100 days and say so, while the hour pattern is
+ // all-time - so the line under the chart says which span it covers.
+ + " \u00b7 " + T("hours cover all your history");
         } else {
           hSum.textContent = T("Hours count from today on - watch a little and your pattern shows up.");
         }
