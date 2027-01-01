@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <head>
+<!-- round17563-badge-row-name -->
 <script>/* Round 13836 (w11): the note channel does not exist until app-1 has been parsed far enough to assign it - about 1.9 s after document start, measured. A note raised before then was lost, not queued, which is an empty catch with extra steps. This holds the words from the first moment the document parses; app-1 flushes them in order when the real function is in place. */
 (function(){if(typeof window.toast==="function")return;var e=[];window.__vpEarlyNotes13836=e;window.toast=function(m,ms,o){if(m)e.push([m,ms,o]);};})();
 
@@ -16936,26 +16937,52 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
    untouched, and the press stays as quiet as it was. */
 (function () {
   "use strict";
+  function markOne(e) {
+    if (!e || e.nodeType !== 1) return;
+    var name = (e.getAttribute("aria-label") || e.innerText || "").trim();
+    var locked = /locked:/i.test(name);
+    if (locked) {
+      if (e.getAttribute("aria-disabled") !== "true") e.setAttribute("aria-disabled", "true");
+      e.setAttribute("data-r15402", "1");
+    } else if (e.getAttribute("data-r15402") === "1") {
+      e.removeAttribute("aria-disabled");
+      e.removeAttribute("data-r15402");
+    }
+  }
   function mark() {
     var chips = document.querySelectorAll(".badge-chip");
-    for (var i = 0; i < chips.length; i++) {
-      var e = chips[i];
-      var name = (e.getAttribute("aria-label") || e.innerText || "").trim();
-      var locked = /locked:/i.test(name);
-      if (locked) {
-        if (e.getAttribute("aria-disabled") !== "true") e.setAttribute("aria-disabled", "true");
-        e.setAttribute("data-r15402", "1");
-      } else if (e.getAttribute("data-r15402") === "1") {
-        e.removeAttribute("aria-disabled");
-        e.removeAttribute("data-r15402");
-      }
-    }
+    for (var i = 0; i < chips.length; i++) markOne(chips[i]);
   }
   function watch() {
     mark();
     if (!window.MutationObserver) return;
     var seen = 0;
-    var mo = new MutationObserver(function () { mark(); });
+    /* Round 17563 (lane w27): this pass answered every mutation batch with a whole-document scan for
+       .badge-chip - 33 of them in one twelve-key typing burst, measured on the base. A batch already names the nodes
+       that arrived or the text that changed, so the pass looks only there now; the boot scan above stays. */
+    var badgePending = [];
+    function badgeScan(n) {
+      if (!n || n.nodeType !== 1 || !n.isConnected) return;
+      if (n.matches && n.matches(".badge-chip")) markOne(n);
+      if (n.querySelectorAll) {
+        var inner = n.querySelectorAll(".badge-chip");
+        for (var k = 0; k < inner.length; k++) markOne(inner[k]);
+      }
+    }
+    var mo = new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === "characterData") { badgePending.push(m.target && m.target.parentElement); continue; }
+        for (var j = 0; j < m.addedNodes.length; j++) {
+          var n = m.addedNodes[j];
+          badgePending.push(n.nodeType === 1 ? n : n.parentElement);
+        }
+      }
+      if (!badgePending.length) return;
+      var list = badgePending;
+      badgePending = [];
+      for (var k = 0; k < list.length; k++) badgeScan(list[k]);
+    });
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
     seen++;
   }
@@ -17414,24 +17441,49 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     }
     return '';
   }
+  function applyRow(row) {
+    if (!row || row.nodeType !== 1) return;
+    var span = row.querySelector('.lib-t-split');
+    if (!span || span.getAttribute('title')) return;
+    var name = nameOf(row, tailOf(row));
+    if (name) span.title = name;
+  }
   function pass() {
     var rows = document.querySelectorAll('li.lib-item');
-    for (var i = 0; i < rows.length; i++) {
-      var span = rows[i].querySelector('.lib-t-split');
-      if (!span || span.getAttribute('title')) continue;
-      var name = nameOf(rows[i], tailOf(rows[i]));
-      if (name) span.title = name;
+    for (var i = 0; i < rows.length; i++) applyRow(rows[i]);
+  }
+  var queued = 0, pending = [];
+  function scanNode(n) {
+    if (!n || n.nodeType !== 1 || !n.isConnected) return;
+    if (n.matches && n.matches('li.lib-item')) applyRow(n);
+    if (n.querySelectorAll) {
+      var inner = n.querySelectorAll('li.lib-item');
+      for (var k = 0; k < inner.length; k++) applyRow(inner[k]);
     }
   }
-  var queued = 0;
+  /* Round 17563 (lane w27): the row-name pass answered every mutation batch with a whole-document scan for
+     li.lib-item - 16 of them in one twelve-key typing burst, measured on the base. It reads the batch it was handed
+     now, and the one whole-document scan left is the boot pass. */
   function schedule() {
     if (queued) return;
     queued = 1;
-    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+    (window.requestAnimationFrame || window.setTimeout)(function () {
+      queued = 0;
+      if (pending.length) { var list = pending; pending = []; for (var i = 0; i < list.length; i++) scanNode(list[i]); }
+      else pass();
+    }, 16);
   }
   schedule();
   if (window.MutationObserver) {
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        for (var j = 0; j < muts[i].addedNodes.length; j++) {
+          var n = muts[i].addedNodes[j];
+          pending.push(n.nodeType === 1 ? n : n.parentElement);
+        }
+      }
+      if (pending.length) schedule();
+    }).observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
 </script>
