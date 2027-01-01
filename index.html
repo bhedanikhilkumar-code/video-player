@@ -17601,25 +17601,70 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
 (function () {
   if (window.__vpNameHeadW17) return;
   window.__vpNameHeadW17 = 1;
+  /* Round 17569 (w13): every batch re-scanned the whole document for `.vp-name-head` - 7 scans at boot, 14 more in four
+     idle seconds, 22 for twenty added rows - and each of those scans had nothing new to do. A batch now looks only at what
+     it added or retyped: the added elements, their descendants, and the parent of a changed text node. The full scan still
+     runs once a second, so a heading that starts matching without any child or text change (it gained the class) is still
+     picked up. */
   function pass() {
     var heads = document.querySelectorAll('.vp-name-head');
-    for (var i = 0; i < heads.length; i++) {
-      var el = heads[i];
-      var text = (el.textContent || '').trim();
-      if (!text) continue;
-      if (el.getAttribute('title') !== text) el.setAttribute('title', text);
+    for (var i = 0; i < heads.length; i++) applyTo(heads[i]);
+  }
+  function applyTo(el) {
+    if (!el || el.nodeType !== 1) return;
+    var text = (el.textContent || '').trim();
+    if (!text) return;
+    if (el.getAttribute('title') !== text) el.setAttribute('title', text);
+  }
+  function near(list) {
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      if (!n || n.nodeType !== 1) continue;
+      if (n.matches && n.matches('.vp-name-head')) applyTo(n);
+      var inner = n.querySelectorAll ? n.querySelectorAll('.vp-name-head') : [];
+      for (var j = 0; j < inner.length; j++) applyTo(inner[j]);
     }
   }
-  var queued = 0;
-  function schedule() {
+  function watched17569(records) {
+    var out = [];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      if (r.type === 'characterData') {
+        if (r.target && r.target.parentElement) out.push(r.target.parentElement);
+        continue;
+      }
+      for (var j = 0; j < r.addedNodes.length; j++) {
+        var n = r.addedNodes[j];
+        if (!n) continue;
+        if (n.nodeType === 1) out.push(n);
+        else if (n.parentElement) out.push(n.parentElement);
+      }
+    }
+    return out;
+  }
+  var queued = 0, pend17569 = null;
+  function schedule(nodes) {
+    /* Round 17569 (w13): only the boot call and the one-second sweep pass nothing at all; a batch that carries nothing
+       this pass can use must not fall back to the full scan. */
+    if (nodes) {
+      pend17569 = pend17569 || [];
+      for (var i = 0; i < nodes.length; i++) pend17569.push(nodes[i]);
+    }
     if (queued) return;
     queued = 1;
-    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+    (window.requestAnimationFrame || window.setTimeout)(function () {
+      queued = 0;
+      var list = pend17569;
+      pend17569 = null;
+      if (list) near(list); else pass();
+    }, 16);
   }
   schedule();
   if (window.MutationObserver) {
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(function (records) { schedule(watched17569(records)); })
+      .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   }
+  setInterval(pass, 1000);
 })();
 </script>
 <script>
