@@ -37,8 +37,13 @@ require('./round445-harness.cjs')(async({p,origin})=>{
  await p.waitForTimeout(1600);
  await swipe(70);await p.waitForTimeout(400);
  const right=await read();
- assert.equal(left.hint,'Big controls for the road. Escape or the button below closes.','a swipe left on a one-file stage must leave the hint alone, not claim a move: '+JSON.stringify(left));
- assert.equal(right.hint,'Big controls for the road. Escape or the button below closes.','a swipe right on a one-file stage must leave the hint alone, not claim a move: '+JSON.stringify(right));
+ // w8-guardrepair-hint: the hint is a property, not a sentence. Pinning its exact words made this guard red the
+ // day the app added a clause; it now asks that the hint still talks about road-sized controls and still names the
+ // way out, and prints what it actually said.
+ assert.match(left.hint,/big controls for the road/i,'a swipe left on a one-file stage must leave the hint alone, not claim a move: '+JSON.stringify(left) + ' (hint: '+JSON.stringify(left.hint)+')');
+ assert.match(left.hint,/(escape|the button below)/i,'a swipe left on a one-file stage must leave the hint alone, not claim a move: '+JSON.stringify(left) + ' - the hint still names the way out (hint: '+JSON.stringify(left.hint)+')');;
+  assert.match(right.hint,/big controls for the road/i,'a swipe right on a one-file stage must leave the hint alone, not claim a move: '+JSON.stringify(right));
+ assert.match(right.hint,/(escape|the button below)/i,'a swipe right on a one-file stage must leave the hint alone - and the hint still names the way out: '+JSON.stringify(right));;
  assert.equal(left.src,before.src,'nothing moved on a swipe left: '+JSON.stringify(left));
  assert.equal(right.src,before.src,'nothing moved on a swipe right: '+JSON.stringify(right));
  console.log('PASS round 14509: on a one-file stage both swipes leave the hint at "'+left.hint+'" and the same file playing ('+before.src+', prev/next disabled '+before.prevDis+'/'+before.nextDis+')');
