@@ -4428,3 +4428,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17563 | w2 | 2027-01-02 | Round 17563: the badge and row-name passes scan only what changed |
 | 17562 | w17 | 2027-01-02 | Round 17562 (w17): the first-open language card takes the mouse too |
 | 17558 | w6 | 2027-01-02 | Round 17558 (w6): a toast that has been read does not come back after an answer |
+| 17554 | w3-storage | 2027-01-02 | Round 17554: the import result line reads as a sentence in Hindi and Gujarati |
