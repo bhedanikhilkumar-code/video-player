@@ -2080,3 +2080,22 @@ clock before the reload the way the idle half did (round 17355) - but the stub h
 `document.visibilityState`, because the app reads both, and the clock has to be in before the hide/return pair.
 
 With this the touch lock's whole row is measured: idle 5/15/30 in round 17355, away -1/0/30/60/300 here.
+
+## Preview mode had no guard at all
+
+"Preview mode" (row `#previewRow267`) promises "Play each video for only this long, then go to the next queue video. Good for
+sampling a queue. YouTube player only." with chips Off / 30s / 60s / 120s. The check is `previewDue267`: the setting must be
+one of 30, 60 or 120, and the video's own second minus the second the check first saw must reach it. Nothing in the suite
+mentioned `previewSec` at all.
+
+`round17467-preview-mode-ends-each-video-at-the-seconds-it-names` measures the numbers (nothing at sec-2, the preview at
+sec+2, for 30, 60 and 120), the once-per-video rule, the reset when a new video starts, and the next-video branch. Clean: 67 s,
+GUARD-BUDGET 120 s. Red-first, both broken on purpose:
+
+- `previewDue267`'s "cur - from >= sec" to ">= 5": RED in 22 s, "at 28 s of a 30 s preview nothing has been said";
+- the once-per-video check removed: RED in 23 s, "playing the same video on does not preview it out a second time".
+
+The second mutation is the interesting one. The app pauses the video when the preview ends, and a paused video never reaches
+the check at all, so a guard that read the line once would have been green against a rule that was gone - the first version of
+this guard was, and the mutation proved it. The guard now lets the line expire and plays the same video on again before it
+asks.
