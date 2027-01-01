@@ -2122,3 +2122,19 @@ Two measurement notes: the fake player's video is 60 s long, so the guard length
 back clamps to 0 on a 60 s video and the assertion would then measure the clamp instead of the step; and the position is
 topped up before each step with the pad's own forward taps rather than by teleporting the player, because a player that jumps
 without a seek leaves the app holding two ideas of the time (round13070's note).
+
+## Three auto-dim choices, and the guards that only ever set 30 seconds
+
+"Auto-dim when idle" offers Off / 30 s / 1 min / 2 min (`prefs.autoDim285`) and promises the light sinks after the time you
+pick and any touch brings it back. Three guards mention `autoDim285`; the one that uses a value uses 30, so 1 minute and 2
+minutes were never measured at their fire points.
+
+`round17495-auto-dim-waits-the-seconds-each-chip-names` clicks each chip, drives the clock to five seconds short of the
+chosen time (no veil), five seconds past it (veil down) and then a touch (light back), plus Off never dimming. Clean: 31 s,
+GUARD-BUDGET 90 s.
+
+Red-first: the wait fixed at 30000 RED in 24 s ("with auto-dim at 60 s, 55 s of no touch leaves the light on"), and `wake()`
+no longer undimming RED in 23 s ("a touch brings the light straight back").
+
+The clock goes in before the reload - the auto-dim check is a one second interval created at page load, the shape the idle
+lock taught in round 17355.
