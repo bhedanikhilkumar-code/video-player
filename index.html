@@ -17557,24 +17557,67 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     return split ? (split.textContent || '').replace(/^…/, '').trim() : '';
   }
   function pass() {
-    document.querySelectorAll('#favList .sel-cb, #laterList .sel-cb, .sel-cb').forEach(function (cb) {
-      var li = cb.closest('li');
-      if (!li) return;
-      var name = nameOf(li);
-      if (!name || name.length < 8) return;
-      if (cb.getAttribute('aria-label') !== name) cb.setAttribute('aria-label', name);
-      if (cb.getAttribute('title') !== name) cb.setAttribute('title', name);
-    });
+    document.querySelectorAll('#favList .sel-cb, #laterList .sel-cb, .sel-cb').forEach(named17570);
   }
-  var queued = 0;
-  function schedule() {
+  function named17570(cb) {
+    var li = cb.closest ? cb.closest('li') : null;
+    if (!li) return;
+    var name = nameOf(li);
+    if (!name || name.length < 8) return;
+    if (cb.getAttribute('aria-label') !== name) cb.setAttribute('aria-label', name);
+    if (cb.getAttribute('title') !== name) cb.setAttribute('title', name);
+  }
+  /* Round 17570 (w13): every batch re-scanned the whole document and rewrote names that were already right - 8 scans at
+     boot, 13 more in four idle seconds, 22 for twenty added rows. A batch now names only the checkboxes it can have
+     changed: one that arrived, the ones inside an added subtree, and the ones of the row an addition landed in. */
+  function near17570(list) {
+    for (var i = 0; i < list.length; i++) {
+      var n = list[i];
+      if (!n || n.nodeType !== 1) continue;
+      if (n.matches && n.matches('.sel-cb')) named17570(n);
+      var li = n.closest ? n.closest('li') : null;
+      if (li) {
+        var here = li.querySelectorAll('.sel-cb');
+        for (var a = 0; a < here.length; a++) named17570(here[a]);
+      }
+      var inner = n.querySelectorAll ? n.querySelectorAll('.sel-cb') : [];
+      for (var b = 0; b < inner.length; b++) named17570(inner[b]);
+    }
+  }
+  function watched17570(records) {
+    var out = [];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      for (var j = 0; j < r.addedNodes.length; j++) {
+        var n = r.addedNodes[j];
+        if (!n) continue;
+        if (n.nodeType === 1) out.push(n);
+        else if (n.parentElement) out.push(n.parentElement);
+      }
+    }
+    return out;
+  }
+  var queued = 0, pend17570 = null;
+  function schedule(nodes) {
+    /* Round 17570 (w13): only the boot call passes nothing at all; a batch that carries nothing this pass can use must not
+       fall back to the full scan. */
+    if (nodes) {
+      pend17570 = pend17570 || [];
+      for (var i = 0; i < nodes.length; i++) pend17570.push(nodes[i]);
+    }
     if (queued) return;
     queued = 1;
-    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+    (window.requestAnimationFrame || window.setTimeout)(function () {
+      queued = 0;
+      var list = pend17570;
+      pend17570 = null;
+      if (list) near17570(list); else pass();
+    }, 16);
   }
   schedule();
   if (window.MutationObserver) {
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(function (records) { schedule(watched17570(records)); })
+      .observe(document.documentElement, { childList: true, subtree: true });
   }
 })();
 </script>
