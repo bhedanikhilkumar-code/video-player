@@ -4390,3 +4390,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17496 | w17 | 2027-01-01 | Round 17496 (w17): the translation guard asks before it calls a sentence missing |
 | 17499 | w16 | 2027-01-01 | Round 17499 (w16): the ask dialog's text box shows the ring the rest of the app shows |
 | 17500 | w19 | 2027-01-01 | Round 17500 (About line and site_blocked): neither line names a site the free server serves |
+| 17511 | w11 | 2027-01-01 | Round 17511 (w11, w13's prep): the glass sliders are not repainted when nothing changed |
