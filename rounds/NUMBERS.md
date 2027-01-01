@@ -4308,3 +4308,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17405 | w6 | 2027-01-01 | Round 17405 (w6): G answers while nothing is open |
 | 17391 | w5 | 2027-01-01 | Round 17391 (w5): two download-queue guards name the id that is missing |
 | 17387 | w17 | 2027-01-01 | Round 17387 (w17): the w30 volume note is accepted when its own guard is on disk |
+| 17396 | w4 | 2027-01-01 | Round 17396 (w4): a module can declare the anchor it replaces |

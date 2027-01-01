@@ -9346,6 +9346,47 @@ def landing_owned_paths(root):
     return {os.path.normpath(LEDGER)}
 
 
+# Round 17396 (w4) __vpAnchorOnly17396, from main: a module may declare the anchor it replaces instead of the whole file's
+# base hash. index.html moves every one or two minutes, so a module that patches one inline function could not name the base of
+# the whole file and still land in a busy fleet: 17363 died twice with "writes index.html from a base that is not this tip". An
+# anchor declaration says what such a module really depends on - that text, still in the tip - and it is refused when gone.
+def _declared_anchors(patch_paths):
+    """ANCHORFILE_n = "<path> <anchor>": the paths a module edits in place, and the text each one replaces."""
+    out = {}
+    for path in patch_paths or []:
+        try:
+            text = open(path, encoding='utf-8').read()
+        except Exception:
+            continue
+        for m in re.finditer(r'^ANCHORFILE_\d+\s*=\s*"([^" ]+) (.*)"\s*$', text, re.M):
+            out[m.group(1)] = m.group(2)
+    return out
+
+
+def _anchor_present(root, ref, path, anchor):
+    """Whether the tip's copy of path still carries the text an anchor declaration replaces."""
+    import subprocess
+    try:
+        blob = subprocess.run(['git', 'cat-file', 'blob', '%s:%s' % (ref, path)], cwd=root,
+                              capture_output=True, text=True, timeout=20).stdout
+    except Exception:
+        return False
+    return bool(blob) and bool(anchor) and anchor in blob
+
+
+def anchor_refusal(root, base, anchors):
+    """(path, anchor) pairs whose anchor the tip no longer carries."""
+    return [(rel, anchor) for rel, anchor in sorted((anchors or {}).items())
+            if not _anchor_present(root, base, rel, anchor)]
+
+
+def anchor_gone_sentence(rel, anchor, base):
+    """What a landing says when the text a module replaces is not in the tip."""
+    return ('land: REFUSED - the patch module says it replaces an anchor in %s, and the tip (%s) does not carry it: %r. '
+            'An anchor declaration is the whole base a module of this kind claims, so this is the whole check: re-read the file '
+            'and declare the text that is there now. Nothing was committed.' % (rel, str(base)[:8], anchor[:120]))
+
+
 def revert_refusal(root, base, declared):
     """The files whose declared base is not what the tip holds, with the commit that changed each one.
 
@@ -10354,7 +10395,12 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
         # tip it commits on - is never a stale base, and the fleet lands every ten to thirty seconds, so a prep's declaration for it is
         # stale before the lock is taken. The rule is a committed fixture, so the guard can prove which files are the landing's.
         _owned = landing_owned_paths(root)
-        for _rel, _declared, _now, _who in revert_refusal(root, base, {k: v for k, v in (declared or {}).items() if k not in _owned}):
+        # Round 17396 (w4): an anchored path is checked by its anchor, not by the whole file's hash, so a module that replaces
+        # one inline function can land while other lanes keep merging the rest of that file.
+        _anchors = _declared_anchors(patches)
+        for _rel, _anchor in anchor_refusal(root, base, _anchors):
+            stop(4, anchor_gone_sentence(_rel, _anchor, base))
+        for _rel, _declared, _now, _who in revert_refusal(root, base, {k: v for k, v in (declared or {}).items() if k not in _owned and k not in _anchors}):
             stop(4, revert_sentence(_rel, _declared, _now, _who))
     if committing:
         # Round 11797 (worker 4), from main: scripts/bundles.manifest records the bytes this tree shipped, and a relink rewrites it
