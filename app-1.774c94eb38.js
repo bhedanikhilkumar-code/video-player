@@ -1437,6 +1437,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "A line ends at {l}, after this video ends at {e}. If this is the wrong video, change the playback target.": ["एक पंक्ति {l} पर ख़त्म होती है, जबकि यह वीडियो {e} पर ही ख़त्म हो जाता है. अगर यह गलत वीडियो है, तो किस वीडियो में चलाएं वाला चयन बदलें.", "એક પંક્તિ {l} પર પૂરી થાય છે, જ્યારે આ વીડિયો {e} પર જ પૂરો થઈ જાય છે. જો આ ખોટો વીડિયો હોય, તો કયા વીડિયોમાં ચલાવવું તે બદલો."],
    "Skipped 1 subtitle line whose timing or text could not be used.": ["1 सबटाइटल पंक्ति छोड़ी गई, जिसका समय या लिखावट इस्तेमाल नहीं हो सकी.", "1 સબટાઇટલ પંક્તિ છોડી, જેનો સમય કે લખાણ વાપરી શકાયું નહીં."],
    "Skipped {n} subtitle lines whose timing or text could not be used.": ["{n} सबटाइटल पंक्तियाँ छोड़ी गईं, जिनका समय या लिखावट इस्तेमाल नहीं हो सकी.", "{n} સબટાઇટલ પંક્તિઓ છોડી, જેનો સમય કે લખાણ વાપરી શકાયું નહીં."],
+    "Skipped 1 history row this app could not read.": ["1 पुरानी पंक्ति छोड़ी गई जिसे यह ऐप पढ़ नहीं सका।", "1 જૂની પંક્તિ છોડી ગઈ જે આ ઍપ વાંચી ન શકી."],
+    "Skipped {n} history rows this app could not read.": ["{n} पुरानी पंक्तियाँ छोड़ी गईं जिन्हें यह ऐप पढ़ नहीं सका।", "{n} જૂની પંક્તિઓ છોડી ગઈ જે આ ઍપ વાંચી ન શકી."],
    "Gesture pad. Left-handed layout: double-tap the left side to go forward {a} seconds, the right side to go back {b} seconds on the swapped pad. Swipe up or down to change the volume.": ["जेस्चर पैड. बाएं हाथ का लेआउट: बाईं ओर डबल-टैप से {a} सेकंड आगे, दाईं ओर डबल-टैप से {b} सेकंड पीछे. आवाज़ के लिए ऊपर/नीचे स्वाइप करें.", "જેસ્ચર પૅડ. ડાબા હાથનું લેઆઉટ: ડાબી બાજુ ડબલ-ટૅપથી {a} સેકંડ આગળ, જમણી બાજુ ડબલ-ટૅપથી {b} સેકંડ પાછળ. અવાજ માટે ઉપર/નીચે સ્વાઇપ કરો."],
    "Gesture pad. Double-tap the left side to go back {a} seconds, the right side to go forward {b} seconds. Swipe up or down to change the volume.": ["जेस्चर पैड. बाईं ओर डबल-टैप से {a} सेकंड पीछे, दाईं ओर डबल-टैप से {b} सेकंड आगे. आवाज़ के लिए ऊपर/नीचे स्वाइप करें.", "જેસ્ચર પૅડ. ડાબી બાજુ ડબલ-ટૅપથી {a} સેકંડ પાછળ, જમણી બાજુ ડબલ-ટૅપથી {b} સેકંડ આગળ. અવાજ માટે ઉપર/નીચે સ્વાઇપ કરો."],
    "Waiting": ["इंतज़ार में", "રાહમાં"],
@@ -80220,14 +80222,42 @@ var repl1241414 = vpAddedSincePEND(snap478);
          the storage card counted them. The cleaned map is written back once, and the next render finds nothing to
          delete, so this cannot write in a loop. */
       var junk505 = 0;
-      Object.keys(hist).forEach(function (k) { var p505 = String(k).split("|"); if (!hist[k] || typeof hist[k] !== "object" || p505.length < 3 || String(k).indexOf("file:") !== 0) { delete hist[k]; junk505++; } });
+      /* legacyHistoryKeptTODAY */
+      /* Round <N> (w31): this filter called every row not keyed "file:<name>|<size>|<modified>" junk, deleted it from the
+         map and wrote the cleaned map back once - so the first boot on a new build deleted a person's whole Recommended
+         history. Round 13391's own comment in this bundle promises the opposite ("A row written before this round keeps its
+         bare name and is never rewritten by an identity row"), and the shelf below reads both shapes
+         (hist["file:" + k] || hist[k]). A row the shelf can read is kept now; only a row nothing can read is dropped, and
+         the drop is named once. Measured on the base with three legacy rows: the store was {} after one reload, no note. */
+      Object.keys(hist).forEach(function (k) {
+        var p505 = String(k).split("|"), e505 = hist[k];
+        var ok505 = !!e505 && typeof e505 === "object" && !Array.isArray(e505);
+        var file505 = ok505 && String(k).indexOf("file:") === 0 && p505.length >= 3;
+        var bare505 = ok505 && String(k).indexOf("file:") !== 0 && String(k).trim() !== "" && p505.length >= 1;
+        if (!file505 && !bare505) { delete hist[k]; junk505++; }
+      });
       /* Round 16288 (w11): the shelf is a list of files, and this reader took every key in the store - a key that is
          not "file:<name>|<size>|<modified>" painted a row of its own. Measured on the base with two real files and one
          stray key "garbage": three rows, the third reading "garbage - Opened once" with a Play button for a file the
          app never had, and the stray key counted against the 40-file cap. The de-dupe loop below already refused these
          keys; the row list and the cap do too now, and the cleaned map is written back once like the junk filter. */
       var p505hist16288 = 1;
-      if (junk505) { try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (eJ505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); } }
+      if (junk505) {
+        try { localStorage.setItem(HK, JSON.stringify(hist)); } catch (eJ505) { if (window.vpStorageWarning276) window.vpStorageWarning276(); }
+        /* Round <N> (w31): the rows this drop removed were never mentioned - the shelf simply came back shorter. It says
+           once, on its own line, how many rows it could not read, so a person is not left guessing where a row went. */
+        try {
+          if (!window.__vpHJunkSaid505) {
+            window.__vpHJunkSaid505 = true;
+            var said505 = H("lpRecsMsg505");
+            if (said505) {
+              said505.textContent = junk505 === 1
+                ? T("Skipped 1 history row this app could not read.")
+                : T("Skipped {n} history rows this app could not read.").replace("{n}", String(junk505));
+            }
+          }
+        } catch (eS505) {}
+      }
       /* Round 12882 (w3-storage): the same hole round 12854 closed for the history map, one store over. A position row this loop cannot
          read - a string, a null, a row whose time is zero - was skipped and left in the store for good, where nothing
          reads it and nothing removes it. The cleaned map is written back once, and the next render finds nothing to
