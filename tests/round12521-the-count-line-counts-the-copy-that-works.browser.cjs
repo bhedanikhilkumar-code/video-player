@@ -108,6 +108,10 @@ function shelfStores() {
   try {
     await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
+    await page.waitForFunction(() => !!document.getElementById('offlineShelf432'), null, { timeout: 30000, polling: 100 });
+    /* Round 17452 (w3-storage): the shelf card is mounted a beat after __vpMainOk325, so the guard's own open landed on
+       null and the shelf never painted - measured on the tip: right after the flag the card is absent, and with a two
+       second wait it is there and the shelf lists both rows with an honest count. The card is waited for, then opened. */
     await page.evaluate(() => { const d = document.getElementById('offlineShelf432'); if (d) d.open = true; });
 
     await page.setInputFiles('#offlineFiles432', [CLIP_ONE, CLIP_TWO]);
@@ -120,6 +124,10 @@ function shelfStores() {
     assert.equal(dropped.dropped, 1, 'the measurement must remove one copy\'s bytes: ' + JSON.stringify(dropped));
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
+    await page.waitForFunction(() => !!document.getElementById('offlineShelf432'), null, { timeout: 30000, polling: 100 });
+    /* Round 17452 (w3-storage): the shelf card is mounted a beat after __vpMainOk325, so the guard's own open landed on
+       null and the shelf never painted - measured on the tip: right after the flag the card is absent, and with a two
+       second wait it is there and the shelf lists both rows with an honest count. The card is waited for, then opened. */
     await page.evaluate(() => { const d = document.getElementById('offlineShelf432'); if (d) d.open = true; });
     await page.waitForFunction(() => document.querySelectorAll('.offline-open432').length === 2, null, { timeout: 30000, polling: 200 });
 
