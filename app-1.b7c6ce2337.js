@@ -76108,7 +76108,12 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
       $("offlineCount432").textContent=hasRows12528?(function(){var ok10510=rows.filter(function(x){return x.usable437;}),by10510=ok10510.reduce(function(n,x){return n+x.size;},0);try{window.__vpShelfBytes432=by10510;}catch(e){}return T("Offline files: {n} · {size} of 250 MB").replace('{n}',ok10510.length).replace('{size}',(typeof window.__vpSize9485==="function")?window.__vpSize9485(by10510):((by10510/1048576).toFixed(1)+" MB"))+((rows.length>ok10510.length)?" \u00b7 "+window.__vpCountLine("1 broken copy needs saving again.","{n} broken copies need saving again.",rows.length-ok10510.length,{n:rows.length-ok10510.length}):"");})():"";
       if (bundleBox437) bundleBox437.hidden = !hasRows12528;
       if (sessionCard) sessionCard.hidden = !hasRows12528;
-      if (savedCard435) savedCard435.hidden = !hasRows12528;
+      /* Round 17587 (w6): the saved-session card went away with the last shelf copy, so a session whose copies were
+           all deleted could not be loaded, repaired or removed - though it was still stored and its row still named the
+           copies it had lost. Measured with a real mouse press: after deleting the session's only copy the card was
+           hidden, its Load chip measured 0x0, and the row read "Missing or incomplete saved copies: 1". A shelf with
+           saved sessions keeps the card, even with no copies left on it. */
+        if (savedCard435) savedCard435.hidden = !hasRows12528 && !(readSaved435() || []).length;
       // Round 8129 (w2): removing copies was one at a time, each behind its own confirm, so a shelf at
       // its own limit of 20 files took twenty confirms to empty. One button, one confirm, and the
       // confirm says how many and how much - "Are you sure?" tells a person nothing to be sure about.
