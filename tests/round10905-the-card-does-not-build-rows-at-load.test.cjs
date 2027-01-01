@@ -14,7 +14,11 @@ const src = fs.readFileSync(path.join(dir, bundles[0]), 'utf8');
 
 const at = src.indexOf('var oldRL10=renderLib');
 assert.ok(at > 0, 'the Let go of favourites card is gone from the bundle (no oldRL10 wrapper)');
-const boot = src.slice(at, at + 500);
+// Round 10905 repair (w17): the block ends at the wrapper's own closing, not at a character count - round 16840
+// added a comment inside this block and pushed paintHead() to 763 characters, so a 500-character window read the
+// comment and called the card silent.
+const bootEnd = src.indexOf('})();', at);
+const boot = src.slice(at, bootEnd > at ? bootEnd + 5 : at + 500);
 
 assert.ok(boot.indexOf('paintHead()') >= 0, 'the card no longer paints its head at load, so a closed card would have no title:\n' + boot);
 assert.ok(boot.indexOf('push(paint);paint();') < 0, 'the card paints its full row list at load again:\n' + boot);
