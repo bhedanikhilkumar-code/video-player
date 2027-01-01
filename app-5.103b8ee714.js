@@ -101,6 +101,13 @@
     // note's strip: on 390x844 with a 420px keyboard, Load video at y 487 lifted the note 365px to y -16 with its
     // top cut off the screen. The keyboard owner (kbFit7541, app-1) publishes its height here.
     var vis13902 = Math.max(0, vh - (window.__vpKbPx7541 || 0));
+    /* Round 17476 (w14): the note's height was read twice in one call - once for the caption bar's strip and
+       again for the Load video strip, the second read after --vp-cap-h had been written, which forced a fresh
+       layout of a page holding ~9,800 nodes. It is measured once here, before either write, and both strips
+       and the note's room use that one number. */
+    var noteEl17476 = document.getElementById("vpToast");
+    var noteShown17476 = !!(noteEl17476 && noteEl17476.classList.contains("show"));
+    var noteH17476 = noteShown17476 ? noteEl17476.offsetHeight : 0;
     if (ov && !ov.hidden) {
       var r = ov.getBoundingClientRect();
       // Only a bar that stands in the note's own strip counts - a bar on the bottom edge of the screen takes the
@@ -110,9 +117,9 @@
       // note's cost here. Two forced layouts and a computed-style read were the reason: the note's height was read
       // twice (the second time after --vp-cap-h had been written, which forces a fresh layout) and --vp-kb was read
       // back out of the stylesheet. The height is read once now and --vp-kb comes from the listener that owns it.
-      var t = document.getElementById("vpToast");
-      var noteShown9348 = !!(t && t.classList.contains("show"));
-      var noteH = noteShown9348 ? t.offsetHeight : 0;
+      var t = noteEl17476;
+      var noteShown9348 = noteShown17476;
+      var noteH = noteH17476;
       var kb = window.__vpKbPx7541 || 0;
       var noteTop = vh - 18 - kb - noteH;
       if (r.height > 0 && r.top < vis13902 && r.bottom > noteTop) h = Math.round(vh - r.top + 8);
@@ -123,9 +130,8 @@
     // bar's numbers, because the bar is usually hidden and then those are never read; the larger lift wins, so one
     // variable still owns the note's bottom and the note-room ceiling still caps it.
     (function () {
-      var t = document.getElementById("vpToast");
-      if (!t || !t.classList.contains("show")) return;
-      var noteH = t.offsetHeight;
+      var noteH = noteH17476;
+      if (!noteShown17476) return;
       var lb = document.getElementById("loadBtn");
       if (!lb || !noteH) return;
       var lbR = lb.getBoundingClientRect();
