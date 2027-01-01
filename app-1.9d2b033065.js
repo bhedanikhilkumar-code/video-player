@@ -34509,7 +34509,7 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
            ("Moments cleared (2)"), while the file said only that a download had started - measured with two moments on
            one video. The count is taken from the same store the file is built from. */
         var totalMomW9 = ids.reduce(function (n, id) { return n + (Array.isArray(marks[id]) ? marks[id].length : 0); }, 0);
-        toast(T("Started the text file download.") + " (" + totalMomW9 + ")" + " " + T("If no file appears, use Copy list - it copies the same moments to your clipboard."));
+        toast(T("Started the text file download.") + " " + (totalMomW9 === 1 ? "1" + T(" moment.") : totalMomW9 + T(" moments.")) + " " + T("If no file appears, use Copy list - it copies the same moments to your clipboard."));
       } catch (e) { window.toastFail9064(T("Could not save the file. Try again.")); }
     });
   })();

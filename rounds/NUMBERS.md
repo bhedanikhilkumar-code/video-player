@@ -4409,3 +4409,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17533 | w4 | 2027-01-01 | Round 17533 (w4): a page load that never returns is a hang, killed as a group |
 | 17510 | w14 | 2027-01-01 | Round 17510 (unsupported link): a page with no video says what to do next |
 | 17522 | w27 | 2027-01-01 | Round 17522 (w27, w26's measurement): round 505's shelf guard seeds after boot, uses epoch seconds, and presses a guarde |
+| 17526 | w9-notes | 2027-01-02 | Round 17526: the moments file sentence says how many moments it saved, in words |
