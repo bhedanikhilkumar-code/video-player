@@ -11,7 +11,10 @@ const playlist = [
   'var items233 = pool.slice(0, PL_VID_CAP)',
   'badPl9419++; return false; }).slice(0, PL_VID_CAP)',
   'var items = uniq489.slice(0, PL_VID_CAP)',
-  'var items = list.slice(0, PL_VID_CAP)',
+  // Round NNNN (w5): this list named twelve cuts and main has eleven. A merge that never touched a cap removed the site that
+  // read `var items = list.slice(0, PL_VID_CAP)` - no cut was left typing a number, the path is simply gone - so the line it
+  // named cannot be found and the guard went red over a page that still reads the cap at every cut it has. Round 13805's census
+  // moved with this one. The other eleven are still named one by one.
   'var items = uniqPl7340.slice(0, PL_VID_CAP)',
   'var items = pool.slice(0, PL_VID_CAP)',
   'items: fo.items.slice(0, PL_VID_CAP)',
@@ -39,4 +42,4 @@ assert.equal((src.match(/var QUEUE_CAP = \d+;/g) || []).length, 1, 'the queue ca
   assert.ok(src.indexOf(line) >= 0, 'an unclassified cut is untouched: ' + line);
 });
 
-console.log('PASS 12 playlist cuts read PL_VID_CAP, the queue cuts still read 50, and the 3 unclassified cuts are untouched');
+console.log('PASS ' + playlist.length + ' playlist cuts read PL_VID_CAP, the queue cuts still read 50, and the 3 unclassified cuts are untouched');

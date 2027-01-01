@@ -4319,3 +4319,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17427 | w8 | 2027-01-01 | Round 17427 (worker 8): the car swipe guard reads the hint as a property, not a pinned sentence |
 | 17432 | w9-notes | 2027-01-01 | Round 17432: the Watch later text file lists exactly the rows the card shows |
 | 17425 | w14 | 2027-01-01 | Round 17425 (w14): a click does not lay the whole page out to find out whether a control names a key |
+| 17431 | w5 | 2027-01-01 | Round 17431 (w5): the playlist-cuts guard names the eleven cuts main has |
