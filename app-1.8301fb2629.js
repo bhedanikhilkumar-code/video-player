@@ -5612,16 +5612,22 @@ Object.assign(TR_MSG, {
     queueList.parentNode.insertBefore(box, queueList);
     no.addEventListener("click", function () { if (box.parentNode) box.parentNode.removeChild(box); });
     yes.addEventListener("click", function () {
-      var added15044 = 0;
+      var added15044 = 0, full15044 = 0;
       items.forEach(function (it) {
         var dup15044 = false;
         for (var i = 0; i < lib.queue.length; i++) { if (lib.queue[i] && lib.queue[i].id === it.id) { dup15044 = true; break; } }
         if (dup15044) return;
+        /* Round 17408 (lane w27): every other add path in the app stops at QUEUE_CAP and says "{n} not added: the queue is
+           full at 50 videos." - this one pushed past the cap and then said "Added 3 videos", which was not true. */
+        if (lib.queue.length >= QUEUE_CAP) { full15044++; return; }
         lib.queue.push({ id: it.id, title: it.title });
         added15044++;
       });
       if (added15044) { try { saveLib(); } catch (e15044c) {} try { paintQueue12471(); } catch (e15044d) {} }
-      say.textContent = T("Added {n} videos to the queue.").split("{n}").join(String(added15044));
+      var said15044 = added15044 === 1 ? T("Added 1 video to the queue.") : T("Added {n} videos to the queue.").split("{n}").join(String(added15044));
+      if (!added15044) said15044 = "";
+      if (full15044) said15044 = (said15044 ? said15044 + " " : "") + T("{n} not added: the queue is full at " + QUEUE_CAP + " videos.").split("{n}").join(String(full15044));
+      say.textContent = said15044;
       if (yes.parentNode) yes.parentNode.removeChild(yes);
       if (no.parentNode) no.parentNode.removeChild(no);
       if (added15044) setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 5000);
