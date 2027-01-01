@@ -18081,7 +18081,12 @@ def main():
     _queued = False
     if postmerge_queue_on(root):
         _queued = queue_postmerge(tok, merge['sha'], args.branch, root, bool(declares_version(args.files)))
-        release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
+        # Round 17483 (w29), from round11608's red: this release ran for every round that queued postmerge work,
+        # whether or not this call had taken the lock - a free round finishing deleted whichever lock was live at
+        # that moment, which is the exact hazard round 11608 was written for. It is given back only by the call that
+        # holds it; the postmerge steps below run outside the lock either way.
+        if _held_early or _LOCK_TAKEN_AT:
+            release_lock_phased(tok, landed='commit %s and merge %s' % (sha, merge['sha']), lane=args.branch)
     drop_branch(tok, args.branch, root)
     phase('branch')
     maybe_publish_release(tok, merge['sha'], args.files)
