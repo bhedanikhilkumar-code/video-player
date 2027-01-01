@@ -15963,6 +15963,23 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     window.__vpPickAnswer9062 = true;
     try { toast(T("Favourites keeps YouTube videos.")); } finally { window.__vpPickAnswer9062 = wasH17402; }
   });
+  /* Round 17405 (w6): the same early return left G silent before a video starts - its branch in the player's
+     handler ends in `else handled = false`, so a press with nothing open did nothing at all. Measured at 390x844 with
+     nothing playing: the line stayed as it was. The app already carries the sentence for this state ("Load a video
+     first.", 23 call sites and translated); G says it now, the way the other keys answer there. */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "g" && e.key !== "G") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvG = $("lpVideo");
+    if (lpvG && !lpvG.hidden && lpvG.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    var wasG17405 = window.__vpPickAnswer9062;
+    window.__vpPickAnswer9062 = true;
+    try { toast(T("Load a video first.")); } finally { window.__vpPickAnswer9062 = wasG17405; }
+  });
   /* Round 17373 (w6): the same early return kept Y dead before a video starts. Measured at 390x844 with nothing
      playing: pressing Y showed nothing at all and the clipboard stayed empty, so "Load a video first, then copy its
      link." was never on screen. Q got this in round 10250 and E in round 17366; Y answers there too now, and its
