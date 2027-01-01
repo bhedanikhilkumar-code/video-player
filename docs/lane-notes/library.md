@@ -2140,3 +2140,11 @@ queue" in the card's own line while nothing ran. The app's refusal ("The queue i
 #libError in the library card - measured at 390x844 it sat at y=42055 with the page at scrollY 0, and at
 320x568 at y=45730. The dock's step chip already relays that sentence into its own line (round 15201);
 the card now does the same, and only for the two queue steps, so a working cell still names its action.
+
+## Round 17563 (lane w27): the badge and row-name passes scan only what changed
+
+Two inline passes answered every mutation batch with a whole-document querySelectorAll: the locked-badge
+pass (round 15402, .badge-chip) and the row-name pass (li.lib-item). Measured on the base at 390x844 with
+twelve characters typed into the library search: 33 and 16 whole-document scans. Each pass now reads the
+batch it was handed - the added nodes' subtrees, and for the badge pass the parent of a changed text
+node - and the boot scan stays.
