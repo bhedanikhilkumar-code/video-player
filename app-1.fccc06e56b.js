@@ -26590,7 +26590,11 @@ var repl124149 = vpAddedSincePEND(snap415);
         libBackupMsg.textContent = baseLine10112; + fn + " " + (fn === 1 ? T("favourite") : T("favourites")) + T(" and ") + pn + " " + (pn === 1 ? T("playlist") : T("playlists")) + "."; libBackupMsg.textContent = baseLine10112;
         /* Round 16480 (w6): the chip offering the undo was on screen and the line beside it never said so,
            so the only undo in this card was found by noticing a button. The line names the key while it is up. */
-        try { if (libBackupMsg.textContent && sessionStorage.getItem("vp-import-undo")) libBackupMsg.textContent += " " + T("Press Alt+Z to undo it."); } catch (eAltW6) {}
+        /* round-17660 (w3-storage): a file that carried no rows and no settings changed nothing, and the card still kept the
+   import's undo record - so the line read "... Press Alt+Z to undo it." and the Undo chip sat on screen over lists that
+   had not moved. Measured at 390x844: importing {} left the chip up, and Alt+Z only cleared the line. A no-op import
+   drops the record now, so the chip hides and the line stops naming a key that does nothing. */
+        try { if (libBackupMsg.textContent && sessionStorage.getItem("vp-import-undo")) { if (libBackupMsg.textContent === T("Nothing new to import - this backup carries no rows.")) { if (typeof window.__vpImportSnap === "function") window.__vpImportSnap(null); } else libBackupMsg.textContent += " " + T("Press Alt+Z to undo it."); } } catch (eAltW6) {}
         /* Round 14602 (w14): a backup written by a newer build carries lists and stores this build has never heard of -
            a watch party list, a store a later version added - and the merge above takes only the ones it knows. The card
            then said "Imported 1 queued, 0 favourites and 0 playlists." and nothing else, a sentence that reads as a whole
