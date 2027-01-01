@@ -12,7 +12,17 @@ test(async ({ p, boot }) => {
   const started = [];
   let open = 0, maxOpen = 0;
   await p.route(API + '/health', (r) => r.fulfill({ status: 200, body: 'ok' }));
+  /* Guard's own setup, measured 2026-01-01 05:31 IST: this route answered EVERY POST /tasks with {id:'t1'}, including the
+     format lookup the queue runs first - so the card sat at "Looking up formats..." and the queue rows were never painted
+     ("the first row says it is downloading: undefined"), while the one request it counted made the ordering assertion look
+     satisfied. The lookup gets its own answer now; only a download request counts as a start. */
+  await p.route(API + '/tasks/info1', (r) => r.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ status: 'done', progress: 100, result: { title: 'One', formats: [{ id: 'mp4', label: 'mp4', ext: 'mp4' }] } })
+  }));
   await p.route(API + '/tasks', async (r) => {
+    const body = (r.request().postData() || '');
+    if (/"type"\s*:\s*"info"/.test(body)) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'info1' }) });
     started.push(Date.now());
     open++; if (open > maxOpen) maxOpen = open;
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 't' + started.length }) });
