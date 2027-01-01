@@ -44,11 +44,41 @@ window.__vpAddStyle = (function () {
     (document.head || document.documentElement).appendChild(pool);
     return pool;
   }
+  /* Round 17595 (w13): appending to a live stylesheet makes the browser recalculate style for the whole page - 3 to 11.8 ms
+     a call on the boot page, 38 ms for the five calls in the four seconds after __vpMainOk. The same CSS appended to a
+     detached style element costs nothing and `insertRule` on the live sheet costs 0.2 ms, so the price is the
+     recalculation. One plain rule goes in through insertRule at the end of the sheet (the cascade order stays the call
+     order); anything else - an at-rule, a comment, more than one block - takes the old text path, and add.fallbacks counts
+     those. add.css(), add.parts() and add.count() are unchanged. */
+  function simpleRule17595(css) {
+    var s = String(css).trim();
+    if (!s) return null;
+    if (s.indexOf("@") >= 0 || s.indexOf("/*") >= 0) return null;
+    var opens = 0, closes = 0;
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i);
+      if (ch === "{") opens++;
+      else if (ch === "}") closes++;
+    }
+    if (opens !== 1 || closes !== 1) return null;
+    if (s.charAt(s.length - 1) !== "}") return null;
+    if (s.indexOf("{") < 1) return null;
+    return s;
+  }
   var add = function (css) {
     if (!css) return;
-    el().appendChild(document.createTextNode(css));
     parts.push(css);
+    var one = simpleRule17595(css);
+    if (one) {
+      try {
+        var sheet = el().sheet;
+        if (sheet) { sheet.insertRule(one, sheet.cssRules.length); return; }
+      } catch (e) {}
+    }
+    add.fallbacks++;
+    el().appendChild(document.createTextNode(css));
   };
+  add.fallbacks = 0;
   add.css = function () { return parts.join("\n"); };
   add.count = function () { return parts.length; };
   add.parts = function () { return parts.slice(); };
