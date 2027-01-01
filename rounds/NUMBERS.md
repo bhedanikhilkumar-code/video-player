@@ -4440,3 +4440,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17576 | w17 | 2027-01-02 | Round 17576 (w17): the lane-notes index lists the landing-subject corrections page |
 | 17548 | w27 | 2027-01-02 | Round 17548 (w27, w21's measurement): the site search finds the address a person copied |
 | 17557 | w15 | 2027-01-02 | Round 17557 (w15): the What-s-New card-name guards are retired |
+| 17565 | w14 | 2027-01-02 | Round 17565: a language pack that does not arrive leaves a whole English page and a line that retries |

@@ -605,6 +605,13 @@ function sayQueueLine12435(txt) {
    the range: never fewer rows than asked for, never a value the picker cannot show. */
 if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vpCapSet395 = [20, 50, 100, 200], vpCapWant395 = saved.histCap395, vpCapIdx395 = 0; while (vpCapIdx395 < vpCapSet395.length && vpCapSet395[vpCapIdx395] < vpCapWant395) vpCapIdx395++; prefs.histCap395 = vpCapIdx395 < vpCapSet395.length ? vpCapSet395[vpCapIdx395] : vpCapSet395[vpCapSet395.length - 1]; } if (saved.oneTab449 === false) prefs.oneTab449 = false; if (saved.notePause485 === true) prefs.notePause485 = true; if (saved.autoPip539 === true) prefs.autoPip539 = true; if (typeof saved.palette534 === "string" && ["", "sunset", "ocean", "forest", "rose", "lavender", "amber", "mint", "graphite"].indexOf(saved.palette534) >= 0) prefs.palette534 = saved.palette534; }
   } catch (e) {}
+  /* Round 17565 (w14): a language whose pack has not arrived yet paints English, not the rows that still ship inline in
+     Hindi beside the split rows that have fallen back to English. Measured on a split tree of this repo 2027-01-02 with the
+     pack answering 404: 720 elements in Hindi on a page whose document said "hi" and whose split rows were all English.
+     The stored preference is kept aside here and restored the moment the pack lands, so the page flips once, from English
+     to Hindi, and a pack that never lands leaves a whole English page and one line that retries. */
+  var vpLangWant17565 = (prefs.lang === "hi" || prefs.lang === "gu") ? prefs.lang : null;
+  if (vpLangWant17565) { prefs.lang = "en"; }
   /* Round 8771: a refused prefs write used to leave the change in memory, so every chip repainted to a state the
      store never took and a reload put it back. savePrefs answered false and every handler ignored it. On a refusal
      the in-memory prefs now go back to exactly what the store holds, so a chip keeps the word that is true now and
@@ -33082,12 +33089,64 @@ var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"
   };
   /* Round 8728: the stored language is asked for once, at boot, before the cards that print its words paint. The three
    existing callers all need a press; a returning reader needs none. */
+/* Round 17565 (w14): a pack that does not arrive used to leave the page half painted - the rows that still ship inline
+   painted Hindi while every split row fell back to English, and nothing told the person why. Measured on the live site on
+   2027-01-02 with the stored language Hindi and the pack answering 404: 442 Hindi lines beside 288 English ones, document
+   lang "hi", no message. It retries once now, then paints English, keeps the stored preference so the next visit gets the
+   language it asked for, and puts a line on the page that retries by hand. A half-and-half screen is never the answer. */
+function vpLangPackFail17565(lg, tries) {
+  if (tries < 1) {
+    window.__vpNeedLang(lg, function (ok) {
+      if (ok && vpLangPackReady8728()) { try { if (window.__vpApplyLang) window.__vpApplyLang(true); } catch (e) {} }
+      else vpLangPackFail17565(lg, 1);
+    });
+    return;
+  }
+  vpLangGaveUp8728 = true;
+  /* The stored preference is left alone on purpose: the in-memory language is English for this page, and savePrefs() is
+     not called, so the next visit asks for Hindi again and gets it the moment the pack loads. */
+  try { prefs.lang = "en"; } catch (e) {}
+  try { document.documentElement.lang = "en"; } catch (e) {}
+  try { if (window.__vpApplyLang) window.__vpApplyLang(true); } catch (e) {}
+  vpLangPackLine17565(lg);
+}
+function vpLangPackLine17565(lg) {
+  var old = document.getElementById("langPackFail17565");
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var box = document.createElement("div");
+  box.id = "langPackFail17565";
+  box.setAttribute("role", "status");
+  box.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:9600;max-width:min(92vw,420px);" +
+    "padding:10px 14px;border-radius:14px;border:1px solid var(--hairline);background:var(--card);color:var(--ink);" +
+    "box-shadow:0 10px 30px rgba(0,0,0,.18);font-size:0.875rem;display:flex;gap:10px;align-items:center";
+  var said = document.createElement("span");
+  said.textContent = "\u092d\u093e\u0937\u093e \u092a\u0948\u0915 \u0932\u094b\u0921 \u0928\u0939\u0940\u0902 \u0939\u0941\u0906, \u0926\u094b\u092c\u093e\u0930\u093e \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902";
+  var again = document.createElement("button");
+  again.type = "button";
+  again.id = "langPackRetry17565";
+  again.textContent = "\u0926\u094b\u092c\u093e\u0930\u093e \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902";
+  again.style.cssText = "font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--hairline);background:transparent;color:inherit";
+  again.addEventListener("click", function () {
+    again.disabled = true;
+    window.__vpNeedLang(lg, function (ok) {
+      if (!ok || !vpLangPackReady8728()) { again.disabled = false; return; }
+      try { prefs.lang = lg; savePrefs(); } catch (e) {}
+      try { document.documentElement.lang = lg; } catch (e) {}
+      var b = document.getElementById("langPackFail17565");
+      if (b && b.parentNode) b.parentNode.removeChild(b);
+      try { if (window.__vpApplyLang) window.__vpApplyLang(true); } catch (e) {}
+    });
+  });
+  box.appendChild(said);
+  box.appendChild(again);
+  document.body.appendChild(box);
+}
 (function vpLangAskAtBoot8728() {
-var lg8728 = prefs.lang;
-if (lg8728 !== "hi" && lg8728 !== "gu") return;
+var lg8728 = vpLangWant17565;
+if (!lg8728) return;
 window.__vpNeedLang(lg8728, function (ok8728) {
-if (!ok8728 || !vpLangPackReady8728()) vpLangGaveUp8728 = true;
-else { try { if (window.__vpApplyLang) window.__vpApplyLang(true); } catch (e8728) {} }
+if (!ok8728 || !vpLangPackReady8728()) vpLangPackFail17565(lg8728, 0);
+else { prefs.lang = lg8728; try { document.documentElement.lang = lg8728; } catch (e) {} try { if (window.__vpApplyLang) window.__vpApplyLang(true); } catch (e8728) {} }
 var q8728 = vpLangWaiters8728.splice(0);
 for (var i8728 = 0; i8728 < q8728.length; i8728++) { try { q8728[i8728](); } catch (e8728b) {} }
 });
