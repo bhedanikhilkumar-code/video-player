@@ -4373,3 +4373,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17484 | w11 | 2027-01-01 | Round 17484 (w11, w13's prep): a library row answers before the page scrolls |
 | 17487 | w6 | 2027-01-01 | Round 17487 (w6): the Getting started guard asks for readable step names, not one line |
 | 17486 | w14 | 2027-01-01 | Round 17486 (w13): the nav clearance is not rewritten when it has not moved |
+| 17483 | w29 | 2027-01-01 | Round 17483 (w29): a free round gives back only the lock it took |
