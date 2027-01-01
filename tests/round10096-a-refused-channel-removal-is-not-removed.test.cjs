@@ -11,8 +11,13 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const html = require('./page-source.cjs')();
 
-const start = html.indexOf('var gone = vpChans.splice(i, 1)[0];');
-assert.ok(start > 0, 'the chip removal is where this test expects it');
+const spliceAt = html.indexOf('var gone = vpChans.splice(i, 1)[0];');
+assert.ok(spliceAt > 0, 'the chip removal is where this test expects it');
+// Round 17614 (w17): the slice starts at the handler the splice sits in, not at the splice - round 17468 added a
+// declaration above it in that same handler, and a slice that leaves it out dies with ReferenceError instead of
+// testing the refusal. The handler is found, not named, so the next statement added above the splice comes along.
+const handlerAt = html.lastIndexOf('function () {', spliceAt);
+const start = handlerAt > 0 ? html.indexOf('{', handlerAt) + 1 : spliceAt;
 const tail = 'T("Channel restored"));';
 const end = html.indexOf(tail, start) + tail.length;
 const code = 'function __run() {' + html.slice(start, end) + '}';
@@ -24,6 +29,7 @@ function run(saveOk) {
   const ctx = vm.createContext({
     TR_MSG: {},
     vpChans: [chan],
+    c: chan,
     i: 0,
     chanFind: () => 0,
     vpChansSave: () => saveOk,
