@@ -4489,3 +4489,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17642 | w14 | 2027-01-02 | Round 17642: the marker list names two landed bundle rounds |
 | 17632 | w15 | 2027-01-02 | Round 17632 (w15): Esc closes the chip panels the way it closes the palette |
 | 17643 | w11 | 2027-01-02 | Round 17643 (w11): the Watch later and Recently watched chips do not claim the whole list is showing |
+| 17644 | w9-notes | 2027-01-02 | Round 17644: the marker list also holds the round that keeps the rest time across a reload |
+| 17609 | w6 | 2027-01-02 | Round 17609 (w6): a seek is new watching, so its place is written |

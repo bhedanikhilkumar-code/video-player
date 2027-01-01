@@ -5962,9 +5962,9 @@ window.__vpFinishedW6=window.__vpFinishedW6||function(t,dur){/* Round 17626 (w6)
       // The insertion order is refreshed the same way, by the writes that happen.
       // Round 9384: a tab that has not played since it opened has an old activity time, so it does not write over a
       // place another tab produced later - that is the parked tab that used to win.
-      var stored9384 = m[posKey], storedAt9384 = (stored9384 && typeof stored9384 === "object" && typeof stored9384.a === "number") ? stored9384.a : 0;
-      if (storedAt9384 && storedAt9384 > activityAt9384) return;
-      if (window.__vpPosUsable8215(pos8215, saveLen8812)) { delete m[posKey]; m[posKey] = { t: pos8215, a: activityAt9384 || Date.now() }; }
+      var prevPlaceW6 = (m[posKey] && typeof m[posKey] === "object" && typeof m[posKey].t === "number") ? m[posKey].t : ((typeof m[posKey] === "number") ? m[posKey] : null);var userSeekW6 = !!(window.__vpUserSeekW6 && (Date.now() - window.__vpUserSeekW6) < 5000);/* Round 17609 (w6): a continue starts ten seconds early by design, and that rewound point was written back as the new place - measured with two tabs, one watched the clip to 0:22, the other opened it at 0:12 and the store went to 0:12 in both, so the shelf stepped back for a file nobody had watched there. A place behind the stored one is written only when the person seeked. */if (prevPlaceW6 != null && pos8215 < prevPlaceW6 - 1 && !userSeekW6) return;var stored9384 = m[posKey], storedAt9384 = (stored9384 && typeof stored9384 === "object" && typeof stored9384.a === "number") ? stored9384.a : 0;
+      if (storedAt9384 && storedAt9384 > activityAt9384 && !userSeekW6) return;
+      if (window.__vpPosUsable8215(pos8215, saveLen8812)) { delete m[posKey]; m[posKey] = { t: pos8215, a: userSeekW6 ? Date.now() : (activityAt9384 || Date.now()) }; }
       else if (window.__vpFinishedW6(pos8215, saveLen8812)) delete m[posKey];
       window.__vpTrimPlaces13071(m);
       localStorage.setItem(PK, JSON.stringify(m));
