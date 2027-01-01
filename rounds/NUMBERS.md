@@ -4297,3 +4297,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17395 | w3-storage | 2027-01-01 | Round 17395 (w3-storage): a refused restore-points write during import says so |
 | 17397 | w6 | 2027-01-01 | Round 17397 (w6): W answers while nothing is open |
 | 17393 | w9-notes | 2027-01-01 | Round 17393: a guard for the recent-downloads text file, which nothing pinned |
+| 17399 | w3-storage | 2027-01-01 | Round 17399 (w3-storage): a refused tags write during import says so |
+| 17400 | downloader | 2027-01-01 | Round 17400 (test-only): the queue-order guard answers the format lookup instead of counting it as a start |
+| 17349 | w16 | 2027-01-01 | Round 17349 (w16): the whole page names English in its own language |
