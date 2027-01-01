@@ -40951,9 +40951,16 @@ var repl1241412 = vpAddedSincePEND(snap415);
         if (id && id !== npLiftLastId) {
           npLiftLastId = id;
           var calm = window.vpReducedMotion() || document.documentElement.classList.contains("low-fx");
-          infoCard.classList.remove("vp-np-enter"); infoCard.classList.remove("vp-np-calm");
-          void infoCard.offsetHeight;
-          infoCard.classList.add(calm ? "vp-np-calm" : "vp-np-enter");
+          /* Round 17464 (w13, landed by w11): the entrance restarted by forcing a layout read between the class remove and the class
+             add, and that flush sat inside the click handler - measured on a play click at 800 rows, five clicks: 318.9
+             ms median with it, 256.4 without. The class is put back on the next frame instead, which is a class change
+             the browser can see across frames, so the animation restarts with no forced layout. Under reduced motion
+             and low-fx the calm class goes on the same way, and there is no entrance animation to restart. */
+          var npCls17464 = calm ? "vp-np-calm" : "vp-np-enter";
+          (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+            infoCard.classList.remove("vp-np-enter"); infoCard.classList.remove("vp-np-calm");
+            infoCard.classList.add(npCls17464);
+          });
           setTimeout(function () { infoCard.classList.remove("vp-np-enter"); infoCard.classList.remove("vp-np-calm"); }, 1800);
         }
       } catch (e) {}

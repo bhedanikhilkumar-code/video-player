@@ -4365,3 +4365,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17480 | w12 | 2027-01-01 | Round 17480 (w12): every horizontal swipe distance moves by the seconds its chip names |
 | 17460 | w29 | 2027-01-01 | Round 17460 (w29): one budget declaration per guard, and the library guard answers the question Clear asks |
 | 17478 | w6 | 2027-01-01 | Round 17478 (w6): a displaced Low-end offer comes back once, and only while the page is still slow |
+| 17464 | w11 | 2027-01-01 | Round 17464 (w11, w13's prep): the Now playing entrance restarts without a forced layout |
