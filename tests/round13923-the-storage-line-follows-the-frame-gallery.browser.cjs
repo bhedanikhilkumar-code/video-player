@@ -14,7 +14,12 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   const read = () => p.evaluate(async () => {
     const e = await navigator.storage.estimate();
     const idb = Number((e.usageDetails || {}).indexedDB) || 0;
-    const want = (typeof window.__vpSize9485 === 'function') ? window.__vpSize9485(idb) : String(idb);
+    // Round NNNN (w5): round 14741 changed what this part names. "saved files and frames" is the app's own bytes now (the shelf
+    // and the gallery publish them), not the browser's whole IndexedDB estimate - the estimate counts every store on the origin,
+    // and the part read 216 KB over an empty shelf. The expectation is the same rule the app paints with, so the guard still
+    // fails when the line does not follow a change and no longer fails when the browser counts more than the app can see.
+    const own = (Number(window.__vpShelfBytes432) || 0) + (Number(window.__vpFramesBytes285) || 0);
+    const want = (typeof window.__vpSize9485 === 'function') ? window.__vpSize9485(own) : String(own);
     // the element the app itself paints, not the first leaf that happens to hold the words
     const el = document.getElementById('dataSize');
     return { idb, want, line: el ? el.textContent.trim().slice(0, 160) : 'none' };
