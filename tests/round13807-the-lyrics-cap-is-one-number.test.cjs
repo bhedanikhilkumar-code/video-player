@@ -57,9 +57,21 @@ function ids(n, prefix) {
   return o;
 }
 function runImport(store) {
+  // Round NNNN (w5): the block now reads the store back from localStorage to decide whether a write landed (round 14039's
+  // rollback), and this context had no localStorage at all - so every import was rolled back and the guard failed on "the
+  // imported lyric is on it" over a page that writes it. The stub persists the map the way the app's own save does, and it
+  // counts a refused store write the way the app does (impStoreRefused14028, the same shape as the impKey14028 fix below).
+  const disk = {};
   const ctx = vm.createContext({
     lyrics: store,
     d: { lyrics: { zz000000001: 'a new line' } },
+    LYR_KEY: 'vp-lyrics.v1',
+    impStoreRefused14028: 0,
+    localStorage: {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(disk, k) ? disk[k] : null; },
+      setItem: function (k, v) { disk[k] = String(v); },
+      removeItem: function (k) { delete disk[k]; }
+    },
     LYR_CAP: 100,
     lyricsSave: function () { return true; },
     renderLyrics: function () {}
@@ -67,6 +79,10 @@ function runImport(store) {
   // Round 15453 (w3-storage): the import block asks impKey14028 whether a key is one the app accepts (round 14028), and
   // this stub was written before that call existed - so the guard died on "impKey14028 is not defined" instead of
   // measuring the cap at all. It runs the page's own definition rather than a copy of the rule, so the two cannot drift.
+  // The save has to be written inside the context, not in this file: a function defined here resolves localStorage, LYR_KEY and
+  // lyrics in Node's scope, where none of them exist, so it threw and answered false - which is the app's "the store refused"
+  // branch, and every import was rolled back. Run inside the context it persists the map the way the app's own save does.
+  vm.runInContext('lyricsSave = function () { try { localStorage.setItem(LYR_KEY, JSON.stringify(lyrics)); return true; } catch (e) { return false; } };', ctx);
   const keyDef = html.match(/function impKey14028\(id\) \{[\s\S]*?\n\s{8}\}/);
   assert.ok(keyDef, 'the page still defines the key check the lyrics import calls');
   vm.runInContext(keyDef[0], ctx);
