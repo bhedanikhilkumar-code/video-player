@@ -15929,6 +15929,23 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     e.preventDefault();
     window.toastFail9064(T("Nothing to jump back to yet."));
   });
+  /* Round 17397 (w6): the same early return kept W dead before a video starts. Measured at 390x844 with nothing
+     playing: pressing W showed nothing at all, so "Watch later keeps YouTube videos." was never on screen. Q got this
+     in round 10250, E in 17366, Y in 17373, Z in 17381, I in 17389 and U in 17394; W answers there too now, and its
+     answer carries the pick-answer flag so a note that fires on a timer does not hold the line (round 9062). */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "w" && e.key !== "W") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvW = $("lpVideo");
+    if (lpvW && !lpvW.hidden && lpvW.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    var wasW17397 = window.__vpPickAnswer9062;
+    window.__vpPickAnswer9062 = true;
+    try { toast(T("Watch later keeps YouTube videos.")); } finally { window.__vpPickAnswer9062 = wasW17397; }
+  });
   /* Round 17373 (w6): the same early return kept Y dead before a video starts. Measured at 390x844 with nothing
      playing: pressing Y showed nothing at all and the clipboard stayed empty, so "Load a video first, then copy its
      link." was never on screen. Q got this in round 10250 and E in round 17366; Y answers there too now, and its
