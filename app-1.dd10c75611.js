@@ -33051,9 +33051,10 @@ var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"
   // pack that does not arrive says so and leaves the language where it was, so the page never half-paints in a language
   // it does not have. That sentence is English on purpose: it is what a person sees when their language could not be
   // loaded, and the row for it would live in the pack that failed.
-  window.__vpNeedLang = function (lang, cb) {
+  window.__vpTrShield = function () { if (window.__vpTrShielded) return; window.__vpTrShielded = true; TR_MSG = new Proxy(TR_MSG, { set: function (t, k, v) { try { if (v === null) { var ps = window.__vpLangPacks || {}; for (var L in ps) { if (ps[L] && typeof ps[L][k] === "string" && ps[L][k]) return true; } } } catch (eShield) {} t[k] = v; return true; } }); };
+window.__vpNeedLang = function (lang, cb) {
     if (lang !== "hi" && lang !== "gu") return cb(true);
-    if (window.__vpLangPacks && window.__vpLangPacks[lang]) { Object.assign(TR_MSG, window.__vpLangPacks[lang]); return cb(true); }
+    if (window.__vpLangPacks && window.__vpLangPacks[lang]) { Object.assign(TR_MSG, window.__vpLangPacks[lang]); window.__vpTrShield(); return cb(true); }
     var meta = document.querySelector('meta[name="vp-lang-' + lang + '"]');
     var src = meta ? meta.getAttribute("content") : null;
     // Round 9174 fix: a page that names no pack is a page the build never split - the repo's own index.html, which
@@ -33069,7 +33070,7 @@ var hWrap = $("statsHoursWrap"), hEl = $("statsHours"), hLab = $("statsHoursLab"
     el.src = src; el.async = true;
     el.onload = function () {
       if (!(window.__vpLangPacks && window.__vpLangPacks[lang])) return cb(false);
-      Object.assign(TR_MSG, window.__vpLangPacks[lang]);
+      Object.assign(TR_MSG, window.__vpLangPacks[lang]); window.__vpTrShield();
       // Round 11323 (worker 14): a pack that arrived before the worker controlled this page was never saved, so a
       // language used on the first visit was the one that stopped working with the network down. Ask for it again
       // through the worker once it controls the page; the worker's own branch saves what it serves.
