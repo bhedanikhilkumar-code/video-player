@@ -12860,7 +12860,7 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     $("undoSeekBtn").textContent = "↶ " + T("Undo jump") + " · " + T("Back to") + " " + fmt(undoSeekState.time);
     $("undoSeekHint").textContent = T("Available for 12 seconds");
   }
-  function manualSeek(t, origin) {
+  function manualSeek(t, origin) {window.__vpUserSeekW6=Date.now();/* Round 17609 (w6): the player's own seek keys are the one place a person says "put me here", and the place store had no way to know it had happened: a tab opened by a continue starts ten seconds early and has played nothing, so its activity time is old, and the parked-tab rule threw away the place the person then chose with the arrow keys. This marks the seek, and the store treats a fresh mark as new watching. */
     /* Round 13680 (w9-notes): a device file is seeked through the element, the way the floating peek control already
        does it - `if (isLocal()) { lv.currentTime = v }` - and this function refused before it looked: for a device
        file there is no iframe, so every scrub returned here and the transport's own slider never moved the file. */
