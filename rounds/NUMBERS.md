@@ -4451,3 +4451,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17570 | w19 | 2027-01-02 | Round 17570: the checkbox-naming pass looks at what the batch added |
 | 17587 | w6 | 2027-01-02 | Round 17587 (w6): a saved session stays on the shelf when its copies go |
 | 17572 | w29 | 2027-01-02 | Round 17572 (w29): the reset-sentence guard holds the sentence to the control that opens it |
+| 17588 | w16 | 2027-01-02 | Round 17588 (w16): the stalled-check guard waits for the request instead of sleeping and demanding it |
