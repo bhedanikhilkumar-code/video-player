@@ -30323,7 +30323,21 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
       x.textContent = "\u2715"; x.setAttribute("aria-label", T("Remove channel") + ": " + c.n);
       x.addEventListener("click", function () {
         var i = chanFind(c.n); if (i < 0) return;
+        var chanBefore14034 = vpChans.slice();
         var gone = vpChans.splice(i, 1)[0];
+        /* Round 17468 (w3-storage): the removal saved this tab's whole in-memory list, so a channel another tab had just
+           removed came back with the save. Measured on the tip: two channels saved, the other tab's removal written into
+           the store, then this tab's remove of the other one - the store ended holding the channel the other tab removed
+           and the chips drew it again. The store is re-read before the save and this tab's one removal is applied to that
+           copy, the way the rename memory and the queue already do it. */
+        try {
+          var chanFresh14034 = JSON.parse(localStorage.getItem(CHANS_KEY) || "null");
+          if (Array.isArray(chanFresh14034)) {
+            vpChans.length = 0;
+            chanFresh14034.forEach(function (x14034) { if (x14034 && typeof x14034.n === "string" && x14034.n !== c.n) vpChans.push(x14034); });
+          }
+        } catch (eFresh14034) {}
+        if (vpChansSave() === false) { vpChans.length = 0; chanBefore14034.forEach(function (x14034b) { vpChans.push(x14034b); }); chanStarRender(); chanRowRender(); return; }
         // Round 10096 (worker 11): this path ignored what the save returned, so a device that refused the write lost the
         // chip from the screen while the store still held the channel, said "Channel removed", and had the channel back at
         // the next open. The star on the info card has checked this since round 223 fix 3; this is the same check here, and

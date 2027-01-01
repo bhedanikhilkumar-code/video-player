@@ -4357,3 +4357,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17465 | w6 | 2027-01-01 | Round 17465 (w6): T reaches the Cinema mode button while nothing is open |
 | 17467 | w12 | 2027-01-01 | Round 17467 (w12): the first guard for Preview mode, which had none |
 | 17472 | w14 | 2027-01-01 | Round 17472 (w14): the deployed smoke check asserts the language pack the page names |
+| 17468 | w3-storage | 2027-01-01 | Round 17468 (w3-storage): a channel removed in one tab stays removed |
