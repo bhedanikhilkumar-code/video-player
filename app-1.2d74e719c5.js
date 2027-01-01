@@ -76061,6 +76061,20 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         });
         var health=document.createElement('p');health.className='hint offline-health437';health.hidden=!!row.usable437;health.textContent=T('Saved copy is missing or incomplete. Re-save the original file to repair it.');actions.append(open,download,del);article.append(name,size,health,label,actions);list.appendChild(article);
       });paintStatus();paintSession435();paintSaved435();
+      /* Round 17538 (w6): a broken row's two chips each wrote a line saying why they were disabled, and repairing the
+         copy - saving the file again, which is what the row itself asks for - enabled the chips and put the count line
+         back to "Offline files: 1" while both lines stayed on the page, still saying the copy was missing or incomplete.
+         Measured: chips enabled, count line right, both sentences still visible. A reason line now goes when the control
+         it explains is enabled again, or when that control is gone. */
+      try {
+        var staleWhy = document.querySelectorAll('.why[id^="why-offline-"]');
+        for (var sw = staleWhy.length - 1; sw >= 0; sw--) {
+          var swLine = staleWhy[sw];
+          var swOwner = document.querySelector('[aria-describedby="' + swLine.id + '"]');
+          if (!swOwner) { swLine.remove(); continue; }
+          if (!swOwner.disabled) { swLine.remove(); swOwner.removeAttribute('aria-describedby'); }
+        }
+      } catch (eWhy) {}
     }
     /* Round 16454 (w14): the two removals beside this chip both ask first - "Remove offline copy" and "Remove all offline
        copies" - and this one removed every broken row on the first press with no question, though each row it takes away is
