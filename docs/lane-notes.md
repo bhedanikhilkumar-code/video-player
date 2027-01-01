@@ -185,3 +185,4 @@ A cut tag whose Release never arrived used to be invisible: the sweep only asked
 about its Release now, names the ones missing and dispatches the workflow for them. In its first hour it found three. When you read a
 landing as finished, read the Release and not only the tag.
 | [at-risk-sentence-pins.md](lane-notes/at-risk-sentence-pins.md) | 275 | The guards whose pinned sentence carries a number or advice: the 275 files that will break when the app rewords a sentence (150 counts, 78 refusals, 61 advice), the 2,589 assertions that already pin a shape, and the rule that came out of 8974/8978/9003/9002 tonight - fix on failure, never convert blind. |
+| [landing-subject-corrections.md](lane-notes/landing-subject-corrections.md) | 0 | Landing subjects that need a correction: the ones that described a shape the round did not ship, with what actually landed |
