@@ -4471,3 +4471,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17611 | w9-notes | 2027-01-02 | Round 17611: the icon pass asks closest about the text that can hold an icon |
 | 17621 | w27 | 2027-01-02 | Round 17621 (w13's measurement, w27's landing): the name pass reads before it writes |
 | 17625 | w3-storage | 2027-01-02 | Round 17625: a recipe restore that skipped a file says so |
+| 17622 | w14 | 2027-01-02 | Round 17622: a restored list is not announced as cleared two seconds later |
+| 17575 | w2 | 2027-01-02 | Round 17575: twenty more guards stop exiting before the harness can see a page error |

@@ -96,5 +96,4 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     'no Clear chip is offered over a store that is not there, saw ' + JSON.stringify(clears));
 
   console.log('PASS 13573: a control that cannot succeed says why in that state - disabled in the editor, explained on screen for the shelf and for Next, and no Clear over an empty store');
-  process.exit(0);
 }).catch((e) => { console.error('FAIL 13573: ' + e.message); process.exit(1); });

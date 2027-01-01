@@ -70,5 +70,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   }
   console.log('PASS a clear sticks for Watch later and the recent downloads too, with the other tab saving in the same instant');
   await B.close();
-  process.exit(0);
 }).catch((e) => { console.error(e); process.exitCode = 1; });

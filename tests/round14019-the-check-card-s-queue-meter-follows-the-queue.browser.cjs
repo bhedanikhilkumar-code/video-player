@@ -54,5 +54,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   const reloaded = await meter();
   assert.equal(reloaded.meter, 'Queue: 3/50', 'a reload says the same three: ' + JSON.stringify(reloaded));
   console.log('PASS queue-meter empty={"Queue: 0/50"} three=' + JSON.stringify(after) + ' reopened=' + JSON.stringify(reopened) + ' reloaded=' + JSON.stringify(reloaded));
-  process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });

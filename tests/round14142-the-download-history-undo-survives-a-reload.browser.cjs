@@ -59,5 +59,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   const back = await rows();
   assert.equal(back.length, 3, 'the undo puts the three rows back after the reload: ' + JSON.stringify(back));
   console.log('PASS dlhist-undo-reload chipAfterReload=' + JSON.stringify(chipReloaded) + ' rowsBack=' + JSON.stringify(back));
-  process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });
