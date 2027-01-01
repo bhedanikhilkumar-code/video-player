@@ -3830,6 +3830,12 @@ var waited = 0;
 #vpAskBg .vp-ask-msg{margin:0 0 12px;font-size:0.9375rem;line-height:1.45;word-break:break-word;flex:0 1 auto;min-height:2.9em;overflow-y:auto;}
 #vpAskBg .vp-ask-in{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:10px 12px;border-radius:12px;border:1px solid var(--hairline,#e6e2e3);background:transparent;color:inherit;margin:0 0 14px;outline:none;flex:0 0 auto;}
 #vpAskBg .vp-ask-in:focus{border-color:var(--teal,#3a8a77);}
+/* Round 17499 (w16): this box sets outline:none at ID+class specificity, which beats the app's plain
+   :focus-visible rule, so a person tabbing into the ask dialog got a 1px border colour shift where every other
+   control in the same card gets the 3px ring. Measured: the Cancel and Save chips read "3px solid rgb(54,129,111)"
+   on keyboard focus, the box beside them read "3px none". The app's own ring and offset, for this one box.
+   eW16askring17499 */
+#vpAskBg .vp-ask-in:focus-visible{outline:3px solid var(--ring);outline-offset:2px;}
 #vpAskBg .vp-ask-row{display:flex;gap:10px;justify-content:flex-end;flex:0 0 auto;flex-wrap:wrap;}
 #vpAskBg .vp-ask-row .chip{min-width:84px;text-align:center;flex:1 1 auto;max-width:100%;}
 /* Round 8709: the Help search field had no width or height rule at all, so it kept the browser's default
