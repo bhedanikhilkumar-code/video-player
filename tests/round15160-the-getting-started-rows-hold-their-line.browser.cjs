@@ -1,9 +1,14 @@
-/* Lane w27: every Getting started row keeps its words on one line and its button inside the row.
+// GUARD-BUDGET: 180 s - measured 64 s alone for four reads (400, 390, 320 px and 320 px at 200% text)
+/* Lane w27: every Getting started row keeps its words readable and its button inside the row.
  *
- * Measured on the tip at 320 px: the "Show me" pill was wide enough that two of the eight labels broke onto a second
- * line ("Make a favourite", "Save a video for later") while the other six stayed whole - the same row read two ways
- * depending on how long its name was. The pill is compact below 430 px and drops below the words when it still cannot
- * share the line. This guard reads the row boxes at 390 and 320 px.
+ * Round 17487 repair (w6): this file used to require every step name on ONE line at 320 px, and round W16's own style
+ * block (index.html, `round-w16-gslist-wrap`) makes the label wrap on purpose - at 200% text the one-line ellipsis cut
+ * the end of every step ("Add a video to the…"). The two landed rounds wanted opposite things for the same rows, and the
+ * one-line rule was the wrong invariant: at 320 px with normal text it hides words from a sighted phone user, and the
+ * title attribute only helps someone with a mouse. Wrapping is the honest behaviour, so the assertion is what a person
+ * needs now - at 400 px, at 390 px, at 320 px and at 200% text every step name is fully readable (nothing clipped
+ * horizontally or vertically, and a row that wraps grows to fit), the rows stay tidy with a consistent minimum height,
+ * and the button stays inside its row as a chip with a real touch target.
  */
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
 const { chromium } = require(process.env.VP_PLAYWRIGHT || 'playwright');
@@ -17,10 +22,8 @@ function serve(root) { return http.createServer((q, r) => { try { const rel = ne
   const pass = [], fail = [];
   const check = (name, ok, detail) => { (ok ? pass : fail).push(name + (ok ? '' : ' :: ' + String(detail).slice(0, 260))); };
 
-  // the card height on the tip this round measured against (146.3.0, before the fix)
-  const BASE_H = { 390: 616, 320: 618 };
 
-  for (const width of [390, 320]) {
+  for (const width of [400, 390, 320]) {
     const c = await br.newContext({ viewport: { width, height: 1400 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
     await c.route('**/*', (r) => (r.request().url().startsWith(origin) ? r.continue() : r.abort()));
     const p = await c.newPage();
@@ -48,6 +51,7 @@ function serve(root) { return http.createServer((q, r) => { try { const rel = ne
           rowH: Math.round(r.height), rowRight: Math.round(r.right), rowBottom: Math.round(r.bottom),
           labelH: tr ? Math.round(tr.height) : null,
           clipped: txt ? txt.scrollWidth > txt.clientWidth + 1 : null,
+          clippedV: txt ? txt.scrollHeight > txt.clientHeight + 1 : null,
           btnW: br2 ? Math.round(br2.width) : null, btnH: br2 ? Math.round(br2.height) : null,
           btnRight: br2 ? Math.round(br2.right) : null, btnBottom: br2 ? Math.round(br2.bottom) : null,
         });
@@ -61,13 +65,56 @@ function serve(root) { return http.createServer((q, r) => { try { const rel = ne
     const wide = rows.filter((r) => r.btnW !== null && r.btnW > 120);
     const small = rows.filter((r) => r.btnH !== null && r.btnH < 44);
     check(width + 'px: the card lists all eight steps', rows.length === 8, rows.length);
-    check(width + 'px: every step name stays on one line', rows.length === 8 && twoLine.length === 0, JSON.stringify(twoLine.map((r) => r.text + ' h' + r.labelH)));
-    check(width + 'px: no row grows past one line', rows.length === 8 && tall.length === 0, JSON.stringify(tall.map((r) => r.text + ' rowH' + r.rowH)));
+    const cut = rows.filter((r) => r.clipped === true || r.clippedV === true);
+    check(width + 'px: every step name is fully readable, wrapped or not', rows.length === 8 && cut.length === 0, JSON.stringify(cut.map((r) => r.text + ' clipped=' + r.clipped + '/' + r.clippedV)));
+    // tidy, not forced: a floor under every row, and no row exploding away from the others
+    const heights = rows.map((r) => r.rowH);
+    const lo = Math.min.apply(null, heights), hi = Math.max.apply(null, heights);
+    check(width + 'px: the rows stay tidy - a floor under each and none far taller than the rest', rows.length === 8 && lo >= 36 && hi <= lo * 2.5, 'lo=' + lo + ' hi=' + hi + ' ' + JSON.stringify(rows.map((r) => r.text + ':' + r.rowH)));
     check(width + 'px: the button stays inside its row', rows.length === 8 && outside.length === 0, JSON.stringify(outside.map((r) => r.text + ' ' + r.btnRight + '>' + r.rowRight)));
     check(width + 'px: the button is a chip, not a pill', rows.length === 8 && wide.length === 0, JSON.stringify(wide.map((r) => r.btnW)));
     check(width + 'px: the button keeps its touch target', rows.length === 8 && small.length === 0, JSON.stringify(small.map((r) => r.btnH)));
-    check(width + 'px: the card is shorter than it was', read.cardH < BASE_H[width], read.cardH + ' vs ' + BASE_H[width]);
+    // Round 17487 repair (w6): the old "shorter than before" check measured against the pre-W16 one-line card, and rows
+    // that wrap on purpose are taller - it compared two different designs. The card's height is reported, not judged.
+    console.log('  card ' + width + 'px: ' + read.cardH + 'px');
     if (SHOT && width === 320) { try { const el = await p.$('#startCard'); if (el) { await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(300); await el.screenshot({ path: SHOT }); } } catch (e) {} }
+    await c.close();
+  }
+
+  // Round 17487 repair (w6): the case round W16 fixed - the same card with the text at 200%, where the one-line
+  // ellipsis used to cut the end of every step. Readable is the assertion here too, at the same 320 px.
+  {
+    const c = await br.newContext({ viewport: { width: 320, height: 1400 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
+    await c.route('**/*', (r) => (r.request().url().startsWith(origin) ? r.continue() : r.abort()));
+    const p = await c.newPage();
+    await p.goto(origin, { waitUntil: 'load' });
+    await p.evaluate(() => {
+      localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-lang-offer.v1', '1');
+      localStorage.setItem('vp-library.v1', JSON.stringify({ queue: [{ id: 'aaaaaaaaa01', title: 'one', url: 'https://youtu.be/aaaaaaaaa01', dur: 100 }], favs: [], later: [], hist: [], pls: [] }));
+    });
+    await p.goto(origin, { waitUntil: 'load' });
+    await p.waitForTimeout(1700);
+    await p.evaluate(() => { document.documentElement.style.fontSize = '200%'; const c2 = document.getElementById('startCard'); if (c2) { c2.open = true; c2.scrollIntoView({ block: 'center' }); } });
+    await p.waitForTimeout(700);
+    const read200 = await p.evaluate(() => {
+      const rows = [];
+      document.querySelectorAll('#gsList li').forEach((li) => {
+        const txt = Array.from(li.querySelectorAll(':scope > span')).find((s) => !s.classList.contains('hint') && s.getAttribute('aria-hidden') !== 'true');
+        const btn = li.querySelector('button');
+        rows.push({
+          text: txt ? txt.textContent.trim() : '',
+          clipped: txt ? txt.scrollWidth > txt.clientWidth + 1 : null,
+          clippedV: txt ? txt.scrollHeight > txt.clientHeight + 1 : null,
+          btnInside: (btn && li) ? (btn.getBoundingClientRect().right <= li.getBoundingClientRect().right + 0.5) : null,
+        });
+      });
+      return { rows, size: getComputedStyle(document.documentElement).fontSize };
+    });
+    const cut200 = read200.rows.filter((r) => r.clipped === true || r.clippedV === true);
+    check('200% text: the card is still there', read200.rows.length === 8, JSON.stringify(read200.rows.length));
+    check('200% text: every step name is fully readable, wrapped or not', read200.rows.length === 8 && cut200.length === 0, JSON.stringify(cut200.map((r) => r.text + ' clipped=' + r.clipped + '/' + r.clippedV)));
+    const out200 = read200.rows.filter((r) => r.btnInside === false);
+    check('200% text: the button stays inside its row', out200.length === 0, JSON.stringify(out200.map((r) => r.text)));
     await c.close();
   }
 
