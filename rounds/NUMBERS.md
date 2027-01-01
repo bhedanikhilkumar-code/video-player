@@ -4359,3 +4359,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17472 | w14 | 2027-01-01 | Round 17472 (w14): the deployed smoke check asserts the language pack the page names |
 | 17468 | w3-storage | 2027-01-01 | Round 17468 (w3-storage): a channel removed in one tab stays removed |
 | 17471 | w27 | 2027-01-01 | Round 17471 (w27): two guards that read a promise the app keeps - a stub that predates the link lookup, and two wording  |
+| 17441 | w15 | 2027-01-01 | Round 17441 (w15): the WAV discovery guard stops pinning a What's-New card that no longer exists |
