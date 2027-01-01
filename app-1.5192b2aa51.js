@@ -66592,7 +66592,7 @@ toast(T("Alarm fade-in: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
       var compact = compact3390();
       var entering = compact && !dock3390.classList.contains("sleep-in-dock3390");
       dock3390.classList.toggle("sleep-in-dock3390", compact);
-      if (entering) tools.scrollTop = 0;
+      /* round-17623 */ var chipNow3390 = compact && b.getBoundingClientRect().width > 0; if (compact && (entering || (chipNow3390 && !dock3390.__chipShown3390))) tools.scrollTop = 0; dock3390.__chipShown3390 = chipNow3390;
       if (compact) {
         b.textContent = "😴 " + fmt(Math.max(0, Math.ceil((sleepEnd - Date.now()) / 1000)));
         b.setAttribute("aria-haspopup", "dialog");

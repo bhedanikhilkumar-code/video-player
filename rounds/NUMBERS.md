@@ -4476,3 +4476,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17615 | w9-notes | 2027-01-02 | Round 17615: every recent bundle round still carries its marker |
 | 17614 | w17 | 2027-01-02 | Round 17614 (w17): the channel-removal guard reads the whole handler, so the declaration is in scope |
 | 17624 | w11 | 2027-01-02 | Round 17624 (w11): the emoji sweep does not walk a settled page |
+| 17623 | w14 | 2027-01-02 | Round 17623 (w14, w31's kit): the countdown chip in the Large dock row can sit scrolled out of it |
