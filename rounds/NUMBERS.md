@@ -4478,3 +4478,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17624 | w11 | 2027-01-02 | Round 17624 (w11): the emoji sweep does not walk a settled page |
 | 17623 | w14 | 2027-01-02 | Round 17623 (w14, w31's kit): the countdown chip in the Large dock row can sit scrolled out of it |
 | 17617 | w5 | 2027-01-02 | Round 17617 (w5): two guards stop reading a label the app no longer draws |
+| 17636 | w17 | 2027-01-02 | Round 17636 (w17): the day count says it did not measure a shallow clone, instead of calling it wrong |
