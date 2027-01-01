@@ -89973,8 +89973,12 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
     if (records && records.length) {
       for (var r = 0; r < records.length; r++) {
         var rec = records[r];
-        if (rec.type === "characterData") { if (rec.target && rec.target.parentElement) pendingRoots.push(rec.target.parentElement); }
-        else if (rec.addedNodes) { for (var a = 0; a < rec.addedNodes.length; a++) if (rec.addedNodes[a].nodeType === 1) pendingRoots.push(rec.addedNodes[a]); }
+/* round-17624 (lane w11): the sweep's own output came back to it. Converting an emoji adds a .vp-ic span, that
+           addition is a mutation, and the observer queued another pass for it - measured on a settled page, six passes in
+           six seconds with four records between them, for a page where nothing changed. A node the sweep itself made is
+           skipped here, so the pass that converts an emoji is the last one for it. */
+        if (rec.type === "characterData") { var peW = rec.target && rec.target.parentElement; if (peW && !(peW.closest && peW.closest(".vp-ic"))) pendingRoots.push(peW); }
+        else if (rec.addedNodes) { for (var a = 0; a < rec.addedNodes.length; a++) { var nW = rec.addedNodes[a]; if (nW.nodeType !== 1) continue; if (nW.closest && nW.closest(".vp-ic")) continue; if (nW.tagName === "svg" || (nW.classList && nW.classList.contains("vp-ic"))) continue; pendingRoots.push(nW); } }
       }
     }
     if (queued) return;
@@ -89983,7 +89987,11 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
       queued = false;
       var roots = pendingRoots; pendingRoots = [];
       try {
-        if (!roots.length) { sweep(document.body); return; }
+/* round-17624 (lane w11): a batch that carried records but no node worth sweeping swept the WHOLE body instead -
+           so every unrelated mutation on the page paid for a full document walk. Measured on a settled page: six full
+           walks in six seconds with four records between them. The body is swept only when the caller has no records at
+           all, which is the arm-time and language-pass case. */
+        if (!roots.length) { if (!records || !records.length) sweep(document.body); return; }
         for (var i = 0; i < roots.length; i++) { if (roots[i] && roots[i].isConnected) sweep(roots[i]); }
       } catch (e) {}
     }, 16);

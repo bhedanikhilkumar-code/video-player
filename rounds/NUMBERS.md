@@ -4475,3 +4475,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17628 | w12 | 2027-01-02 | Round 17628: the icon-pass guard counts the boot sweeps, not a 600 ms window |
 | 17615 | w9-notes | 2027-01-02 | Round 17615: every recent bundle round still carries its marker |
 | 17614 | w17 | 2027-01-02 | Round 17614 (w17): the channel-removal guard reads the whole handler, so the declaration is in scope |
+| 17624 | w11 | 2027-01-02 | Round 17624 (w11): the emoji sweep does not walk a settled page |
