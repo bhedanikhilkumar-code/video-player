@@ -22,7 +22,9 @@ require('./round538-harness.cjs')(async ({ p, boot, errors, origin }) => {
   }));
   assert.equal(out.queue.length, 50, 'the queue filled to its cap: ' + out.queue.length);
   assert.ok(out.queue.some(x => x.id === 'sqs00000001'), 'the one that fit is in the queue');
-  assert.match(out.note, /Added 1 video from the shared link/, 'the note still says what landed: ' + out.note);
+  /* Round 17372 (lane w27): the note says "Added one video from the shared link." for a single row - the pin that asked for
+     the digit had been red since that wording went in. */
+  assert.match(out.note, /Added (one|1) video from the shared link/, 'the note still says what landed: ' + out.note);
   assert.match(out.note, /2 not added/, 'the note names the two that did not fit: ' + out.note);
   assert.match(out.note, /full at 50/, 'and why: ' + out.note);
   assert.deepEqual(errors, []);
