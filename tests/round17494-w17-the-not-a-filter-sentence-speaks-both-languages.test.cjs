@@ -3,14 +3,9 @@
 // gu answer; these four came back as the English key. This pins the rows in the bundle: each key has a Devanagari and a
 // Gujarati line, and the {a}/{b}/{n} placeholders are still there, so the reader sees the same sentence shape.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-const named = (html.match(/app-1\.[0-9a-f]{10}\.js/) || [])[0];
-assert.ok(named, 'index.html names an app-1 bundle');
-const bundle = fs.readFileSync(path.join(root, named), 'utf8');
+// Round 17642 (w17): read through the helper, as round 9351's rule says - the assembled page already carries the bundle,
+// so there is no second file to find by name here.
+const bundle = require('./page-source.cjs')();
 
 const ROWS = [
   ['is not a filter. The filters are is:fav, is:later, is:queued, is:new, is:played, is:short, is:long, has:note, has:moment, is:rated, is:snoozed, is:pinned, has:reason, has:loop, has:lyrics, has:photo, has:voice, has:timed, is:archived, channel:name, tag:name, has:tag, is:finished, is:unfinished.', ['is:fav', 'has:note', 'channel:name', 'is:unfinished']],

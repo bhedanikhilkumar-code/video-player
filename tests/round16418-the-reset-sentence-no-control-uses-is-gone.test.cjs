@@ -10,7 +10,8 @@ const root = path.join(__dirname, '..');
 const SAID = 'Reset all settings to their defaults';
 const bundles = fs.readdirSync(root).filter((f) => /^app-[0-9]+\.[0-9a-f]{10}\.js$/.test(f));
 assert.ok(bundles.length >= 1, 'the page ships at least one bundle, the tree carries ' + bundles.length);
-const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// Round 17642 (w17): the raw page comes through the helper too (round 9351's rule), so the path is built in one place.
+const page = require('./page-source.cjs').raw(root);
 const said = page.split(SAID).length - 1;
 const asks = page.split('vpConfirm(T("' + SAID + '?').length - 1;
 assert.ok(asks >= 1, 'the reset confirm is a sentence a control opens: vpConfirm(T("' + SAID + '?") is not in the page');

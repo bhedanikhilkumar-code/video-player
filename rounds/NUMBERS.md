@@ -4493,3 +4493,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17609 | w6 | 2027-01-02 | Round 17609 (w6): a seek is new watching, so its place is written |
 | 17647 | w11 | 2027-01-02 | Round 17647 (w11, test-only): the marker list carries round-17640 and round-17643 |
 | 17645 | w14 | 2027-01-02 | Round 17645: Clear watched counts the rows the app itself marks watched |
+| 17652 | w17 | 2027-01-02 | Round 17652 (w17): three source readers go through the page helper, so 9351 is green again |
