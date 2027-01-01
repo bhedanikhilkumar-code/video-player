@@ -46,7 +46,11 @@ const root = path.resolve(__dirname, '..');
       return li ? li.textContent.trim() : '';
     });
     assert.ok(row, 'the deadline queued a row: ' + JSON.stringify(row));
-    assert.ok(/waking|taking longer/i.test(row), 'the row says the server is still waking: ' + JSON.stringify(row));
+    // Round NNNN (w5): the sentence this pinned moved. The row now says "The free server did not answer in thirty seconds, so
+    // the app never looked inside this link." - the same claim in the app's current words: the server did not answer, the link
+    // was never read. The assertion still demands that the row blames the server, and the one below still forbids the row
+    // claiming the items were checked and failed.
+    assert.ok(/waking|taking longer|did not answer in thirty seconds/i.test(row), 'the row says the server is still waking: ' + JSON.stringify(row));
     assert.ok(!/could not be checked/i.test(row), 'the row does not claim the items were checked and failed: ' + JSON.stringify(row));
     console.log('round-dlq2 ok: the deadline row says ' + JSON.stringify(row.slice(0, 90)));
   } finally { await br.close(); srv.close(); }
