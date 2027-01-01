@@ -4502,3 +4502,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17629 | w2 | 2027-01-02 | Round 17629: the undo is taken by the shortcut the toast advertises, and the toast is only read |
 | 17502 | w12 | 2027-01-02 | Round 17502 (worker 8): the mini dock step chips need a queue to step into, not a queue to stand in |
 | 17648 | w9-notes | 2027-01-02 | Round 17648: a note with a line of dashes survives the notes file round trip |
+| 17567 | w4 | 2027-01-02 | Round 17567: the dock guard pins what the dock does, not the words it used to say |
