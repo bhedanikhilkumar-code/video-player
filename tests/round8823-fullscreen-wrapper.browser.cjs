@@ -139,14 +139,11 @@ require('./round445-harness.cjs')(async ({ p, boot, pick, files, errors }) => {
   assert.equal(await p.evaluate(() => document.getElementById('eyeOverlay268').hidden), true, 'skip rest closed the break in the second order too');
   await p.evaluate(() => { if (document.fullscreenElement) return document.exitFullscreen(); }); await p.waitForTimeout(400);
 
-  /* SKIPPED, and written down where the defect is: the daily limit card's chip does not take the tap inside a full-screen
-     element, in either order. Measured on the tip 2026-01-01 02:47-03:00 IST: the card is open, inside #lpFullWrap, and the
-     centre of its "15 more minutes" chip hit-tests to the WRAPPER rather than the chip - and removing the popover attribute
-     and giving the card the break's z-index changed nothing, so the card is not laid out there at all rather than stacked
-     under something. The touch lock and the eye break are fixed and asserted above; the card is the open defect, recorded in
-     docs/known-issues.md, and it is a printed skip here instead of a red that says "the app is broken everywhere". */
-  console.log('SKIPPED (known issue, docs/known-issues.md): the daily limit card takes no taps inside full screen');
+  /* The daily-limit card is not this guard's flow: it needs a day over the limit, and it has its own guard
+     (tests/round17439-the-limit-card-shows-in-full-screen.browser.cjs), which asserts the card is displayed and its
+     chip takes the tap in both orders. It was a known issue until round 17439 gave the card a display. */
+  console.log('the daily-limit card has its own guard (round17439), which asserts it takes taps inside full screen in both orders');
 
   assert.deepEqual(errors, [], 'no page errors');
-  console.log('PASS round 8823: the wrapper is the full-screen element, the video fills the screen, and the lock and the break take taps in both orders (the limit card is skipped - docs/known-issues.md)');
+  console.log('PASS round 8823: the wrapper is the full-screen element, the video fills the screen, and the lock and the break take taps in both orders');
 });
