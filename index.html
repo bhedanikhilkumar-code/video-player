@@ -13954,12 +13954,33 @@ summary{min-height:28px;box-sizing:border-box}
     // (seen live: "NewMedia queue recovery - Media queue recovery - Jump to it"). Build the
     // visible text from the child nodes instead: real spaces between elements, aria-hidden
     // subtrees skipped, matching how the accessibility tree reads the button.
+    /* Round 17473 (w16): a word nobody can see is not one of the visible words. This pass exists so a button's name
+       carries the words on its face; it skipped aria-hidden subtrees but not the app's own .sr-only ones, and .sr-only is
+       position:absolute, 1px by 1px, clip-path inset(50%) - written for a reader, never on the screen. Measured on the
+       tip with three rows in the queue: #qProg held "0 / 3" in its text span and "0 / 3" in its sr-only status span, so
+       the pass took "0 / 3 0 / 3" for the visible words and put them in front of the app's own name - a reader heard the
+       count three times: "0 / 3 0 / 3 - कतार में चल रहा वीडियो ढूँढ़ें (0 / 3)". The screen never showed the count twice.
+       eW16srname17473 */
+    function unseen(c) {
+      if (c.getAttribute("aria-hidden") === "true") return true;
+      if (c.hidden) return true;
+      var cls = " " + String(c.getAttribute("class") || "") + " ";
+      if (/\s(sr-only|visually-hidden|screen-reader-only|sr)\s/.test(cls)) return true;
+      try {
+        var cs = window.getComputedStyle ? window.getComputedStyle(c) : null;
+        if (!cs) return false;
+        if (cs.display === "none" || cs.visibility === "hidden") return true;
+        if (cs.clipPath && cs.clipPath.indexOf("inset(50%") >= 0) return true;
+        if (cs.position === "absolute" && parseFloat(cs.width) <= 1 && parseFloat(cs.height) <= 1) return true;
+      } catch (e) {}
+      return false;
+    }
     function walk(n) {
       var s = "";
       for (var i = 0; i < n.childNodes.length; i++) {
         var c = n.childNodes[i];
         if (c.nodeType === 3) s += " " + c.textContent;
-        else if (c.nodeType === 1 && c.getAttribute("aria-hidden") !== "true") s += " " + walk(c);
+        else if (c.nodeType === 1 && !unseen(c)) s += " " + walk(c);
       }
       return s;
     }
