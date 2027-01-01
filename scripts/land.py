@@ -9350,6 +9350,18 @@ def landing_owned_paths(root):
 # base hash. index.html moves every one or two minutes, so a module that patches one inline function could not name the base of
 # the whole file and still land in a busy fleet: 17363 died twice with "writes index.html from a base that is not this tip". An
 # anchor declaration says what such a module really depends on - that text, still in the tip - and it is refused when gone.
+# Round 17423 (w4) __vpAnchorCounts17423, from main and 17396: the anchor check reads ANCHORFILE_n, but the pre-flight that asks
+# every touched file for its base hash read only BASEFILE_n and WHOLEFILE_n - so a module that named its base as an anchor was
+# still refused with "the patch does not declare the base hash of index.html", and an index.html product round could not land.
+def _declared_by_anchor(patch_paths, path):
+    """Whether a module declares this path by an anchor instead of a whole-file hash.
+
+    A path with an anchor declaration is declared: that anchor is the base it claims, and anchor_refusal checks it against the
+    tip before anything is written.
+    """
+    return os.path.normpath(path) in {os.path.normpath(p) for p in _declared_anchors(patch_paths)}
+
+
 def _declared_anchors(patch_paths):
     """ANCHORFILE_n = "<path> <anchor>": the paths a module edits in place, and the text each one replaces."""
     out = {}
@@ -10444,6 +10456,9 @@ def preflight(root, base, patches, touched, markers_path, trust_plan=False, comm
                 stop(6, _why)
             continue
         got = declared.get(path)
+        # Round 17423 (w4): an anchor declaration is this module's base for this path, so it is not asked for a whole-file hash.
+        if not got and _declared_by_anchor(patches, path):
+            continue
         if not got:
             why = no_module_sentence(patches, declared)
             if why:
