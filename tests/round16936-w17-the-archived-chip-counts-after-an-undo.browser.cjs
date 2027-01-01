@@ -46,7 +46,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => {
     const t = ((document.getElementById('vpToast') || {}).textContent || '');
     return /Removed from the archive/.test(t) && !!document.querySelector('.vp-undo');
-  }, { timeout: 4000 }).catch(() => {});
+  },null,  { timeout: 4000 }).catch(() => {});
   const gone = await shelf();
   assert.deepEqual(gone.titles, ['devpark 0', 'devpark 2'], 'the row leaves the store: ' + JSON.stringify(gone.titles));
   const toast = await p.evaluate(() => ({ text: ((document.getElementById('vpToast') || {}).textContent || '').trim(), undo: !!document.querySelector('.vp-undo') }));

@@ -38,10 +38,10 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
 
   // the gallery's own add, through its own button: a real canvas capture of a playing file
   await p.setInputFiles('#lpFile', path.join(__dirname, 'round9218-thirty-seconds.mp4'));
-  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; }, { timeout: 25000 });
+  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; },null,  { timeout: 25000 });
   await p.click('#lpGalSum285');
   await p.click('#lpGalAdd285');
-  await p.waitForFunction(() => document.querySelectorAll('#lpGalGrid285 button').length > 1, { timeout: 15000 });
+  await p.waitForFunction(() => document.querySelectorAll('#lpGalGrid285 button').length > 1,null,  { timeout: 15000 });
   const afterAdd = await settle();
 
   // and its own delete, through the viewer

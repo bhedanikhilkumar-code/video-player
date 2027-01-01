@@ -32,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   const boot = async (files) => {
     await p.evaluate(WRAP);
     await p.setInputFiles('#lpFile', files);
-    await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; }, { timeout: 20000 });
+    await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; },null,  { timeout: 20000 });
     await p.waitForTimeout(900);
     await p.evaluate(async () => { const v = document.getElementById('lpVideo'); try { await v.play(); } catch (e) {} });
     await p.waitForTimeout(2600); // past the paint that used to clear the two

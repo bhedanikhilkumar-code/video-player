@@ -43,7 +43,7 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   /* Round 17219 (lane w27) repair: each of these read the card's line once, 900 ms after the press, so a loaded box that
      wrote it later made the guard red on an app that was right. Each read now waits for its sentence, up to 3 s, and the
      assertions are unchanged. */
-  await p.waitForFunction(() => ((document.getElementById('plMsg') || {}).textContent || '').trim() === 'Deleted.', { timeout: 3000 }).catch(() => {});
+  await p.waitForFunction(() => ((document.getElementById('plMsg') || {}).textContent || '').trim() === 'Deleted.',null,  { timeout: 3000 }).catch(() => {});
   assert.equal(await line(), 'Deleted.', 'the delete says so on the card');
   // undo it
   const undoClicked = await p.evaluate(() => {
@@ -56,7 +56,7 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForTimeout(900);
   assert.deepEqual(await store(), ['Alpha:2', 'Beta:1'], 'the undo put Alpha back with both videos');
   assert.notEqual(await line(), 'Deleted.', 'the card no longer says the playlist is deleted');
-  await p.waitForFunction(() => ((document.getElementById('plMsg') || {}).textContent || '').trim() === 'Playlist restored', { timeout: 3000 }).catch(() => {});
+  await p.waitForFunction(() => ((document.getElementById('plMsg') || {}).textContent || '').trim() === 'Playlist restored',null,  { timeout: 3000 }).catch(() => {});
   assert.equal(await line(), 'Playlist restored', 'the card says the playlist is back');
   process.exit(0);
 }).catch((e) => { console.log('FAILED ' + (e && e.message || e)); process.exit(1); });

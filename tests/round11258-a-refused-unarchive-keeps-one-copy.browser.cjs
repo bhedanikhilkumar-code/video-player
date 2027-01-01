@@ -41,7 +41,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => {
     const t = document.getElementById('vpToast');
     return !!t && /still in the archive/i.test(t.textContent || '');
-  }, { timeout: 4000 }).catch(() => {});
+  },null,  { timeout: 4000 }).catch(() => {});
   const out = await p.evaluate(() => ({
     toast: ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim(),
     store: (JSON.parse(localStorage.getItem('vp-archive388.v1') || '[]') || []).length,

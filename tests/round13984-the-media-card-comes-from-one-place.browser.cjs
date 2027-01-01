@@ -28,7 +28,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(2000);
 
   await p.setInputFiles('#lpFile', path.join(__dirname, 'round9248-black-thirty-seconds.mp4'));
-  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; }, { timeout: 25000 });
+  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; },null,  { timeout: 25000 });
   await p.waitForTimeout(800);
   const local = await card();
 

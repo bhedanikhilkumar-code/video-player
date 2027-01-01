@@ -31,14 +31,14 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   assert.ok(chip && !chip.hidden && !chip.off, 'premise: the Clear finished chip is offered over a finished row: ' + JSON.stringify(chip));
 
   await p.evaluate(() => { const b = document.getElementById('dlQClearFin'); if (b) b.click(); });
-  await p.waitForFunction(() => /Cleared 1 finished downloads/.test(((document.getElementById('vpToast') || {}).textContent || '')), { timeout: 5000 }).catch(() => {});
+  await p.waitForFunction(() => /Cleared 1 finished downloads/.test(((document.getElementById('vpToast') || {}).textContent || '')),null,  { timeout: 5000 }).catch(() => {});
   assert.match(await toast(), /Cleared 1 finished downloads/, 'the clear says what it did: ' + JSON.stringify(await toast()));
   assert.equal((await rows()).length, 0, 'and the row leaves the card');
   assert.equal(await done(), 0, 'and the store it lived in goes with it');
 
   const undid = await p.evaluate(() => { const u = document.querySelector('.vp-undo'); if (!u) return false; u.click(); return true; });
   assert.ok(undid, 'the clear offers an Undo');
-  await p.waitForFunction(() => /Finished downloads restored/.test(((document.getElementById('vpToast') || {}).textContent || '')), { timeout: 5000 }).catch(() => {});
+  await p.waitForFunction(() => /Finished downloads restored/.test(((document.getElementById('vpToast') || {}).textContent || '')),null,  { timeout: 5000 }).catch(() => {});
   assert.match(await toast(), /Finished downloads restored/, 'the Undo says the rows are back: ' + JSON.stringify(await toast()));
   assert.equal((await rows()).length, 1, 'the row is back on the card');
 

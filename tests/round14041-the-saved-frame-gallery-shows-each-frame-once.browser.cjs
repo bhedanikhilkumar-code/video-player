@@ -24,7 +24,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   const add = async () => { await p.evaluate(() => document.getElementById('lpGalAdd285').click()); await p.waitForTimeout(1000); };
 
   await p.setInputFiles('#lpFile', path.join(__dirname, 'round9218-thirty-seconds.mp4'));
-  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; }, { timeout: 20000 });
+  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; },null,  { timeout: 20000 });
   await p.waitForTimeout(800);
   await p.evaluate(async () => { const v = document.getElementById('lpVideo'); try { await v.play(); } catch (e) {} });
   await p.waitForTimeout(1000);

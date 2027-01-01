@@ -39,7 +39,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   const before = await read();
 
   await p.setInputFiles('#offlineFiles432', writeBig());
-  await p.waitForFunction(() => /Saved:/.test((document.getElementById('offlineStatus432') || {}).textContent || ''), { timeout: 90000 });
+  await p.waitForFunction(() => /Saved:/.test((document.getElementById('offlineStatus432') || {}).textContent || ''),null,  { timeout: 90000 });
   await p.waitForTimeout(2500);
   const after = await read();
 

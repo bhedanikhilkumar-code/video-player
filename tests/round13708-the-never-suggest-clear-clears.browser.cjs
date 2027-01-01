@@ -88,8 +88,8 @@ process.chdir(path.join(__dirname, '..'));
        then for the toast to say the line, up to 5 s and 3 s, and the assertions below are unchanged. */
     await p.waitForFunction(() => {
       try { const prefs = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}'); return (prefs.never316 || []).length === 0; } catch (e) { return false; }
-    }, { timeout: 5000 }).catch(() => {});
-    await p.waitForFunction(() => /Never-suggest list cleared/.test(((document.getElementById('vpToast') || {}).textContent || '')), { timeout: 3000 }).catch(() => {});
+    },null,  { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => /Never-suggest list cleared/.test(((document.getElementById('vpToast') || {}).textContent || '')),null,  { timeout: 3000 }).catch(() => {});
     const left = await never();
     assert.equal(left, 0, 'confirming the clear empties the never-suggest list, and it held ' + JSON.stringify(left));
     assert.match(await toast(), /Never-suggest list cleared/, 'the app says the list was cleared: ' + JSON.stringify(await toast()));
