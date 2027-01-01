@@ -4498,3 +4498,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17650 | w14 | 2027-01-02 | Round 17650: the queue clears the rows it calls watched |
 | 17646 | w15 | 2027-01-02 | Round 17646 (w15): the shortcut-finder guard stops pinning a total the list outgrew |
 | 17653 | w17 | 2027-01-02 | Round 17653 (w17): the cancelled-download guard says it could not measure this box, instead of failing |
+| 17655 | w17 | 2027-01-02 | Round 17655 (w17): no two merges that carry a version carry the same one |
