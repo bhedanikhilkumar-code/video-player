@@ -81,24 +81,46 @@ function dropAllBytes() {
     assert.equal(dropped.dropped, 1, 'the measurement must remove the stored bytes: ' + JSON.stringify(dropped));
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 120000 });
-    await page.evaluate(() => { const d = document.getElementById('offlineShelf432'); if (d) d.open = true; });
+    // Round 16502 (w14) replaced the design this guard was written against: a broken row's chips used to stay live and
+    // answer "That offline copy could not be opened." when pressed. They are disabled now and carry the reason, so the
+    // press is no longer the measurement - the chips' state and the row's own sentence are. The shelf is also rebuilt
+    // during boot, which closes a details opened before the rebuild, so the row is reached the way a person reaches it:
+    // by opening the shelf, then reading what the row says.
+    await page.waitForFunction(() => {
+      const d = document.getElementById('offlineShelf432');
+      if (d && !d.open) { const sm = d.querySelector('summary'); if (sm) sm.click(); else { d.open = true; d.dispatchEvent(new Event('toggle')); } }
+      return document.querySelectorAll('.offline-open432').length === 1;
+    }, null, { timeout: 25000, polling: 400 });
     await page.waitForFunction(() => {
       const h = document.querySelector('.offline-health437');
       return h && h.hidden === false;
-    }, null, { timeout: 30000, polling: 200 });
+    }, null, { timeout: 20000, polling: 200 });
 
     const before = await page.evaluate(() => {
       const b = document.querySelector('.offline-open432');
+      const dl = document.querySelector('.offline-export435');
+      const h = document.querySelector('.offline-health437');
+      const cnt = document.getElementById('offlineCount432');
       const v = document.getElementById('lpVideo');
-      return { openDisabled: b ? b.disabled : null, playerSrc: v && v.currentSrc ? v.currentSrc.slice(0, 5) : null };
+      const why = (el) => {
+        const id = el && el.getAttribute && el.getAttribute('aria-describedby');
+        const line = id ? document.getElementById(id) : null;
+        return line ? { text: line.textContent.trim(), shown: line.offsetParent !== null || line.getClientRects().length > 0 } : null;
+      };
+      return {
+        openDisabled: b ? b.disabled : null,
+        downloadDisabled: dl ? dl.disabled : null,
+        openWhy: why(b),
+        downloadWhy: why(dl),
+        healthShown: h ? h.hidden === false : null,
+        healthText: h ? h.textContent.trim() : '',
+        countLine: cnt ? cnt.textContent.trim() : '',
+        playerSrc: v && v.currentSrc ? v.currentSrc.slice(0, 5) : null,
+      };
     });
 
     await page.evaluate(() => document.querySelector('.offline-open432').click());
-    await page.waitForFunction(() => {
-      const s = (document.getElementById('offlineStatus432') || {}).textContent || '';
-      return /could not be opened|Opened offline copy/.test(s);
-    }, null, { timeout: 20000, polling: 200 });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(1500);
 
     const after = await page.evaluate(() => {
       const v = document.getElementById('lpVideo');
@@ -110,13 +132,19 @@ function dropAllBytes() {
       };
     });
 
-    // What the person is told must match what happened: either an honest refusal, or a copy that really plays.
-    if (/could not be opened/.test(after.status || '')) {
-      assert.equal(after.playing, false, 'a refused copy must not be playing: ' + JSON.stringify(after));
-      assert.equal(after.status, 'That offline copy could not be opened. Save the original file again.', 'the refusal must be the app\'s own sentence: ' + JSON.stringify(after));
-    } else {
-      assert.equal(after.playing, true, 'a copy reported as opened must actually play: ' + JSON.stringify(after));
-    }
+    // The row must say, before anyone presses anything, that its saved copy is gone - and neither chip may offer to work.
+    const SENTENCE = 'Saved copy is missing or incomplete. Re-save the original file to repair it.';
+    assert.equal(before.openDisabled, true, 'the Open chip on a broken row must be disabled: ' + JSON.stringify(before));
+    assert.equal(before.downloadDisabled, true, 'the download chip on a broken row must be disabled: ' + JSON.stringify(before));
+    assert.equal(before.healthShown, true, 'the broken row must carry its health line: ' + JSON.stringify(before));
+    assert.equal(before.healthText, SENTENCE, 'the health line must be the app\'s own sentence: ' + JSON.stringify(before));
+    assert.ok(before.openWhy && before.openWhy.shown && before.openWhy.text === SENTENCE, 'the Open chip must point at the reason it is disabled: ' + JSON.stringify(before));
+    assert.ok(before.downloadWhy && before.downloadWhy.shown && before.downloadWhy.text === SENTENCE, 'the download chip must point at the reason it is disabled: ' + JSON.stringify(before));
+    assert.match(before.countLine, /1 broken copy needs saving again/, 'the count line must name the broken copy: ' + JSON.stringify(before));
+    // And the player must never be handed a copy whose bytes are gone, whether or not a press gets through.
+    assert.equal(after.playing, false, 'a broken copy must never be playing: ' + JSON.stringify(after));
+    assert.equal(after.playerSrc, null, 'the player must not be handed a broken copy: ' + JSON.stringify(after));
+    assert.ok(!/could not be opened/.test(after.status || ''), 'a disabled chip must not answer as if it had been pressed: ' + JSON.stringify(after));
     console.log('a broken copy is not opened: ' + JSON.stringify({ before, after }));
   } finally {
     await browser.close();

@@ -4410,3 +4410,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17510 | w14 | 2027-01-01 | Round 17510 (unsupported link): a page with no video says what to do next |
 | 17522 | w27 | 2027-01-01 | Round 17522 (w27, w26's measurement): round 505's shelf guard seeds after boot, uses epoch seconds, and presses a guarde |
 | 17526 | w9-notes | 2027-01-02 | Round 17526: the moments file sentence says how many moments it saved, in words |
+| 17536 | w6 | 2027-01-02 | Round 17536 (w6): the broken-copy guard measures the disabled chips and the row's own sentence |
