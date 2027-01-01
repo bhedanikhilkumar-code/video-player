@@ -2148,3 +2148,10 @@ pass (round 15402, .badge-chip) and the row-name pass (li.lib-item). Measured on
 twelve characters typed into the library search: 33 and 16 whole-document scans. Each pass now reads the
 batch it was handed - the added nodes' subtrees, and for the badge pass the parent of a changed text
 node - and the boot scan stays.
+
+## Round 17574 (lane w27): the continue-chip pass scans only what changed
+
+The continue row's Remove-chip pass answered every mutation batch with a whole-document
+querySelectorAll for #continueList li.lib-item - 17 of them in one twelve-key typing burst, measured on
+the base at 390x844. It now reads the batch it was handed (added-node subtrees, and the parent of a
+changed text node), and the one whole-document scan left is the boot pass.

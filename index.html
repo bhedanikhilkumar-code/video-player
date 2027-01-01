@@ -17856,6 +17856,7 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   window.addEventListener('resize', schedule);
 })();
 </script>
+<!-- round17574-continue-chip -->
 <script id="round-continue-remove-w17">
 /* Round NNNNNN (lane w17): the Remove chip in the continue row says what it removes, the way its siblings do. The name
    comes from the row's own title span; a chip that already carries a name, or a row with no name, is left alone. */
@@ -17876,32 +17877,58 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     }
     return '';
   }
-  function pass() {
-    var rows = document.querySelectorAll('#continueList li.lib-item');
-    for (var i = 0; i < rows.length; i++) {
-      var li = rows[i];
-      var chips = li.querySelectorAll('button.chip');
-      for (var c = 0; c < chips.length; c++) {
-        var chip = chips[c];
-        if (chip.getAttribute('aria-label')) continue;
-        var word = (chip.textContent || '').trim();
-        if (!word) continue;
-        var name = nameOf(li);
-        if (!name) continue;
-        chip.setAttribute('aria-label', word + ': ' + name);
-        if (!chip.getAttribute('title')) chip.setAttribute('title', word + ': ' + name);
-      }
+  function applyRow(li) {
+    if (!li || li.nodeType !== 1) return;
+    var chips = li.querySelectorAll('button.chip');
+    for (var c = 0; c < chips.length; c++) {
+      var chip = chips[c];
+      if (chip.getAttribute('aria-label')) continue;
+      var word = (chip.textContent || '').trim();
+      if (!word) continue;
+      var name = nameOf(li);
+      if (!name) continue;
+      chip.setAttribute('aria-label', word + ': ' + name);
+      if (!chip.getAttribute('title')) chip.setAttribute('title', word + ': ' + name);
     }
   }
-  var queued = 0;
+  function pass() {
+    var rows = document.querySelectorAll('#continueList li.lib-item');
+    for (var i = 0; i < rows.length; i++) applyRow(rows[i]);
+  }
+  var queued = 0, pending = [];
+  function scanNode(n) {
+    if (!n || n.nodeType !== 1 || !n.isConnected) return;
+    if (n.matches && n.matches('#continueList li.lib-item')) applyRow(n);
+    if (n.querySelectorAll) {
+      var inner = n.querySelectorAll('#continueList li.lib-item');
+      for (var k = 0; k < inner.length; k++) applyRow(inner[k]);
+    }
+  }
+  /* Round 17574 (lane w27): this pass answered every mutation batch with a whole-document scan for
+     #continueList li.lib-item - 17 of them in one twelve-key typing burst, measured on the base. A batch already names
+     the nodes that arrived or the text that changed, so the pass looks only there now; the boot scan above stays. */
   function schedule() {
     if (queued) return;
     queued = 1;
-    (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
+    (window.requestAnimationFrame || window.setTimeout)(function () {
+      queued = 0;
+      if (pending.length) { var list = pending; pending = []; for (var i = 0; i < list.length; i++) scanNode(list[i]); }
+      else pass();
+    }, 16);
   }
   schedule();
   if (window.MutationObserver) {
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === 'characterData') { pending.push(m.target && m.target.parentElement); continue; }
+        for (var j = 0; j < m.addedNodes.length; j++) {
+          var n = m.addedNodes[j];
+          pending.push(n.nodeType === 1 ? n : n.parentElement);
+        }
+      }
+      if (pending.length) schedule();
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   }
 })();
 </script>
