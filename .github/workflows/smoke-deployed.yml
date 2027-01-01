@@ -1,0 +1,46 @@
+# The deployed site, checked as a routine rather than as a one-off.
+#
+# Every guard in tests/ reads this repository's own source: unminified, with the Hindi and Gujarati rows inline. What a
+# person actually receives is the built artifact - `npm run build:package` (scripts/package-static.mjs) strips comments and
+# indentation (scripts/strip-script.mjs, about 12.9 MB to 6.6 MB) and moves the Hindi and Gujarati rows into
+# lang-hi.<hash>.js and lang-gu.<hash>.js, naming them in the page's `vp-lang-hi` and `vp-lang-gu` metas
+# (scripts/split-languages.mjs). Nothing in this repository read those bytes until scripts/smoke-deployed.cjs was pointed at
+# the live site by hand. This workflow is what makes that routine.
+#
+# It boots the deployed page, plays a library row, switches the language and checks that the pack fetched is the one the
+# page's own meta names, filters a list, and fails if the page throws. About half a minute, so it can run often.
+name: Smoke the deployed site
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Base URL to check'
+        required: false
+        default: 'https://vp-player.pages.dev/'
+permissions:
+  contents: read
+concurrency:
+  # A literal group name, so a gate run in ci.yml can never replace it and it can never replace a gate.
+  group: smoke-deployed-bhedanikhilkumar-code-video-player
+  cancel-in-progress: true
+jobs:
+  smoke:
+    name: The bytes the deploy serves
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the browser this check drives
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Check the deployed site
+        env:
+          BASE: ${{ inputs.base || 'https://vp-player.pages.dev/' }}
+        run: node scripts/smoke-deployed.cjs "$BASE"
