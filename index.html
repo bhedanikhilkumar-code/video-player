@@ -14038,7 +14038,12 @@ summary{min-height:28px;box-sizing:border-box}
     var al = b.getAttribute("aria-label"); if (!al) return;
     var t = visible(b); if (t.length < 2) return;
     var nt = norm(t); if (!nt || norm(al).indexOf(nt) >= 0) return;
-    b.setAttribute("aria-label", t + " - " + al);
+    var wrote17598 = t + " - " + al;
+    b.setAttribute("aria-label", wrote17598);
+    /* Round 17598 (w13): the pass watches aria-label and writes aria-label, so every rename came back to it 250 ms later
+       as a change worth scanning - a computed-style read per button, forever. The name it wrote is remembered here and an
+       attribute record that still carries exactly that name is skipped. */
+    try { b.__vpLN17598 = wrote17598; } catch (e) {}
   }
   function scan(root) {
     if (!root || root.nodeType !== 1) return;
@@ -14063,6 +14068,7 @@ summary{min-height:28px;box-sizing:border-box}
       for (var i = 0; i < ms.length && i < 400; i++) {
         var m = ms[i];
         if (m.type === "childList") { for (var j = 0; j < m.addedNodes.length; j++) queue(m.addedNodes[j]); queue(m.target); }
+        else if (m.type === "attributes") { if (!(m.target && m.target.__vpLN17598 === m.target.getAttribute("aria-label"))) queue(m.target); }
         else queue(m.target);
       }
     }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["aria-label"] });
