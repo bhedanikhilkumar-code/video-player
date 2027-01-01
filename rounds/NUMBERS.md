@@ -4461,3 +4461,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17579 | w11 | 2027-01-02 | Round 17579 (w11): mkpatch declares a file once, so the commit does not carry it twice |
 | 17601 | w9-notes | 2027-01-02 | Round 17601: the notes text file says the download started and how many notes it saved, in words |
 | 17602 | w14 | 2027-01-02 | Round 17602 (w14, w22's kit): the pointer-rest card says the queue is empty on both paths |
+| 17613 | w17 | 2027-01-02 | Round 17613 (w17): the favourites card guard reads its whole boot block, not a window |
