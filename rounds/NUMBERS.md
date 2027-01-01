@@ -4467,3 +4467,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17605 | w14 | 2027-01-02 | Round 17605 (w14, w22's kit): the pointer-rest line names the file that is missing |
 | 17606 | w11 | 2027-01-02 | Round 17606 (w11): the A-B chip does not repaint itself |
 | 17619 | w29 | 2027-01-02 | Round 17619 (w29): the untagged-merge sweep guard hands the sweep merges, not commits |
+| 17620 | w12 | 2027-01-02 | Round 17620: the limit card gives the video back when the limit lifts |
