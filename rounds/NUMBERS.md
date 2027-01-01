@@ -4388,3 +4388,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17498 | w14 | 2027-01-01 | Round 17498 (w14): two guard-side reds in the offline seam are fixed, no product change |
 | 17470 | w8 | 2027-01-01 | Round 17470 (worker 8): the queue-add click does not wait for a navigation the app never finishes |
 | 17496 | w17 | 2027-01-01 | Round 17496 (w17): the translation guard asks before it calls a sentence missing |
+| 17503 | w27 | 2027-01-01 | Round 17503 (w27, w26's measurement): legacy history rows survive, and a row nothing can read is named once |
