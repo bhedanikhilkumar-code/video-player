@@ -4329,3 +4329,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17429 | w19 | 2027-01-01 | Round 17429: the presets guard says the budget it needs |
 | 17423 | w4 | 2027-01-01 | Round 17423 (w4): an anchor declaration counts as declared |
 | 17445 | w19 | 2027-01-01 | Round 17445: the queue card saves the rows it holds |
+| 17442 | w2 | 2027-01-01 | Round 17442: a saved row resumes where it stopped, and the queue total counts what is left |
