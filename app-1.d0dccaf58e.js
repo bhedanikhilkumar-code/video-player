@@ -73500,7 +73500,7 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     }
     function open360() {
       if (ov360) return;
-      __vpAddStyle("#lp360{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:10010;display:flex;align-items:center;justify-content:center;padding:20px;opacity:1;transition:opacity .2s ease;pointer-events:none}"
+      __vpAddStyle("#lp360{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;z-index:10010;display:flex;align-items:center;justify-content:center;padding:20px;opacity:1;transition:opacity .2s ease;pointer-events:auto}"
         + "#lp360.lp360-out{opacity:0;pointer-events:none}"
         + ".lp360-card{background:var(--card,#fff);color:var(--ink,#111);border-radius:var(--radius,14px);box-shadow:0 12px 40px rgba(0,0,0,.35);max-width:340px;width:100%;padding:24px 22px 18px;text-align:center;border:1px solid rgba(255,255,255,.35);animation:lp360in .34s cubic-bezier(.2,.8,.2,1);pointer-events:auto}"
         + "@keyframes lp360in{from{opacity:0;transform:translateY(16px) scale(.95)}}"
