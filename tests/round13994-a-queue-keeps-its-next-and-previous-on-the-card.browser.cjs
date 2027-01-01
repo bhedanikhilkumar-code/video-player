@@ -38,7 +38,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(1800);
   await p.evaluate(WRAP);
   await p.setInputFiles('#lpFile', path.join(__dirname, 'round9218-thirty-seconds.mp4'));
-  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; }, { timeout: 20000 });
+  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; },null,  { timeout: 20000 });
   await p.evaluate(async () => { const v = document.getElementById('lpVideo'); try { await v.play(); } catch (e) {} });
   await p.waitForTimeout(1500);
   const two = await last();
@@ -55,7 +55,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.waitForTimeout(1800);
   await p.evaluate(WRAP);
   await p.setInputFiles('#lpFile', path.join(__dirname, 'round9248-black-thirty-seconds.mp4'));
-  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; }, { timeout: 20000 });
+  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.videoWidth > 0; },null,  { timeout: 20000 });
   await p.evaluate(async () => { const v = document.getElementById('lpVideo'); try { await v.play(); } catch (e) {} });
   await p.waitForTimeout(1500);
   const one = await last();

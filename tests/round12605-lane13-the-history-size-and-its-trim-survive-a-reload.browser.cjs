@@ -46,7 +46,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   await p.waitForFunction(() => {
     const c = document.getElementById('histKeepBtn395');
     return !!c && /History size: 20/.test(c.textContent || '');
-  }, { timeout: 3000 }).catch(() => {});
+  },null,  { timeout: 3000 }).catch(() => {});
   const shrunk = await read();
   assert.equal(shrunk.chip, 'History size: 20', 'one press moves to the next size: ' + shrunk.chip);
   assert.equal(shrunk.stored, 20, 'and the list is trimmed at once, not at the next video: ' + shrunk.stored);

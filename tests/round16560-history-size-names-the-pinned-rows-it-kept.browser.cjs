@@ -42,7 +42,7 @@ const hist = (n, pinnedFrom) => {
         const t = document.getElementById('vpToast');
         const s = t ? (t.textContent || '') : '';
         return /History trimmed to the newest/.test(s) || /pinned videos were kept/.test(s);
-      }, { timeout: 4000 }).catch(() => {});
+      },null,  { timeout: 4000 }).catch(() => {});
       return r;
     };
     const note = () => p.evaluate(() => { const t = document.getElementById('vpToast'); return t ? (t.textContent || '').trim() : ''; });

@@ -35,7 +35,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   });
 
   await p.setInputFiles('#lpFile', { name: 'device-song.wav', mimeType: 'audio/wav', buffer: wav(1) });
-  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.readyState > 0; }, { timeout: 20000 });
+  await p.waitForFunction(() => { const v = document.getElementById('lpVideo'); return v && v.readyState > 0; },null,  { timeout: 20000 });
   await p.waitForTimeout(900);
   await p.evaluate(async () => { const v = document.getElementById('lpVideo'); try { await v.play(); } catch (e) {} });
   await p.waitForTimeout(900);

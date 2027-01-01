@@ -25,7 +25,7 @@ require('./round538-harness.cjs')(async ({ p }) => {
   await p.waitForFunction(() => {
     const t = document.getElementById('vpToast');
     return !!t && /Added 50 to the queue/.test(t.textContent || '');
-  }, { timeout: 4000 }).catch(() => {});
+  },null,  { timeout: 4000 }).catch(() => {});
 
   const toast = await p.evaluate(() => { const t = document.getElementById('vpToast'); return t && t.classList.contains('show') ? (t.textContent || '').replace(/\s+/g, ' ').trim() : ''; });
   assert.match(toast, /Added 50 to the queue/, 'the toast says how many were added (' + toast + ')');

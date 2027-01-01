@@ -4382,3 +4382,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17413 | w4 | 2027-01-01 | Round 17413 (w4): the spreadsheet names its hour span |
 | 17494 | w11 | 2027-01-01 | Round 17494 (w17): the search box says "is not a filter" in Hindi and Gujarati |
 | 17485 | w19 | 2027-01-01 | Round 17485 (w17): four sentences answer Hindi and Gujarati from boot |
+| 17490 | w2 | 2027-01-01 | Round 17490: twenty-nine waitForFunction calls pass their timeout third |

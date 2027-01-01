@@ -7,7 +7,7 @@ require('./round445-harness.cjs')(async({p,files})=>{
  await p.reload();
  await p.waitForFunction(()=>document.querySelector('#offlineFiles432'));
  await p.locator('#offlineFiles432').setInputFiles(files[0]);
- await p.waitForFunction(()=>{const s=document.getElementById('offlineStatus432');return s&&s.textContent.trim().length>0;},{timeout:20000});
+ await p.waitForFunction(()=>{const s=document.getElementById('offlineStatus432');return s&&s.textContent.trim().length>0;},null, {timeout:20000});
  await p.waitForTimeout(500);
  const st=(await p.locator('#offlineStatus432').textContent()).replace(/\s+/g,' ').trim();
  assert.ok(/not letting the app store files/i.test(st),'the sentence names the browser, not the device: '+st.slice(0,220));

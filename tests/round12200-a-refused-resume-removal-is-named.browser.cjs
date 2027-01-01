@@ -32,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => {
     const t = document.getElementById('vpToast');
     return !!t && /Continue card|could not be removed/i.test(t.textContent || '');
-  }, { timeout: 5000 }).catch(() => {});
+  },null,  { timeout: 5000 }).catch(() => {});
   const out = await p.evaluate(() => ({
     rec: localStorage.getItem('vp-resume.v1'),
     toast: ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim(),

@@ -24,7 +24,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await p.waitForFunction(() => {
     const t = document.getElementById('vpToast');
     return !!t && /"Favourites" \(50\)\./.test(t.textContent || '');
-  }, { timeout: 4000 }).catch(() => {});
+  },null,  { timeout: 4000 }).catch(() => {});
 
   const said = await p.evaluate(() => {
     const t = document.getElementById('vpToast');

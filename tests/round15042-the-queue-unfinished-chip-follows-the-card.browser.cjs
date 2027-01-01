@@ -38,7 +38,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
       const t = ((document.getElementById('vpToast') || {}).textContent || '').trim();
       const e = ((document.getElementById('libError') || {}).textContent || '').trim();
       return !!(t || e);
-    }, { timeout: 4000 }).catch(() => {});
+    },null,  { timeout: 4000 }).catch(() => {});
     return p.evaluate(() => {
       const t = document.getElementById('vpToast');
       const e = document.getElementById('libError');
