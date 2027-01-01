@@ -46307,7 +46307,21 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   host.appendChild(card);
   var armed=null,msg=$('kmMsg');
   function show(k){return k===' '?'Space':k.length===1&&/[a-z]/.test(k)?k.toUpperCase():k;}
-  (window.__vpStepHooks=window.__vpStepHooks||[]).push(function(){paint();});
+    /* Round 17512 (w13): the shortcut grid is 24 rows built at boot for a card nobody has opened - the help section is
+     collapsed by default and the card inside it is a closed <details>. Measured at 390x844, the help section paints 63
+     things in the five seconds after the app is ready while collapsed. Every path that painted it now asks this one
+     function: it paints when the card is open or help is expanded, and otherwise waits for the expand. */
+  function paintWhenOpen17512(){ if (card.open || (window.__vpHelpOpen17512 && window.__vpHelpOpen17512())) paint(); else (window.__vpOnHelpOpen17512=window.__vpOnHelpOpen17512||[]).push(paint); }
+  card.addEventListener('toggle', function(){ if (card.open) paint(); });
+  /* A guard or a script that sets card.open = true and reads the grid in the same turn never sees the toggle event,
+     which is queued. The property is intercepted here so that write paints at once, the way the event does. */
+  try {
+    var openDesc17512 = Object.getOwnPropertyDescriptor(HTMLDetailsElement.prototype, 'open');
+    if (openDesc17512 && openDesc17512.set) Object.defineProperty(card, 'open', { configurable: true,
+      get: function () { return openDesc17512.get.call(card); },
+      set: function (v) { openDesc17512.set.call(card, v); if (v) paint(); } });
+  } catch (e) {}
+(window.__vpStepHooks=window.__vpStepHooks||[]).push(function(){paintWhenOpen17512();});
   function paint(){card.querySelector('summary').textContent=T('Customize shortcuts');card.querySelector('.r239-desc').textContent=T('Tap an action, then press the key you want for it. A key that another action uses swaps with it, and a key the player already uses for another job stays where it is.');$('kmReset').textContent=T('Reset shortcuts');var g=$('kmGrid');g.textContent='';
     ACTS.forEach(function(a){var n=document.createElement('span');n.className='km-name';n.textContent=kmLabel534(a[2]);var b=document.createElement('button');b.type='button';b.className='chip km-key'+(map[a[0]]!==a[1]?' is-changed':'')+(armed===a[0]?' is-armed':'');b.dataset.act=a[0];b.textContent=armed===a[0]?T('Press a key...'):show(map[a[0]]);b.setAttribute('aria-label',T(a[2])+': '+show(map[a[0]]));b.setAttribute('aria-pressed',armed===a[0]?'true':'false');b.addEventListener('click',function(){armed=armed===a[0]?null:a[0];msg.textContent='';paint();});g.appendChild(n);g.appendChild(b);});paintSheetKeys();if(typeof window.__vpPracticePaint534==='function'){try{window.__vpPracticePaint534();}catch(e){}}}
   // Round 9541 (w2): the refusal list (KEPT, below) was typed by hand and the shortcut sheet has grown far past it -
@@ -46351,7 +46365,7 @@ cp.addEventListener('click',function(){box.value=build();vpCopySafe(box.value,fu
   $('kmReset').addEventListener('click',function(){map=defaults();armed=null;save();rebuild();msg.textContent=T('Shortcuts back to default.');paint();});
   card.addEventListener('toggle',function(){if(!card.open){armed=null;}paint();});
   window.addEventListener('storage',function(e){if(e.key===KEY){load();rebuild();paint();}});
-  (window.__relang=window.__relang||[]).push(paint);(window.__relang=window.__relang||[]).push(paintSheetKeys);(window.__vpLateLang8737=window.__vpLateLang8737||[]).push(paint);paint();paintSheetKeys();
+  (window.__relang=window.__relang||[]).push(paintWhenOpen17512);(window.__relang=window.__relang||[]).push(paintSheetKeys);(window.__vpLateLang8737=window.__vpLateLang8737||[]).push(paintWhenOpen17512);paintWhenOpen17512();paintSheetKeys();
   window.__vpKeymapReload=function(){load();rebuild();paint();};
   // Round 6106 fix (w2): the key a reader picked for an action, so the reminders elsewhere on the
   // page (the file player's H hint) name the keys they actually have instead of the defaults.

@@ -5512,7 +5512,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.33607c327b.js"></script>
+<script src="app-1.83c51a982a.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -10338,10 +10338,28 @@ html.high-contrast #lpSubSearchQ:focus-visible { outline-width: 4px !important; 
       btn.setAttribute("aria-expanded", "true");
     }
     label(id);
+    if (!collapseIt && id === "help" && window.__vpRunHelpOpen17512) window.__vpRunHelpOpen17512();
     if (!animate) setTimeout(function () { sec.classList.remove("sec-noanim"); }, 40);
   }
   function toggle(id) { setState(id, !isCollapsed(id), true); save(); if (window.__vpSecRefresh) window.__vpSecRefresh(); }
   window.vpExpandSection = function (id) { if (isCollapsed(id)) setState(id, false, false); };
+  /* Round 17512 (w13): a collapsed section does not need its contents painted at boot. This is the hook the paints use.
+     It must NOT read the toggle's aria-expanded: before the section script runs the markup still carries "true", so a paint
+     asked during boot would decide from a value that is about to change. The class and the saved state are what answer. */
+  window.__vpHelpOpen17512 = function () {
+    var s = document.getElementById("help");
+    if (s && s.classList.contains("sec-collapsed")) return false;
+    try {
+      var a = JSON.parse(localStorage.getItem("vp-sections.v1") || "null");
+      if (a && a.length !== undefined) return a.indexOf("help") < 0;
+    } catch (e) {}
+    return false;
+  };
+  window.__vpOnHelpOpen17512 = window.__vpOnHelpOpen17512 || [];
+  window.__vpRunHelpOpen17512 = function () {
+    var q = window.__vpOnHelpOpen17512; window.__vpOnHelpOpen17512 = [];
+    q.forEach(function (f) { try { f(); } catch (e) {} });
+  };
   // Round 9168: the finder, What's new, the tips card and the watch-time chip each unfolded a section
   // and then scrolled in the same turn, so the scroll was measured on the layout from before the unfold
   // and the reader landed past the control they picked. Round 9167 fixed one copy of that jump; this is
