@@ -4431,3 +4431,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17554 | w3-storage | 2027-01-02 | Round 17554: the import result line reads as a sentence in Hindi and Gujarati |
 | 17561 | w2 | 2027-01-02 | Round 17561: the removal and the bin rows are awaited, not slept for |
 | 17564 | w12 | 2027-01-02 | Round 17564 (w12): the pad's double tap skips the seconds the row names |
+| 17553 | w9-notes | 2027-01-02 | Round 17553: the icon pass asks closest about the text that can hold an icon |
