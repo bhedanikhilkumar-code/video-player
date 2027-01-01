@@ -2630,14 +2630,23 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   function meterDock3353() {
     var d = document.getElementById("playerDock");
     if (!d || !window.ResizeObserver) return false;
-    new ResizeObserver(function () {
+    new ResizeObserver(function (entries) {
       /* Round 3362: the dock slides in with a scale(.92) entrance, and the observer fires while
          that transform is still on it, so the recorded size was 92% of the real one (331px for a
          360px dock) and never corrected - a transform does not change the layout box, so nothing
          re-fired once it settled. offsetWidth/offsetHeight are the layout box: no transform, no
          wrong size for everything that has to clear the dock. */
-      rootVarW15("--vp-dock-h", d.offsetHeight + "px");
-      rootVarW15("--vp-dock-w", d.offsetWidth + "px");
+      /* Round 17458 (w14): these two reads forced the whole page to lay out on every fire - nine fires cost 465 ms in the
+         app-wide census, the heaviest single caller in it. The observer's own entry carries the border box, which is exactly
+         what offsetHeight and offsetWidth report (the layout box round 3362 needed, not the scaled one), so nothing here
+         reads layout. */
+      var e = entries && entries[0];
+      if (!e) return;
+      var bb = e.borderBoxSize && (e.borderBoxSize[0] || e.borderBoxSize);
+      var w = bb ? bb.inlineSize : Math.round(e.contentRect.width);
+      var h = bb ? bb.blockSize : Math.round(e.contentRect.height);
+      rootVarW15("--vp-dock-h", h + "px");
+      rootVarW15("--vp-dock-w", w + "px");
     }).observe(d);
     return true;
   }
