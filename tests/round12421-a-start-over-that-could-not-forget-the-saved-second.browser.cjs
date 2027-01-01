@@ -23,7 +23,10 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   await rowStartOver();
   await p.waitForTimeout(1200);
   let s = await p.evaluate(() => ({ rec: localStorage.getItem('vp-resume.v1'), hist: JSON.parse(localStorage.getItem('vp-library.v1') || '{}').hist, toast: ((document.getElementById('vpToast') || {}).textContent || '').replace(/\s+/g, ' ').trim() }));
-  assert.equal(s.hist[0].t, 0, 'the row starts from the beginning: ' + JSON.stringify(s.hist));
+  /* Round 17433 (w27): the app now drops the key instead of writing 0 - a row with no saved second is a row without a
+     `t`, and every reader tests `typeof x.t === 'number'` before using it. The pin asked for the literal 0 and had been
+     red since that change; what the round promised is that no saved second survives, so that is what is asserted. */
+  assert.ok(s.hist[0].t === 0 || typeof s.hist[0].t === 'undefined', 'the row starts from the beginning: ' + JSON.stringify(s.hist));
   assert.ok(s.rec === null || JSON.parse(s.rec).t === 0, 'the saved position is gone too, so the next open does not offer the old second again: ' + String(s.rec));
 
   await seed();
