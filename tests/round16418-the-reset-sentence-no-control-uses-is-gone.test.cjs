@@ -1,24 +1,31 @@
 // Round 16418 (w2): two sentences promised a settings reset that no control on the page can make.
-// Measured on the base: with the settings section expanded and every details opened, the page has no global settings-reset
-// control - the only reset controls are the per-section ones (swReset417, tmReset418, ivReset419, subReset314 and their
-// neighbours) - and no button, link or role=button has a text or aria-label matching /reset all|defaults|all settings/.
-// The two confirm sentences that describe that reset sit in the message table with no caller. Dead text that promises a
-// feature is still a promise: this guard holds the app to not carrying them, and to the table still carrying the strings
-// that are live beside them.
+// Round 17572 (w29): the premise changed - round 16733 gave the reset a control (#resetAllBtn) and a table row for its
+// confirm, so the sentence is live now and forbidding it everywhere was the guard lying about the app. What it holds
+// instead: the sentence is carried only as the confirm a control opens, and in the bundle only as the row that
+// translates it - dead text that promises a feature is still what this round is about.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const DEAD = 'Reset all settings to their defaults';
+const SAID = 'Reset all settings to their defaults';
 const bundles = fs.readdirSync(root).filter((f) => /^app-[0-9]+\.[0-9a-f]{10}\.js$/.test(f));
 assert.ok(bundles.length >= 1, 'the page ships at least one bundle, the tree carries ' + bundles.length);
-for (const f of bundles) {
-  const text = fs.readFileSync(path.join(root, f), 'utf8');
-  assert.equal(text.indexOf(DEAD), -1, 'no bundle carries the reset sentence no control uses: ' + f + ' still does');
-}
+const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const said = page.split(SAID).length - 1;
+const asks = page.split('vpConfirm(T("' + SAID + '?').length - 1;
+assert.ok(asks >= 1, 'the reset confirm is a sentence a control opens: vpConfirm(T("' + SAID + '?") is not in the page');
+assert.equal(said, asks, 'the sentence is carried only as the confirm a control opens - the page carries it ' + said
+  + ' time(s) and opens it ' + asks + ' time(s), so ' + (said - asks) + ' of them promise a reset nothing can make');
+assert.ok(page.indexOf('getElementById("resetAllBtn")') >= 0,
+  'the control that opens the confirm is on the page: no getElementById("resetAllBtn")');
+assert.ok(page.indexOf('id="resetAllBtn"') >= 0, 'and the button it names is in the markup: no id="resetAllBtn"');
 const app1 = bundles.filter((f) => f.indexOf('app-1.') === 0);
 assert.equal(app1.length, 1, 'the tree carries exactly one app-1 bundle, it carries ' + app1.length);
 const one = fs.readFileSync(path.join(root, app1[0]), 'utf8');
+const rows = one.split(SAID).length - 1;
+const table = (one.match(/"Reset all settings to their defaults\?[^"]*":\s*\[/g) || []).length;
+assert.equal(rows, table, 'the bundle carries the sentence only as the table row that translates it: ' + rows
+  + ' occurrence(s), ' + table + ' row(s) - anything else is a sentence with no caller');
 assert.ok(one.indexOf('Remove older than:') >= 0, 'the message table is still there - "Remove older than:" is a live string in it');
 assert.ok(one.indexOf('Clear this day') >= 0, 'and so is "Clear this day"');
-console.log('PASS the two settings-reset sentences no control uses are gone from every bundle, and the live strings beside them are still there');
+console.log('PASS the reset sentence is carried only as the confirm a control opens and the row that translates it, and the live strings beside it are still there');
