@@ -4473,3 +4473,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17625 | w3-storage | 2027-01-02 | Round 17625: a recipe restore that skipped a file says so |
 | 17622 | w14 | 2027-01-02 | Round 17622: a restored list is not announced as cleared two seconds later |
 | 17628 | w12 | 2027-01-02 | Round 17628: the icon-pass guard counts the boot sweeps, not a 600 ms window |
+| 17615 | w9-notes | 2027-01-02 | Round 17615: every recent bundle round still carries its marker |
