@@ -17296,7 +17296,7 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
   function watch() {
     fix();
-    if (window.MutationObserver) new MutationObserver(function (records) { var hosts17463 = touched17385(records); if (hosts17463) soon17385(hosts17463); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden', 'class', 'style'] });
+    if (window.MutationObserver) new MutationObserver(function (records) { var hosts17463 = touched17385(records); if (hosts17463) { soon17385(hosts17463); return; } if (styleText17578(records)) soon17385(null); }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-hidden', 'class', 'style', 'hidden'], characterData: true });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch);
   else watch();
@@ -17308,7 +17308,25 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     if (window.requestAnimationFrame) requestAnimationFrame(function () { setTimeout(go, 0); }); else setTimeout(go, 200);
   }
   window.addEventListener("load", function () { later16902b(fix); });
-  setInterval(fix, 1000);
+  /* Round 17578 (w13): the sweep ran once a second forever - four idle seconds cost 4 sweeps and 8 bounding-rect reads, and
+     every rect read forces layout (65 ms of `drawn` in the profile). A host only becomes drawn when something changed, so
+     the triggers now do the work: the observer (which also sees `hidden` and character data), a changed `<style>` text, a
+     resize, a visibility change. The interval stays as a thirty-second backstop for what none of those can see - a font or
+     an image arriving and re-laying the page. */
+  function styleText17578(records) {
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      var t = r.target;
+      if (r.type === 'childList' && t && t.nodeName === 'STYLE') return true;
+      if (r.type !== 'characterData') continue;
+      var p = t && t.parentNode;
+      if (p && p.nodeName === 'STYLE') return true;
+    }
+    return false;
+  }
+  window.addEventListener("resize", function () { soon17385(null); });
+  document.addEventListener("visibilitychange", function () { soon17385(null); });
+  setInterval(fix, 30000);
 })();
 </script>
 <style id="r15523-hidden-w16">
