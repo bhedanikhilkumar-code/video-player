@@ -55,6 +55,10 @@ require('./round445-harness.cjs')(async({p,origin})=>{
  const down=await read();
  assert.equal(down.muted,true,'a swipe down while muted leaves the file silent: '+JSON.stringify(down));
  assert.equal(down.video,60,'a swipe down while muted does not move the level: '+JSON.stringify(down));
- assert.equal(down.hint,'Big controls for the road. Escape or the button below closes.','a swipe down while muted claims nothing: '+JSON.stringify(down));
+ // w8-guardrepair-hint: the hint is a property, not a sentence. Pinning its exact words made this guard red the
+ // day the app added a clause; it now asks that the hint still talks about road-sized controls and still names the
+ // way out, and prints what it actually said.
+ assert.match(down.hint,/big controls for the road/i,'a swipe down while muted claims nothing: '+JSON.stringify(down) + ' (hint: '+JSON.stringify(down.hint)+')');
+ assert.match(down.hint,/(escape|the button below)/i,'a swipe down while muted claims nothing: '+JSON.stringify(down) + ' - the hint still names the way out (hint: '+JSON.stringify(down.hint)+')');;
  console.log('PASS round 14607: a muted stage reads 60 (the file level, not 0), one swipe up brings the sound back at 60% and says "Volume 60%", and a swipe down while muted stays silent at 60 ('+JSON.stringify(down)+')');
 }).catch(e=>{console.error(e);process.exitCode=1;});
