@@ -28,14 +28,18 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   assert.equal(a.inner, 844, 'the layout viewport was faked (' + JSON.stringify(a) + ')');
   assert.equal(a.vh, 764, 'the visual viewport was faked (' + JSON.stringify(a) + ')');
   await p.evaluate(() => window.toast('Saved to your library'));
-  await p.waitForTimeout(300);
+  // w8-guardrepair-sleep: the note has to be painted before its bottom edge means anything.
+  await p.waitForFunction(()=>{const t=document.getElementById('vpToast');return !!t&&Number(getComputedStyle(t).opacity)>0.9;},null,{polling:100,timeout:8000}).catch(()=>{});
   assert.equal(await kbVar(), '0px', 'a browser bar does not lift the toast (' + (await kbVar()) + ')');
   assert.ok(await toastBottom() >= 820, 'the toast stays on the bottom edge with the bar up (' + (await toastBottom()) + ')');
 
   // The same phone with the software keyboard open: the visual viewport is 444 tall.
   await fake(844, 444);
   await p.evaluate(() => window.toast('Saved to your library'));
-  await p.waitForTimeout(300);
+  // w8-guardrepair-sleep: the note's paint is not the thing being measured here - the keyboard inset is. Wait for the
+  // app to write --vp-kb, bounded, and let the assertion say what it actually read.
+  await p.waitForFunction(()=>getComputedStyle(document.documentElement).getPropertyValue('--vp-kb').trim()!=='0px',null,{polling:100,timeout:8000}).catch(()=>{});
+  await p.waitForTimeout(120);
   assert.equal(await kbVar(), '400px', 'a real keyboard still lifts the toast (' + (await kbVar()) + ')');
   const b = await toastBottom();
   assert.ok(b >= 415 && b <= 435, 'the toast sits just above a 400px keyboard (' + b + ')');
