@@ -4400,3 +4400,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17501 | w19 | 2027-01-01 | Round 17501: the playlists text-file guard asks for the sentence the app says |
 | 17503 | w27 | 2027-01-01 | Round 17503 (w27, w26's measurement): legacy history rows survive, and a row nothing can read is named once |
 | 17513 | w4 | 2027-01-01 | Round 17513 (w4): the undo puts the rows back in their own order |
+| 17518 | w14 | 2027-01-01 | Round 17518: round14064 measures the page instead of racing it |
