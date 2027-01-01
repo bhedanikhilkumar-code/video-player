@@ -7655,11 +7655,11 @@ var repl124141 = vpAddedSincePEND(snapA475);
   // Watch later: Clear watched (round 118). One tap drops every saved video whose
   // history entry is marked watched - the same test the Only-unwatched filter uses -
   // so the backlog cleans up after a watching run. Undo brings the whole list back.
-  var laterClrWBtn = $("laterClrWBtn");
+  /* round-17645 */ function vpWatchedRow17645(it) { try { if (!it) return false; if (it.done === true) return true; var hi = findIn(lib.hist, it.id); if (hi < 0) return false; var h = lib.hist[hi]; if (!h) return false; if (h.done === true) return true; var dur = Number(h.dur) || 0, tt = Number(h.t) || 0; if (dur > 0) { var fin = (typeof window.vpFinishAt === "function") ? window.vpFinishAt(dur) : dur - 5; if (tt >= fin) return true; } } catch (eW17645) {} return false; } var laterClrWBtn = $("laterClrWBtn");
   if (laterClrWBtn) laterClrWBtn.addEventListener("click", function () {
     if (!lib.later.length) { window.toastFail9064(T("Nothing in Watch later yet.")); return; }
     var kept = [], nW = 0, pinKept7451 = 0;
-    lib.later.forEach(function (it) { if (it.pin === true) { pinKept7451++; kept.push(it); return; } var hi = findIn(lib.hist, it.id); if (hi >= 0 && lib.hist[hi].done === true) nW++; else kept.push(it); });
+    lib.later.forEach(function (it) { if (it.pin === true) { pinKept7451++; kept.push(it); return; } if (vpWatchedRow17645(it)) nW++; else kept.push(it); /* round-17645 */ });
     if (!nW) { window.toastFail9064(T("No watched videos in Watch later.") + (pinKept7451 ? " \u00b7 " + pinKept7451 + " " + (pinKept7451 === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : "")); return; }
     var snapLW = lib.later.slice();
     lib.later = kept; var okLib7438_1 = saveLib(); renderLib();
@@ -8158,7 +8158,7 @@ var repl124143 = vpAddedSincePEND(snapSh412);
   if (favClrWBtn) favClrWBtn.addEventListener("click", function () {
     if (!lib.favs.length) { window.toastFail9064(T("No favourites yet. Load a video and tap Add to favourites.")); return; }
     var kept = [], nW = 0, pinKept7452 = 0;
-    lib.favs.forEach(function (it) { if (it.pin === true) { pinKept7452++; kept.push(it); return; } var hi = findIn(lib.hist, it.id); if (it.done === true || (hi >= 0 && lib.hist[hi].done === true)) nW++; else kept.push(it); });
+    lib.favs.forEach(function (it) { if (it.pin === true) { pinKept7452++; kept.push(it); return; } if (vpWatchedRow17645(it)) nW++; else kept.push(it); /* round-17645 */ });
     var pinSuffix7452 = pinKept7452 ? " \u00b7 " + pinKept7452 + " " + (pinKept7452 === 1 ? T("pinned video was kept") : T("pinned videos were kept")) : "";
     if (!nW) { window.toastFail9064(T("No watched videos in favourites.") + pinSuffix7452); return; }
     var snapFW = lib.favs.slice();
@@ -42510,7 +42510,7 @@ var repl1241412 = vpAddedSincePEND(snap415);
     var doneHeldIdsTODAY = [];
     if (typeof histHeldNow395 === "function") { var doneHeldTODAY = histHeldNow395().filter(function (x) { return x && x.done === true; }); if (doneHeldTODAY.length) { doneHeldIdsTODAY = doneHeldTODAY.map(function (x) { return x.id; }); lib.hist = lib.hist.concat(doneHeldTODAY); saveLib(); } }
     var snap = lib.hist.slice();
-    var keep = lib.hist.filter(function (x) { return !(x && x.done === true) || x.keep320 === true; });
+    var keep = lib.hist.filter(function (x) { return !(x && vpWatchedRow17645(x)) || x.keep320 === true; }); /* round-17645 */
     var n = snap.length - keep.length;
     // Round 13018 (w2): the kept rows are counted before the answer, so a pin that is the only thing in the way is named
     // rather than read as an empty list - the same way Clear history, Remove older, Clear this day and Remove quick opens
