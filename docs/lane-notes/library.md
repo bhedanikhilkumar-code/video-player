@@ -2173,3 +2173,11 @@ queue" in the card's own line while nothing ran. The app's refusal ("The queue i
 #libError in the library card - measured at 390x844 it sat at y=42055 with the page at scrollY 0, and at
 320x568 at y=45730. The dock's step chip already relays that sentence into its own line (round 15201);
 the card now does the same, and only for the two queue steps, so a working cell still names its action.
+
+## Round 17639 (lane w27): the pointer-rest card keeps its rest time across a reload
+
+Measured at 390x844 with one local file: the pointer-rest card's rest time set to 3 s, the page
+reloaded, and the select back on its 1.5 s default with no stored value anywhere - while every
+other setting the app offers survives a reload. The value is stored with the other preferences and
+put back on the card when it is built; the guard holds both halves, the select keeping the choice
+and pointer rest really waiting the chosen 3 s.

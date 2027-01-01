@@ -76466,7 +76466,17 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
     var dwellWait9091 = null;
     function offDwell432() { dwellOn432 = false; cancelDwell432(); dwellFired432 = null; dwellWait9091 = null; dwellMessage432 = null; paintDwell432(); }
     function dwellBlocked432() { return document.hidden || !!document.querySelector('dialog[open],[aria-modal="true"]:popover-open'); }
+    function applyDwellTime432() {
+      /* Round 17639 (lane w27): the card's rest time was the one setting on it that a reload threw away. Measured at
+         390x844 with one local file: the select set to 3 s, the page reloaded, the select back on its 1.5 s default and
+         no stored value anywhere. Every other setting this app offers survives a reload, so this one does too. */
+      var dwSel = $("dwellTime432");
+      if (!dwSel) return;
+      var dwMs = NaN; try { dwMs = Number((JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}") || {}).dwellMs432); } catch (e) {}
+      if ([1000, 1500, 2000, 3000].indexOf(dwMs) >= 0 && dwSel.value !== String(dwMs)) dwSel.value = String(dwMs);
+    }
     function paintDwell432() {
+      applyDwellTime432();
       if(!dwellCard432)return;
       putText(dwellCard432.querySelector('summary'),T("Pointer rest player"));
       putText(dwellCard432.querySelector('.dwell-instructions432 > summary'),T("How pointer rest works"));
@@ -76520,8 +76530,8 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
 b.addEventListener('click',function(){cancelDwell432();dwellFired432=b;if(a.ok()&&!dwellBlocked432()){var dwellErrBefore9321=($("libError")||{}).textContent;a.run();dwellWait9091=null;var dwellErrAfter9321=($("libError")||{}).textContent;var dwellQueueStep9321=(a.name()===T("Next video in queue")||a.name()===T("Previous video in queue"));dwellMessage432=(dwellQueueStep9321&&dwellErrAfter9321)?dwellErrAfter9321:T("Action chosen: {action}").replace('{action}',a.name());paintDwell432();}});
     });
     $("dwellEnable432").addEventListener('click',function(){if(dwellOn432){offDwell432();return;}if(!hasSource()||dwellBlocked432())return;dwellOn432=true;dwellMessage432=null;dwellFired432=null;paintDwell432();revealDwell432();});
-    $("dwellTime432").addEventListener('change',cancelDwell432);
-    dwellCard432.addEventListener('toggle',function(){document.documentElement.classList.toggle('dwell-open432',dwellCard432.open);if(!dwellCard432.open)offDwell432();else revealDwell432();});
+    $("dwellTime432").addEventListener('change',function(){ cancelDwell432(); var ms = Number(this.value); if ([1000, 1500, 2000, 3000].indexOf(ms) >= 0) { try { var dwAll = JSON.parse(localStorage.getItem("vp-prefs.v1") || "{}") || {}; dwAll.dwellMs432 = ms; localStorage.setItem("vp-prefs.v1", JSON.stringify(dwAll)); } catch (e) {} } });
+    dwellCard432.addEventListener('toggle',function(){document.documentElement.classList.toggle('dwell-open432',dwellCard432.open);if(!dwellCard432.open)offDwell432();else { revealDwell432(); applyDwellTime432(); }});
     window.addEventListener('blur',offDwell432);window.addEventListener('scroll',cancelDwell432,{passive:true});window.addEventListener('resize',cancelDwell432);
     document.addEventListener('visibilitychange',function(){if(document.hidden)offDwell432();});
     dwellCard432.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();offDwell432();$("dwellEnable432").focus();}});
