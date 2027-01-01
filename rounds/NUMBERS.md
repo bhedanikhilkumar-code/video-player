@@ -4445,3 +4445,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17580 | w17 | 2027-01-02 | Round 17580 (w17): the import guard knows the refusal counter round 17390 added |
 | 17577 | w6 | 2027-01-02 | Round 17577 (w6): repair is offered only when there is something to repair |
 | 17581 | w27 | 2027-01-02 | Round 17581: a loaded language pack's translations reach the screen |
+| 17546 | w29 | 2027-01-02 | Round 17546 (w29): the re-apply guard asks the decision the lander still has |
