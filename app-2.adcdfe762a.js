@@ -1955,7 +1955,11 @@ function dlDoneSave8878(it) {
     if (!Array.isArray(a)) a = [];
     a = a.filter(function (x) { return x && x.file && x.file !== it.file; });
     var b = it.body || {};
-    a.push({ file: it.file, name: it.name || "", title: it.title || "", kind: b.kind || "", url: b.url || "", codec: b.codec || "", quality: b.quality || "",
+    /* Round 17654 (downloader): the store kept the row, not the request that made its file - no type, no from/to, no
+       format, no mux, no vformat, no tags. Round 17018 put the whole request in this row; Round 17007 rebuilt this bundle
+       from a tree that predated it and the field went with it, so the guard that owns this line went red on the tip. The
+       whole request travels with the row again. */
+    a.push({ file: it.file, name: it.name || "", title: it.title || "", kind: b.kind || "", url: b.url || "", codec: b.codec || "", quality: b.quality || "", req: b,
       started8878: it.started8878 || Date.now(), saveOk8878: it.saveOk8878 || 0, at: Date.now() });
     localStorage.setItem(DL_DONE_KEY8878, JSON.stringify(a.slice(-DL_DONE_MAX8878)));
     it.notKept16252 = false;
@@ -1995,7 +1999,9 @@ function dlDoneRestore8878() {
       if (!x || typeof x.file !== "string" || !x.file || x.status === "running" || x.status === "failed") return;
       if (Q.some(function (q) { return q.file === x.file; })) return;
       Q.push({ id: ++qSeq, title: x.title || "", status: "done", file: x.file, name: x.name || "",
-        body: { kind: x.kind || "video", url: x.url || x.file, codec: x.codec || "", quality: x.quality || "" },
+        /* Round 17654 (downloader): a row stored before this round has no request, so it gets one that at least carries the
+           type the server dispatches on; a row stored since carries its own request back, range and format included. */
+        body: (x.req && typeof x.req === "object") ? Object.assign({ type: "download" }, x.req) : { type: "download", kind: x.kind || "video", url: x.url || x.file, codec: x.codec || "", quality: x.quality || "" },
         started8878: x.started8878 || x.at || Date.now(), saveOk8878: x.saveOk8878 || 0 });
     });
   } catch (e) {}
