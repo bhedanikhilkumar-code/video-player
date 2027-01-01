@@ -4320,3 +4320,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17432 | w9-notes | 2027-01-01 | Round 17432: the Watch later text file lists exactly the rows the card shows |
 | 17425 | w14 | 2027-01-01 | Round 17425 (w14): a click does not lay the whole page out to find out whether a control names a key |
 | 17431 | w5 | 2027-01-01 | Round 17431 (w5): the playlist-cuts guard names the eleven cuts main has |
+| 17426 | w2 | 2027-01-01 | Round 17426: ten guards stop asserting things that cannot fail |
