@@ -26650,7 +26650,7 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
              reload it forces brought the line back without it - measured: a settings-only backup switched the app to Hindi
              and the card then said "Imported 0 queued, 0 favourites and 0 playlists" with nothing about the settings. The
              record names them now, in the words that are still true after the reload rather than "Reloading to apply". */
-          try { var lrSetW6 = JSON.parse(localStorage.getItem("vp-lastrestore.v1") || "null");
+          try { var lrSetW6 = window.__vpLastRestore14108();
             if (lrSetW6 && typeof lrSetW6 === "object") {
               var nmW6 = (f && f.name) ? " (" + f.name + ")" : "", tW6 = String(lrSetW6.line || "");
               if (nmW6 && tW6.slice(-nmW6.length) === nmW6) tW6 = tW6.slice(0, -nmW6.length);
@@ -42778,7 +42778,7 @@ docPending = true;
            undo's own reload painted that line back - measured: after Alt+Z the card said "Imported 1 queued…
            Press Alt+Z to undo it." over lists that were already back. The undo blanks that record so the honest
            sentence below is the one that survives. */
-        try { var lrW6 = JSON.parse(localStorage.getItem("vp-lastrestore.v1") || "null"); if (lrW6 && typeof lrW6 === "object") { lrW6.line = ""; localStorage.setItem("vp-lastrestore.v1", JSON.stringify(lrW6)); } } catch (eLrW6) {}
+        try { var lrW6 = window.__vpLastRestore14108(); if (lrW6 && typeof lrW6 === "object") { lrW6.line = ""; localStorage.setItem("vp-lastrestore.v1", JSON.stringify(lrW6)); } } catch (eLrW6) {}
         /* Round 14697 (w14): the reload this press forces says nothing about a plain undo - the card came back blank, so
            a person who pressed Undo last import had no word that it worked (the only sentence the undo owns is the
            partial one, "what was saved after it was kept"). The press leaves a flag and the boot path below says the
