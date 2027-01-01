@@ -4393,3 +4393,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17511 | w11 | 2027-01-01 | Round 17511 (w11, w13's prep): the glass sliders are not repainted when nothing changed |
 | 17512 | w14 | 2027-01-01 | Round 17512 (w13): a collapsed help section does not paint its shortcut grid |
 | 17507 | w29 | 2027-01-01 | Round 17507 (w29): The update check answers honestly on a page with no saved copy |
+| 16840 | w4 | 2027-01-01 | Round 16840 (w4): the open card follows a removed favourite |
