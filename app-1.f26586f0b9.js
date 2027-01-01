@@ -49122,6 +49122,10 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
       var rt=vpRateOf(x.id);var why=document.createElement('div');why.className='lg-w';why.textContent=(rt>=1&&rt<=2)?T('Rated 1-2 stars'):T('Never played');w.appendChild(why);r.appendChild(w);L.appendChild(r);});}
   card.addEventListener('toggle',function(){if(card.open)paint();});
   var oldRL10=renderLib;renderLib=function(){oldRL10();if(card.open&&!(document.activeElement&&document.activeElement.closest('#favLetGoCard')))paint();};
+  /* Round 16840 (lane w27): a favourite's own Remove goes through paintFavs10014, the light favourites repaint, not renderLib, so
+     the open card kept listing the row that had just been removed - measured on 1200 favourites: the card held
+     1200 rows while the store held 1199, and it stayed that way. The card repaints from that path too. */
+  try{var oldPF10=paintFavs10014;paintFavs10014=function(){oldPF10.apply(null,arguments);if(card.open&&!(document.activeElement&&document.activeElement.closest('#favLetGoCard')))paint();};}catch(ePF10){}
   (window.__relang=window.__relang||[]).push(function(){paintHead();if(card.open)paint();});paintHead();
   })();
   // Most played (round 249 new 5): the stats know how often every video was played, but the

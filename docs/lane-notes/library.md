@@ -2114,3 +2114,11 @@ in total`), so the guard went red on wording alone while the numbers it guards w
 
 The two pins now accept that suffix and nothing else changes; the guard still fails if the count or the minutes
 move. Green on the tree: "ok: the count and the badge agree".
+
+## Round 16840 (lane w27): the open card follows a removed favourite
+
+With the "Let go of favourites" card open over 1,200 favourites, removing one favourite from the list left
+the card listing 1,200 candidates while the store held 1,199 - measured on 798ea9846, unchanged after six
+seconds. The card repaints when renderLib runs, but a favourite's own Remove goes through the
+favourites-only repaint, which never reached it. It repaints from that path now; round10905, red on this
+tip, is the guard and goes green with this round.
