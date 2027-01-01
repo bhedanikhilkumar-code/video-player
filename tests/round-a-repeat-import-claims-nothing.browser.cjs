@@ -50,7 +50,9 @@ const root=process.cwd();
     const B=await mk(), p=B.p;
     const m1=await imp(p,'/tmp/gh-A.json');
     const h1=await hist(p);
-    check('a first import names the recent local file it brought', /Recent local files restored: 1\./.test(String(m1)), String(m1)+' || hist='+h1);
+    /* Round 17471 (w27): the line the import writes is "Local file history restored: 1." now, and this pin asked for the
+     older "Recent local files restored: 1." - the file was brought and named, and the guard read the words as silence. */
+  check('a first import names the recent local file it brought', /(Recent local files|Local file history) restored: 1\./.test(String(m1)), String(m1)+' || hist='+h1);
     const m2=await imp(p,'/tmp/gh-A.json');
     const h2=await hist(p);
     check('the store really is unchanged by the repeat import', String(h1)===String(h2), h1+' -> '+h2);

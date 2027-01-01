@@ -28,17 +28,27 @@ const API = 'https://vp-downloader.onrender.com';
   try {
     const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
     let seq = 0;
+    /* Round 17471 (w27): the bulk press opens every link with runTask({type:"info"}) before it queues a row, and this
+       stub answered a lookup with a download body - so the lookup read nothing, waited out its own deadline, no row was
+       ever queued and the retry chip could not arrive. A lookup is answered as an opened link now; the download bodies
+       are keyed by which download this is, because a lookup takes a task id before any download does. */
+    const kinds = {}, dlIds = [];
+    const dlOrder = (id) => { if (kinds[id] !== 'download') return 0; if (!dlIds.includes(id)) dlIds.push(id); return dlIds.indexOf(id) + 1; };
     await ctx.route('**/*', async (route) => {
       const u = route.request().url();
       const p = new URL(u).pathname;
       if (!u.startsWith(origin)) {
         if (p === '/tasks' && route.request().method() === 'POST') {
           seq++;
+          let kind = 'download';
+          try { kind = (JSON.parse(route.request().postData() || '{}') || {}).type || 'download'; } catch (e) {}
+          kinds['t' + seq] = kind;
           return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 't' + seq }) });
         }
         const m = /^\/tasks\/(t\d+)$/.exec(p);
         if (m) {
-          if (m[1] === 't1') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'error', error: 'the server could not make this one' }) });
+          if (kinds[m[1]] === 'info') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', result: { title: 'track ' + m[1], site: 'soundcloud', duration: 60, items: [] } }) });
+          if (dlOrder(m[1]) === 1) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'error', error: 'the server could not make this one' }) });
           return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'done', progress: 100, file: '/files/t2', name: 'two.mp3' }) });
         }
         return route.fulfill({ status: 404, body: '{}' });
@@ -80,7 +90,9 @@ const API = 'https://vp-downloader.onrender.com';
     console.log('retry chip: ' + JSON.stringify(chips));
     assert.ok(chips && chips.hidden === false, 'the chip is on screen for the failure: ' + JSON.stringify(chips));
     assert.ok(texts.some((t) => /The download failed/i.test(t)), 'the failure itself is said: ' + JSON.stringify(texts));
-    const said = texts.filter((t) => /Tap Retry failed to try again/i.test(t));
+    /* Round 17471 (w27): the chip says its own words - "Tap the Retry failed button to try again." - and the pin asked
+       for a shorter phrase the app never says, so a chip that did arrive read as a chip that never spoke. */
+    const said = texts.filter((t) => /Tap the Retry failed button to try again/i.test(t));
     assert.equal(said.length, 1, 'the chip says it has arrived, once: ' + JSON.stringify(texts));
     assert.ok(!texts.some((t) => /%/.test(t)), 'and no percentage is ever said: ' + JSON.stringify(texts));
     console.log('PASS the retry chip arrives said, once');
