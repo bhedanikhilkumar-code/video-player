@@ -4370,3 +4370,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17466 | w2 | 2027-01-01 | Round 17466: the search line is awaited, not slept for |
 | 17481 | w5 | 2027-01-01 | Round 17481 (w5): the storage-line guard reads the part the app paints |
 | 17479 | w9-notes | 2027-01-01 | Round 17479: the moments text file lists the moments the card lists, for the video on screen |
+| 17484 | w11 | 2027-01-01 | Round 17484 (w11, w13's prep): a library row answers before the page scrolls |

@@ -5246,7 +5246,16 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
     if (typeof stats === "object" && stats && stats.videos) { var pRec = stats.videos[item.id]; if (pRec && pRec.plays > 1) { var pcB = document.createElement("i"); pcB.className = "note-badge play-badge"; pcB.textContent = "\u25B6 " + pRec.plays; pcB.title = T("Played {n} times").replace("{n}", pRec.plays); pcB.setAttribute("aria-label", T("Played {n} times").replace("{n}", pRec.plays)); open.appendChild(pcB); } }
     open.addEventListener("click", function () {
       if (onOpen) onOpen(); else { linkInput.value = item.id; loadVideo(null, null, undefined, true); }
-      if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
+      /* Round 17484 (w13): the scroll ran inside the click handler, so the row's own answer - the current marker, the
+         equalizer bars - waited for the browser to finish it. Measured on a play click at 800 rows, five clicks: handler
+         252.6-449.3 ms, median 273.2, with scrollIntoView 170-270 ms of self time inside it. It runs on the next frame
+         now: the click returns and paints first, and the scroll follows by one frame. */
+      if (frameBox.scrollIntoView) {
+        var fb17484 = frameBox, beh17484 = window.vpReducedMotion() ? "auto" : "smooth";
+        (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+          try { fb17484.scrollIntoView({ behavior: beh17484, block: "center" }); } catch (e) {}
+        });
+      }
     });
     var act = document.createElement("button"); act.className = "chip lib-act"; act.type = "button";
     /* Round 12484 (w15): a list whose row action depends on the row can now say so. The label was a string for every list,
@@ -23445,7 +23454,16 @@ var repl124145 = vpAddedSincePEND(snap415);
                 if (okPl7441a !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { vpReplaceUndo12414(snap415, sp415, sa415, repl124145); saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); /* Round 10177: the toast carries this answer and its Undo; the card line said the same thing in other words, so one press
            announced twice. The toast is the answer, per the card's stated rule. */
         playQueueAt(0);
-        if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
+        /* Round 17484 (w13): the scroll ran inside the click handler, so the row's own answer - the current marker, the
+         equalizer bars - waited for the browser to finish it. Measured on a play click at 800 rows, five clicks: handler
+         252.6-449.3 ms, median 273.2, with scrollIntoView 170-270 ms of self time inside it. It runs on the next frame
+         now: the click returns and paints first, and the scroll follows by one frame. */
+      if (frameBox.scrollIntoView) {
+        var fb17484 = frameBox, beh17484 = window.vpReducedMotion() ? "auto" : "smooth";
+        (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+          try { fb17484.scrollIntoView({ behavior: beh17484, block: "center" }); } catch (e) {}
+        });
+      }
       }
       // Round 83: playlist cover - a 2x2 mosaic of the first videos (tap it to play), and a
       // total-length line from the lengths the app has learned, like the queue total time.
@@ -23532,7 +23550,16 @@ var repl124145 = vpAddedSincePEND(snap415);
 var repl124146 = vpAddedSincePEND(snap415);
                 if (okPl7441b !== false) toastUndo(T("Playing the playlist:") + " " + (pl.name || ""), function () { vpReplaceUndo12414(snap415, sp415, sa415, repl124146); saveLib(); renderLib(); }, T("Queue restored")); plHookPlay246(pl); if (okPl7441b !== false) plSay(rs260.msg);
         playQueueAt(rs260.index);
-        if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
+        /* Round 17484 (w13): the scroll ran inside the click handler, so the row's own answer - the current marker, the
+         equalizer bars - waited for the browser to finish it. Measured on a play click at 800 rows, five clicks: handler
+         252.6-449.3 ms, median 273.2, with scrollIntoView 170-270 ms of self time inside it. It runs on the next frame
+         now: the click returns and paints first, and the scroll follows by one frame. */
+      if (frameBox.scrollIntoView) {
+        var fb17484 = frameBox, beh17484 = window.vpReducedMotion() ? "auto" : "smooth";
+        (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+          try { fb17484.scrollIntoView({ behavior: beh17484, block: "center" }); } catch (e) {}
+        });
+      }
       });
       Object.assign(TR_MSG, {
         "Queue replaced with the shuffled playlist": ["कतार को शफल प्लेलिस्ट से बदल दिया", "કતારને શફલ પ્લેલિસ્ટથી બદલી દીધી"]
@@ -23567,7 +23594,16 @@ var repl124148 = vpAddedSincePEND(snap415);
         plHookPlay246(pl);
         if (okUn9337 !== false) plSay(T("Playing the unwatched videos of") + " \"" + pl.name + "\": " + un.length + "/" + pl.items.length + " " + (un.length === 1 ? T("video") : T("videos")) + ".");
         playQueueAt(0);
-        if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
+        /* Round 17484 (w13): the scroll ran inside the click handler, so the row's own answer - the current marker, the
+         equalizer bars - waited for the browser to finish it. Measured on a play click at 800 rows, five clicks: handler
+         252.6-449.3 ms, median 273.2, with scrollIntoView 170-270 ms of self time inside it. It runs on the next frame
+         now: the click returns and paints first, and the scroll follows by one frame. */
+      if (frameBox.scrollIntoView) {
+        var fb17484 = frameBox, beh17484 = window.vpReducedMotion() ? "auto" : "smooth";
+        (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+          try { fb17484.scrollIntoView({ behavior: beh17484, block: "center" }); } catch (e) {}
+        });
+      }
       });
       // Mark a playlist as watched (round 251 new 5): Play unwatched skips the finished
       // videos, but finishing a course outside the app left its playlist stuck at "3 of
@@ -40683,7 +40719,16 @@ var repl1241412 = vpAddedSincePEND(snap415);
              said the same thing again on the card. One press, one answer: the toast is the answer when it carries the
              Undo, which is the rule round 11232 holds and the reason round 12414 took this line off the Play chip. */
           playQueueAt(i);
-          if (frameBox.scrollIntoView) frameBox.scrollIntoView({ behavior: window.vpReducedMotion() ? "auto" : "smooth", block: "center" });
+          /* Round 17484 (w13): the scroll ran inside the click handler, so the row's own answer - the current marker, the
+         equalizer bars - waited for the browser to finish it. Measured on a play click at 800 rows, five clicks: handler
+         252.6-449.3 ms, median 273.2, with scrollIntoView 170-270 ms of self time inside it. It runs on the next frame
+         now: the click returns and paints first, and the scroll follows by one frame. */
+      if (frameBox.scrollIntoView) {
+        var fb17484 = frameBox, beh17484 = window.vpReducedMotion() ? "auto" : "smooth";
+        (window.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(function () {
+          try { fb17484.scrollIntoView({ behavior: beh17484, block: "center" }); } catch (e) {}
+        });
+      }
         });
         /* Round 12542 (playlists lane): the two row chips below answered a locked playlist in a toast while the
            fifteen chips on the card answer it on the card line. A refusal carries no Undo, so it belongs on the card
