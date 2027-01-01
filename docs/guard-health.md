@@ -2212,3 +2212,18 @@ the double tap did: 'Double-tap skip: 5s'"). round8138 stays green under the fir
 
 The guard's own trap, found while measuring: the top-up taps have to be spaced wider than the double-tap window (350 ms), or the
 top-up loop double taps by itself and the step it measures is the loop's, not the assertion's.
+
+## The icon-pass guard counted from after boot, so its number moved with the tip
+
+`round17553-the-icon-pass-asks-closest-about-the-text-that-can-hold-an-icon` installed its `closest` wrapper AFTER boot and
+counted for 600 ms around one probe paragraph. The page's own full-document sweeps never entered the number, so the figure was
+whatever a per-root sweep happened to do inside that window: 13382 on one tip, 6691 on the next, and 1 in another lane's run,
+all on the same code. The bound of 200 only held because the count started late.
+
+Round 17611 replaced the pass's order and measured it deterministically (270 asks over 6690 text nodes). This round gives the
+old guard the same shape: the wrapper goes in through addInitScript before boot, so the count covers the sweeps the page runs
+on its own, and the bound is 2000. Clean: 20 s, 264 asks over 6729 text nodes.
+
+Red-first: with the pass's order reverted (closest asked before the cheap string test) the guard is RED at 8440 asks over 6729
+text nodes. The old counting shape also reds on that mutation, so this repair is about the number being stable, not about new
+coverage - round 17611 carries that.
