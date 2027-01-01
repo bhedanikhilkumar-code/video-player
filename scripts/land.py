@@ -10225,18 +10225,30 @@ def smoke_load_timed_out(smoke, hang=None):
 
 
 def _smoke_load_once(root, env, goto_ms, timeout):
-    """One run of the load guard with the page's own clock set by the caller."""
+    """One run of the load guard with the page's own clock set by the caller.
+
+    Round 17533 (w4), from main and guard 14024: the child runs in its own process group and a load that outlives its clock is
+    killed as a group. subprocess.run kills only the direct child, and smoke-load.cjs is node with a browser under it: the
+    grandchild holds the inherited stdout/stderr pipes open, so the post-timeout read waits for an EOF that never comes and
+    the call comes back "finished" long after its own timeout - w10's seventeen-minute hang in 13997.
+    """
+    proc = subprocess.Popen(['node', 'scripts/smoke-load.cjs', '--root', root, '--timeout', str(goto_ms)],
+                            cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+                            start_new_session=True)
     try:
-        return subprocess.run(['node', 'scripts/smoke-load.cjs', '--root', root, '--timeout', str(goto_ms)],
-                              cwd=root, capture_output=True, text=True, env=env, timeout=timeout), None
-    except subprocess.TimeoutExpired as e:
-        partial = ''
-        for part in (getattr(e, 'stdout', None), getattr(e, 'stderr', None)):
-            if isinstance(part, bytes):
-                part = part.decode('utf-8', 'replace')
-            if part:
-                partial += part
-        return None, partial
+        out, err = proc.communicate(timeout=timeout)
+        return subprocess.CompletedProcess(args=proc.args, returncode=proc.returncode, stdout=out, stderr=err), None
+    except subprocess.TimeoutExpired:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except OSError:
+            proc.kill()
+        try:
+            out, err = proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            out, err = '', ''
+        return None, (out or '') + (err or '')
 
 
 def run_smoke_load(root, env, timeout=SMOKE_LOAD_TIMEOUT):
@@ -10254,11 +10266,19 @@ def run_smoke_load(root, env, timeout=SMOKE_LOAD_TIMEOUT):
     smoke, hang = _smoke_load_once(root, env, SMOKE_GOTO_TIMEOUT_MS, timeout)
     if not smoke_load_timed_out(smoke, hang):
         return smoke, hang
+    if smoke is None:
+        # Round 17533 (w4): the guard never returned at all, so this call killed it. That is a hang, not a clock that ran out
+        # under the box's load: a guard that misses its own page clock still exits and still prints why.
+        print('land: the page load never returned in %d s and was killed - that is a hang, not this box\'s weather' % timeout)
+        return None, hang
     print('land: the page load did not finish in %d ms, which on this box is its load and not the tree, so it is retried once '
           'with %d ms' % (SMOKE_GOTO_TIMEOUT_MS, SMOKE_GOTO_RETRY_MS))
     again, hang2 = _smoke_load_once(root, env, SMOKE_GOTO_RETRY_MS, SMOKE_LOAD_RETRY_TIMEOUT)
     if not smoke_load_timed_out(again, hang2):
         return again, hang2
+    if again is None:
+        print('land: the page load never returned on the longer clock either, so it is a hang and this landing says so')
+        return None, (hang or '') + (hang2 or '')
     print('land: the page load missed its own clock twice (%d ms and then %d ms), so it is not measured this time - this landing '
           'claims nothing about the load, and it is not evidence that the tree does not load' % (SMOKE_GOTO_TIMEOUT_MS, SMOKE_GOTO_RETRY_MS))
     return subprocess.CompletedProcess(
