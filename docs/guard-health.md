@@ -2193,3 +2193,22 @@ ring volume, at 80"), 3 min clamped to 1 min RED in 25 s, the Off gate dropped R
 at the ring volume, not soft, at 20"). round10766 stays green under the first mutation.
 
 The clock goes in after boot: the fade's step interval is created by the ring, not at page load.
+
+## The pad's double tap, and the one guard that only read the row's words
+
+"Double-tap skip" offers 5s / 10s / 15s / 30s (`prefs.seekStep`), and the gesture pad's double tap promises to jump that many
+seconds. `dtStep()` is what the pad reads, and the only guard that named it was round8138 - a sheet-row TEXT test that reads
+the words the row prints. No browser guard measured the gesture at any step, so the pad's double tap could seek a fixed ten
+seconds with every guard green.
+
+`round17564-the-pad-double-tap-skips-the-seconds-the-row-names` clicks each chip, tops the position up with the pad's own
+forward taps spaced wider than the double-tap window, double taps the pad's left half and asserts both halves of the promise:
+the sentence ("Back {n} seconds, now at M:SS") and the seek the player receives (exactly n seconds back). Clean: 38 s,
+GUARD-BUDGET 120 s.
+
+Red-first: dtStep() fixed at 10 RED in 22 s ("and it says it went back the 5 seconds the row names: 'Back 10 seconds, now at
+0:16.'"), the double-tap branch seeking a fixed 10 RED in 24 s, the double-tap window closed RED in 33 s ("the pad says what
+the double tap did: 'Double-tap skip: 5s'"). round8138 stays green under the first mutation.
+
+The guard's own trap, found while measuring: the top-up taps have to be spaced wider than the double-tap window (350 ms), or the
+top-up loop double taps by itself and the step it measures is the loop's, not the assertion's.
