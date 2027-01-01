@@ -41,7 +41,10 @@ const STEPS = 22;
     const walk = [];
     for (let i = 0; i < STEPS; i++) {
       await p.keyboard.press('Tab');
-      await p.waitForTimeout(90);
+      /* Round 17461 (lane w27): a flat 90 ms between the Tab and the style read, so a loaded box whose frames are
+         longer than that read a control before its ring was painted and called a healthy app broken. Two frames are
+         waited for instead - the same settle, measured on the page's own clock rather than guessed. */
+      await p.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       walk.push(await p.evaluate(() => {
         const a = document.activeElement;
         if (!a) return null;
