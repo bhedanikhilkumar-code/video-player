@@ -1,0 +1,17 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const note = fs.readFileSync(path.join(root, 'docs/lane-notes/w13.md'), 'utf8');
+const index = fs.readFileSync(path.join(root, 'docs/lane-notes.md'), 'utf8');
+assert.ok(note.includes('## What the lander does, and what it will not do'), 'the lane note has the section');
+assert.ok(/--run-guard[\s\S]{0,200}lands nothing/.test(note), 'the run-guard reading is written down');
+assert.ok(note.includes('Accessibility.getPartialAXTree'), 'the accessible-name rule is written down');
+assert.ok(/merge commit[^\n]*package\.json/.test(note), 'the version rule is written down');
+assert.ok(note.includes('IT DOES NOT LAND ANYTHING') || note.includes('exits 3'), 'the exit code rule is written down');
+const sections = (note.match(/^## /gm) || []).length;
+const row = index.split('\n').find(l => l.includes('[w13.md](lane-notes/w13.md)'));
+assert.ok(row, 'the index has a row for w13.md');
+const stated = Number((row.split('|')[2] || '').trim());
+assert.equal(stated, sections, 'the index row states the note\'s own section count');
+console.log('ok - the lane note and its index row agree at ' + sections + ' sections');
