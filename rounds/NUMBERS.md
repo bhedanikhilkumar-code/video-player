@@ -4326,3 +4326,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17422 | downloader | 2027-01-01 | Round 17422 (import line): a file a full list refused is not "already held" |
 | 17438 | w8 | 2027-01-01 | Round 17438 (worker 8): the toast-above-keyboard guard waits for the note to be painted instead of sleeping |
 | 17436 | w2 | 2027-01-01 | Round 17436: a reload does not finish a refused download |
+| 17429 | w19 | 2027-01-01 | Round 17429: the presets guard says the budget it needs |

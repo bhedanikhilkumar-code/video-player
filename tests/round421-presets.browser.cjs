@@ -1,4 +1,5 @@
 const languageTap = require('./language-tap.cjs');
+// GUARD-BUDGET: 255 s - measured 64-74 s alone on this one-CPU box (2027-01-01, lane w19) and 58 s on the base before it; a gate run under load failed it at the 120 s default, so it carries the same 255 s round421-circuit does. Raised here rather than left to the default: the guard is a full circuit-preset walk (save, backup export, fresh and repeat load, independent snapshots, load without playback, removal Undo, duplicate-name rejection) and its own run has already grown past 40 s.
 // Run with Playwright and local Chrome: node tests/round419.browser.cjs
 const { chromium } = require('playwright');
 const fs = require('fs'), http = require('http'), assert = require('node:assert/strict'), path = require('path');
