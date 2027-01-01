@@ -16029,6 +16029,22 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
     var nbN = $("nextBtn");
     if (nbN) nbN.click();
   });
+  /* Round 17462 (w6): the same early return kept P dead before a video starts, and P is not an answer key - it
+     is the key that clicks Previous. Measured at 390x844 with nothing playing and an empty queue: pressing P did
+     nothing at all, while the Previous button beside it says "No previous video in queue order." The key clicks that
+     button there too now, so what it does with a queue of rows is what the button does. */
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "p" && e.key !== "P") return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    var el = e.target;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    var lpvP = $("lpVideo");
+    if (lpvP && !lpvP.hidden && lpvP.src && !(playing && ready)) return;
+    if (iframe && controls && !controls.hidden) return;
+    e.preventDefault();
+    var pqP = $("prevQueueBtn");
+    if (pqP) pqP.click();
+  });
   /* Round 17373 (w6): the same early return kept Y dead before a video starts. Measured at 390x844 with nothing
      playing: pressing Y showed nothing at all and the clipboard stayed empty, so "Load a video first, then copy its
      link." was never on screen. Q got this in round 10250 and E in round 17366; Y answers there too now, and its
