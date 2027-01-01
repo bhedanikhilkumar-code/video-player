@@ -1,5 +1,8 @@
 // GUARD-BUDGET: 30 s
 // Round 14889 (w13), from main and w24's four attempts: the check after a re-apply asks whether the move touched this round.
+// Round 17546 (w29): the decision this guard drives is no longer a wrapper called stale_move_verdict - land.py answers
+// the same question with move_touches_ours (line-level, with package.json and the ledger exempt), and the re-apply
+// loop in main() calls it. The guard keeps both directions and asks the function the lander itself asks.
 //
 // The first check re-applies a round onto a tip that moved in files the round does not touch. The round's own test then runs -
 // 80 s for the rounds that need it - and in that time the tip moves again. The second check used the plain staleness rule, so
@@ -34,9 +37,11 @@ class Git:
         return r
 
 ours = ['docs/probe.js', 'tests/probe.test.cjs']
+def verdict(moved, ranges):
+    return 'refuse' if land.move_touches_ours('/tmp', 'base', 'tip', ours, git=Git(moved, ranges)) else 'reapply'
 out = {
-  'untouched': land.stale_move_verdict('/tmp', 'base', 'tip', ours, git=Git(['docs/other.md'], '')),
-  'touched':   land.stale_move_verdict('/tmp', 'base', 'tip', ours, git=Git(['docs/probe.js'], '@@ -1,3 +1,4 @@\\n a\\n b\\n c\\n')),
+  'untouched': verdict(['docs/other.md'], ''),
+  'touched':   verdict(['docs/probe.js'], '@@ -1,3 +1,4@@\\n a\\n b\\n c\\n'),
 }
 print('RESULT ' + json.dumps(out))
 `;
