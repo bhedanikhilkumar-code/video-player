@@ -28,7 +28,8 @@ const HINDI = { each: 'प्रत्येक', hours: 'घंटे पूर
 // Build the shipped shape: a copy of the tree with the rows this app translates held as null, the way the deploy build
 // leaves them. A row already null stays null. node_modules is linked so the copy resolves the browser the same way.
 function shippedTree() {
-  const html = fs.readFileSync(path.join(LAUNCH, 'index.html'), 'utf8');
+  // Round 17642 (w17): the raw page comes through the helper (round 9351's rule), not a path built here.
+  const html = require('./page-source.cjs').raw(LAUNCH);
   const bundles = [...new Set([...html.matchAll(/app-\d+\.[0-9a-z]+\.js/g)].map((m) => m[0]))];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vp17581-'));
   fs.copyFileSync(path.join(LAUNCH, 'index.html'), path.join(dir, 'index.html'));
