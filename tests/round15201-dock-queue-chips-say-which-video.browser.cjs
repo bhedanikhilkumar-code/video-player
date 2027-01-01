@@ -49,8 +49,13 @@ require('./round538-harness.cjs')(async({p,origin})=>{
 
  // 2. a real next video in the queue: the dock names the video it moved to, and the video really changes
  await p.fill('#linkInput','https://www.youtube.com/watch?v=aaaaaaaaaaa');
- await p.click('#queueBtn');
- await p.waitForTimeout(900);
+ // w8-guardrepair-click: this click starts a navigation the app does not finish quickly on a loaded box, and
+ // p.click waits for it to settle - measured 2027-01-01: "click action done" then 8 s of "waiting for scheduled
+ // navigations to finish". The press is made without waiting for that, and the guard then waits for the app's own
+ // signal that the row is in the queue.
+ await p.click('#queueBtn',{noWaitAfter:true});
+ await p.waitForFunction(()=>{try{const st=JSON.parse(localStorage.getItem('vp-library.v1')||'{}');return (st.queue||[]).length>0;}catch(e){return false;}},null,{polling:100,timeout:8000}).catch(()=>{});
+ await p.waitForTimeout(300);
  const beforeSrc=await frameSrc();
  await press('miniNext');
  const said1=await say(saidEmpty.text);
