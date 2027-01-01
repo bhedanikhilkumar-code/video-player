@@ -15031,17 +15031,22 @@ toast(T("Quality: {q}").replace("{q}", qKept17075.label)); });
       function miniAbPaint324() {
         var active = abEnabled && abA != null && abB != null;
         var armed = abA != null && abB == null;
-        miniAb324.setAttribute("aria-pressed", active ? "true" : "false");
-        /* Round 15298 (w16): the chip said "Set or clear the A-B loop" whatever the loop was doing, so a screen reader
-           heard the same words for off, an armed A and a running loop, while the card's own chip beside it read
-           "Repeat A-B: on". It now names the state it is in, like the CC and End chips do, and the pressed state it
-           already reported stays as the loop's own state. */
-        miniAb324.setAttribute("aria-label", T("A-B loop from the mini player") + ": " +
+        /* round-17606 (lane w11): this runs from a 2 s interval as well as from a click, and it wrote the pressed state,
+           the label, the text and the title every time. The text is the one that costs: the emoji-to-SVG sweep turns the
+           chip's "\u{1F501}" into an icon span, and the next pass wrote the emoji back over it, so the sweep converted it
+           again - measured on a settled page, six childList writes on #miniAb324 in six seconds for a chip that was not
+           changing. The pass remembers the value it last wrote and compares against that, not against the DOM, so a sweep
+           conversion does not look like a change; the three attributes are written only when they would change. */
+        var pressedW = active ? "true" : "false";
+        var labelW = T("A-B loop from the mini player") + ": " +
           (active ? T("Looping {a} - {b}").replace("{a}", fmt(abA)).replace("{b}", fmt(abB))
                   : armed ? T("A set at {t} - tap again where the loop should end.").replace("{t}", fmt(abA))
-                          : T("off")) + ".");
-        miniAb324.textContent = active ? "\u{1F501} " + fmt(abA) + "-" + fmt(abB) : armed ? "\u{1F501} A " + fmt(abA) + "\u2026" : "\u{1F501}";
-        miniAb324.title = miniAb324.getAttribute("aria-label");
+                          : T("off")) + ".";
+        var textW = active ? "\u{1F501} " + fmt(abA) + "-" + fmt(abB) : armed ? "\u{1F501} A " + fmt(abA) + "\u2026" : "\u{1F501}";
+        if (miniAb324.getAttribute("aria-pressed") !== pressedW) miniAb324.setAttribute("aria-pressed", pressedW);
+        if (miniAb324.getAttribute("aria-label") !== labelW) miniAb324.setAttribute("aria-label", labelW);
+        if (miniAb324.__abText324 !== textW) { miniAb324.textContent = textW; miniAb324.__abText324 = textW; }
+        if (miniAb324.title !== labelW) miniAb324.title = labelW;
       }
       miniAb324.addEventListener("click", function () {
         if (!curId) { window.toastFail9064(T("A-B repeat needs a YouTube video.")); return; }
