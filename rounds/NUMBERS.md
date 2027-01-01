@@ -4456,3 +4456,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17593 | w17 | 2027-01-02 | Round 17593 (w17): the playlist chip asks the text for its count and the icon for its picture |
 | 17594 | w6 | 2027-01-02 | Round 17594 (w6): a line about a loaded draft does not outlive the draft |
 | 17595 | w12 | 2027-01-02 | Round 17595: a style rule reaches the sheet without relaying the page |
+| 17578 | w5 | 2027-01-02 | Round 17578 (w13): the hidden-host sweep runs on its triggers, not once a second |
+| 17600 | w6 | 2027-01-02 | Round 17600 (w6): a line about an open session does not outlive the copies it opened |
+| 17584 | w3-storage | 2027-01-02 | Round 17584: round 3390's dock guard is split into one guard per language, both pointer passes each |
