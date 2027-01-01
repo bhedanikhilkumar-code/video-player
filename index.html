@@ -17651,8 +17651,22 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     (window.requestAnimationFrame || window.setTimeout)(function () { queued = 0; pass(); }, 16);
   }
   schedule();
+  /* Round 17491 (w13): this pass reads #gsList and nothing else, but it observed the whole document, so every childList
+     and characterData change anywhere scheduled it: measured in the five seconds after the app is ready, it ran 20 times
+     over 18 labels that were not cut, and each run reads scrollWidth and clientWidth per label, which forces layout. It
+     now schedules only for a change inside #gsList, or for #gsList itself arriving. */
   if (window.MutationObserver) {
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    new MutationObserver(function (recs) {
+      for (var i = 0; i < recs.length; i++) {
+        var t = recs[i].target;
+        if (t && (t.id === "gsList" || (t.closest && t.closest("#gsList")))) { schedule(); return; }
+        var added = recs[i].addedNodes || [];
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n && n.nodeType === 1 && (n.id === "gsList" || (n.querySelector && n.querySelector("#gsList")))) { schedule(); return; }
+        }
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   }
   window.addEventListener('resize', schedule);
 })();
