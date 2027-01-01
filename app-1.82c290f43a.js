@@ -2653,6 +2653,19 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // layer as the picture; leaving fullscreen puts it back where placeToast3391 would have put it anyway. Nothing here moves
   // focus: a person watching a film keeps their keyboard, and the chip is reachable by tab.
   function noteFsEl12528() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  /* Round 17443 (w14): restarting a CSS animation without a layout read. Removing and re-adding the class leaves a running
+     animation where it is, so the browser has to be made to see a change; reading offsetWidth did that by forcing a
+     synchronous layout of the whole page. Cancelling and playing the element's own animations restarts them instead, and
+     costs nothing when the browser has none. */
+  function restartAnim17443(el) {
+    try {
+      if (!el || !el.getAnimations) return;
+      var list = el.getAnimations();
+      for (var i = 0; i < list.length; i++) {
+        try { list[i].cancel(); list[i].play(); } catch (e) {}
+      }
+    } catch (e) {}
+  }
   function placeToast3391(refresh) {
     if (!toastEl) return;
     var tools = document.querySelector("#playerDock.is-mini.mini-lg304 #miniTools");
@@ -3071,7 +3084,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     var backMs9062 = 6000;
     toastEl.style.setProperty("--tms", backMs9062 + "ms");
     toastEl.classList.add("show");
-    toastEl.classList.remove("vp-drain"); void toastEl.offsetWidth; toastEl.classList.add("vp-drain");
+    toastEl.classList.remove("vp-drain"); toastEl.classList.add("vp-drain"); restartAnim17443(toastEl);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(hideToast3449, backMs9062);
   }
@@ -3175,8 +3188,13 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     // toast (z-index only) landed behind it on a phone. The toast now joins the top
     // layer again on every note, after the mini player, so it always paints on top.
     placeToast3391(true);
-    toastEl.classList.remove("show"); void toastEl.offsetWidth;
+
+    /* Round 17443 (w14): the entrance animation was restarted by removing the class and reading offsetWidth, which forces the
+       whole page to lay out - ~25 to 45 ms on this page at 1x, and every note paid it. The animation is restarted on its
+       own now, with no layout read at all. */
+    toastEl.classList.remove("show");
     toastEl.classList.add("show");
+    restartAnim17443(toastEl);
     paintedAt9263 = performance.now();   // round 9075: a note painted in this same task has not had a frame to be read yet
     // Round 9273: the room the caption bar takes is measured as the note goes up, and again if the page is
     // scrolled while it is showing - a bar scrolled into the note's strip must not be landed on.
@@ -3196,7 +3214,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
        note painted straight to the line - every Undo note among them - never showed it. Measured on the base: sampled every
        500 ms for 16 s after a queue removal, the note never carried vp-drain and its ::before stayed at scaleX(0) while
        --tms correctly said 10000ms. The bar starts here now, by the same call that sets the note's life (round 9385's rule). */
-    toastEl.classList.remove("vp-drain"); void toastEl.offsetWidth; toastEl.classList.add("vp-drain");
+    toastEl.classList.remove("vp-drain"); toastEl.classList.add("vp-drain"); restartAnim17443(toastEl);
     toastTimer = setTimeout(hideToast3449, showMs);
     // Round 3492 (worker 4): the note closes on a plain timer, and a note that carries Undo is the one
     // case where the user has to reach it. A keyboard user who tabbed onto Undo, or onto the note's own
