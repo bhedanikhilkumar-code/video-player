@@ -34850,6 +34850,24 @@ var repl1241411 = vpAddedSincePEND(snapSh412);
     var btn = $("plPasteBtn"), panel = $("plPastePanel"), box = $("plPasteBox"), msg = $("plPasteMsg");
     if (!btn || !panel || !box) return;
     function setOpen(o) { panel.hidden = !o; btn.setAttribute("aria-expanded", o ? "true" : "false"); if (o) { try { box.focus(); } catch (e) {} } }
+  /* Round 17632 (w15): Esc closes a chip panel the way it closes the palette. These four panels closed only when their own
+     chip was pressed again, so the same kind of control had two different Escape rules. */
+  (function () {
+    var pairs17632 = [["plPasteBtn", "plPastePanel"], ["hxBtn", "hxPanel"], ["calBtn", "calPanel"], ["binBtn", "binPanel"]];
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" && e.key !== "Esc") return;
+      for (var i = 0; i < pairs17632.length; i++) {
+        var chip = $(pairs17632[i][0]), panel = $(pairs17632[i][1]);
+        if (!chip || !panel || panel.hidden) continue;
+        if (!panel.contains(document.activeElement) && document.activeElement !== chip) continue;
+        panel.hidden = true;
+        chip.setAttribute("aria-expanded", "false");
+        try { chip.focus(); } catch (err) {}
+        e.stopPropagation();
+        return;
+      }
+    });
+  })();
     /* Round 9469: the two files this card writes carry each video's own title - "1. Title" on the line above the link
        in the text file, "#EXTINF:-1,Title" in the .m3u - and the import read only the links, so a queue re-imported
        from the app's own file came back as bare ids until a fetch answered, and stayed bare for anything that could
