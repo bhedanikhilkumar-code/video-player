@@ -722,11 +722,29 @@
     sitesPaint();
   }
   // The search is the whole of it: a site matches when what was typed is in its name or in its key, in any case.
+  // Round 17548 (downloader): a person asks with the address they copied, so the address is read down to its host's first
+  // label - "vimeo.com", "www.vimeo.com" and a pasted link all ask about vimeo. The label is only used when it is at
+  // least three letters, so a one-letter host narrows nothing and floods nothing.
   function sitesMatch13215(list, q) {
     var t = String(q || "").trim().toLowerCase();
     if (!t) return list.slice();
+    var terms = [t];
+    var host = t;
+    var scheme = host.indexOf("://");
+    if (scheme > 0 && scheme <= 12) host = host.slice(scheme + 3);
+    if (host.indexOf("www.") === 0) host = host.slice(4);
+    var cut = host.length;
+    ["/", "?", "#"].forEach(function (c) {
+      var k = host.indexOf(c);
+      if (k >= 0 && k < cut) cut = k;
+    });
+    host = host.slice(0, cut);
+    if (host && host !== t) terms.push(host);
+    var label = host.split(".")[0];
+    if (label.length >= 3 && terms.indexOf(label) < 0) terms.push(label);
     return list.filter(function (s) {
-      return String(s.name || "").toLowerCase().indexOf(t) >= 0 || String(s.key || "").toLowerCase().indexOf(t) >= 0;
+      var name = String(s.name || "").toLowerCase(), key = String(s.key || "").toLowerCase();
+      return terms.some(function (x) { return x && (name.indexOf(x) >= 0 || key.indexOf(x) >= 0); });
     });
   }
   function sitesLoad() {
