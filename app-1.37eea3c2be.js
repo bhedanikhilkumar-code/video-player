@@ -47564,15 +47564,30 @@ var pt=o&&o.vpRestorePoint483;if(!pt||typeof pt!=='object'||!pt.d||typeof pt.d!=
     $('acPrev').textContent='‹';$('acPrev').setAttribute('aria-label',T('Previous month'));$('acNext').textContent='›';$('acNext').setAttribute('aria-label',T('Next month'));
     $('acTitle').textContent=mon.toLocaleDateString(loc(),{month:'long',year:'numeric'});$('acLess').textContent=T('Less');$('acMore').textContent=T('More');
     $('acNext').disabled=(new Date(mon.getFullYear(),mon.getMonth()+1,1,12).getTime()>Date.now());
-    var g=$('acGrid');g.textContent='';g.setAttribute('aria-label',T('Activity calendar'));var first=(mon.getDay()+6)%7;
-    for(var w=0;w<7;w++){var h=document.createElement('div');h.className='ac-h';h.setAttribute('aria-hidden','true');h.textContent=new Date(2024,0,1+w).toLocaleDateString(loc(),{weekday:'narrow'});g.appendChild(h);}
-    for(var e=0;e<first;e++){var x=document.createElement('div');x.className='ac-e';g.appendChild(x);}
+    var g=$('acGrid');g.setAttribute('aria-label',T('Activity calendar'));var first=(mon.getDay()+6)%7;
+    /* Round 17596 (w13): every repaint cleared the grid and built seven header cells, the empty cells and one button per
+       day of the month - and this painter runs on every language repaint as well as on the card's own toggle, so the five
+       seconds after __vpMainOk held about seven full month rebuilds (224 aria-label writes, and the page's style
+       recalculation was the biggest cost in a CDP trace of that window: 502 recalculations, 1381 ms). The grid is kept now
+       when the month and the day count are the same, and the day buttons are updated where they stand. A month with a
+       different first weekday or a different number of days still builds its cells, because the shape really changed. */
     var dim=new Date(mon.getFullYear(),mon.getMonth()+1,0).getDate(),act=0,todayK=key(new Date());
+    var sig17596=first+'/'+dim,reuse17596=g.__acSig17596===sig17596;
+    if(!reuse17596){
+      g.textContent='';g.__acSig17596=sig17596;
+      for(var w=0;w<7;w++){var h=document.createElement('div');h.className='ac-h';h.setAttribute('aria-hidden','true');h.textContent=new Date(2024,0,1+w).toLocaleDateString(loc(),{weekday:'narrow'});g.appendChild(h);}
+      for(var e=0;e<first;e++){var x=document.createElement('div');x.className='ac-e';g.appendChild(x);}
+    }
+    var have17596=reuse17596?[].slice.call(g.querySelectorAll('.ac-d')):[];
     for(var n=1;n<=dim;n++){var d=new Date(mon.getFullYear(),mon.getMonth(),n,12);var s=secs(d);if(s>=1)act++;
-      var b=document.createElement('button');b.type='button';b.className='ac-d'+(key(d)===todayK?' today':'');b.dataset.l=String(level(s));b.textContent=String(n);
+      var b=have17596[n-1];
+      if(!b){b=document.createElement('button');b.type='button';
+        b.addEventListener('click',function(){var dd=this.__acD,ss=this.__acS,old=dd.getTime()<Date.now()-100*86400000&&ss<1;$('acDay').textContent=dd.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})+' - '+(ss>=1?calWords3488(ss)+' '+T('watched'):(old?T('Older than the 100 days kept on this device.'):T('No watching recorded')));});
+      }
+      b.className='ac-d'+(key(d)===todayK?' today':'');b.dataset.l=String(level(s));b.textContent=String(n);
+      b.__acD=d;b.__acS=s;
       b.setAttribute('aria-label',(key(d)===todayK?T('Today')+', ':'')+d.toLocaleDateString(loc(),{day:'numeric',month:'long'})+': '+(s>=1?calWords3488(s):T('No watching recorded')));
-      (function(d,s,b){b.addEventListener('click',function(){var old=d.getTime()<Date.now()-100*86400000&&s<1;$('acDay').textContent=d.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'})+' - '+(s>=1?calWords3488(s)+' '+T('watched'):(old?T('Older than the 100 days kept on this device.'):T('No watching recorded')));});})(d,s,b);
-      g.appendChild(b);}
+      if(!reuse17596)g.appendChild(b);}
     if(!g.__acKeys){g.__acKeys=1;g.__acApply=function(){var bs=[].slice.call(g.querySelectorAll('.ac-d'));if(!bs.length)return;if(acRove<0||acRove>=bs.length)acRove=0;for(var q=0;q<bs.length;q++)bs[q].tabIndex=(q===acRove?0:-1);};
       g.addEventListener('focusin',function(ev){var bs=[].slice.call(g.querySelectorAll('.ac-d'));var i=bs.indexOf(ev.target);if(i>=0){acRove=i;g.__acApply();}});
       g.addEventListener('keydown',function(ev){var bs=[].slice.call(g.querySelectorAll('.ac-d'));var i=bs.indexOf(document.activeElement);if(i<0)return;var n=-1,kk=ev.key;
