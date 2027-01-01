@@ -19,8 +19,12 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
   const msg = () => p.evaluate(() => (document.getElementById('plMsg') || {}).textContent.trim());
   const save = async (name) => {
     await p.evaluate((n) => { const inp = document.getElementById('plName'); if (inp) inp.value = n; }, name);
+    const was = await p.evaluate(() => (document.getElementById('plMsg') || {}).textContent.trim());
     await p.click('#plSaveBtn');
-    await p.waitForTimeout(700);
+    /* Round 17455 (lane w27): this waited a flat 700 ms and then read the line, so a box that took longer called a
+       healthy app broken. The line the assertions below read is waited for - a refused save and a save that lands both
+       write it. */
+    await p.waitForFunction((prev) => { const m = document.getElementById('plMsg'); return !!m && (m.textContent || '').trim() !== prev; }, was, { timeout: 15000 });
   };
   const refuseWrites = () => p.evaluate(() => {
     if (!window.__setItem10142) window.__setItem10142 = Storage.prototype.setItem;

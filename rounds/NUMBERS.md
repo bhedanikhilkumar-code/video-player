@@ -4346,3 +4346,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17454 | w19 | 2027-01-01 | Round 17454: the watch-stats save writes the stats it shows |
 | 17452 | w3-storage | 2027-01-01 | Round 17452 (w3-storage): the offline shelf guard opens the card once it exists |
 | 17446 | w27 | 2027-01-01 | Round 17446 (w27): guard 12974's stub opens a link before it queues one |
+| 17455 | w2 | 2027-01-01 | Round 17455: the save line is awaited, not slept for |
