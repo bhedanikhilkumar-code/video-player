@@ -56679,7 +56679,10 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
       if(state!=='Recipe restored. Press Play when ready.')return;
       $('recipeStatus276')._clamp8872=e.detail;paint();
     });
-    function paint(){box.querySelector('summary').textContent=T('Local playlist exchange');box.querySelectorAll('[data-i]').forEach(function(el){el.textContent=T(el.dataset.i);});var status=$('recipeStatus276'),clamp=status._clamp8872;status.textContent=state==='Recipe restored. Press Play when ready.'&&clamp?T("Saved spot: {saved} seconds. It is past the end of this file, so this copy opened at {opened} seconds. The recipe keeps the original spot for a longer copy.").replace('{saved}',Number(clamp.saved.toFixed(3))).replace('{opened}',Number(clamp.opened.toFixed(3))):state?T(state):(plan&&review.length?T('Matched')+': '+matched.length+' / '+plan.files.length:'');var ul=$('recipeReview276');ul.textContent='';review.forEach(function(r){var li=document.createElement('li');li.textContent=T(r.ok?'Matched':'Missing or ambiguous')+': '+r.name;ul.appendChild(li);});$('recipeLocate276').disabled=!plan;$('recipeApply276').disabled=!matched.length;}
+    function paint(){box.querySelector('summary').textContent=T('Local playlist exchange');box.querySelectorAll('[data-i]').forEach(function(el){el.textContent=T(el.dataset.i);});var status=$('recipeStatus276'),clamp=status._clamp8872;status.textContent=state==='Recipe restored. Press Play when ready.'&&clamp?T("Saved spot: {saved} seconds. It is past the end of this file, so this copy opened at {opened} seconds. The recipe keeps the original spot for a longer copy.").replace('{saved}',Number(clamp.saved.toFixed(3))).replace('{opened}',Number(clamp.opened.toFixed(3))):state?T(state):(plan&&review.length?T('Matched')+': '+matched.length+' / '+plan.files.length:'');/* round-17625 (w3-storage): the skipped files ride the same status line, in the words the review list already uses. */
+    var missW17625=window.__vpRecipeMiss17625;
+    if(missW17625&&state==='Recipe restored. Press Play when ready.'){status.textContent+=' '+T('Missing or ambiguous')+': '+missW17625.names.join(', ')+' ('+missW17625.kept+' / '+missW17625.total+').';}
+    var ul=$('recipeReview276');ul.textContent='';review.forEach(function(r){var li=document.createElement('li');li.textContent=T(r.ok?'Matched':'Missing or ambiguous')+': '+r.name;ul.appendChild(li);});$('recipeLocate276').disabled=!plan;$('recipeApply276').disabled=!matched.length;}
     function valid(p){return p&&p.format==='vp-local-playlist'&&p.version===1&&Array.isArray(p.files)&&p.files.length>0&&p.files.length<=500&&p.files.every(function(f){return f&&typeof f.name==='string'&&f.name.length>0&&f.name.length<=500&&typeof f.size==='number'&&Number.isSafeInteger(f.size)&&f.size>=0;})&&Number.isInteger(p.index)&&p.index>=0&&p.index<p.files.length&&typeof p.position==='number'&&isFinite(p.position)&&p.position>=0;}
     // Round 8864: do not download a recipe the reader will reject. Check the same shape and the actual JSON byte size before reporting a save.
     var recipeBytes8864 = 1048576;
@@ -56708,7 +56711,15 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
       });
       state='';paint();
     });
-    $('recipeApply276').addEventListener('click',function(){if(!plan||!matched.length||!window.vpRestoreLocalPlan276)return;var idx=matched.findIndex(function(x){return x.index===plan.index;}),position=idx<0?0:plan.position;$('recipeStatus276')._clamp8872=null;window.vpRestoreLocalPlan276(matched.map(function(x){return x.file;}),Math.max(0,idx),position);state='Recipe restored. Press Play when ready.';paint();});
+    $('recipeApply276').addEventListener('click',function(){if(!plan||!matched.length||!window.vpRestoreLocalPlan276)return;var idx=matched.findIndex(function(x){return x.index===plan.index;}),position=idx<0?0:plan.position;$('recipeStatus276')._clamp8872=null;window.vpRestoreLocalPlan276(matched.map(function(x){return x.file;}),Math.max(0,idx),position);
+  /* round-17625 (w3-storage): the card's own hint says missing or ambiguous files are skipped only when Restore is
+     pressed, and this press went on to say "Recipe restored. Press Play when ready." over a playlist that came back
+     short. Measured on the tip at 390x844 with a two-file recipe and one file on the device: review said
+     "Matched: 1 / 2" and "Missing or ambiguous: w30-two-seconds.webm", the press said only "Recipe restored."
+     The skipped files are named on the same line now, and a restore where everything matched keeps the old line. */
+  var missW17625=review.filter(function(rW17625){return !rW17625.ok;}).map(function(rW17625){return rW17625.name;});
+  window.__vpRecipeMiss17625=missW17625.length?{names:missW17625,kept:matched.length,total:plan.files.length}:null;
+  state='Recipe restored. Press Play when ready.';paint();});
     (window.__relang=window.__relang||[]).push(paint);paint();
   })();
   WNEW.unshift(['Local playlist exchange','#localExchange276']);WNEW.length=Math.min(10,WNEW.length);wnewRender();
