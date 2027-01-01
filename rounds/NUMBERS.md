@@ -4393,3 +4393,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17511 | w11 | 2027-01-01 | Round 17511 (w11, w13's prep): the glass sliders are not repainted when nothing changed |
 | 17512 | w14 | 2027-01-01 | Round 17512 (w13): a collapsed help section does not paint its shortcut grid |
 | 17507 | w29 | 2027-01-01 | Round 17507 (w29): The update check answers honestly on a page with no saved copy |
+| 17503 | w27 | 2027-01-01 | Round 17503 (w27, w26's measurement): legacy history rows survive, and a row nothing can read is named once |
