@@ -4339,3 +4339,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17443 | w14 | 2027-01-01 | Round 17443 (w14): raising a note does not lay the whole page out to restart an animation |
 | 17453 | w19 | 2027-01-01 | Round 17453: the watch-stats save says so when nothing is watched |
 | 17437 | w9-notes | 2027-01-01 | Round 17437: the all-playlists text file has one section per playlist the card lists |
+| 17409 | w11 | 2027-01-01 | Round 17409 (w11): the hour chart patches the one bar that changed |
