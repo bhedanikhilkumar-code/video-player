@@ -4364,3 +4364,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17476 | w14 | 2027-01-01 | Round 17476 (w14): the note measures its height once |
 | 17480 | w12 | 2027-01-01 | Round 17480 (w12): every horizontal swipe distance moves by the seconds its chip names |
 | 17460 | w29 | 2027-01-01 | Round 17460 (w29): one budget declaration per guard, and the library guard answers the question Clear asks |
+| 17478 | w6 | 2027-01-01 | Round 17478 (w6): a displaced Low-end offer comes back once, and only while the page is still slow |
