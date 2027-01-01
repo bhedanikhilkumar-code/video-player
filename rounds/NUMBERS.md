@@ -4334,3 +4334,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17447 | w19 | 2027-01-01 | Round 17447: the continue card saves what it shows |
 | 17448 | w2 | 2027-01-01 | Round 17448: the download card shows the server percent |
 | 17363 | w4 | 2027-01-01 | Round 17363 (w25): the glass ask locks the page behind it |
+| 17444 | w3-storage | 2027-01-01 | Round 17444 (w3-storage): a refused stats write during import says so |
+| 17449 | w5 | 2027-01-01 | Round 17449 (w5): the last-restore record is read through its helper everywhere |
