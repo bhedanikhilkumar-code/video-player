@@ -4495,3 +4495,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17645 | w14 | 2027-01-02 | Round 17645: Clear watched counts the rows the app itself marks watched |
 | 17652 | w17 | 2027-01-02 | Round 17652 (w17): three source readers go through the page helper, so 9351 is green again |
 | 17575 | w2 | 2027-01-02 | Round 17575: twenty more guards stop exiting before the harness can see a page error |
+| 17650 | w14 | 2027-01-02 | Round 17650: the queue clears the rows it calls watched |
+| 17646 | w15 | 2027-01-02 | Round 17646 (w15): the shortcut-finder guard stops pinning a total the list outgrew |
