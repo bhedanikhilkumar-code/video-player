@@ -41,6 +41,7 @@ function runImport(saveOk) {
     vpChans: [],
     cn: 0,
     ccapN3324: 0,
+    impStoreRefused14028: 0,
     CHAN_CAP: 30,
     d: { channels: [
       { n: 'Lofi Girl', u: 'https://www.youtube.com/@lofigirl' },
