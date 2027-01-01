@@ -4459,3 +4459,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17578 | w5 | 2027-01-02 | Round 17578 (w13): the hidden-host sweep runs on its triggers, not once a second |
 | 17600 | w6 | 2027-01-02 | Round 17600 (w6): a line about an open session does not outlive the copies it opened |
 | 17579 | w11 | 2027-01-02 | Round 17579 (w11): mkpatch declares a file once, so the commit does not carry it twice |
+| 17601 | w9-notes | 2027-01-02 | Round 17601: the notes text file says the download started and how many notes it saved, in words |

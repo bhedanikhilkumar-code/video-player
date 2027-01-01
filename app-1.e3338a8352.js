@@ -1287,6 +1287,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    'Added {n} videos from "{name}" to the queue.': ["\"{name}\" से {n} वीडियो कतार में जोड़े गए.", "\"{name}\" માંથી {n} વિડિયો કતારમાં ઉમેરાયા."],
    "Added 1 video to the queue.": ["1 वीडियो कतार में जोड़ा गया.", "1 વિડિયો કતારમાં ઉમેરાયો."],
    "Added {n} videos to the queue.": ["{n} वीडियो कतार में जोड़े गए.", "{n} વિડિયો કતારમાં ઉમેરાયા."],
+   " note.": [" नोट.", " નોંધ."],
+   " notes.": [" नोट.", " નોંધ."],
    " moment.": [" पल.", " ક્ષણ."],
    " moments.": [" पल.", " ક્ષણ."],
    "No new times found - write lines like 1:23 Chorus.": ["कोई नया समय नहीं मिला - 1:23 Chorus जैसी लाइनें लिखें.", "કોઈ નવો સમય ન મળ્યો - 1:23 Chorus જેવી લાઇન લખો."],
@@ -35836,7 +35838,7 @@ $("plPasteAdd").addEventListener("click", function () {
     if (nb) nb.addEventListener("click", function () {
       var ids = Object.keys(notes).filter(function (id) { return typeof notes[id] === "string" && notes[id].trim(); });
       if (!ids.length) { window.toastFail9064(T("No written notes saved yet.")); return; }
-      dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Written notes saved as a text file", " (" + ids.length + ")");
+      dl(ids.map(function (id) { return (titleFor(id) || id) + "\nhttps://youtu.be/" + id + "\n" + notes[id].trim(); }).join("\n\n----\n\n") + "\n", "video-player-notes.txt", "Started the text file download.", " " + (ids.length === 1 ? "1" + T(" note.") : ids.length + T(" notes.")) + " " + T("If no file appears, use Copy list - it copies the same list to your clipboard."));
     });
     // Round 214 new 4: Copy all notes - notes could leave the app only as a downloaded file,
     // while every other list (favourites, history, queue, one note) had a Copy chip. This copies
