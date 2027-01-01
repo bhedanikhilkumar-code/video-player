@@ -2138,3 +2138,22 @@ no longer undimming RED in 23 s ("a touch brings the light straight back").
 
 The clock goes in before the reload - the auto-dim check is a one second interval created at page load, the shape the idle
 lock taught in round 17355.
+
+## The snooze guard measured its own jump, not the ring
+
+`round10717-the-snoozed-alarm-rings-ten-minutes-later` was red on the base in 28 s - "ten minutes later the ring comes back
+()". The alarm was fine.
+
+The guard snoozed and then jumped the page clock with one `runFor(10 min + 5 s)`, and read the line after the jump. The ring
+fires inside that jump, and so does the note's own four second expiry: the guard read an empty line against a ring that had
+happened. The first repair repeated the mistake in a smaller way - a fixed `10 min - 4 s` from "now" - because the guard
+waits for the snooze sentence in 250 ms steps first, so the clock has already moved on when the jump starts, and the jump then
+overshoots the ring by exactly that much.
+
+The guard now takes the tap's own `Date.now()`, jumps to four seconds before the ring measured from it, and walks through the
+ring in 250 ms steps. Clean in 24 s; red-first with the snooze timeout set to 20 minutes (RED in 24 s, same sentence). Nothing
+about the app changed.
+
+The rule, next to the expired-note one: a guard that jumps the clock must jump to a point before the thing it waits for,
+measured from the event that started the wait, and then walk through it - a jump that covers the event also covers the event's
+own expiry.
