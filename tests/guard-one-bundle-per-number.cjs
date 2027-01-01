@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const root = path.resolve(__dirname, '..');
+const script = path.join(root, 'scripts', 'check-one-bundle-per-number.sh');
+assert.ok(fs.existsSync(script), 'the check exists');
+const mk = (files) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'one-bundle-'));
+  for (const f of files) fs.writeFileSync(path.join(dir, f), 'var x = 1;\n');
+  return dir;
+};
+const run = (dir) => spawnSync('sh', [script, dir], { cwd: dir, encoding: 'utf8' });
+const one = run(mk(['app-1.js', 'app-2.aaaaaaaaaa.js']));
+assert.equal(one.status, 0, 'one bundle per number passes: ' + one.stderr);
+const two = run(mk(['app-1.js', 'app-1.aaaaaaaaaa.js']));
+assert.equal(two.status, 1, 'two bundles for one number fails');
+assert.match(two.stderr, /2 bundles numbered app-1/, 'and names the number and both files: ' + two.stderr);
+console.log('ok - two bundles for one number is named in one line');
