@@ -87,6 +87,9 @@ function serve(req, res) {
     await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 30000 });
 
     // Save a device file to the shelf while the network is up.
+    // The shelf is built by the app, not written in the page, so it is waited for rather than assumed: this line read
+    // null on main on 2027-01-01 (round 17498 waits for it) and threw "Cannot set properties of null (setting 'open')".
+    await page.waitForFunction(() => !!document.getElementById('offlineShelf432'), null, { timeout: 20000 });
     await page.evaluate(() => { document.getElementById('offlineShelf432').open = true; });
     await page.setInputFiles('#offlineFiles432', CLIP);
     await page.waitForTimeout(2500);
@@ -99,6 +102,9 @@ function serve(req, res) {
     await page.reload({ waitUntil: 'domcontentloaded', timeout: 45000 });
     const booted = await page.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 30000 }).then(() => true).catch(() => false);
     assert.equal(booted, true, 'the app must open with the network cut');
+    // The shelf is built by the app, not written in the page, so it is waited for rather than assumed: this line read
+    // null on main on 2027-01-01 (round 17498 waits for it) and threw "Cannot set properties of null (setting 'open')".
+    await page.waitForFunction(() => !!document.getElementById('offlineShelf432'), null, { timeout: 20000 });
     await page.evaluate(() => { document.getElementById('offlineShelf432').open = true; });
     await page.waitForTimeout(500);
     const offline = await shelf();
