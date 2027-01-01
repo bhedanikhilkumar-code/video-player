@@ -2155,3 +2155,12 @@ The continue row's Remove-chip pass answered every mutation batch with a whole-d
 querySelectorAll for #continueList li.lib-item - 17 of them in one twelve-key typing burst, measured on
 the base at 390x844. It now reads the batch it was handed (added-node subtrees, and the parent of a
 changed text node), and the one whole-document scan left is the boot pass.
+
+## Round 17602 (lane w27): the pointer-rest card says when the queue is empty
+
+A YouTube video loaded and the queue empty: the pointer-rest card's "Next video in queue" and
+"Previous video in queue" cells were drawn enabled, and a press answered "Action chosen: Next video in
+queue" in the card's own line while nothing ran. The app's refusal ("The queue is empty.") went to
+#libError in the library card - measured at 390x844 it sat at y=42055 with the page at scrollY 0, and at
+320x568 at y=45730. The dock's step chip already relays that sentence into its own line (round 15201);
+the card now does the same, and only for the two queue steps, so a working cell still names its action.

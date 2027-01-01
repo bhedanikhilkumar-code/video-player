@@ -4460,3 +4460,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17600 | w6 | 2027-01-02 | Round 17600 (w6): a line about an open session does not outlive the copies it opened |
 | 17579 | w11 | 2027-01-02 | Round 17579 (w11): mkpatch declares a file once, so the commit does not carry it twice |
 | 17601 | w9-notes | 2027-01-02 | Round 17601: the notes text file says the download started and how many notes it saved, in words |
+| 17602 | w14 | 2027-01-02 | Round 17602 (w14, w22's kit): the pointer-rest card says the queue is empty on both paths |
