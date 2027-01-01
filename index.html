@@ -13155,7 +13155,11 @@ html.high-contrast #linkHeading::before, html.high-contrast #playerHeading::befo
     } else {
       fill = "linear-gradient(90deg, var(--teal), #9769ff " + pct + "%, var(--soft) " + pct + "%)";
     }
-    el.style.setProperty("--sl-fill", fill);
+    /* Round 17511 (w13): this runs from a 900 ms interval as well as from input and change, so an untouched page
+       rewrote all seven slider fills forever: measured on an idle page, three seconds produced 21 to 28 writes and
+       every one of them wrote the value already in place, and each write restyles the track that reads it. The fill
+       is written only when it would change. */
+    if (el.style.getPropertyValue("--sl-fill") !== fill) el.style.setProperty("--sl-fill", fill);
   }
   function paintAll() { els.forEach(paint); }
   els.forEach(function (el) {
