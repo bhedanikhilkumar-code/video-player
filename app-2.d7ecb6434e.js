@@ -1460,7 +1460,12 @@ function render() {
     Array.prototype.forEach.call(c.children, function (b) {
       var q = b.dataset.quality;
       b.textContent = q + "k"; b.setAttribute("aria-pressed", q === mp3Q536 ? "true" : "false"); b.classList.toggle("active", q === mp3Q536);
-      b.setAttribute("aria-label", T("MP3 quality") + " " + q + " kbps");
+      /* Round 17515 (w13): the chip shows "128k" and named itself "MP3 quality 128 kbps", so the word a person
+         says - 128k - was not in its name (WCAG 2.5.3 Label in Name). The Label-in-Name pass repairs this in English
+         and cannot in Hindi: there the language pass wraps the Latin run, so the chip reads 128 + <span lang="en">k</span>,
+         and the fold joins child nodes with a space (round 353's fix for run-together words), reads "128 k", finds that
+         inside "128 kbps" and leaves the name alone. The visible token goes first here, in the form the chip shows it. */
+      b.setAttribute("aria-label", q + "k - " + T("MP3 quality") + " " + q + " kbps");
     });
   }
   mp3QPaint536();
