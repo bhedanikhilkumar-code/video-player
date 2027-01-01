@@ -24319,7 +24319,7 @@ pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slic
 pl.name.replace(/[^\p{L}\p{M}\p{N}_ -]+/gu, "").trim().replace(/\s+/g, "-").slice(0, 40);
           var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" })); a.download = "video-player-playlist-" + (safe || "list") + ".txt";
           document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-          plSay(T("Playlist saved as a text file."));
+          plSay(T("Started the text file download.") + " " + T("If no file appears, use Copy list - it copies the same list to your clipboard."));
         } catch (e) { plSay(T("Could not save the file. Try again.")); }
       });
       // Round 282 new 5: a playlist could leave the app as re-importable .json or a
