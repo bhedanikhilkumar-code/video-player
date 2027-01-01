@@ -4455,3 +4455,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17586 | w14 | 2027-01-02 | Round 17586 (w14): the deployed smoke blocks a language pack and checks the page |
 | 17593 | w17 | 2027-01-02 | Round 17593 (w17): the playlist chip asks the text for its count and the icon for its picture |
 | 17594 | w6 | 2027-01-02 | Round 17594 (w6): a line about a loaded draft does not outlive the draft |
+| 17595 | w12 | 2027-01-02 | Round 17595: a style rule reaches the sheet without relaying the page |
