@@ -21732,7 +21732,25 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
     // Round 5558: mark the matched run in every row the search is showing. The marks are
     // cleared first, so a word that no longer matches leaves no stale tint behind.
     var hlRoots5558 = [queueList, laterList, favList, histList, $("continueList"), $("archList388"), plList];
-    hlRoots5558.forEach(libHlClear5558);
+    /* Round 17517 (lane w11): the marks were cleared in every row of every list and painted again on every pass,
+       including a pass that runs for the word the rows already carry - measured on a 40-row queue, the same value
+       dispatched twice wrote 200 nodes inside the row titles with nothing on screen to change, and typing runs the
+       pass more than once (the fold flips re-enter it). A row remembers the word it was painted for and the text it was
+       painted over, so a row whose marks are already what this word asks for is left alone. The clear is per row for the
+       same reason, and the hit classes the clear used to remove from the root are removed from the row itself. */
+    hlRoots5558.forEach(function (ul) {
+      if (!ul) return;
+      Array.prototype.forEach.call(ul.children, function (li) {
+        if (!li.querySelector || li.querySelector(".lib-empty")) return;
+        var tgtW5558 = libHlTarget5558(li);
+        var txtW5558 = tgtW5558 ? (tgtW5558.textContent || "") : "";
+        if (tgtW5558 && q && li.style.display !== "none" && li.__hlQ5558 === q && li.__hlT5558 === txtW5558) { li.__hlDone5558 = true; return; }
+        li.__hlDone5558 = false;
+        li.__hlQ5558 = ""; li.__hlT5558 = "";
+        libHlClear5558(li);
+        if (li.classList) { li.classList.remove("has-notehit5559"); li.classList.remove("has-chanhit5564"); li.classList.remove("has-taghit5560"); }
+      });
+    });
     if (q) {
       // Round 5560: the rows are walked even when the query has no plain word (tag:exam has
       // none), because the tag line still has to explain why the row is there. Round 5623:
@@ -21742,7 +21760,10 @@ var deadEnd5556 = deadEndNoQ5556 || (!!q && !shown && filtersHid5556 && (libWoul
         Array.prototype.forEach.call(ul.children, function (li) {
           if (!li.querySelector || li.querySelector(".lib-empty")) return;
           if (li.style.display === "none") return;
+          if (li.__hlDone5558) return;
           libHlRow5623(li, q);
+          var tgtP5558 = libHlTarget5558(li);
+          li.__hlQ5558 = q; li.__hlT5558 = tgtP5558 ? (tgtP5558.textContent || "") : "";
         });
       });
     }
