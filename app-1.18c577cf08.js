@@ -25982,7 +25982,24 @@ var repl124149 = vpAddedSincePEND(snap415);
       return null;
     }
   };
-          var chDev8258 = {}; try { chDev8258 = window.__vpChapRead14652() || {}; } catch (eCh8258) { chDev8258 = {}; } s["vp-chapters.v1"] = Object.assign({}, chDev8258, chFile8258); } /* Round 8255: the same for video tags - the restore wrote them raw while every reader cleans them, so a row the reader refuses sat in the store and was counted anyway. */ /* Round 8257: and it merges instead of replacing. Check backup closes with "Import backup above merges it into this device", but this store was written whole from the file, so tags kept on this device for videos the file never mentions were gone and the line said nothing about it. The file wins on a video both know. */ if (s && s["vp-tags.v1"] !== undefined && typeof window.__vpCleanTags472 === "function") { var curT8257 = {}; try { curT8257 = window.__vpCleanTags472(JSON.parse(localStorage.getItem("vp-tags.v1") || "null")) || {}; } catch (eT8257) { curT8257 = {}; } s["vp-tags.v1"] = Object.assign({}, curT8257, window.__vpCleanTags472(s["vp-tags.v1"])); }
+          var chDev8258 = {}; try { chDev8258 = window.__vpChapRead14652() || {}; } catch (eCh8258) { chDev8258 = {}; } s["vp-chapters.v1"] = Object.assign({}, chDev8258, chFile8258); } /* Round 8255: the same for video tags - the restore wrote them raw while every reader cleans them, so a row the reader refuses sat in the store and was counted anyway. */ /* Round 8257: and it merges instead of replacing. Check backup closes with "Import backup above merges it into this device", but this store was written whole from the file, so tags kept on this device for videos the file never mentions were gone and the line said nothing about it. The file wins on a video both know. */ if (s && s["vp-tags.v1"] !== undefined && typeof window.__vpCleanTags472 === "function") { var curT8257 = {}; try { curT8257 = window.__vpCleanTags472(JSON.parse(localStorage.getItem("vp-tags.v1") || "null")) || {}; } catch (eT8257) { curT8257 = {}; } try {
+            var tagsRawIn8257 = s["vp-tags.v1"];
+            s["vp-tags.v1"] = Object.assign({}, curT8257, window.__vpCleanTags472(s["vp-tags.v1"]));
+            /* Round 17488 (w3-storage): the video tags were the one store whose unreadable rows vanished without a word. The
+               cleaner drops a set that is not a list of names, the count beside it only names the sets that landed, and the
+               "Not restored from the file" clause never mentioned tags - so a person who backed up two tag sets and got one
+               back saw only "Video tags restored: 1", while the same line itemises an offline link it could not read.
+               Measured on the tip at 390x844 with a file carrying {"dQw4w9WgXcQ":["ok"],"vid00000009":"not-an-array"}: the
+               good set landed, the other was dropped, and nothing named it. The dropped sets are named in that clause now. */
+            if (tagsRawIn8257 && typeof tagsRawIn8257 === "object" && !Array.isArray(tagsRawIn8257)) {
+              var tagsDrop8133 = 0;
+              Object.keys(tagsRawIn8257).forEach(function (kT8133) {
+                var vT8133 = tagsRawIn8257[kT8133];
+                if (!Array.isArray(vT8133) || vT8133.some(function (tT8133) { return typeof tT8133 !== "string"; })) tagsDrop8133++;
+              });
+              if (tagsDrop8133) window.__vpTagsDropped8133 = tagsDrop8133;
+            }
+          } catch (eTagsIn8257) { s["vp-tags.v1"] = Object.assign({}, curT8257, window.__vpCleanTags472(s["vp-tags.v1"])); } }
         /* Round 11296: the queue-mode write below ignored its answer and counted the settings as back, so a device
            that refused it read the import as a match. Counted here, declared before the write that sets it. */
         var qmRefused11296 = false;
@@ -26664,6 +26681,10 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
         if (chDropW6) add7650(T("Not restored - could not be read: ") + chDropW6 + " " + T(chDropW6 === 1 ? "chapter." : "chapters."), true);
         if (chN7642) add7650(chTotal8258 > chN7642 ? T("Chapters: {n} files on this device, {m} of them from the backup.").replace("{n}", chTotal8258).replace("{m}", chN7642) : T("Chapters restored: ") + (chCount7642 || chN7642) + ".", true);
         if (miscNew7647["vp-tags.v1"]) add7650(T("Video tags") + " " + T("restored: ") + miscNew7647["vp-tags.v1"] + ".", true);
+        /* Round 17488 (w3-storage): the sets the file carried and the cleaner could not read are named here, in the same
+           clause the offline links use, so a person who backed up two tag sets and got one back sees the other named. */
+        try { if (window.__vpTagsDropped8133) { add7650(T("Not restored from the file: ") + T("Video tags") + " " + window.__vpTagsDropped8133 + ".", true); window.__vpTagsDropped8133 = 0; } } catch (eTagsDrop8133) {}
+
         if (sn) add7650(T("Watch stats restored."), false);
         if (nl) add7650(vpTotal8260("vp-lyrics.v1") > nl ? T("Lyrics: {n} videos on this device, {m} of them from the backup.").replace("{n}", vpTotal8260("vp-lyrics.v1")).replace("{m}", nl) : T("Lyrics restored: ") + nl + ".", true);
         /* Round 16437 (w9-notes): the timings came back and the card hid them behind "One more kind of saved data
