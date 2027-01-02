@@ -26489,7 +26489,8 @@ var repl124149 = vpAddedSincePEND(snap415);
                 /* Round 16365 (w6): the per-row count above already counted the rows that are not a search.
                    This line counted every missing row a second time, so one bad row read "2 saved searches". */
                 var ssCountedW6 = 1;
-                if (impSet3314(k, JSON.stringify(keptSsW6))) now = keptSsW6;
+                /* round-17585 (w17, landed by w3-storage): the saved-searches write swallowed its own refusal - it now says so. */
+      if (impSet3314(k, JSON.stringify(keptSsW6))) now = keptSsW6; else prefOk7426 = false;
               }
             }
             if (k === "vp-scratch.v1") {
