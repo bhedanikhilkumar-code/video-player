@@ -2243,3 +2243,17 @@ Round 17665 also adds the reload case: the countdown is a page timer, so a reloa
 queued video at the moment it would have fired. Measured on the tip: the bar is showing before the reload, absent after it,
 still absent six fake seconds later, and the queued video never starts. That side is a must-not-break: no current code path
 re-arms a countdown across a reload, so no mutation short of inventing the feature can red it.
+
+## The practice circuit said "Playback paused." while the device file kept playing
+
+On a device file the circuit reached "Circuit complete. Playback paused." and the file played on: measured 2027-01-02 on tip
+a146ca09, twenty seconds of samples with `paused:false` and currentTime 27.9 -> 29.0 s while the status already read that
+sentence. `stop(message, clearLoop)` paused with `send("pauseVideo")`, the YouTube bridge only - the same shape as round14062
+(Start circuit), round14539 (Loop chip) and round14681 (limit and rest chips), each of which had to learn the device file
+exists. Round 17682 pauses the local element too. Mutation: delete that pause and the guard is a named red.
+
+The boundary rule next door stays UNGUARDED, and this round says so rather than pretending: with
+`if (window.__vpCircuitBoundary421 && window.__vpCircuitBoundary421(restart)) return;` deleted from `abLoopBack`, the circuit
+still advanced (status "Circuit loop 1 of 2" -> "Circuit loop 2 of 2" at 0:10 -> "Circuit complete. Playback paused."), so the
+advance is driven by another path and no assertion on the card or the file position names that call. Whoever owns the
+circuit next should find what actually advances it before a guard is written for it.
