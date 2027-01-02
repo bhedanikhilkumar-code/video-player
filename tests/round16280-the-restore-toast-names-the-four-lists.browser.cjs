@@ -27,7 +27,21 @@ const lib = {
   }, { lib });
   const p = await ctx.newPage(); p.setDefaultTimeout(30000);
   const shape = () => p.evaluate(() => { const l = JSON.parse(localStorage.getItem('vp-library.v1') || '{}'); return { hist: (l.hist || []).length, favs: (l.favs || []).length, queue: (l.queue || []).length }; });
-  const openLibrary = async () => { await p.evaluate(() => { const b = Array.from(document.querySelectorAll('button,a,[role=tab]')).find((x) => /^Library$/i.test((x.textContent || '').trim())); if (b) b.click(); }); await p.waitForTimeout(1100); };
+  /* w31 repair: the library card is opened by a press, and the fixed 1100 ms sleep was the guard's guess at how long
+     the card takes to lay out - a poll for the card's own box is the state the next step needs. */
+  const openLibrary = async () => {
+    await p.evaluate(() => { const b = Array.from(document.querySelectorAll('button,a,[role=tab]')).find((x) => /^Library$/i.test((x.textContent || '').trim())); if (b) b.click(); });
+    await p.waitForFunction(() => { const c = document.getElementById('restoreCard'); return !!c && c.getBoundingClientRect().height > 0; }, null, { timeout: 15000 }).catch(() => {});
+  };
+  /* w31 repair: a note or a store change is read by polling, never after a fixed sleep (rule 39) */
+  const pollShape = async (want, why) => {
+    for (let i = 0; i < 60; i++) { if (want(await shape())) return true; await p.waitForTimeout(250); }
+    assert.fail(why + ' (still ' + JSON.stringify(await shape()) + ')');
+  };
+  const pollLine = async (id) => {
+    for (let i = 0; i < 60; i++) { const v = await p.evaluate((id) => { const m = document.getElementById(id); return m ? (m.textContent || '').trim() : ''; }, id); if (v) return v; await p.waitForTimeout(250); }
+    return '';
+  };
   await p.goto(origin + '/', { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__vpMainOk325 === true, null, { timeout: 60000 });
   await p.waitForTimeout(1300);
@@ -40,16 +54,14 @@ const lib = {
   await p.evaluate(() => { const b = document.getElementById('clearHistBtn'); if (b) b.click(); });
   await p.waitForTimeout(700);
   await p.evaluate(() => { const bg = document.getElementById('vpAskBg'); if (!bg) return; const btns = [...bg.querySelectorAll('button')].filter((x) => x.getClientRects().length); const yes = btns.find((x) => /clear|remove|ok|yes/i.test((x.textContent || '').trim())) || btns[btns.length - 1]; if (yes) yes.click(); });
-  await p.waitForTimeout(1300);
-  assert.equal((await shape()).hist, 0, 'premise: the history was cleared');
+  await pollShape((x) => x.hist === 0, 'premise: the history was cleared');
   await openLibrary();
   await p.evaluate(() => { const c = document.getElementById('restoreCard'); if (c) c.open = true; });
   await p.waitForTimeout(400);
   await p.evaluate(() => { const b = [...document.querySelectorAll('#restoreCard button, #rpList button')].find((x) => /^restore$/i.test((x.textContent || '').trim())); if (b) b.click(); });
   await p.waitForTimeout(500);
   await p.evaluate(() => { const bg = document.getElementById('vpAskBg'); if (!bg) return; const btns = [...bg.querySelectorAll('button')].filter((x) => x.getClientRects().length); const yes = btns.find((x) => /restore|ok|yes/i.test((x.textContent || '').trim())) || btns[btns.length - 1]; if (yes) yes.click(); });
-  await p.waitForTimeout(1500);
-  const said = await p.evaluate(() => { const m = document.getElementById('rpMsg'); return m ? (m.textContent || '').trim() : ''; });
+  const said = await pollLine('rpMsg');
   const after = await shape();
   console.log('after the restore: ' + JSON.stringify(after) + ' | the line says: ' + JSON.stringify(said));
   assert.match(said, /Queue/i, 'the line names the queue');
@@ -62,3 +74,4 @@ const lib = {
   console.log('PASS the restore toast names the four lists it restored, and not the history it did not.');
   await br.close(); srv.close();
 })().catch((e) => { console.error('FAIL ' + (e && e.message)); process.exit(1); });
+

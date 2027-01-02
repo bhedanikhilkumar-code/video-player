@@ -27,9 +27,14 @@ const root=process.cwd();
   const msg=(p)=>tryEval(p,()=>{const m=document.getElementById('libBackupMsg');return m?String(m.innerText||'').replace(/\s+/g,' ').trim():'';});
   const undoUp=(p)=>tryEval(p,()=>{const b=document.getElementById('libUndoImport');return !!b&&!b.hidden&&!!(b.offsetWidth||b.offsetHeight);});
   const queue=(p)=>tryEval(p,()=>{try{const l=JSON.parse(localStorage.getItem('vp-library.v1')||'{}');return (l.queue||[]).map((x)=>x&&x.title).join(',');}catch(e){return 'ERR';}});
-  const imp=async(p,file)=>{await p.setInputFiles('#libImportFile',file);await p.waitForTimeout(2200);
+  /* w31 repair (round 17728): the import note was read after a fixed 2600 ms sleep. A loaded box answers later than
+     that, and the guard then read "no note" as "the app said nothing" - the exact false result this lane keeps finding.
+     The dialog step keeps its wait (it is the app's own dialog, not the assertion's subject); the note the assertions
+     read is now polled, 200 ms steps, until it is the thing the assertion is about. */
+  const pollNote=async(p,expect)=>{for(let i=0;i<75;i++){const v=await msg(p);if(v&&expect(String(v)))return v;await p.waitForTimeout(200);}return '';};
+  const imp=async(p,file,expect)=>{await p.setInputFiles('#libImportFile',file);await p.waitForTimeout(2200);
     await tryEval(p,()=>{const d=document.getElementById('vpAskBg');if(!d)return 0;const b=[...d.querySelectorAll('button')].find((x)=>/^\s*Import\s*$/.test(x.textContent));if(b)b.click();return 1;});
-    await p.waitForTimeout(2600);};
+    await pollNote(p,expect);};
   let fail=0;
   const check=(n,c,d)=>{if(c)console.log('PASS '+n);else{console.log('FAIL '+n+' :: '+d);fail++;}};
   try{
@@ -41,13 +46,13 @@ const root=process.cwd();
     await A.ctx.close();
     fs.writeFileSync('/tmp/gh17660-empty.json','{}');
     const B=await mk({queue:[],favs:[],later:[],hist:[],pls:[]});
-    await imp(B.p,'/tmp/gh17660-empty.json');
+    await imp(B.p,'/tmp/gh17660-empty.json',(v)=>/carries no rows/i.test(v));
     const m0=await msg(B.p), u0=await undoUp(B.p), q0=await queue(B.p);
     check('a an empty backup says it carries no rows',/carries no rows/i.test(String(m0)),String(m0));
     check('a an empty backup does not name the undo key',!/Alt\+Z/i.test(String(m0)),String(m0));
     check('a an empty backup leaves no undo chip on screen',u0===false,String(u0));
     check('a an empty backup leaves the lists as they were',String(q0)==='',String(q0));
-    await imp(B.p,'/tmp/gh17660-real.json');
+    await imp(B.p,'/tmp/gh17660-real.json',(v)=>/Alt\+Z/i.test(v));
     const m1=await msg(B.p), u1=await undoUp(B.p), q1=await queue(B.p);
     check('b a real import names the undo key',/Alt\+Z/i.test(String(m1)),String(m1));
     check('b a real import shows the undo chip',u1===true,String(u1));
@@ -64,3 +69,4 @@ const root=process.cwd();
   if(fail){console.log('FAILED '+fail);process.exit(1);}
   console.log('all cases pass');
 })().catch(e=>{console.error('FAIL '+(e&&e.message));process.exit(1);});
+
