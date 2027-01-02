@@ -1540,7 +1540,7 @@ window.__vpFinishedW6=window.__vpFinishedW6||function(t,dur){/* Round 17626 (w6)
       // Round 13200 (lane 13): the album field carried the app's own name and nothing else, so a lock screen showing the
       // second of three files said "HD Video Player". This is the one place that knows the position, so it says it here;
       // a single file keeps the name it had, because a position in a queue of one is noise.
-      var pos13200 = (localIndex >= 0 && localFiles.length > 1) ? ((localIndex + 1) + " of " + localFiles.length) : "HD Video Player";
+      var pos13200 = (localIndex >= 0 && localFiles.length > 1) ? (window.__vpOfPair17756 ? window.__vpOfPair17756(localIndex + 1, localFiles.length) : ((localIndex + 1) + " of " + localFiles.length)) : "HD Video Player";
       /* Round 16177 (w19): with one file there is no position to say and this fallback is the app's own name, so a
          tagged song's album was replaced by "HD Video Player" on the first play. When the tags name the file that is
          playing and there is no position to say, the card keeps the album the tags gave it. */

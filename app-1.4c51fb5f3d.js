@@ -55873,7 +55873,19 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
     navigator.mediaSession.metadata = new MediaMetadata(card);
     return true;
   }
-  function msPaint273() {
+  /* Round 17756 (w13): the position on the card read "1 of 2" with an English "of" glued between the two
+   numbers, on a page whose every other word follows the language - measured on the base with two local files
+   playing, the album read "1 of 2" in Hindi and in Gujarati while its artist read the translated "Local file".
+   The words are the ones TR_MSG already carries for "{n} of {m} videos", so nothing new is invented here. The
+   picture-in-picture label builds the same position, and app-3 builds it for a local file, so all three ask
+   this one function. */
+Object.assign(TR_MSG, { "{n} of {m}": ["{m} में से {n}", "{m} માંથી {n}"] });
+window.__vpOfPair17756 = function (n, m) {
+  var said = T("{n} of {m}");
+  if (said === "{n} of {m}") return n + " of " + m;
+  return said.replace("{n}", String(n)).replace("{m}", String(m));
+};
+function msPaint273() {
     if (!("mediaSession" in navigator) || typeof MediaMetadata !== "function") return;
     try {
       // Round 12980 (lane 13): a local file names itself on the card: its own file name without the extension as the
@@ -55931,7 +55943,7 @@ var nmW17=$("picName266");if(nmW17){try{nmW17.focus();}catch(eW17){}}return;}var
       // single video on a lock screen or a car display. The player knows the position, so the album says it - "3 of 8" - and
       // a link with no queue keeps the name it had, because a position in a queue of one is noise. The key carries the album
       // too, so a reorder repaints the position instead of leaving the old one up.
-      var album13243 = (qPos >= 0 && lib && lib.queue && lib.queue.length > 1) ? ((qPos + 1) + " of " + lib.queue.length) : "HD Video Player";
+      var album13243 = (qPos >= 0 && lib && lib.queue && lib.queue.length > 1) ? window.__vpOfPair17756(qPos + 1, lib.queue.length) : "HD Video Player";
       var key = curId + "|" + title + "|" + album13243;
       // Round 9850 (lane 13): the guard used to skip whenever this video had been painted once, so a card that
       // another surface had since cleared (a local file, then Close) was never painted again for the same video.
@@ -60520,7 +60532,7 @@ toast(T("Auto-dim: {n}").replace("{n}", T(d[1]))); var kept = null; Array.protot
     function paintState() {
       if (!pipWin || !pe) return;
       var p = curPos(), t = p[0], d = p[1], paused = p[2];
-      pe.title.textContent = curTitle(); var pipQ = (qPos >= 0 && lib && lib.queue && lib.queue.length > 1 && qPos < lib.queue.length) ? ((qPos + 1) + " of " + lib.queue.length) : ""; if (pe.q) { pe.q.textContent = pipQ; pe.q.hidden = !pipQ; }
+      pe.title.textContent = curTitle(); var pipQ = (qPos >= 0 && lib && lib.queue && lib.queue.length > 1 && qPos < lib.queue.length) ? window.__vpOfPair17756(qPos + 1, lib.queue.length) : ""; if (pe.q) { pe.q.textContent = pipQ; pe.q.hidden = !pipQ; }
       pe.play.textContent = paused ? "\u25b6" : "\u23f8";
       pe.time.textContent = fmt(t) + " / " + fmt(d);
       if (d > 0 && !pe.scrubbing) pe.seek.value = String(Math.min(d, t));
