@@ -17829,14 +17829,24 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     if (e.id && KEEP[e.id]) return true;
     return !!(e.closest && e.closest("#vpToast"));
   }
+  /* Round 17738 (w21): aria-live alone did not hold. Measured on the tip at 390x844: the recovery card was hushed and
+     then put back speaking mid-pick by the app's own repaint restore, so a pick that loads a file announced "Waiting for
+     playable media..." and then "Ready to play" over the pick's own two lines. A card that is a live region only by its
+     role is quieted on the role too while the window is open, and both attributes come back together. */
+  function hushOne(e) {
+    if (keep(e)) return;
+    if (e.getAttribute("data-r-storm-w16") === null) e.setAttribute("data-r-storm-w16", e.getAttribute("aria-live") || "status");
+    e.setAttribute("aria-live", "off");
+    var role = (e.getAttribute("role") || "").toLowerCase();
+    if (role === "status" || role === "alert") {
+      if (e.getAttribute("data-r-storm-role") === null) e.setAttribute("data-r-storm-role", role);
+      e.removeAttribute("role");
+    }
+  }
   function hush() {
     if (quiet) { clearTimeout(timer); timer = setTimeout(open, 900); return; }
     quiet = true;
-    all().forEach(function (e) {
-      if (keep(e)) return;
-      if (e.getAttribute("data-r-storm-w16") === null) e.setAttribute("data-r-storm-w16", e.getAttribute("aria-live") || "status");
-      e.setAttribute("aria-live", "off");
-    });
+    all().forEach(hushOne);
     clearTimeout(timer);
     timer = setTimeout(open, 900);
   }
@@ -17848,6 +17858,8 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
         if (was === "status") e.removeAttribute("aria-live");
         else e.setAttribute("aria-live", was);
         e.removeAttribute("data-r-storm-w16");
+        var wasRole = e.getAttribute("data-r-storm-role");
+        if (wasRole !== null) { e.setAttribute("role", wasRole); e.removeAttribute("data-r-storm-role"); }
       });
   }
   document.addEventListener("change", function (e) {

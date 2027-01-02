@@ -4581,3 +4581,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17788 | w6 | 2027-01-02 | Round 17788 (w6, test-only): the round 16333 guard's control row no longer describes the sheet |
 | 17766 | w16 | 2027-01-02 | Round 17766 (w16, test-only): the landscape mini dock keeps its video |
 | 17784 | w2 | 2027-01-02 | Round 17784: three shelf guards wait for the card before reading it |
+| 17738 | w15 | 2027-01-02 | Round 17738 (w21): a file pick does not announce the recovery card over its own two lines |
