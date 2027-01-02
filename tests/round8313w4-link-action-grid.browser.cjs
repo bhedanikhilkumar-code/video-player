@@ -54,5 +54,4 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   }
 
   console.log('PASS round8313: three action buttons show their whole label at a 160px viewport (' + narrow.map((e) => e.sel + ' ' + e.cw + 'px').join(', ') + '), still two-up at 320px');
-  process.exit(0);
 }).catch((e) => { console.error(e); process.exit(1); });

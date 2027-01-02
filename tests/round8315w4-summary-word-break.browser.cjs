@@ -87,5 +87,4 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
 
   const maxLines = Math.max(...growth.map((g) => Number(g.split(':')[1])));
   console.log('PASS round8315: ' + all.length + ' summaries, no text painted past its box at a 160px viewport; ' + seen.length + ' cards grew by at most ' + maxLines + ' extra line(s) and kept their first row on a 568px screen | growth ' + growth.join(' '));
-  process.exit(0);
 }).catch((e) => { console.error(e); process.exit(1); });

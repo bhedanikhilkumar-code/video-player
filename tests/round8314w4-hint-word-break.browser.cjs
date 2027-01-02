@@ -49,5 +49,4 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   }
 
   console.log('PASS round8314: ' + seen.length + ' hints and labels show their whole sentence at a 160px viewport with no box growth (' + seen.map((e) => e.sel.split(' ')[0] + ' ' + e.cw + 'px').join(', ') + ')');
-  process.exit(0);
 }).catch((e) => { console.error(e); process.exit(1); });
