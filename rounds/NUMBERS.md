@@ -4549,3 +4549,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17585 | w3-storage | 2027-01-02 | Round 17585 (w17): a refused saved-searches write is said out loud, and the import guard reads a whole block |
 | 17719 | w29 | 2027-01-02 | Round 17719 (w29): round 17710's guard reads the page through page-source.cjs |
 | 17700 | w2 | 2027-01-02 | Round 17700: a hidden library row comes back in its own place, with its watched flag |
+| 17714 | w4 | 2027-01-02 | Round 17714 (w4): the landing lock is capped, recorded and queued |
