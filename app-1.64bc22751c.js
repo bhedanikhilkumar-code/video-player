@@ -65849,6 +65849,17 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
       if (!prefs.pvVol) return;
       var nm = fname(); if (!nm) return;
       var v = lpVolMemRead()[nm];
+      if (typeof v !== "number" || !isFinite(v) || v < 0 || v > 100) {
+        /* Round 17717 (w5): a file with no volume of its own opens at the player's saved level and nothing said
+           so - the speed memory beside it names the level it carried over (round 9261) and so does the per-file
+           boost (9262), so the volume memory says it now, in the words the app already has for it. Silent at the
+           app's own default: nothing is being carried that a person would wonder about. */
+        var carriedVol717 = Math.round(Number(prefs.volume));
+        if (isFinite(carriedVol717) && carriedVol717 >= 0 && carriedVol717 <= 100 && carriedVol717 !== 80) {
+          toast(T("No volume saved for this file - using your saved {n}%.").replace("{n}", String(carriedVol717)), 2000);
+        }
+        return;
+      }      var v = lpVolMemRead()[nm];
       if (typeof v !== "number" || !isFinite(v) || v < 0 || v > 100) return;
       lpVolActT = 0;
       prefs.volume = Math.round(v); if (typeof savePrefs === "function") savePrefs();
