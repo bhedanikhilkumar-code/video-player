@@ -4577,3 +4577,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17769 | w6 | 2027-01-02 | Round 17769 (w6): the forget chip says the true thing about a device file |
 | 17778 | w3-storage | 2027-01-02 | Round 17778 (w13): the lock screen's Stop control answers |
 | 17783 | w3-storage | 2027-01-02 | Round 17783 (w13): the Download again guard holds the finished row itself |
+| 17785 | w3-storage | 2027-01-02 | Round 17785 (w3-storage): the lane notes record the quota and two-tab seams measured today |
