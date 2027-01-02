@@ -1,0 +1,31 @@
+#!/bin/sh
+# 14441 (w11): the queue's duplicate and full-queue refusals, pinned.
+set -e
+cd "$(dirname "$0")/.."
+NUM=$(basename "$0" | sed 's/^round-\([^-]*\)-.*/\1/')
+git fetch origin main >/dev/null 2>&1 || { echo "prep: git fetch origin main failed"; exit 1; }
+if ! grep -q "^$NUM" rounds/NUMBERS.md 2>/dev/null; then
+  git reset --hard --quiet origin/main
+fi
+BASE=$(git rev-parse HEAD)
+NOTE="docs/lane-notes/w11.md"
+if [ -f /tmp/n14441.md ] && ! grep -q "^## $NUM" "$NOTE" 2>/dev/null; then
+  cat /tmp/n14441.md >> "$NOTE"
+fi
+COUNT=$(grep -c '^## ' "$NOTE")
+python3 - "$COUNT" <<'PYIDX'
+import re, sys
+count = sys.argv[1]
+p = 'docs/lane-notes.md'
+t = open(p, encoding='utf-8').read()
+new, n = re.subn(r'(\| \[w11\.md\]\(lane-notes/w11\.md\) \| )\d+( \|)', lambda m: m.group(1) + count + m.group(2), t, count=1)
+if n != 1:
+    raise SystemExit('prep: docs/lane-notes.md has no row for w11.md to count')
+open(p, 'w', encoding='utf-8').write(new)
+PYIDX
+FILES="tests/round14441-the-queue-refuses-a-duplicate-and-a-full-queue-in-words.browser.cjs docs/lane-notes.md docs/lane-notes/w11.md scripts/round-14441-prep.sh"
+python3 scripts/mkpatch.py scripts/patch-14441.py "$BASE" $FILES >/dev/null
+printf 'BASEFILE_9 = "rounds/NUMBERS.md %s"\n' "$(git show HEAD:rounds/NUMBERS.md | sha256sum | cut -d' ' -f1)" >> scripts/patch-14441.py
+echo "base $BASE"
+echo "patch scripts/patch-14441.py"
+echo "files $FILES scripts/patch-14441.py"
