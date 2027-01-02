@@ -5364,7 +5364,7 @@ function saveLibInner() {
         // took its place, or the list's empty line. Extra chips never went through that path, so history's Remove, which
         // is an extra chip, threw a keyboard user to the top of the page. The same home is applied here for a chip that
         // removes its row, and it lands on the same control in the row that took the place.
-        var listEl12953 = li.parentNode, nextRow12953 = li.nextElementSibling;
+        var listEl12953 = li.parentNode, nextRow12953 = li.nextElementSibling; /* round-17735 */ var rowIdx17735 = listEl12953 ? Array.prototype.indexOf.call(listEl12953.querySelectorAll(".lib-item"), li) : -1;
         var hadF12953 = !!(document.activeElement === act2);
         extraAction.fn(item, act2);
         if (!extraAction.removes || !hadF12953 || !listEl12953) return;
@@ -5375,7 +5375,9 @@ function saveLibInner() {
             if (emptyF12953) { emptyF12953.tabIndex = -1; emptyF12953.focus(); }
             return;
           }
-          var targetF12953 = (nextRow12953 && nextRow12953.isConnected && nextRow12953.classList.contains("lib-item")) ? nextRow12953 : rowsF12953[rowsF12953.length - 1];
+          /* round-17735: the row captured before the repaint is detached by it, so the target is chosen by index - the row
+           that now sits where the removed row sat, or the last row when the last row was the one removed. */
+          var targetF12953 = rowsF12953[rowIdx17735 >= 0 ? Math.min(rowIdx17735, rowsF12953.length - 1) : rowsF12953.length - 1];
           var chipF12953 = targetF12953.querySelector(".lib-act-remove") || targetF12953.querySelector(".lib-act") || targetF12953.querySelector("button");
           if (chipF12953) chipF12953.focus();
         } catch (eF12953) {}
