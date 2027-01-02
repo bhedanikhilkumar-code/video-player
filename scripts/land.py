@@ -2868,7 +2868,13 @@ def report_ledger_gaps(root, base=None):
     return missing
 
 
-ROUND_IN_SUBJECT = re.compile(r'^(?:Merge pull request:\s*)?(?:Round\s+)?(\d{4,6})(?:\s*\(([^)]*)\))?:\s*(.*)$')
+# Round 17694 (w4), from main: a landing that takes more than one commit says so in the subject - "Round 17662 (w4), 2 of 2:
+# the finish reuses the gate sample on the tree the gate measured" - and this pattern wanted the colon straight after the
+# parenthetical, so all three of that landing's subjects (the merge, and both commits) read as unnamed. The audit then
+# printed "1 merge(s) since 2026-12-17 name no round number at all: 26d84dba" about a landing whose ledger row was there.
+# An optional ", K of N" is accepted between the parenthetical and the colon; the number is still the first thing the
+# subject says, so a subject that only mentions a round in prose still names nothing.
+ROUND_IN_SUBJECT = re.compile(r'^(?:Merge pull request:\s*)?(?:Round\s+)?(\d{4,6})(?:\s*\(([^)]*)\))?(?:,\s*\d+\s+of\s+\d+)?:\s*(.*)$')
 
 
 def round_parts(subject):
