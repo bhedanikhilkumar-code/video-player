@@ -25789,7 +25789,7 @@ var repl124149 = vpAddedSincePEND(snap415);
            The lyrics merge takes the same rollback; this file could not drive its refusal to a named line, so this round
            does not claim it. */
         var impStoreRefused14028 = 0;
-        qn = 0; fn = 0; pn = 0; capN = 0; ln = 0; hn = 0; mn = 0; nn = 0; nl = 0; nSyn = 0; cn = 0; csn = 0; cqn = 0; cvn = 0; ccc = 0; rtn = 0; dn = 0; sn = 0; hcapN3319 = 0; pcapN3320 = 0; ncapN3323 = 0; ccapN3324 = 0; lcapN3325 = 0; mcapN3325 = 0; binN3316 = 0; binDrop7332 = 0; plItemDrop8228 = 0; vmN7642 = 0; vmTotal8259 = 0; chN7642 = 0; chTotal8258 = 0; /* Round 11242: the practice-loop count is not this block's to clear - its merge ran above this line, and zeroing it here emptied the ledger clause that names the loops, which is why round 7664 went red. */ gotSettings = false; prefOk7426 = true; s = null;
+        qn = 0; fn = 0; pn = 0; capN = 0; ln = 0; hn = 0; mn = 0; nn = 0; nl = 0; nSyn = 0; cn = 0; csn = 0; cqn = 0; cvn = 0; ccc = 0; rtn = 0; var chCapDrop17782 = 0; /* round-17782 */ dn = 0; sn = 0; hcapN3319 = 0; pcapN3320 = 0; ncapN3323 = 0; ccapN3324 = 0; lcapN3325 = 0; mcapN3325 = 0; binN3316 = 0; binDrop7332 = 0; plItemDrop8228 = 0; vmN7642 = 0; vmTotal8259 = 0; chN7642 = 0; chTotal8258 = 0; /* Round 11242: the practice-loop count is not this block's to clear - its merge ran above this line, and zeroing it here emptied the ledger clause that names the loops, which is why round 7664 went red. */ gotSettings = false; prefOk7426 = true; s = null;
         try {
         var qn = 0, fn = 0, capN = 0;
         // Round 9484: the later loop runs in its own closure, so the count it drops has to live somewhere both halves can see.
@@ -25867,7 +25867,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             var v = Number(d.chanSpeeds[k]);
             if (typeof k !== "string" || !k.trim() || !isFinite(v) || v < 0.25 || v > 2) return;
             if (chSpeedFind(k)) return;
-            if (Object.keys(chSpeed).length >= 30) return;
+            if (Object.keys(chSpeed).length >= 30) { chCapDrop17782++; return; } /* round-17782 */
             var key11007 = k.trim().slice(0, 60); chSpeed[key11007] = v; added11007[key11007] = v; csn++;
           });
           if (csn) { chSpeedSave(); chSpeedRender(); csn = chKeptCount11007(added11007, chSpeed, chSpeedFind); }
@@ -25879,7 +25879,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             var v = d.chanQuals[k];
             if (typeof k !== "string" || !k.trim() || !chQualValid(v)) return;
             if (chQualFind(k)) return;
-            if (Object.keys(chQual).length >= 30) return;
+            if (Object.keys(chQual).length >= 30) { chCapDrop17782++; return; } /* round-17782 */
             var key11007 = k.trim().slice(0, 60); chQual[key11007] = v; added11007[key11007] = v; cqn++;
           });
           if (cqn) { chQualSave(); chQualRender(); cqn = chKeptCount11007(added11007, chQual, chQualFind); }
@@ -25892,7 +25892,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             var v = Number(d.chanVols[k]);
             if (typeof k !== "string" || !k.trim() || !isFinite(v) || v < 0 || v > 100) return;
             if (chVolFind(k)) return;
-            if (Object.keys(chVol).length >= 30) return;
+            if (Object.keys(chVol).length >= 30) { chCapDrop17782++; return; } /* round-17782 */
             var key11007 = k.trim().slice(0, 60); chVol[key11007] = Math.round(v); added11007[key11007] = Math.round(v); cvn++;
           });
           if (cvn) { chVolSave(); chVolRender(); cvn = chKeptCount11007(added11007, chVol, chVolFind); }
@@ -25904,7 +25904,7 @@ var repl124149 = vpAddedSincePEND(snap415);
             var v = d.chanCcs[k];
             if (typeof k !== "string" || !k.trim() || typeof v !== "boolean") return;
             if (chCcFind(k)) return;
-            if (Object.keys(chCc).length >= 30) return;
+            if (Object.keys(chCc).length >= 30) { chCapDrop17782++; return; } /* round-17782 */
             var key11007 = k.trim().slice(0, 60); chCc[key11007] = v; added11007[key11007] = v; ccc++;
           });
           if (ccc) { chCcSave(); chCcRender(); ccc = chKeptCount11007(added11007, chCc, chCcFind); }
@@ -26923,7 +26923,7 @@ if (hAdd15096 && hAdd15096 !== window.__histAdded14435) add7650(T("Recent local 
         if (csn) add7650(T("Channel speeds restored: ") + csn + ".", true);
         if (cqn) add7650(T("Channel qualities restored: ") + cqn + ".", true);
         if (cvn) add7650(T("Channel volumes restored: ") + cvn + ".", true);
-        if (ccc) add7650(T("Channel captions restored: ") + ccc + ".", true);
+        if (ccc) add7650(T("Channel captions restored: ") + ccc + ".", true); /* round-17782: the four per-channel stores stop at CHAN_CAP, and the import skipped every row past it without a word - a backup carrying 31 volumes, speeds, qualities and captions restored 30 of each and said only "restored: 30", while the chip that saves the same row by hand says "Some did not fit - saved channels stop at 30." (round 9839). Measured on 3ad7e1f9 at 390x844: four rows gone, no clause. The line now names the rows the cap refused. */ try { Object.assign(TR_MSG, {"1 channel memory did not fit - saved channels stop at 30.": ["1 चैनल की याद नहीं आ सकी - सहेजे चैनल 30 पर रुकते हैं.", "1 ચેનલની યાદ ન આવી શકી - સાચવેલી ચેનલો 30 પર અટકે છે."], "{n} channel memories did not fit - saved channels stop at 30.": ["{n} चैनलों की यादें नहीं आ सकीं - सहेजे चैनल 30 पर रुकते हैं.", "{n} ચેનલોની યાદો ન આવી શકી - સાચવેલી ચેનલો 30 પર અટકે છે."]}); } catch (e17782tr) {} if (chCapDrop17782) add7650(T(chCapDrop17782 === 1 ? "1 channel memory did not fit - saved channels stop at " + CHAN_CAP + "." : "{n} channel memories did not fit - saved channels stop at " + CHAN_CAP + ".").replace("{n}", chCapDrop17782), true);
         if (rtn) add7650(T("Ratings restored: ") + rtn + ".", true);
         if (dn) add7650(T("Downloads restored: ") + dn + ".", true);
         /* Round 13049 (w19): the bin clause was written with matters=false, and add7650 only prints a clause when
