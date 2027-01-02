@@ -30,7 +30,9 @@ assert.deepEqual(read.mismatch, [['python3', '/downloads/prep-X.sh'], null, null
   + JSON.stringify(read.mismatch));
 
 // the base's own bundle, read from the base rather than from a wrapper's file
-const onDisk = (fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/app-1\.[0-9a-f]{10}\.js/g) || []);
+// Round 17719 (w29): the page is read through tests/page-source.cjs, the one place every source reader goes - the raw
+// view, because this line is about the script tag the page sits on disk with, not the script inlined into it.
+const onDisk = (require('./page-source.cjs').raw(ROOT).match(/app-1\.[0-9a-f]{10}\.js/g) || []);
 assert.equal(new Set(onDisk).size, 1, 'the tree names one bundle, so the check below is about one name: ' + JSON.stringify(onDisk));
 assert.equal(read.bundle, onDisk[0],
   'the bundle the base carries is read from its index.html: ' + read.bundle + ' vs ' + onDisk[0]);
