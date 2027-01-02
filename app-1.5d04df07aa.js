@@ -65747,6 +65747,47 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
       if (!isFinite(r) || r <= 0) return;
       delete mem[nm]; mem[nm] = r; memSave();
     });
+    /* Round 17649 (w5): the per-video volume switch says the volume picked for a video comes back the next
+       time it plays, and on a device file it never did. That memory is keyed by the video id, and a device
+       file has no id, so the switch recorded nothing and restored nothing, while the speed half of the same
+       memory worked because files have their own record. A file keeps its volume in a per-file record now,
+       written from the element's own volume - the one-tap chips, the slider, the arrow keys and the gesture
+       pad all end there - and put back on the file's own metadata. A change nobody asked for by hand (the
+       sleep fade, the alarm) is not recorded: only a move within two seconds of a person's touch counts. */
+    var LP_VOL_KEY = "vp-lpvolmem.v1", lpVolActT = 0;
+    function lpVolMemRead() {
+      try { var raw = JSON.parse(localStorage.getItem(LP_VOL_KEY) || "null"); return (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {}; } catch (e) { return {}; }
+    }
+    function lpVolMemPut(nm, pct) {
+      var m = lpVolMemRead(); m[nm] = pct;
+      try { localStorage.setItem(LP_VOL_KEY, JSON.stringify(m)); return true; } catch (e) { if (typeof storageWarn === "function") storageWarn(); return false; }
+    }
+    function lpVolRecord() {
+      if (!prefs.pvVol) return;
+      if (Date.now() - lpVolActT > 2000) return;
+      var nm = fname(); if (!nm) return;
+      var pct = Math.round((Number(vid.volume) || 0) * 100);
+      var m = lpVolMemRead();
+      if (m[nm] === pct) return;
+      lpVolMemPut(nm, pct);
+    }
+    function lpVolRestore() {
+      if (!prefs.pvVol) return;
+      var nm = fname(); if (!nm) return;
+      var v = lpVolMemRead()[nm];
+      if (typeof v !== "number" || !isFinite(v) || v < 0 || v > 100) return;
+      lpVolActT = 0;
+      prefs.volume = Math.round(v); if (typeof savePrefs === "function") savePrefs();
+      var sl = document.getElementById("vol"); if (sl) sl.value = String(Math.round(v));
+      vid.volume = Math.max(0, Math.min(1, v / 100));
+      if (v > 0 && vid.muted) vid.muted = false;
+      try { if (typeof paintVolLabel === "function") paintVolLabel(); } catch (e) {}
+    }
+    ["pointerdown", "mousedown", "touchstart", "keydown", "input", "click"].forEach(function (t) {
+      document.addEventListener(t, function () { lpVolActT = Date.now(); }, true);
+    });
+    vid.addEventListener("volumechange", lpVolRecord);
+    vid.addEventListener("loadedmetadata", lpVolRestore);
     vid.addEventListener("loadedmetadata", function () {
       if (!prefs.lpSpdMem299) return;
       var nm = fname(); if (!nm) return;
