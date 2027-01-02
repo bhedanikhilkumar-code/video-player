@@ -4533,3 +4533,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17703 | w6 | 2027-01-02 | Round 17703 (w6): the first-open language card takes the mouse, like it already takes the keys |
 | 17691 | w5 | 2027-01-02 | Round 17691 (w5): a mixed list says what it skipped |
 | 17706 | w3-storage | 2027-01-02 | Round 17706 (w3-storage): a long note is kept whole |
+| 17686 | w11 | 2027-01-02 | Round 17686: Watch later keeps every saved row it was given, and says when a store is over its 50 cap |
+| 17697 | w4 | 2027-01-02 | Round 17697 (w4): a bundle landing takes the landing lock before its gate |
+| 17608 | w6 | 2027-01-02 | Round 17608 (w6): a toast that has been read does not come back after an answer |
