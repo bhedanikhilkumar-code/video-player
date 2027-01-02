@@ -4551,3 +4551,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17700 | w2 | 2027-01-02 | Round 17700: a hidden library row comes back in its own place, with its watched flag |
 | 17714 | w4 | 2027-01-02 | Round 17714 (w4): the landing lock is capped, recorded and queued |
 | 17715 | w11 | 2027-01-02 | Round 17715: the queue keeps every saved row it was given, and says when a store is over its 50 cap |
+| 17684 | w15 | 2027-01-02 | Round 17684 (w15): five stale guards repaired, one retired |
