@@ -106,7 +106,7 @@ const KEY = 'vp-dl-task.v1';
     assert.equal(await p.evaluate(() => document.getElementById('dlRetryBtn').hidden), false, 'and the card offers the way back');
     assert.ok(!/Finishing/i.test(await line()), 'the status line does not keep saying the download is finishing');
 
-    console.log('ok - a reloaded page finds the download it started, and says so when the server does not have it any more');
+    console.log('PASS - a reloaded page finds the download it started, and says so when the server does not have it any more');
   } finally {
     await br.close(); srv.close();
   }

@@ -87,7 +87,7 @@ const API = 'https://vp-downloader.onrender.com';
     await p.waitForTimeout(2500);
     assert.ok(posts.some((b) => b.type === 'download'), 'a failure that is not about the link still retries the download: ' + JSON.stringify(posts.map((b) => b.type)));
 
-    console.log('ok - Retry looks a failed link up again, and still retries a download that failed for another reason');
+    console.log('PASS - Retry looks a failed link up again, and still retries a download that failed for another reason');
   } finally {
     await br.close(); srv.close();
   }

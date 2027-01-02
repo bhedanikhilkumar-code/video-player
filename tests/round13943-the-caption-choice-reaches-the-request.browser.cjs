@@ -93,7 +93,7 @@ const API = 'https://vp-downloader.onrender.com';
     captions = {};
     await askFormats();
     assert.equal(await p.locator('#dlCapRow13943').count(), 0, 'no caption on the site means no choice that cannot be kept');
-    console.log('ok - the caption choice reaches the request, and only where the site has one');
+    console.log('PASS - the caption choice reaches the request, and only where the site has one');
   } finally {
     await br.close(); srv.close();
   }

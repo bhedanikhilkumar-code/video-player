@@ -36,5 +36,5 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(b.rows, 1, 'the file did not reach the queue - ' + b.rows);
   assert.ok(b.hintVisible, 'with a file picked the hint disappeared - checkVisibility ' + b.hintVisible);
   assert.equal(b.hintText, a.hintText, 'the hint changed its words between the two states - ' + b.hintText);
-  console.log('ok the hint that says the files stay on the device is visible before anything is picked and after');
+  console.log('PASS the hint that says the files stay on the device is visible before anything is picked and after');
 });

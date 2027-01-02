@@ -77,7 +77,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   assert.ok(opened.stop.hitIsMe, 'the stop control does not answer its own centre - it hit ' + (opened.stop && opened.stop.hitId));
   assert.ok(opened.oldPlus && !opened.oldPlus.hitIsMe, 'the old pill button became reachable, so this reading proves nothing - ' + JSON.stringify(opened.oldPlus));
   assert.ok(opened.oldOff && !opened.oldOff.hitIsMe, 'the old stop became reachable, so this reading proves nothing - ' + JSON.stringify(opened.oldOff));
-  console.log('ok fullscreen chip opens the pair ' + JSON.stringify(opened));
+  console.log('PASS fullscreen chip opens the pair ' + JSON.stringify(opened));
   // +10 min really adds ten minutes
   await p.click('#vpSleepPlus13145', { timeout: 6000 });
   await p.waitForTimeout(700);
@@ -91,7 +91,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   assert.ok(after.seconds !== null && opened.seconds !== null, 'the timer label could not be read - ' + after.label);
   assert.ok(after.seconds - opened.seconds >= 590, '+10 min did not add ten minutes - ' + opened.seconds + 's became ' + after.seconds + 's (' + after.label + ')');
   assert.ok(after.actHidden, 'the actions stayed open after +10 min - they should close behind the tap');
-  console.log('ok plus-ten added ' + (after.seconds - opened.seconds) + 's ' + JSON.stringify(after));
+  console.log('PASS plus-ten added ' + (after.seconds - opened.seconds) + 's ' + JSON.stringify(after));
   // dismiss: the pair closed behind the +10 min tap, so one tap opens it again and the second dismisses it
   const hiddenAfterPlus = await p.evaluate(() => { const a = document.getElementById('vpSleepAct13145'); return a ? a.hidden : null; });
   assert.ok(hiddenAfterPlus, 'the pair is not closed behind the +10 min tap - hidden ' + hiddenAfterPlus);
@@ -110,5 +110,5 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   const stopped = await p.evaluate(() => ({ pillShown: document.getElementById('sleepPill').classList.contains('show'), chipHidden: (() => { const ch = document.getElementById('vpSleepOv'); return ch ? ch.hidden : null; })() }));
   assert.ok(!stopped.pillShown, 'the stop control did not end the timer - the pill is still showing');
   assert.ok(stopped.chipHidden, 'the chip is still showing after the timer stopped - ' + JSON.stringify(stopped));
-  console.log('ok dismiss-and-stop ' + JSON.stringify(stopped));
+  console.log('PASS dismiss-and-stop ' + JSON.stringify(stopped));
 });

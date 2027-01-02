@@ -63,5 +63,5 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(!cutB[0].hitIsRow, 'a tap on the ' + cutB[0].seen + 'px sliver at the top edge still opens that file - it hit ' + cutB[0].hitId);
   assert.ok(wholeB.length && wholeB[wholeB.length - 1].hitIsRow, 'the last whole row does not answer its own centre at the bottom of the list');
   await p.screenshot({ path: '/downloads/lpqueue-edges.png' });
-  console.log('ok the queue fades the edge it can scroll towards, and a row cut short of a touch target no longer takes the tap');
+  console.log('PASS the queue fades the edge it can scroll towards, and a row cut short of a touch target no longer takes the tap');
 });

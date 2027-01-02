@@ -100,7 +100,7 @@ const KEY = 'vp-dl-task.v1';
     assert.ok(!calls.some((c) => /\/tasks\/d1/.test(c)), 'a reload after a cancel does not resume or re-fetch it: ' + calls.join(', '));
     assert.equal(await store(KEY), null, 'and no record is written back, so the stopped download does not come back with the page');
 
-    console.log('ok - a cancelled download leaves no partial file, no shelf row, no history entry and no running row behind');
+    console.log('PASS - a cancelled download leaves no partial file, no shelf row, no history entry and no running row behind');
   } finally {
     await br.close(); srv.close();
   }

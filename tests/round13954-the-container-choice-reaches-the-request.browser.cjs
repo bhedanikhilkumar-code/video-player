@@ -86,7 +86,7 @@ const API = 'https://vp-downloader.onrender.com';
     await p.waitForFunction(() => document.getElementById('dlPlayBtn') && !document.getElementById('dlPlayBtn').hidden, null, { timeout: 20000 });
     assert.deepEqual(merges().slice(-1), ['webm'], 'the container picked is the one the server is asked to merge into');
 
-    console.log('ok - the container choice reaches the request, and MP4 stays the default');
+    console.log('PASS - the container choice reaches the request, and MP4 stays the default');
   } finally {
     await br.close(); srv.close();
   }

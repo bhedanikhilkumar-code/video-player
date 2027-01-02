@@ -115,5 +115,5 @@ require('./round538-harness.cjs')(async ({ p }) => {
   assert.ok(!full.histRows.includes(B), 'zero headroom: the row leaves the list - ' + JSON.stringify(full.histRows));
   assert.ok(claimsRemoval(full), 'zero headroom: the app says the removal happened - ' + said(full));
 
-  console.log('ok - removals read the store in room, blocked and zero-headroom conditions');
+  console.log('PASS - removals read the store in room, blocked and zero-headroom conditions');
 });

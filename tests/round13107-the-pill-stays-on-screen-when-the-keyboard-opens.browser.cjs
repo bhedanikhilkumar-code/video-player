@@ -56,7 +56,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       if (cornerName === 'bottom') assert.ok(!m.behindDock, 'bottom ' + state + ': the pill sits behind the dock - pill ' + JSON.stringify(m.pill) + ' against dock ' + JSON.stringify(m.dock));
     }
     assert.ok(open.kb >= 150, cornerName + ': the keyboard did not register (--vp-kb ' + open.kb + ')');
-    console.log('ok ' + cornerName + ' closed ' + JSON.stringify(closed));
-    console.log('ok ' + cornerName + ' open   ' + JSON.stringify(open));
+    console.log('PASS ' + cornerName + ' closed ' + JSON.stringify(closed));
+    console.log('PASS ' + cornerName + ' open   ' + JSON.stringify(open));
   }
 });

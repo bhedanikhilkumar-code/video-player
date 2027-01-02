@@ -107,7 +107,7 @@ const root = path.resolve(__dirname, '..');
     assert.equal(cleared.rows.length, ON_SCREEN, 'clearing brings every row back: ' + cleared.rows.length);
     assert.equal(cleared.count.hidden, true, 'and the count line goes quiet again');
 
-    console.log('ok (state set, not reached): sort ' + JSON.stringify(sort.rows[0]) + ' | pick ' + pick.rows.length
+    console.log('PASS (state set, not reached): sort ' + JSON.stringify(sort.rows[0]) + ' | pick ' + pick.rows.length
       + ' rows | none ' + JSON.stringify(none.empty.text) + ' | cleared ' + cleared.rows.length + ' of ' + ON_SCREEN);
     await ctx.close();
   } finally { await br.close(); srv.close(); }

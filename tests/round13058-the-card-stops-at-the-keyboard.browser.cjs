@@ -37,6 +37,6 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   const open = await read();
   assert.ok(open.kb >= 290, 'the keyboard did not register (--vp-kb ' + open.kb + ')');
   assert.ok(open.bottom <= open.kbTop + 1, 'with the keyboard open the card runs behind it - card ' + open.top + '..' + open.bottom + ' against a keyboard top at ' + open.kbTop);
-  console.log('ok closed ' + JSON.stringify(closed));
-  console.log('ok open   ' + JSON.stringify(open));
+  console.log('PASS closed ' + JSON.stringify(closed));
+  console.log('PASS open   ' + JSON.stringify(open));
 });

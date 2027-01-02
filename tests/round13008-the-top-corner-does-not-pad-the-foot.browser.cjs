@@ -45,6 +45,6 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   assert.ok(/mini-c-t/.test(atTop.cls), 'the drag did not take the top corner (classes: ' + atTop.cls + ')');
   assert.ok(atTop.top < 100, 'the card is not at the top after the drag (top ' + atTop.top + ')');
   assert.ok(atTop.padBottom <= 20, 'top corner: the page still reserves the foot for a card that is overhead - padding-bottom ' + atTop.padBottom + ' with the card at top ' + atTop.top);
-  console.log('ok bottom ' + JSON.stringify(atBottom));
-  console.log('ok top    ' + JSON.stringify(atTop));
+  console.log('PASS bottom ' + JSON.stringify(atBottom));
+  console.log('PASS top    ' + JSON.stringify(atTop));
 });
