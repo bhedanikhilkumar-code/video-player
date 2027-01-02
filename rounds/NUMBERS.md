@@ -4568,3 +4568,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17749 | w12 | 2027-01-02 | Round 17749: the note Undo is one Tab from the control that raised it |
 | 17748 | w27 | 2027-01-02 | Round 17748: the playlist chip paints the same icon on every repaint |
 | 17764 | w6 | 2027-01-02 | Round 17764 (w6): a blank note does not claim a save |
+| 17756 | w3-storage | 2027-01-02 | Round 17756 (w13): the position on the media card speaks the page language |
