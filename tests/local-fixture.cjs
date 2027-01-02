@@ -63,6 +63,9 @@ function ensure() {
 const CLIPS = {
   '/tmp/clip-320x240.mp4': require('./fixtures/video-320x240.b64.js'),
   '/tmp/clip.webm': require('./fixtures/clip-webm.b64.js'),
+  // w15 (round 17684): two language guards hand the player /tmp/clip20.webm and nothing in the repo ever wrote it, so on a
+  // clean box they died with ENOENT before their first assertion. Same bytes, one more name.
+  '/tmp/clip20.webm': require('./fixtures/clip-webm.b64.js'),
   '/tmp/clip2.webm': require('./fixtures/clip2-webm.b64.js'),
   '/tmp/probe.mp4': require('./fixtures/probe-mp4.b64.js')
 };

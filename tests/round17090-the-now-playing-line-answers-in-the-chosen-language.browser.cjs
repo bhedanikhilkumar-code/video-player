@@ -1,5 +1,7 @@
 // Round 17090 (w29): the local player's Now playing line answers in the language the page is in.
 const assert = require('node:assert/strict');
+// w15 (round 17684): the clip this guard hands the player is written by the shared helper, not assumed in /tmp.
+require('./local-fixture.cjs')();
 require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.evaluate(() => { HTMLAnchorElement.prototype.click = function () {}; });
   const chooser = p.waitForEvent('filechooser');

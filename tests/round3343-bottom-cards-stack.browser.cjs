@@ -28,6 +28,7 @@ const root = path.resolve(__dirname, '..');
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true, args: ['--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] });
   try {
     const c = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await c.addInitScript(() => { try { localStorage.setItem('vp-tour.v1','1'); } catch (e) {} });
     const p = await c.newPage(), errors = [];
     p.on('pageerror', e => errors.push(e.message));
     await p.goto(origin + '/?a2hs=1', { waitUntil: 'domcontentloaded' });
