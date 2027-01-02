@@ -577,6 +577,21 @@ saying why. Write the pattern as a literal inside the evaluate function.
 **A guard that fails on "nothing arrived" polls first** - 200 ms for the first 3 s - and checks which element it is reading
 before it calls the answer missing.
 
+## A guard that presses a control: measure at the press, and wait on one predicate
+
+Three ways a guard misreads a working press (w10, round 17675), each of which makes a correct app look silent.
+
+**Measure the box at the press, not before it.** A rect read before the click is stale by the time the press lands. Re-read
+the rect and `elementFromPoint` together, give the layout 150 ms to settle, and retry up to six times, then press where the
+element actually is.
+
+**Make the confirmation line part of the same wait as the change it confirms.** One predicate: the state changed AND the
+line arrived. A guard that read the line on a state that had already changed, while the toast was one poll behind, reported a
+working press as silence.
+
+**A guard that takes 100 s or more is killed by the pool at 115 s.** Writing `GUARD-BUDGET: 170 s` does not raise the pool's
+cap; match the declared budget to the cap, or split the guard.
+
 ## Known red on main
 
 Tests found red on unpatched main by a lane that did not write them. A lane's own

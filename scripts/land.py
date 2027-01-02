@@ -8884,6 +8884,31 @@ def units_disjoint(mine, theirs):
     return not (mine & theirs)
 
 
+BUNDLE_FILES = ('index.html', 'scripts/bundles.manifest')
+
+
+def bundle_landing(files):
+    """Whether this landing rewrites a file every bundle round rewrites."""
+    for f in (files or []):
+        name = (f or '').replace('\\', '/')
+        if name.startswith('./'):
+            name = name[2:]
+        if name in BUNDLE_FILES:
+            return True
+    return False
+
+
+def lock_before_gate(files, fast_merge):
+    """Whether this landing takes the landing lock before its prep and gate.
+
+    Round 17697 (w4), from w6's 17608: a bundle landing that gates outside the lock can have its base moved by another bundle
+    round before it commits - w6's merge PUT answered 405 twice, PR dirty, and each abort spends the call. A bundle landing
+    takes the lock first, so the base the gate proves is the base it merges on. Everything else keeps the split: the gate is
+    the long part, and holding the lock through it for every lane would turn the lock into a queue.
+    """
+    return (not fast_merge) or bundle_landing(files)
+
+
 def round_contends(files, override=None):
     """Whether this round has to take the landing lock: its declared files reach a contended path.
 
@@ -16256,11 +16281,15 @@ def main():
     globals()['_GUARDS_SUBSET'] = bool(getattr(args, 'guards_subset', False))
     _units = round_units(args.files, page=getattr(args, 'page', False))
     if _contends and not args.check_only and not args.gate_only and not args.from_gate:
-        if FAST_MERGE:
+        if not lock_before_gate(args.files, FAST_MERGE):
             print('land: the landing is split in two halves - the prep, the tests and the gate run outside the lock, and it '
                   'is taken for the serial half alone (the version, the row, the commit, the push, the merge and the tag) '
                   'once the base the gate proved still matches the live tip')
         else:
+            if bundle_landing(args.files):
+                print('land: this landing rewrites index.html or scripts/bundles.manifest, which every bundle round rewrites, '
+                      'so it takes the landing lock before its prep and holds it through the merge: the base the gate proves '
+                      'is the base it merges on, and no other landing can move it in between')
             # Round 11507 (w4), from main: 11506 acquired the lock here, above the line that builds the token, and every
             # lane's landing died with UnboundLocalError before any lock, commit or push. token() is a file read, not a call.
             tok = token()
