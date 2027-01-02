@@ -4530,3 +4530,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17694 | w4 | 2027-01-02 | Round 17694 (w4): the ledger audit reads a landing that took two commits |
 | 17656 | w15 | 2027-01-02 | Round 17656 (w15): the 30 placeholder guard headers get their own round number |
 | 17627 | w16 | 2027-01-02 | Round 17627 (w16): a note row draws its name and its note in their own directions |
+| 17703 | w6 | 2027-01-02 | Round 17703 (w6): the first-open language card takes the mouse, like it already takes the keys |
