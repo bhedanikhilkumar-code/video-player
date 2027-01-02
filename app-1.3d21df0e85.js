@@ -4573,7 +4573,27 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["рдпр
    came back [Watched One, Fresh Two, Fav Four, Watched Three]. This flag tells the merge that the tab restoring a list
    owns that list's order for this one save. */
 var libForceOrder7472 = null;
+/* round-17702 */ /* A row this tab removed on purpose was handed back by the merge when the tab had written that row
+   within the last fifteen seconds - the mark that keeps a just-written row from being dropped by a stale store also
+   blocked this tab's own removal. Measured: three rows from today and one older, Clear today, Undo, Clear today again
+   said "3 videos removed" and the store kept all four; the queue's Clear watched did the same. Every save now clears
+   the write mark of a row this tab has just taken out of a list, so the merge reads it as a removal and not as a row
+   to repair. The baseline is this tab's own last write, so a row in it that this tab no longer holds is its removal. */
+function libDropMyRemovals17702() {
+  try {
+    if (!libBase7472) return;
+    ["queue", "favs", "later", "hist"].forEach(function (k17702) {
+      var here17702 = {}, gone17702 = [];
+      (Array.isArray(lib[k17702]) ? lib[k17702] : []).forEach(function (x17702) { if (x17702 && x17702.id) here17702[x17702.id] = 1; });
+      (Array.isArray(libBase7472[k17702]) ? libBase7472[k17702] : []).forEach(function (x17702) {
+        if (x17702 && x17702.id && !here17702[x17702.id]) gone17702.push(x17702.id);
+      });
+      if (gone17702.length) libWroteDrop7472(gone17702);
+    });
+  } catch (e17702) {}
+}
 function saveLibInner() {
+    libDropMyRemovals17702();
     try {
       var qcurNow14534 = (qPos >= 0 && qPos < lib.queue.length && lib.queue[qPos] && typeof lib.queue[qPos].id === "string") ? lib.queue[qPos].id : null;
       var raw7472 = null, stored7472 = null;
