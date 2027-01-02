@@ -1523,7 +1523,7 @@ window.__vpFinishedW6=window.__vpFinishedW6||function(t,dur){/* Round 17626 (w6)
     if (!session) return;
     session.metadata = null;
     session.playbackState = "none";
-    ["play", "pause", "previoustrack", "nexttrack", "seekbackward", "seekforward", "seekto"].forEach(function(name) { mediaAction(name, null); });
+    ["play", "pause", "stop", "previoustrack", "nexttrack", "seekbackward", "seekforward", "seekto"].forEach(function(name) { mediaAction(name, null); });
     try { if (session.setPositionState) session.setPositionState(); } catch(e) {}
   }
   var lastPosState = 0;
@@ -1621,6 +1621,10 @@ window.__vpFinishedW6=window.__vpFinishedW6||function(t,dur){/* Round 17626 (w6)
     var tagged16177 = !!(tag16177 && tag16177.title && tag16177.src && tag16177.src === cur16177);
     if (window.MediaMetadata && !tagged16177) session.metadata = new MediaMetadata({title: localIndex >= 0 && localFiles[localIndex] ? localFiles[localIndex].name : "Local media", artist:"HD Video Player"});
     mediaAction("play",localPlay); mediaAction("pause",function(){vid.pause();});
+    /* Round 17778 (w13) second commit: the session offered play, pause, the two track actions and the three seeks and
+       not stop, so the operating system's Stop control, where it draws one, answered nothing. Stop is not pause: it
+       stops the file where it began and takes the card down, which is what the control means. */
+    mediaAction("stop",function(){try{vid.pause();vid.currentTime=0;}catch(eStop17756){} if(session){session.metadata=null;session.playbackState="none";}});
     localSessionOwned443 = true; syncLocalTrackActions443();
     mediaAction("seekbackward",function(d){vid.currentTime=Math.max(0,vid.currentTime-(d.seekOffset||10));});
     mediaAction("seekforward",function(d){if(isFinite(vid.duration))vid.currentTime=Math.min(vid.duration,vid.currentTime+(d.seekOffset||10));});
