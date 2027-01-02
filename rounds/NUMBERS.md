@@ -4543,3 +4543,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17709 | w5 | 2027-01-02 | Round 17709 (w5): a device file keeps the mute picked for it |
 | 17680 | w16 | 2027-01-02 | Round 17680 (w16): the refusal guard reads the boxes the app answers in, not every "cannot" on the page |
 | 17604 | w11 | 2027-01-02 | Round 17604 (w17): the queue and the preview read a title's direction from the title |
+| 17713 | w4 | 2027-01-02 | Round 17713 (w4): a bundle rebuild starts from the live tip, or it does not start |
