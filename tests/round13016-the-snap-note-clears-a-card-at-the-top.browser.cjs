@@ -45,6 +45,6 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   const bottom = await drag(0.12, 0.95);
   assert.ok(bottom.dock.t > 100, 'the card did not go back to the bottom (top ' + bottom.dock.t + ')');
   assert.equal(bottom.overlap, 0, 'bottom corner: the note now covers the card - note ' + bottom.note.t + '..' + bottom.note.b + ' against a card at ' + bottom.dock.t + '..' + bottom.dock.b);
-  console.log('ok top    ' + JSON.stringify(top));
-  console.log('ok bottom ' + JSON.stringify(bottom));
+  console.log('PASS top    ' + JSON.stringify(top));
+  console.log('PASS bottom ' + JSON.stringify(bottom));
 });

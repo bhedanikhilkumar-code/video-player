@@ -66,7 +66,7 @@ require('./round538-harness.cjs')(async ({ p, c, boot, origin }) => {
     assert.deepEqual(after, expected.concat(['ffffffffff1']),
       cs.chip + ' undo puts the old order back and keeps the row queued since: ' + JSON.stringify(after));
     await B.close();
-    console.log('ok ' + cs.chip + ' ' + JSON.stringify(after));
+    console.log('PASS ' + cs.chip + ' ' + JSON.stringify(after));
   }
   console.log('PASS the reorder undos keep a row another tab queued');
 }).catch((e) => { console.error(e); process.exitCode = 1; });

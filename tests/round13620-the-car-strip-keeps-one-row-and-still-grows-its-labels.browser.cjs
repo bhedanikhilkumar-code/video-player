@@ -76,7 +76,7 @@ require('./round538-harness.cjs')(async ({ p, errors, origin }) => {
     assert.equal(on.rootFs, off.rootFs, w + 'x' + h + ': this app\'s larger text is a class on <html>, not a bigger root size - if that changed, the premise of these rules moved');
     assert.ok(on.labelFs > off.labelFs * 1.1, w + 'x' + h + ': the strip label does not grow under larger text - ' + off.labelFs + 'px at normal text, ' + on.labelFs + 'px under larger text (it must grow, not merely fit)');
     assert.ok(on.playFs > off.playFs * 1.1, w + 'x' + h + ': the play glyph does not grow under larger text - ' + off.playFs + 'px at normal text, ' + on.playFs + 'px under larger text');
-    console.log('ok ' + w + 'x' + h + ': one row with five controls at both text sizes; label ' + off.labelFs + 'px -> ' + on.labelFs +
+    console.log('PASS ' + w + 'x' + h + ': one row with five controls at both text sizes; label ' + off.labelFs + 'px -> ' + on.labelFs +
       'px, play ' + off.playFs + 'px -> ' + on.playFs + 'px (page text ' + off.rootFs + ' -> ' + on.rootFs + ')');
   }
   console.log('PASS the car transport strip stays one row at 320 with five 44px controls, and its labels grow with larger text (' +

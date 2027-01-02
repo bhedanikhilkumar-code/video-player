@@ -60,7 +60,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
       assert.ok(!m.pillBehind, tag + ': the pill is behind the card - pill ' + JSON.stringify(m.pill) + ' against card ' + JSON.stringify(m.dock));
       assert.deepEqual(m.pillEsc, [], tag + ': ' + m.pillEsc.length + ' thing(s) inside the pill paint outside its box - ' + JSON.stringify(m.pillEsc));
       assert.ok(m.gap >= 4, tag + ': the note and the pill are not separated - gap ' + m.gap);
-      console.log('ok ' + tag + ' ' + JSON.stringify(m));
+      console.log('PASS ' + tag + ' ' + JSON.stringify(m));
     }
   }
 });

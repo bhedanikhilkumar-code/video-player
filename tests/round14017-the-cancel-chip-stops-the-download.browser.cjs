@@ -90,7 +90,7 @@ const KEY = 'vp-dl-task.v1';
     const kept = await record();
     assert.ok(kept && kept.id === 'd1', 'and the download is still recorded, so the reloaded page resumes it');
 
-    console.log('ok - the Cancel chip stops a download and says so, and a plain reload leaves it running');
+    console.log('PASS - the Cancel chip stops a download and says so, and a plain reload leaves it running');
   } finally {
     await br.close(); srv.close();
   }

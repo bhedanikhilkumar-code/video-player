@@ -91,7 +91,7 @@ const API = 'https://vp-downloader.onrender.com';
     assert.equal(await p.locator('#dlVformatChips13964 [data-vformat]').count(), 3, 'Keep as is plus the two targets this server reported');
     assert.equal(await p.locator('#dlVformatChips13964 [data-vformat="webm"]').count(), 0, 'a target the server does not report is not offered');
 
-    console.log('ok - the video format choice reaches the request, and the list is the server\'s');
+    console.log('PASS - the video format choice reaches the request, and the list is the server\'s');
   } finally {
     await br.close(); srv.close();
   }

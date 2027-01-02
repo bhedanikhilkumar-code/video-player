@@ -140,7 +140,7 @@ require('./round538-harness.cjs')(async ({ p, c, errors, pointer }) => {
   assert.ok(forcedPad.length > 0, mode + ': the forced 18px cap flags the pad, so the zero above is a measurement and not a blind instrument');
   assert.ok(forcedCar.length > 0, mode + ': the forced 18px cap flags the car overlay, so the zero above is a measurement and not a blind instrument');
 
-  console.log('ok ' + mode + ': pad ' + pad[0].w + 'x' + pad[0].h + ' with ' + (pad.length - 1) + ' parts clean at 200%, car overlay ' + fresh.length +
+  console.log('PASS ' + mode + ': pad ' + pad[0].w + 'x' + pad[0].h + ' with ' + (pad.length - 1) + ' parts clean at 200%, car overlay ' + fresh.length +
     ' controls clean, forced cap flagged ' + forcedPad.length + ' pad and ' + forcedCar.length + ' car controls (worst ' +
     Math.max(...forcedCar.map((f) => f.spill)) + 'px)');
 });

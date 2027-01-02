@@ -52,5 +52,5 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(fb.device && fb.reload && fb.play && fb.access && fb.chrome && fb.edge && fb.safari,
     'the sentence lost a fact in the one-file state - ' + JSON.stringify(fb));
   await p.screenshot({ path: '/downloads/lp-one-sentence.png' });
-  console.log('ok the local file panel says it once, with the device, the reload step, the access step and the browser limits');
+  console.log('PASS the local file panel says it once, with the device, the reload step, the access step and the browser limits');
 });

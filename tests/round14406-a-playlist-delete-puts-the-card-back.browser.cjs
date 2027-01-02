@@ -99,5 +99,5 @@ require('./round538-harness.cjs')(async ({ p }) => {
   assert.ok(hasCard(blocked, 'Morning mix'), 'blocked: the card comes back, because the store still holds it - ' + JSON.stringify(blocked.cards));
   assert.ok(!/deleted/i.test(said(blocked)), 'blocked: the app does not claim a delete that did not happen - ' + said(blocked));
 
-  console.log('ok - a playlist delete reads the store in room, undo and blocked conditions');
+  console.log('PASS - a playlist delete reads the store in room, undo and blocked conditions');
 });

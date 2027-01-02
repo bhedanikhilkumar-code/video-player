@@ -69,7 +69,7 @@ const API = 'https://vp-downloader.onrender.com';
     assert.match(hint, /video'?s title/i, 'the hint names the video title as the default: ' + hint);
     assert.ok(!/site'?s own name/i.test(hint), 'the hint no longer promises the site\'s own name: ' + hint);
 
-    console.log('ok - the format label names the codec and the filename hint names the real default');
+    console.log('PASS - the format label names the codec and the filename hint names the real default');
   } finally {
     await br.close(); srv.close();
   }

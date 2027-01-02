@@ -111,7 +111,7 @@ const HK = 'vp-dl-hist';
     // The list is in the order rows were added, not sorted by the row's own t, so the row that goes is the last one stored.
     assert.ok(!capped.some((r) => r.title === 'Old 9'), 'and the row at the end of the list is the one that goes: ' + JSON.stringify(capped.map((r) => r.title)));
 
-    console.log('ok - a finished download writes a row that survives a restart, a cancelled or failed one writes none, and the list keeps ten');
+    console.log('PASS - a finished download writes a row that survives a restart, a cancelled or failed one writes none, and the list keeps ten');
   } finally {
     await br.close(); srv.close();
   }

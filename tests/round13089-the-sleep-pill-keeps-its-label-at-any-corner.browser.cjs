@@ -58,7 +58,7 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
     assert.ok(m.note && m.note.l >= insets.left - 1 && m.note.r <= m.vw - insets.right + 1, name + ': the note runs into a side inset - ' + (m.note && (m.note.l + '..' + m.note.r)));
     assert.ok(m.pill.b <= m.dock.t + 1, name + ': the pill is behind the dock - pill bottom ' + m.pill.b + ' against the dock top ' + m.dock.t);
     assert.ok(m.note && m.note.b <= m.dock.t + 1, name + ': the note is behind the dock - note bottom ' + (m.note && m.note.b) + ' against the dock top ' + m.dock.t);
-    console.log('ok ' + name + ' ' + JSON.stringify(m));
+    console.log('PASS ' + name + ' ' + JSON.stringify(m));
     await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: 0, left: 0, right: 0 } });
   }
 });

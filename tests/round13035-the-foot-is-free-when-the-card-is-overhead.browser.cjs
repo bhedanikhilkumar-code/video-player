@@ -50,6 +50,6 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
     assert.equal(top.noteOverDock, 0, 'top corner: the note covers the card - note ' + top.note.t + '..' + top.note.b + ' against a card at ' + top.dock.t + '..' + top.dock.b + ', ' + top.noteOverDock + 'px2 shared');
     assert.equal(top.noteOverPill, 0, 'top corner: the note covers the pill - note ' + top.note.t + '..' + top.note.b + ' against a pill at ' + top.pill.t + '..' + top.pill.b);
   }
-  console.log('ok bottom ' + JSON.stringify(bottom));
-  console.log('ok top    ' + JSON.stringify(top));
+  console.log('PASS bottom ' + JSON.stringify(bottom));
+  console.log('PASS top    ' + JSON.stringify(top));
 });

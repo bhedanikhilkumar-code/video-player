@@ -48,6 +48,6 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
     const tag = w + 'x' + h;
     assert.ok(m.grip.inside, tag + ': #miniGrip302 is not whole inside the strip without scrolling - it sits ' + m.grip.top + '..' + m.grip.bottom + ' (' + m.grip.h + ' tall) against a strip of ' + m.strip.top + '..' + m.strip.bottom + ' (' + m.strip.h + ')');
     assert.ok(m.grip.self, tag + ': #miniGrip302 centre hit-tests to ' + m.grip.hit + ', not to itself');
-    console.log('ok ' + tag + ': strip ' + m.strip.h + ' tall, grip ' + m.grip.h + ' whole and hittable; cut rows ' + JSON.stringify(m.partial));
+    console.log('PASS ' + tag + ': strip ' + m.strip.h + ' tall, grip ' + m.grip.h + ' whole and hittable; cut rows ' + JSON.stringify(m.partial));
   }
 });

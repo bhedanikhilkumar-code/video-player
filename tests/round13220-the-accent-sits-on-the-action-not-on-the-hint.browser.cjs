@@ -40,5 +40,5 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(a.swipe.bg, a.folder.bg, 'the swipe toggle is painted differently from a plain chip, so the accent is still on the hint - toggle ' + a.swipe.bg + ', plain ' + a.folder.bg);
   assert.equal(a.pickPressed, 'true', 'the swipe toggle is not in its on state, so this reading is not the one it claims - aria-pressed ' + a.pickPressed);
   await p.screenshot({ path: '/downloads/lp-pick-primary.png' });
-  console.log('ok the pick row puts the accent on the action that opens a file and leaves the swipe toggle plain');
+  console.log('PASS the pick row puts the accent on the action that opens a file and leaves the swipe toggle plain');
 });
