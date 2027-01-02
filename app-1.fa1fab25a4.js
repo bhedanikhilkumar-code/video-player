@@ -40966,7 +40966,7 @@ $("plPasteAdd").addEventListener("click", function () {
   __vpAddStyle(".plv-box{display:flex;flex-direction:column;gap:4px;max-height:280px;overflow:auto;padding:8px;border:1px solid var(--hairline);border-radius:12px;background:var(--soft)}"
     + ".plv-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:2px}"
     + ".plv-num{flex:none;font-size:0.75rem;opacity:.6;min-width:18px;text-align:right;font-variant-numeric:tabular-nums}"
-    + ".plv-open{flex:1 1 140px;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;padding:6px 8px;border-radius:10px;border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-size:0.8125rem;cursor:pointer;-webkit-tap-highlight-color:transparent}"
+    + ".plv-open{flex:1 1 140px;min-width:0;display:flex;align-items:center;gap:6px;text-align:start;padding:6px 8px;border-radius:10px;border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-size:0.8125rem;cursor:pointer;-webkit-tap-highlight-color:transparent}"
     + ".plv-open:hover{background:rgba(127,127,127,.12)}"
     + ".plv-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}"
     + ".plv-len{flex:none;font-size:0.6875rem;opacity:.65;font-variant-numeric:tabular-nums}"
@@ -41042,7 +41042,7 @@ $("plPasteAdd").addEventListener("click", function () {
            every label uses it, so the row and its labels cannot drift apart again. */
         var nm10093 = customName480(x.id) || x.title || (T("Video ") + x.id);
         var open = document.createElement("button");
-        open.type = "button"; open.className = "plv-open";
+        open.type = "button"; open.className = "plv-open"; /* round-17723 */ open.dir = "auto";
         open.setAttribute("aria-label", T("Play the playlist from this video") + ": " + nm10093);
         open.title = T("Play the playlist from this video");
         var tt = document.createElement("span"); tt.className = "plv-title"; tt.textContent = nm10093;
