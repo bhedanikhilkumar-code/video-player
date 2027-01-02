@@ -17,7 +17,19 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
   await boot();
   const line = () => p.evaluate(() => { const e = document.getElementById('dataSize'); return e ? (e.textContent || '').trim() : ''; });
-  const openShelf = () => p.evaluate(() => { const d = Array.from(document.querySelectorAll('details')).find((x) => /Offline file shelf/i.test(x.textContent || '')); if (d) d.open = true; return !!d; });
+  // The shelf card is built after boot, so wait for it instead of reading once.
+  const openShelf = async () => {
+    for (let i = 0; i < 15; i += 1) {
+      const ok = await p.evaluate(() => {
+        const d = Array.from(document.querySelectorAll('details')).find((x) => /Offline file shelf/i.test(x.textContent || ''));
+        if (d) { d.open = true; return true; }
+        return false;
+      });
+      if (ok) return true;
+      await p.waitForTimeout(200);
+    }
+    return false;
+  };
   assert.ok(await openShelf(), 'the offline file shelf is on the page');
   const empty = await line();
   assert.equal(/saved files and frames/.test(empty), false, 'with nothing saved the line does not name saved files: ' + empty);

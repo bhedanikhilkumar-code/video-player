@@ -13,7 +13,20 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
   await boot();
   await p.evaluate(() => { localStorage.clear(); localStorage.setItem('vp-tour.v1', '1'); localStorage.setItem('vp-prefs.v1', JSON.stringify({ lang: 'en', langPick360: true, lowFxHinted: true })); });
   await boot();
-  await p.evaluate(() => { const d = Array.from(document.querySelectorAll('details')).find((x) => /Offline file shelf/i.test(x.textContent || '')); if (d) d.open = true; });
+  // The shelf card is built after boot, so wait for it instead of reading once.
+  const openShelf = async () => {
+    for (let i = 0; i < 15; i += 1) {
+      const ok = await p.evaluate(() => {
+        const d = Array.from(document.querySelectorAll('details')).find((x) => /Offline file shelf/i.test(x.textContent || ''));
+        if (d) { d.open = true; return true; }
+        return false;
+      });
+      if (ok) return true;
+      await p.waitForTimeout(200);
+    }
+    return false;
+  };
+  assert.ok(await openShelf(), 'the offline file shelf is on the page');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vp-shelf-'));
   const file = path.join(tmp, 'copy.mp4');
   fs.writeFileSync(file, Buffer.alloc(7671, 7));
