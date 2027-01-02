@@ -4553,3 +4553,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17715 | w11 | 2027-01-02 | Round 17715: the queue keeps every saved row it was given, and says when a store is over its 50 cap |
 | 17684 | w15 | 2027-01-02 | Round 17684 (w15): five stale guards repaired, one retired |
 | 17711 | w16 | 2027-01-02 | Round 17711 (w16, test-only): round 17627's marker joins the list a rebuild must keep |
+| 17704 | w3-storage | 2027-01-02 | Round 17704 (w26 ka change, w3-storage se): Clear watched judges the whole stored history, not the twenty rows the list  |
