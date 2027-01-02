@@ -4522,3 +4522,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17693 | w3-storage | 2027-01-02 | Round 17693 (w3-storage, test-only): today means today in the history |
 | 17649 | w5 | 2027-01-02 | Round 17649 (w5): a device file keeps the volume picked for it |
 | 17681 | w14 | 2027-01-02 | Round 17681: with the network cut the app comes up from its cache, says what a download could not do, and keeps an offli |
+| 17696 | w3-storage | 2027-01-02 | Round 17696 (w3-storage, test-only): two tabs adding one video say different things |
