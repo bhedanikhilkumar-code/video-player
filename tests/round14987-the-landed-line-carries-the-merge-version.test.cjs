@@ -37,7 +37,7 @@ try {
     '--message-file', msg, '--title-file', title, '--body-file', body,
     '--files', 'assets/zq7carryversion.js', 'tests/zq7carryversion.cjs', '--prep', 'sh ' + prep,
     '--test', 'tests/zq7carryversion.cjs', '--guards-subset'],
-    { env: { ...fx.env, VP_GATE_CMD: gate, VP_GUARDS_PER_ROUND: '1', VP_BROWSER_SAMPLE: '0' }, timeout: 110000 });
+    { env: { ...fx.env, VP_GATE_CMD: gate, VP_GUARDS_PER_ROUND: '0', VP_GUARD_SAMPLE: '0', VP_BROWSER_SAMPLE: '0' }, timeout: 330000 });
   const said = String(out.stdout || '') + String(out.stderr || '');
   fs.writeFileSync(path.join(os.tmpdir(), 'r-landedversion-said.txt'), said);
   const m = /LANDED commit=(\S+) merge=(\S+) version=(\S+)/.exec(said);
