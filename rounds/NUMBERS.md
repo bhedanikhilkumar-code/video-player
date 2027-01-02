@@ -4564,3 +4564,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17735 | w3-storage | 2027-01-02 | Round 17735: a removed row hands focus to the row that took its place |
 | 17692 | w15 | 2027-01-02 | Round 17692 (w15): eight guards read a download with saveAs instead of path() |
 | 17723 | w27 | 2027-01-02 | Round 17723 (w17): a playlist row reads a title's direction from the title |
+| 17725 | w16 | 2027-01-02 | Round 17725 (w16): the landscape dock bound follows the shape round 14236 gave it |
