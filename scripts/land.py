@@ -1157,7 +1157,11 @@ LOCK_PATH = LOCK_REF[5:] if LOCK_REF.startswith('refs/') else LOCK_REF
 # message said which branch held it and nothing about whether that branch's run was still alive, so a killed call and a
 # live lane read exactly the same. The message carries the pid and a per-run id now.
 RUN_ID = os.environ.get('VP_RUN_ID') or os.urandom(5).hex()
-LOCK_POLL_PAUSE = float(os.environ.get('VP_LOCK_POLL_PAUSE', '2'))  # how often a waiting lane reads the lock ref over git  # the same ref in a URL: no refs/ prefix there
+LOCK_POLL_PAUSE = float(os.environ.get('VP_LOCK_POLL_PAUSE', '2'))
+# Round 17714 (w4), from w19's 419 s wait that ended in an abort: a landing that holds the lock through a long
+# guard phase is what starves the others. Past this many seconds it gives the lock back before it commits
+# anything and retries in the next slot. 0 turns the cap off.
+LOCK_HOLD_CAP = float(os.environ.get('VP_LOCK_HOLD_CAP', '180'))  # how often a waiting lane reads the lock ref over git  # the same ref in a URL: no refs/ prefix there
 # Round 8590, from main: the lock gets a heartbeat, and round 8589's constants come back with it - 8585 rebuilt land.py from a
 # backup taken before 8589 landed, so the re-declared wait and age were silently reverted for one landing. Both are here again, in
 # the form the heartbeat makes correct.
@@ -5254,6 +5258,76 @@ def break_if_abandoned(root, tok, lane=None):
     return not lock_ref_present(root)
 
 
+TICKET_PREFIX = 'refs/tickets/'
+TICKET_PATIENCE = float(os.environ.get('VP_TICKET_PATIENCE', '25'))   # how long the oldest ticket may hold the queue
+
+
+def ticket_ref(lane, tok):
+    """This call's place in the queue: one ref whose name sorts by arrival, and names who it is."""
+    stamp = int(time.time())
+    who = (str(tok) or 'notoken')[:8].replace('/', '_')
+    return '%s%010d-%s-%s' % (TICKET_PREFIX, stamp, (str(lane) or 'lane').replace('/', '_'), who)
+
+
+def tickets_now(root='.'):
+    """[(ref, epoch, lane)] as the server has them, oldest first. [] when the list cannot be read."""
+    try:
+        out = subprocess.run(['git', 'ls-remote', 'origin', TICKET_PREFIX + '*'], cwd=root,
+                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+    except (subprocess.SubprocessError, OSError):
+        return []
+    if out.returncode != 0:
+        return []
+    rows = []
+    for line in (out.stdout or b'').decode('utf-8', 'replace').splitlines():
+        parts = line.split()
+        if len(parts) < 2 or not parts[1].startswith(TICKET_PREFIX):
+            continue
+        bits = parts[1][len(TICKET_PREFIX):].split('-')
+        try:
+            rows.append((parts[1], int(bits[0]), '-'.join(bits[1:-1]) or 'lane'))
+        except (ValueError, IndexError):
+            continue
+    return sorted(rows)
+
+
+def ticket_may_proceed(tickets, mine, waited=0.0, patience=None, now=None):
+    """Whether this waiter may take the lock now, given who is queued ahead of it.
+
+    Round 17714 (w4), from w19, w2 and w24 each losing three windows while their kits were ready: the lock went to whichever
+    lane polled at the moment it came free, so the same lanes won every time. A waiter takes the lock when it is first in
+    the queue; a waiter that is not first may still take it once the queue has been head-of-line blocked for longer than the
+    patience - that is what keeps one dead waiter from stopping the desk, and it is the only way the queue can be skipped.
+    """
+    patience = TICKET_PATIENCE if patience is None else patience
+    now = time.time() if now is None else now
+    if not tickets or not mine:
+        return True
+    if tickets[0][0] == mine:
+        return True
+    return (now - tickets[0][1]) > patience and waited > patience
+
+
+def post_ticket(root, ref):
+    """Put this call in the queue. Best effort: a queue that cannot be written must not stop the landing."""
+    head = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, capture_output=True, text=True, timeout=GIT_TIMEOUT)
+    sha = (head.stdout or '').strip()
+    if head.returncode != 0 or not sha:
+        return False
+    push = subprocess.run(['git', 'push', '-q', 'origin', '%s:%s' % (sha, ref)], cwd=root,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+    return push.returncode == 0
+
+
+def drop_ticket(root, ref):
+    """Leave the queue. Best effort, for the same reason."""
+    if not ref:
+        return False
+    gone = subprocess.run(['git', 'push', '-q', 'origin', ':%s' % ref], cwd=root,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=GIT_TIMEOUT)
+    return gone.returncode == 0
+
+
 def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE, tok=None, lane=None):
     """Wait until the lock ref is gone. True when it is free, False when the budget ran out.
 
@@ -5264,9 +5338,31 @@ def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE, tok=None, lane=None)
     deadline = time.time() + max(0.0, float(budget))
     started = time.time()
     told = 0.0
+    # Round 17714 (w4): the queue this call joins, and leaves however it ends - a ticket left behind is a lane waiting for a
+    # waiter that is gone.
+    _mine = ticket_ref(lane, tok) if lane else None
+    _queued = bool(_mine) and post_ticket(root, _mine)
+    try:
+        return _wait_loop(root, deadline, started, pause, tok, lane, _mine if _queued else None)
+    finally:
+        if _queued:
+            drop_ticket(root, _mine)
+
+
+def _wait_loop(root, deadline, started, pause, tok, lane, mine):
+    told = 0.0
     while time.time() < deadline:
         if not lock_ref_present(root):
-            return True
+            _waited = time.time() - started
+            if ticket_may_proceed(tickets_now(root), mine, _waited):
+                return True
+            if tok is not None and time.time() - told >= 10.0:
+                told = time.time()
+                _ahead = ', '.join(l for _, _, l in tickets_now(root)[:3]) or 'a lane'
+                print('land: the lock is free and %s is ahead of this call in the queue - waiting its turn (%d s of this '
+                      'wait used of %d)' % (_ahead, int(_waited), int(deadline - started)), flush=True)
+            time.sleep(pause)
+            continue
         if tok is not None and break_if_abandoned(root, tok, lane=lane):
             return True
         # Round 16873 (w4), from main's ask: a lane waiting out its budget had no way to tell a busy desk from its own corpse, so
@@ -5274,7 +5370,7 @@ def wait_for_lock_free(root, budget, pause=LOCK_POLL_PAUSE, tok=None, lane=None)
         if tok is not None and time.time() - told >= 10.0:
             told = time.time()
             print('land: still waiting on the landing lock - held by %s (%d s of this wait used of %d)'
-                  % (lock_holder_now(tok), int(time.time() - started), int(budget)), flush=True)
+                  % (lock_holder_now(tok), int(time.time() - started), int(deadline - started)), flush=True)
         time.sleep(pause)
     if tok is not None and break_if_abandoned(root, tok, lane=lane):
         return True
@@ -5884,6 +5980,27 @@ def phase_before(name, what):
     phase(name)
     print('land: %s' % what, flush=True)
 
+def lock_hold_seconds(taken_at=None):
+    """How long this call has held the landing lock, in seconds; 0.0 when it never took it."""
+    t = _LOCK_TAKEN_AT if taken_at is None else taken_at
+    return (time.time() - t) if t else 0.0
+
+
+def hold_cap_refusal(held, cap=None):
+    """The sentence for a landing that has held the lock past the cap, or None when it has not.
+
+    Round 17714 (w4), from w19's 419 s wait that ended in an abort and from a landing that held the lock 89 s through its
+    guard phase: the wait is bounded everywhere, the HOLD was not, and a held lock is what the other lanes are waiting on.
+    This is the hold's bound, and it fires before anything is committed, so the retry is a fresh prep in the next slot.
+    """
+    cap = LOCK_HOLD_CAP if cap is None else cap
+    if not cap or held <= cap:
+        return None
+    return ('this landing has held the landing lock for %.0f s, past the %.0f s cap (VP_LOCK_HOLD_CAP). It gives the lock '
+            'back here, before it commits anything, so the lane waiting behind it starts inside this slot instead of after '
+            'it. Nothing was committed: prep and gate again in the next slot.' % (held, cap))
+
+
 def release_lock_phased(tok, landed=None, lane=None):
     """Give the lock back, and say when. Round 12878 (w4): the lock is released at exit in the ordinary path, so its cost
     is invisible in the log unless the release itself prints a phase. Nothing else about the release changes.
@@ -5978,6 +6095,11 @@ def release_lock(tok, landed=None, lane=None):
         print('land: held the landing lock for %.1f s (taken %s, given back %s)'
               % (time.time() - _LOCK_TAKEN_AT, time.strftime('%H:%M:%S', time.localtime(_LOCK_TAKEN_AT)),
                  time.strftime('%H:%M:%S', time.localtime())), flush=True)
+        # Round 17714 (w4): the same fact in one line a desk can grep, so which lane holds longest is a question the logs
+        # answer instead of sixteen logs read by hand.
+        print('land: LOCK-HOLD round=%s lane=%s hold=%.1f wait=%.1f cap=%.0f'
+              % (os.environ.get('VP_NUM') or '?', lane or '?', time.time() - _LOCK_TAKEN_AT,
+                 float(globals().get('_LOCK_WAIT_SECONDS') or 0.0), LOCK_HOLD_CAP), flush=True)
     if _RELEASED:
         return True   # round 11941 (w2): the explicit release marks itself done, so the atexit one skips
     _RELEASED = True
@@ -16718,6 +16840,17 @@ def main():
     # 1a. The node guards that name a file this landing touches. The gate runs ci-static, not the round tests, so a
     # guard that rots stays green as far as a landing can see - six of them were red on main tonight. Selection by
     # touched file keeps this proportional; a guard over the budget is named rather than skipped in silence.
+    # Round 17714 (w4): the hold has a bound now, checked here because this is where the long phase starts - a landing that
+    # has already held the lock past the cap gives it back before it commits anything, rather than after.
+    if _held_early or _LOCK_TAKEN_AT:
+        _held_for = lock_hold_seconds()
+        _cap_said = hold_cap_refusal(_held_for)
+        if _cap_said:
+            print('land: LOCK-HOLD round=%s lane=%s hold=%.1f wait=%.1f cap=%.0f (giving it back)'
+                  % (os.environ.get('VP_NUM') or '?', args.branch, _held_for,
+                     float(globals().get('_LOCK_WAIT_SECONDS') or 0.0), LOCK_HOLD_CAP), flush=True)
+            release_lock_phased(tok, landed=None, lane=args.branch)
+            stop(2, _cap_said)
     sample_ran, sample_tree, sample_tree_obj = set(), None, None
     _reused = None
     if getattr(args, 'from_gate', None):
@@ -16852,6 +16985,14 @@ def main():
                       % (len(_holes_at_base), ', '.join(_holes_at_base)), flush=True)
         if inherited:
             print(inherited_sentence(inherited, args.base, _base_red if isinstance(_base_red, dict) else None))
+            # Round 17714 (w4), from w11's 17604: two guards failed in the pool and the merge was not blocked, because neither
+            # names a file this round touches - which is the right call and was also a hole, since a red nobody is told about
+            # is a red that stays. They are named here as unclaimed, and they still do not block.
+            _named_red, _unclaimed_red = named_holes(inherited, args.files)
+            if _unclaimed_red:
+                print('land: %d unclaimed red(s) - failed here and name no file this landing touches, so they do not block '
+                      'this merge, and they are not waived: %s'
+                      % (len(_unclaimed_red), ', '.join(_unclaimed_red[:6])), flush=True)
             print('land: run python3 scripts/sweep-guards.py to see them all, and fix them where they belong')
         for _rel in fixed:
             print('land: %s was red on the base and passes on this tree - this landing repaired it' % _rel)
