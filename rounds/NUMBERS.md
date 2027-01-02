@@ -4567,3 +4567,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17725 | w16 | 2027-01-02 | Round 17725 (w16): the landscape dock bound follows the shape round 14236 gave it |
 | 17749 | w12 | 2027-01-02 | Round 17749: the note Undo is one Tab from the control that raised it |
 | 17748 | w27 | 2027-01-02 | Round 17748: the playlist chip paints the same icon on every repaint |
+| 17764 | w6 | 2027-01-02 | Round 17764 (w6): a blank note does not claim a save |

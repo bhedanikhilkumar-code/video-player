@@ -1684,6 +1684,8 @@ if (typeof saved.histCap395 === "number" && isFinite(saved.histCap395)) { var vp
    "All sections open": ["सभी सेक्शन खुले", "બધા સેક્શન ખુલ્યા"],
    "Arrow keys work here too.": ["तीर कुंजियाँ यहाँ भी काम करती हैं.", "એરો કીઝ અહીં પણ કામ કરે છે."],
    "Note saved": ["नोट सेव हुआ", "નોંધ સેવ થઈ"],
+    /* Round 17764 (w6): the line a blank save writes. Round 11337 mapped a blank box with no note before it to "Note saved", which is a claim about a write that did not happen - the store drops a note of only spaces, so nothing was saved. It says that instead. */
+    "Blank note - nothing saved.": ["खाली नोट - कुछ सेव नहीं हुआ.", "ખાલી નોંધ - કંઈ સેવ થયું નહીં."],
    "Saving...": ["सेव हो रहा है...", "સેવ થઈ રહ્યું છે..."],
    "Note cleared": ["नोट मिटाया गया", "નોંધ ભૂંસાઈ"],
    "Note restored": ["नोट वापस आया", "નોંધ પાછી આવી"],
@@ -35277,7 +35279,7 @@ $("plPasteAdd").addEventListener("click", function () {
     /* Round 11337: the line said "Note saved" over a store that no longer held the note - measured: empty the box to spaces and
        leave it, the note is dropped, and the card claims a save. It picks the sentence from what the write did, using the word
        the Clear note chip already says. */
-    if (st) st.textContent = T(stored ? (v.trim() ? "Note saved" : (hadNote ? "Note cleared" : "Note saved")) : "Not saved - export a backup before closing.");
+    if (st) st.textContent = T(stored ? (v.trim() ? "Note saved" : (hadNote ? "Note cleared" : "Blank note - nothing saved.")) : "Not saved - export a backup before closing.");
     if (window.__vpNoteCut13671) { if (st) st.textContent = T("Note cut to 600 characters - it was longer than the limit."); window.__vpNoteCut13671 = 0; }
     return stored; // Round 9813: a caller that claims something about this write can read what the store answered.
   }
