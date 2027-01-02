@@ -4561,3 +4561,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17730 | w14 | 2027-01-02 | Round 17730: the select guard asserts what Select all does now, not what it did before 16371 |
 | 17712 | w11 | 2027-01-02 | Round 17712: a timed note the import cannot read is named, not counted as restored |
 | 17742 | w4 | 2027-01-02 | Round 17742 (w4): the hold cap is checked again after the guards |
+| 17735 | w3-storage | 2027-01-02 | Round 17735: a removed row hands focus to the row that took its place |
