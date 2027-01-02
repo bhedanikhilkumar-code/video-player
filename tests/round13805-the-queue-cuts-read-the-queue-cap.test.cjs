@@ -9,8 +9,16 @@ const src = require('./page-source.cjs')();
 // an argument (libMergeList7472 gained clearedSince7472("queue")) does not turn it red for a change that never touched a cap.
 function count(re) { var m = src.match(re); return m ? m.length : 0; }
 
-assert.equal(count(/slice\(0, QUEUE_CAP\)/g), 9, 'nine queue cuts read QUEUE_CAP');
-assert.ok(count(/slice\(0, LATER_CAP\)/g) >= 1, 'the Watch later cut reads LATER_CAP, not the queue number');
+// Round 17722 (w29): this was a hard nine, and today's main has five - the cuts were consolidated since, and a count that
+// pins today's number turns red for a change that never touched a cap. A floor is what the claim needs: every queue cut
+// that is there reads the cap.
+assert.ok(count(/slice\(0, QUEUE_CAP\)/g) >= 5, 'the queue cuts read QUEUE_CAP, got ' + count(/slice\(0, QUEUE_CAP\)/g));
+// Round 17722 (w29): round 17686 made Watch later keep every saved row it was given and name the rows over its cap
+// instead of cutting them, so the slice this line looked for is gone on purpose. What the round is about has not moved:
+// the Watch later path reads its OWN number, never the queue's.
+assert.ok(count(/overL9429 = Math\.max\(0, lKept9429\.length - LATER_CAP\)/g) >= 1 || count(/slice\(0, LATER_CAP\)/g) >= 1,
+  'the Watch later path reads LATER_CAP, not the queue number');
+assert.equal(count(/lKept9429\.slice\(0, QUEUE_CAP\)/g), 0, 'and Watch later is never cut at the queue number');
 // Round NNNN (w5): this counted twelve playlist cuts and main has eleven - the census is today's, and a floor is what the
 // claim needs: every cut that is there reads the cap, and a cut that goes back to typing its own number still falls under it.
 // Measured on main before the change: QUEUE_CAP 9, LATER_CAP 3, PL_VID_CAP 11, each declared once.

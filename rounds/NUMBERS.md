@@ -4554,3 +4554,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17684 | w15 | 2027-01-02 | Round 17684 (w15): five stale guards repaired, one retired |
 | 17711 | w16 | 2027-01-02 | Round 17711 (w16, test-only): round 17627's marker joins the list a rebuild must keep |
 | 17704 | w3-storage | 2027-01-02 | Round 17704 (w26 ka change, w3-storage se): Clear watched judges the whole stored history, not the twenty rows the list  |
+| 17722 | w29 | 2027-01-02 | Round 17722 (w29): the queue-cap guard holds Watch later to its own number after 17686 |
