@@ -31,7 +31,13 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.ok(out.cur === 0 || out.cur === null, 'and it has not played any time yet, so nothing of it has been watched, saw ' + out.cur);
   assert.ok(out.text.indexOf('about 20 min') >= 0,
     'the three known lengths are 10 + 5 + 5 minutes, so the queue runs about 20 minutes, saw ' + JSON.stringify(out.text));
-  assert.ok(out.text.indexOf('3/4 lengths known') >= 0, 'and it still says one of four lengths is unknown, saw ' + JSON.stringify(out.text));
-  console.log('PASS NUM: a queue whose playing video has not started counts it once - "about 20 min · 3/4 lengths known"');
-  process.exit(0);
+  assert.ok(out.text.indexOf('4 videos in queue') >= 0,
+    'the queue holds four rows, so the card counts four, saw ' + JSON.stringify(out.text));
+  assert.ok(out.text.indexOf('3 of 4 lengths known') >= 0,
+    'and it still says one of four lengths is unknown - three known, four rows - saw ' + JSON.stringify(out.text));
+  assert.equal(out.text.indexOf('4 of 4 lengths known'), -1,
+    'the row with no length is not counted as known, saw ' + JSON.stringify(out.text));
+  assert.equal(out.text.indexOf('2 of 4 lengths known'), -1,
+    'and the playing video is not dropped from the known count, saw ' + JSON.stringify(out.text));
+  console.log('PASS NUM: a queue whose playing video has not started counts it once - "about 20 min · 3 of 4 lengths known"');
 }).catch((e) => { console.error('FAIL NUM: ' + e.message); process.exit(1); });
