@@ -30,4 +30,4 @@ colon. Nothing is owed for these, so the rows are dropped: v543.8, v546.9, v549.
 | tag | version | merge | why | day |
 | --- | --- | --- | --- | --- |
 | v588.7 | 588.7.0 | 22a6f8d3 | the landing was given v588.8 and the merge carries 588.7.0, so the version it was given never reached the commit | 2026-12-31 | w14 | 16977 |
-| v665.4.0 | 665.4.0 | 98663a49 | the landing was given v666.8 and the merge carries 665.4.0, so the version it was given never reached the commit | 2027-01-01 | w4 | 17338 |
+| v665.4.0 | 665.4.0 | 98663a49 | resolved 2027-01-02 (round 17743): duplicate version, not a tag - 665.4.0 is published as v665.4 by round 17326's merge, and this landing was given v666.8 while its merge carried 665.4.0, so the version it was given never reached the commit. A landing whose commit carries a version another merge published now stops before the merge. | 2027-01-01 | w4 | 17338 |
