@@ -1161,7 +1161,13 @@ LOCK_POLL_PAUSE = float(os.environ.get('VP_LOCK_POLL_PAUSE', '2'))
 # Round 17714 (w4), from w19's 419 s wait that ended in an abort: a landing that holds the lock through a long
 # guard phase is what starves the others. Past this many seconds it gives the lock back before it commits
 # anything and retries in the next slot. 0 turns the cap off.
-LOCK_HOLD_CAP = float(os.environ.get('VP_LOCK_HOLD_CAP', '180'))  # how often a waiting lane reads the lock ref over git  # the same ref in a URL: no refs/ prefix there
+LOCK_HOLD_CAP = float(os.environ.get('VP_LOCK_HOLD_CAP', '180'))
+# Round 17789 (w4): how long a landing may wait for the lock, and how much of that it waits INSIDE the call. The fleet runs
+# more lanes than sandbox slots, and a landing that is only waiting holds a box - measured today: w5 and w9 could not start a
+# box at all while lanes sat in a 420 s wait. The serial half waits the inline budget and then gives the box back; the next
+# slot re-arms the attempt with a fresh budget. VP_LOCK_INLINE_WAIT=0 restores the old behaviour.
+LOCK_WAIT_BUDGET = float(os.environ.get('VP_LOCK_WAIT', '420'))
+LOCK_INLINE_WAIT = float(os.environ.get('VP_LOCK_INLINE_WAIT', '45'))  # how often a waiting lane reads the lock ref over git  # the same ref in a URL: no refs/ prefix there
 # Round 8590, from main: the lock gets a heartbeat, and round 8589's constants come back with it - 8585 rebuilt land.py from a
 # backup taken before 8589 landed, so the re-declared wait and age were silently reverted for one landing. Both are here again, in
 # the form the heartbeat makes correct.
@@ -4461,6 +4467,20 @@ REQUEUE_LIVENESS_SECONDS = 1.0
 
 
 def requeue_after_lock(wait=None):
+    """Whether to start a new process of this landing. False when the inline wait was what ran out.
+
+    Round 17789 (w4): a requeued process holds the box exactly like the one it replaces, so on a fleet with more lanes than slots
+    the requeue is what keeps a waiting lane's slot occupied while it does no work. When the inline cap is what expired, the call
+    says so and ends - the next slot re-arms the attempt with a fresh budget.
+    """
+    if globals().get('_INLINE_WAIT_CAPPED'):
+        print('land: this landing waited its %d s inline budget for the lock and gives the box back rather than holding a slot '
+              'for the rest of the window - the next slot re-arms this attempt' % int(LOCK_INLINE_WAIT), flush=True)
+        return False
+    return _requeue_after_lock(wait)
+
+
+def _requeue_after_lock(wait=None):
     """Start this landing again as a new process when the lock is the only thing that stopped it.
 
     Round w13, from main and a night of lock aborts: the lock is held for about thirty seconds by whoever is landing, and a lane
@@ -4510,7 +4530,7 @@ def requeue_after_lock(wait=None):
     return True
 
 
-def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE, retook=False):
+def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE, retook=False, budget=None):
     """What a lane that gave up on the lock is told.
 
     Round 8518: it says how long the wait is, because "wait for it to be released" is useless advice when the holder
@@ -4523,8 +4543,10 @@ def lock_sentence(holder, age, waited=0, max_age=LOCK_MAX_AGE, retook=False):
         # Round 13248 (w19), from main and w4's 09:10 wait: the holder took the lock again while this call waited, so
         # it is alive and working. That is a different fact from a lock that never moved, and the lane reading it needs
         # the difference: take the next window, rather than go looking for something that is stuck.
-        why = ('Its holder took the lock again while this call waited, so it is alive and working - take the next '
-               'window rather than retrying at once.')
+        why = ('Its holder took the lock again while this call waited, so it is alive and working. This landing waited %s '
+               'of its %s budget for it and is giving the lock back rather than holding the lane: the lock is held by %s.'
+               % (spell_seconds(waited) if waited else 'none of it',
+                  spell_seconds(budget) if budget else 'own', who))
     elif waited:
         why = ('This call waited %s for it and it is still held, and its holder did not take the lock again while this '
                'call waited - so it may be stuck rather than working. Retry once: a landing holds the lock for about '
@@ -5439,7 +5461,12 @@ def take_lock(tok, lane, root='.', units=None):
         print('land: the lock ref already names %s, which is this call, so it is held rather than waited for' % lane)
         return 'held by this call'
     started = time.time()
-    got = acquire_lock(tok, lane, root=root, units=units)
+    # Round 17789 (w4), from w19's nine minutes and my own two refusals at 08:56 and 09:18: this asked for the lock with no wait
+    # at all, so a held lock was an immediate "take the next window". The queue decides who goes first; the budget decides how
+    # long a lane may wait, and it is the same VP_LOCK_WAIT every other wait in this file uses.
+    _inline = LOCK_WAIT_BUDGET if not LOCK_INLINE_WAIT else min(LOCK_WAIT_BUDGET, LOCK_INLINE_WAIT)
+    globals()['_INLINE_WAIT_CAPPED'] = bool(LOCK_INLINE_WAIT and _inline < LOCK_WAIT_BUDGET)
+    got = acquire_lock(tok, lane, root=root, units=units, wait=_inline)
     _LOCK_WAIT_SECONDS += time.time() - started
     print('land: took the landing lock after %.1f s of waiting in this call (%s)'
           % (time.time() - started, lane))
@@ -5676,7 +5703,7 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                       flush=True)
             stop(5, lock_sentence(holder, _lock_age(stamp[0]),
                                   waited=time.monotonic() - (wait_started or time.monotonic()),
-                                  retook=holder_retook))
+                                  retook=holder_retook, budget=wait if wait is not None else LOCK_WAIT_BUDGET))
         # Round 13741 (w4), from main and w2's measurement: while the same holder stays on the ref, the wait asks git and
         # nothing else. REST is asked when the answer changes - a new holder, or the ref gone - because that is the moment the
         # answer matters. The deadline, the lane offset and the refusal are the ones the REST path uses, so the two agree.
@@ -5711,6 +5738,13 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
                 continue
             if state == 'gone':
                 git_polled[0] = None
+        # Round 17789 (w4): the queue decides who creates the lock, not the poll. A lane that is not first waits its turn, and the
+        # patience escape in ticket_may_proceed is what keeps a queue stuck behind a dead waiter from stopping the desk.
+        _mine_ticket = globals().get('_MY_TICKET')
+        if _mine_ticket and not ticket_may_proceed(tickets_now(root), _mine_ticket,
+                                                   time.monotonic() - (wait_started or time.monotonic())):
+            time.sleep(max(0.5, min(LOCK_POLL, (wait_deadline or time.monotonic() + LOCK_POLL) - time.monotonic())))
+            continue
         try:
             # Round w13h, from main: the claim is one git push. A rejected push is the same fact a refused create used
             # to report - somebody holds the ref - so it raises _LockHeld and the refusal path below reads the holder and
@@ -5747,6 +5781,11 @@ def acquire_lock(tok, lane, root='.', units=None, wait=None):
             # Round 13649 (w4): the hold is measured from here, where it actually starts. The phase lines print at exit
             # and carry one elapsed value for every phase, so they cannot answer "how long did this landing hold the lock".
             globals()['_LOCK_TAKEN_AT'] = time.time()
+            # Round 17789 (w4): the queue entry goes when the lock is OURS, not when the wait returns - a ticket dropped before the
+            # lock is created leaves two lanes both believing they are first.
+            _gone_ticket = globals().pop('_MY_TICKET', None)
+            if _gone_ticket:
+                drop_ticket(root, _gone_ticket)
             # Round 13652 (w4), from main: a killed landing is the one whose hold matters most and the one whose release
             # never runs, so the take is printed where it happens - a start time the next take can be subtracted from.
             print('land: took the landing lock at %s' % time.strftime('%H:%M:%S', time.localtime(_LOCK_TAKEN_AT)),
@@ -16494,6 +16533,18 @@ def main():
     _contends = round_contends(args.files, args.contends)
     globals()['_GUARDS_SUBSET'] = bool(getattr(args, 'guards_subset', False))
     _units = round_units(args.files, page=getattr(args, 'page', False))
+    # Round 17789 (w4): the ticket is posted here, for every contended landing, because this is the one place both merge paths
+    # pass through. Round 17714 put it inside wait_for_lock_free, which the fast path never calls - so the queue was a feature of
+    # the path almost nobody takes, and w19 waited nine minutes behind lanes that had never queued at all.
+    globals()['_MY_TICKET'] = None
+    if _contends and not args.check_only and not args.gate_only and not args.from_gate:
+        _queue_ref = ticket_ref(args.branch, token())
+        if post_ticket(root, _queue_ref):
+            globals()['_MY_TICKET'] = _queue_ref
+            print('land: joined the lock queue as %s' % _queue_ref, flush=True)
+            # Round 17789 (w4): a ticket left behind is a lane waiting for a waiter that is gone, so it goes on every exit - the
+            # take drops it too, and this is the path where the call dies before the take.
+            atexit.register(lambda: drop_ticket(root, globals().get('_MY_TICKET') or ''))
     if _contends and not args.check_only and not args.gate_only and not args.from_gate:
         if not lock_before_gate(args.files, FAST_MERGE):
             print('land: the landing is split in two halves - the prep, the tests and the gate run outside the lock, and it '
