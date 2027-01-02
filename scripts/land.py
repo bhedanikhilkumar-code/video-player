@@ -8909,6 +8909,52 @@ def lock_before_gate(files, fast_merge):
     return (not fast_merge) or bundle_landing(files)
 
 
+PREP_INTERPRETERS = {'python': 'py', 'python3': 'py', 'bash': 'sh', 'sh': 'sh', 'dash': 'sh', 'zsh': 'sh',
+                     'node': 'js', 'nodejs': 'js'}
+
+BUNDLE_NAME = re.compile(r'app-1\.[0-9a-f]{10}\.js')
+
+
+def prep_interpreter_mismatch(cmd):
+    """(interpreter, path) when a prep command runs a file with the wrong interpreter, else None.
+
+    Round 17710 (w4), from w8: a wrapper ran every prep with python3, so a .sh prep died with "SyntaxError: set -euo pipefail"
+    - a syntax error from the wrong language, which reads like a broken prep and costs the call. The file's extension
+    decides which interpreter may run it; a command that disagrees is refused before anything runs.
+    """
+    toks = (cmd or '').split()
+    for i, t in enumerate(toks):
+        ext = None
+        for suffix, kind in (('.py', 'py'), ('.sh', 'sh'), ('.js', 'js')):
+            if t.endswith(suffix):
+                ext = kind
+                break
+        if not ext:
+            continue
+        for back in range(i - 1, max(-1, i - 4), -1):
+            want = PREP_INTERPRETERS.get(os.path.basename(toks[back]))
+            if want is None:
+                continue
+            return (os.path.basename(toks[back]), t) if want != ext else None
+        return None
+    return None
+
+
+def base_bundle_name(root, ref):
+    """The bundle name the base's index.html loads, or None when it cannot be read or names more than one."""
+    if not ref:
+        return None
+    try:
+        out = subprocess.run(['git', 'show', '%s:index.html' % ref], cwd=root, capture_output=True, text=True,
+                             timeout=GIT_TIMEOUT)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    if out.returncode != 0:
+        return None
+    names = sorted(set(BUNDLE_NAME.findall(out.stdout or '')))
+    return names[0] if len(names) == 1 else None
+
+
 def round_contends(files, override=None):
     """Whether this round has to take the landing lock: its declared files reach a contended path.
 
@@ -16321,6 +16367,12 @@ def main():
     # VP_FAST_MERGE=1 died with UnboundLocalError before it did anything. token() is a file read; call it here.
     _tip_before_prep = main_tip(token()) if FAST_MERGE else None
     if args.prep and not args.check_only:
+        _mism = prep_interpreter_mismatch(args.prep)
+        if _mism:
+            stop(5, 'the --prep command runs %s with %s, and that file\'s own language is decided by its extension, so it would '
+                    'die on its first line with a syntax error from the wrong language rather than a failure of the prep. Nothing '
+                    'was run and nothing was committed. Use the interpreter the file is written for: %s for .py, sh or bash for '
+                    '.sh.' % (_mism[1], _mism[0], 'python3'))
         print('land: running --prep before the first attempt, so the plan and the base it lands on come from one run')
         prep_first = subprocess.run(['sh', '-c', args.prep], cwd=root, capture_output=True, text=True,
                                     env=prep_env(_title, _message_text))
@@ -16981,10 +17033,19 @@ def main():
             print('land: the base carries %s and v%s is already published, and this landing takes no version and carries no app '
                   'code - it publishes nothing, so it cannot cut that tag a second time' % (_pv_base, _pv_name), flush=True)
         else:
-            stop(6, 'this landing carries app code and took no version of its own, so the commit would carry %s, the version its '
-                    'base carries, and that version is already published as v%s - the merge would own a number another merge '
+            _base_bundle = base_bundle_name(root, args.base)
+            _stale = [f for f in _FILES if _base_bundle and f == _base_bundle]
+            if _stale:
+                globals()['_FILES'] = [f for f in _FILES if f not in _stale]
+                args.files = [f for f in args.files if f not in _stale]
+                print('land: the plan named %s, which is the bundle the base already carries - a stale name a wrapper kept from '
+                      'an earlier round, not this round\'s file. It is dropped from the file list, so this landing carries no app '
+                      'code and publishes nothing' % ', '.join(_stale), flush=True)
+            else:
+                stop(6, 'this landing carries app code and took no version of its own, so the commit would carry %s, the version its '
+                        'base carries, and that version is already published as v%s - the merge would own a number another merge '
                     'already owns, and no tag could be cut for it. Nothing was committed. Declare package.json in the round, or '
-                    'land it on a base whose version is not tagged yet.' % (_pv_base, _pv_name))
+                        'land it on a base whose version is not tagged yet.' % (_pv_base, _pv_name))
 
     # Round 13291 (w19): the version this round carries is checked here, with the lock ours and before a byte is
     # committed. 13248 merged at 12:01 and then aborted on "the tag v46.8 is already on origin", so origin/main
