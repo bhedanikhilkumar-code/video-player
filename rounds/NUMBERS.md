@@ -4559,3 +4559,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17718 | w4 | 2027-01-02 | Round 17718 (w21): a repaired offline copy stops saying its saved bytes are missing |
 | 17717 | w5 | 2027-01-02 | Round 17717 (w5): a file with no volume of its own says which level it uses |
 | 17730 | w14 | 2027-01-02 | Round 17730: the select guard asserts what Select all does now, not what it did before 16371 |
+| 17712 | w11 | 2027-01-02 | Round 17712: a timed note the import cannot read is named, not counted as restored |
+| 17742 | w4 | 2027-01-02 | Round 17742 (w4): the hold cap is checked again after the guards |

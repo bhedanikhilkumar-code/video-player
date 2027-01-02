@@ -5986,6 +5986,12 @@ def lock_hold_seconds(taken_at=None):
     return (time.time() - t) if t else 0.0
 
 
+def hold_over_cap(held, cap=None):
+    """1 when a hold has passed the cap, 0 when it has not - the marker the LOCK-HOLD line carries."""
+    cap = LOCK_HOLD_CAP if cap is None else cap
+    return 1 if (cap and held > cap) else 0
+
+
 def hold_cap_refusal(held, cap=None):
     """The sentence for a landing that has held the lock past the cap, or None when it has not.
 
@@ -6097,9 +6103,10 @@ def release_lock(tok, landed=None, lane=None):
                  time.strftime('%H:%M:%S', time.localtime())), flush=True)
         # Round 17714 (w4): the same fact in one line a desk can grep, so which lane holds longest is a question the logs
         # answer instead of sixteen logs read by hand.
-        print('land: LOCK-HOLD round=%s lane=%s hold=%.1f wait=%.1f cap=%.0f'
+        print('land: LOCK-HOLD round=%s lane=%s hold=%.1f wait=%.1f cap=%.0f over=%d'
               % (os.environ.get('VP_NUM') or '?', lane or '?', time.time() - _LOCK_TAKEN_AT,
-                 float(globals().get('_LOCK_WAIT_SECONDS') or 0.0), LOCK_HOLD_CAP), flush=True)
+                 float(globals().get('_LOCK_WAIT_SECONDS') or 0.0), LOCK_HOLD_CAP,
+                 hold_over_cap(time.time() - _LOCK_TAKEN_AT)), flush=True)
     if _RELEASED:
         return True   # round 11941 (w2): the explicit release marks itself done, so the atexit one skips
     _RELEASED = True
@@ -17144,6 +17151,19 @@ def main():
     # round carries is decided against the tree it is about to commit on rather than against the base two lanes happened to
     # share. A round that carries app code and has no version ref takes the next one now; the write into package.json happens
     # in _keep_ledger_row below, after any re-apply, which is the only moment that tree exists.
+    # Round 17742 (w4), from 17718's own landing: the cap was checked when the guard phase STARTED, and a guard phase that
+    # then took 400 s was never re-checked - that landing held the lock 416.5 s with cap=180. The guards are done here and
+    # nothing is committed yet, so this is the point where giving the lock back costs nothing and the lane behind starts
+    # inside this slot. A retry after this is a fresh prep in the next slot, not a repair.
+    if _held_early or _LOCK_TAKEN_AT:
+        _held_after = lock_hold_seconds()
+        _cap_after = hold_cap_refusal(_held_after)
+        if _cap_after:
+            print('land: LOCK-HOLD round=%s lane=%s hold=%.1f wait=%.1f cap=%.0f over=1 (given back after the guards)'
+                  % (os.environ.get('VP_NUM') or '?', args.branch, _held_after,
+                     float(globals().get('_LOCK_WAIT_SECONDS') or 0.0), LOCK_HOLD_CAP), flush=True)
+            release_lock_phased(tok, landed=None, lane=args.branch)
+            stop(2, _cap_after)
     globals()['_GATED_BYTES'] = tree_hashes(root, args.files, args.delete)
     if _number:
         _allocated, _how = allocate_version_if_needed(tok, root, _number, _lane, args.files,
