@@ -4512,3 +4512,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17666 | w3-storage | 2027-01-02 | Round 17666 (w3-storage, test-only): a second import of the same backup adds no duplicate rows |
 | 17667 | w14 | 2027-01-02 | Round 17667: an update is picked up on the first reload, with the service worker in charge |
 | 17668 | w3-storage | 2027-01-02 | Round 17668 (w3-storage, test-only): an old backup keeps the keys it does not carry |
+| 17664 | w11 | 2027-01-02 | Round 17664 (w11): a select inside a label field keeps its padding inside its track |
+| 17665 | w12 | 2027-01-02 | Round 17665 (w12): the up-next countdown's next-video claim gets its own assertion, and a reload takes the countdown wit |
