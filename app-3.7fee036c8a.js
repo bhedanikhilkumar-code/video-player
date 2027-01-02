@@ -1469,6 +1469,26 @@ window.__vpFinishedW6=window.__vpFinishedW6||function(t,dur){/* Round 17626 (w6)
     // through, which is what round 274 built this door for.
     var kept8642 = a.filter(window.__vpFilePlayable5577);
     if (!kept8642.length) { window.toastFail9064(T("That file cannot be played here.")); return false; }
+    var skipped8642 = a.length - kept8642.length;
+    replaceQueue8862(dedupePicked8627(kept8642), skipped8642);
+    /* Round 17691 (w5): the line that says how many files were left out of a mixed list is a plain note, and a
+       plain note gives up the line to whatever is already on it - measured on this door: a mixed list right after
+       boot opened the film and never said it had skipped the text file, because another note was still on the line,
+       and when a failure note wins instead a person reads "That file cannot be played here.", which says nothing
+       opened at all. The count is a refusal of part of the list, so it is raised as a failure note when the plain
+       one did not reach the line: one sentence, and the same words the app already uses for it. */
+    if (skipped8642 > 0) {
+      setTimeout(function () {
+        try {
+          var line8642 = T("Skipped files that cannot be played here: {n}.").replace("{n}", String(skipped8642));
+          var t8642 = document.getElementById("vpToast");
+          var shown8642 = (t8642 && t8642.classList.contains("show")) ? (t8642.textContent || "") : "";
+          if (shown8642.indexOf(line8642) < 0 && window.toastFail9064) window.toastFail9064(line8642);
+        } catch (e8642) {}
+      }, 250);
+    }
+    return true;    var kept8642 = a.filter(window.__vpFilePlayable5577);
+    if (!kept8642.length) { window.toastFail9064(T("That file cannot be played here.")); return false; }
     replaceQueue8862(dedupePicked8627(kept8642), a.length - kept8642.length);
     return true;
   };
