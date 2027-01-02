@@ -1921,9 +1921,9 @@ function saveQueued8878(it, checkOnly) {
       if (Q.indexOf(it) >= 0 && it.file === url) qRender();
     });
   }
-// Round 13688 (w17): the download queue lives in memory only, so a finished row - the one that carries the Save link
-// the free server keeps for fifteen minutes - vanished on the first reload, and with it the only route to a file that was
-// still there. Finished rows are kept in a store now, with the moment the server answered, and rebuilt on load: the age
+// Round 13688 (w17): the queue itself has been stored since round 922, but a finished row was not - it lived in memory
+// only, so a finished row - the one that carries the Save link the free server keeps for fifteen minutes - vanished on the
+// first reload, and with it the only route to a file that was still there. Finished rows are kept in a store now, with the moment the server answered, and rebuilt on load: the age
 // label counts from that stored moment, so a reloaded row says how old it really is rather than looking fresh.
 var DL_DONE_KEY8878 = "vp-dl-done.v1", DL_DONE_MAX8878 = 20;
 /* Round 13837 (lane 13): the one place that says what a task's file field may be. The app prefixes API to it everywhere, so a
