@@ -4556,3 +4556,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17704 | w3-storage | 2027-01-02 | Round 17704 (w26 ka change, w3-storage se): Clear watched judges the whole stored history, not the twenty rows the list  |
 | 17722 | w29 | 2027-01-02 | Round 17722 (w29): the queue-cap guard holds Watch later to its own number after 17686 |
 | 17673 | w9-notes | 2027-01-02 | Round 17673: the peak-softener hint speaks the page language |
+| 17718 | w4 | 2027-01-02 | Round 17718 (w21): a repaired offline copy stops saying its saved bytes are missing |
