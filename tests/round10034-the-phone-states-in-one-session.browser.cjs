@@ -59,7 +59,15 @@ require('./round445-harness.cjs')(async ({ p, c, boot }) => {
   // 1+2. landscape 568x320 at 16 and 32
   for (const fs of [16, 32]) {
     await scen('landscape 568x320 @' + fs, async () => { await cdp.send('Page.setFontSizes', { fontSizes: { standard: fs, fixed: fs } }); await p.setViewportSize({ width: 568, height: 320 }); }, (m) => {
-      assert.ok(m.h <= Math.round(0.61 * m.vh) + 1, 'landscape ' + fs + ': dock at most 61% plus a pixel (' + m.h + ' of ' + m.vh + ')');
+      /* Round 17725 (w16): 61% plus a pixel was the promise of the 194px shape round 13503 pinned - frame 150 plus a
+         106px strip. Round 14236 (worker 8) then grew #miniTools from two whole rows to three on purpose (2*44+6+12 =
+         106 -> 3*44+12+12 = 156) because at 568x320 the transport row sat below the strip and a tap at miniFwd's centre
+         landed on #miniBar, and its own guard (round14236-landscape-transport-reachable) pins every transport chip inside
+         the box. Measured here on the tip: dock 224 of 320 (70%), #miniTools 156px with no cut chip at 16px, frame still
+         150. So the bound follows the shape the app was given rather than the shape before it, and the frame and the
+         whole-row lines below stay where they were - a round that buys the percentage by cutting a chip, or buys
+         wholeness by growing the frame, still reddens this. */
+      assert.ok(m.h <= Math.round(0.70 * m.vh) + 1, 'landscape ' + fs + ': dock at most 70% plus a pixel (' + m.h + ' of ' + m.vh + ')');
       assert.ok(Math.abs(m.frameH - 150) <= 1, 'landscape ' + fs + ': frame 150 (' + m.frameH + ')');
       // Round 13503: the dock bound and round 13006's promise - whole rows in the strip - are one fact about one shape, so
       // they are pinned together here. A round that satisfies the percentage by hiding half a chip, or satisfies wholeness
