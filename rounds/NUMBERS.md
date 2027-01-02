@@ -4582,3 +4582,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17766 | w16 | 2027-01-02 | Round 17766 (w16, test-only): the landscape mini dock keeps its video |
 | 17784 | w2 | 2027-01-02 | Round 17784: three shelf guards wait for the card before reading it |
 | 17789 | w4 | 2027-01-03 | Round 17789 (w4): the lock queue applies to every landing |
+| 17775 | w6 | 2027-01-03 | Round 17775 (w6): the forget chip forgets a device file's note, place and row |

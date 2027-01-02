@@ -58617,6 +58617,10 @@ function msPaint273() {
   Object.assign(TR_MSG, {
     /* Round 17769 (w6): the chip needs a library video and said "Load a video first." over a file playing from the device - measured with a device file open and its note in the store: the chip is enabled, the file plays, and the toast said no video was loaded. It says what it really is now. */
     "This forgets a video from your library. A file on this device keeps its note and its place.": ["यह लाइब्रेरी के वीडियो को भुलाता है. इस डिवाइस की फ़़ाइल अपना नोट और जगह रखती है.", "આ લાઇબ્રેરીના વિડિયોને ભૂલાવે છે. આ ડિવાઇસની ફાઇલ પોતાની નોંધ અને જગ્યા રાખે છે."],
+    /* Round 17775 (w6): the chip is built for a library video and answered a device file with "Load a video first." - measured with a device file open, its note, its Continue place and its Recently watched row all in the store. A device file keeps exactly three of those things and no saved moments at all (its mark button writes no marks), so it gets its own ask, its own sentence and its own undo. */
+    "Forget this file completely?": ["इस फ़़ाइल को पूरी तरह भुलाएं?", "આ ફાઇલને સંપૂર્ણ ભૂલી જાઓ?"],
+    "Its note, its Continue place and its Recently watched row go. This file stays on your device; the app only forgets what it remembered about it.": ["इसका नोट, इसकी जगह और इसकी हिस्ट्री पंक्ति हटेगी. यह फ़़ाइल आपके डिवाइस पर रहती है; ऐप सिर्फ़ याद रखा हुआ भूलाता है.", "તેનું નોંધ, તેની જગ્યા અને તેની હિસ્ટરી પંક્તિ જશે. આ ફાઇલ તમારા ડિવાઇસ પર રહે છે; એપ ફક્ત યાદ રાખેલું ભૂલાવે છે."],
+    "Forgot everything about this file.": ["इस फ़़ाइल का सब कुछ भुला दिया.", "આ ફાઇલ વિશે બધું ભૂલાઈ ગયું."],
     "Forget the playing video": ["चल रहा वीडियो भुलाएं", "ચાલતો વીડિયો ભૂલાવો"],
     "Forget this video completely?": ["यह वीडियो पूरी तरह भुलाएं?", "આ વીડિયો સંપૂર્ણ ભૂલી જાવ?"],
     "Forgot everything about this video.": ["इस वीडियो का सब कुछ भुला दिया.", "આ વીડિયો વિશે બધું ભૂલાઈ ગયું."],
@@ -58644,8 +58648,48 @@ function msPaint273() {
       try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; }
       catch (e) { try { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); } catch (x) {} return false; }
     }
+    async function forgetFile281() {
+      /* Round 17775 (w6): a device file keeps three things - its note, its Continue place and its Recently watched row -
+         and no saved moments (its mark button writes no marks). The chip now forgets those three, with the same undo the
+         library path has, and says only what it did. */
+      var key = (typeof window.__vpNoteKey10490 === "function") ? window.__vpNoteKey10490() : null;
+      if (!key || key.indexOf("file:") !== 0) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!(await vpConfirm(T("Forget this file completely?") + " " + T("Its note, its Continue place and its Recently watched row go. This file stays on your device; the app only forgets what it remembered about it."), T("Forget everything")))) return;
+      var posKey = key.slice(5), nameSize = posKey.replace(/\|\d+$/, "");
+      var snapNote = typeof notes[key] === "string" ? notes[key] : null;
+      var snapHist = lib.hist.slice();
+      var snapPos = localStorage.getItem("vp-lp-pos.v1"), snapHot = localStorage.getItem("vp-hot288.v1");
+      var snapRaw = { "vp-notes.v1": localStorage.getItem("vp-notes.v1"), "vp-lphist.v1": localStorage.getItem("vp-lphist.v1"), "vp-lp-pos.v1": snapPos, "vp-hot288.v1": snapHot };
+      var okFile = true;
+      if (snapNote !== null) { delete notes[key]; if (notesSave() === false) { okFile = false; notes[key] = snapNote; } if (typeof renderNotes === "function") renderNotes(); }
+      var hiFile = findIn(lib.hist, key);
+      if (hiFile >= 0) { lib.hist.splice(hiFile, 1); if (saveLib() === false) { okFile = false; lib.hist = snapHist; } if (typeof renderLib === "function") renderLib(); }
+      try { var pmFile = JSON.parse(localStorage.getItem("vp-lp-pos.v1") || "{}"); if (pmFile && typeof pmFile === "object") { delete pmFile[key]; delete pmFile[posKey]; localStorage.setItem("vp-lp-pos.v1", JSON.stringify(pmFile)); } } catch (eFilePos) { okFile = false; }
+      try { var lhFile = JSON.parse(localStorage.getItem("vp-lphist.v1") || "{}"); if (lhFile && typeof lhFile === "object") { delete lhFile[key]; localStorage.setItem("vp-lphist.v1", JSON.stringify(lhFile)); } } catch (eFileLh) { okFile = false; }
+      try { var hmFile = JSON.parse(localStorage.getItem("vp-hot288.v1") || "{}"); if (hmFile && typeof hmFile === "object") { delete hmFile[nameSize]; delete hmFile[posKey]; localStorage.setItem("vp-hot288.v1", JSON.stringify(hmFile)); } } catch (eFileHot) { okFile = false; }
+      if (!okFile) { window.toastFail9064(T("Could not save: browser storage is full or blocked. Your latest changes may be lost - export a backup.")); return; }
+      toastUndo(T("Forgot everything about this file."), function () {
+        try { if (snapRaw["vp-lp-pos.v1"] === null) localStorage.removeItem("vp-lp-pos.v1"); else localStorage.setItem("vp-lp-pos.v1", snapRaw["vp-lp-pos.v1"]); } catch (eU1) {}
+        try { if (snapRaw["vp-hot288.v1"] === null) localStorage.removeItem("vp-hot288.v1"); else localStorage.setItem("vp-hot288.v1", snapRaw["vp-hot288.v1"]); } catch (eU2) {}
+        try { if (snapRaw["vp-lphist.v1"] === null) localStorage.removeItem("vp-lphist.v1"); else localStorage.setItem("vp-lphist.v1", snapRaw["vp-lphist.v1"]); } catch (eU3) {}
+        try { lib.hist = snapHist; saveLib(); } catch (eU4) {}
+        /* the note goes back through the box the person writes in, so the app's own save writes it - a raw store write here
+           was undone by the empty box's next flush, which is the same race round 17757 names for repaints. */
+        try {
+          var nbU = document.getElementById("noteBox");
+          if (snapNote !== null && nbU && typeof window.__vpNoteKey10490 === "function" && window.__vpNoteKey10490() === key) {
+            nbU.value = snapNote; nbU.dispatchEvent(new Event("input"));
+          } else if (snapNote !== null) {
+            var nmU = JSON.parse(localStorage.getItem("vp-notes.v1") || "{}"); nmU[key] = snapNote; localStorage.setItem("vp-notes.v1", JSON.stringify(nmU));
+          }
+        } catch (eU5) {}
+        if (typeof renderNotes === "function") renderNotes();
+        if (typeof renderLib === "function") renderLib();
+      });
+    }
     async function onForget() {
-      if (!curId) { var fileOn281 = (typeof window.__vpNoteKey10490 === "function") ? window.__vpNoteKey10490() : null; window.toastFail9064(T(fileOn281 ? "This forgets a video from your library. A file on this device keeps its note and its place." : "Load a video first.")); return; }
+      if (!curId) return forgetFile281();
+      if (false) { var fileOn281 = (typeof window.__vpNoteKey10490 === "function") ? window.__vpNoteKey10490() : null; window.toastFail9064(T(fileOn281 ? "This forgets a video from your library. A file on this device keeps its note and its place." : "Load a video first.")); return; }
       if (!(await vpConfirm(T("Forget this video completely?") + " " + T("Its saved moments, note, resume position, per-video memories and history rows go. Favourite, Watch later, queue and playlist spots, the star rating and watch stats stay."), T("Forget everything")))) return;
       var id = curId;
       var snap = {};
