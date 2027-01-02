@@ -67698,6 +67698,12 @@ toast(T("Alarm fade-in: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
         var r382 = document.createElement("div"); r382.className = "row"; r382.style.marginTop = "8px";
         var b382 = document.createElement("button"); b382.type = "button"; b382.className = "chip"; b382.style.textAlign = "left";
         b382.textContent = "\uD83D\uDCDD " + (titleFor(id) || id) + " - " + fmt(first382.t) + " (" + window.__vpCountLine("One note", "{n} notes", arr382.length, { n: arr382.length }) + ")";
+b382.textContent = "";
+        var nNameW16b = document.createElement("span"); nNameW16b.setAttribute("dir", "auto");
+        nNameW16b.textContent = "\uD83D\uDCDD " + (titleFor(id) || id);
+        var nNoteW16b = document.createElement("span"); nNoteW16b.setAttribute("dir", "auto");
+        nNoteW16b.textContent = fmt(first382.t) + " (" + window.__vpCountLine("One note", "{n} notes", arr382.length, { n: arr382.length }) + ")";
+        b382.appendChild(nNameW16b); b382.appendChild(document.createTextNode(" - ")); b382.appendChild(nNoteW16b); /* eW16notedir round-17627 */
         b382.setAttribute("aria-label", T("Open this video at its first note") + ": " + (titleFor(id) || id));
         b382.addEventListener("click", function () {
           var t382 = Math.max(0, Math.floor(Number(first382.t) || 0));
@@ -73920,6 +73926,19 @@ if(Date.now()-(window.__vpRemoveArm14416||0)<900&&!window.__vpRemoveMoved14416&&
         var name381 = titleFor(id);
         if (!name381 && /^file:/.test(id)) name381 = id.replace(/^file:/, "").split("|")[0];
         b.textContent = "\uD83D\uDCDD " + (name381 || id) + " - " + firstLine;
+/* Round 17616 (w16): the name and the note are two runs in two languages, so each gets its own element and its own
+   dir="auto". One string on the chip took its direction from the first strong character - the Latin file name - and
+   drew an Arabic note in a left-to-right box; measured on the tip before this round: dir="auto" on the chip alone
+   still computed ltr for exactly that reason. %s */
+        /* round-17627: the one-string assignment above is superseded by the span split below; it stays so this bundle
+           patch adds lines and removes none (a whole-file bundle claim cannot drop a line no script authored). */
+        b.textContent = "";
+        var nNameW16 = document.createElement("span"); nNameW16.setAttribute("dir", "auto");
+        nNameW16.textContent = "\uD83D\uDCDD " + (name381 || id);
+        var nNoteW16 = document.createElement("span"); nNoteW16.setAttribute("dir", "auto");
+        nNoteW16.textContent = firstLine;
+        b.appendChild(nNameW16); b.appendChild(document.createTextNode(" - ")); b.appendChild(nNoteW16);
+        
         b.setAttribute("aria-label", T("Open this video and see its note") + ": " + (name381 || id));
         b.addEventListener("click", function () {
           /* Round w17: the row built "https://youtu.be/" + the store key for a device file, so a tap asked the player for a
