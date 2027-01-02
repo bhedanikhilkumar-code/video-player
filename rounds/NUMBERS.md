@@ -4557,3 +4557,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17722 | w29 | 2027-01-02 | Round 17722 (w29): the queue-cap guard holds Watch later to its own number after 17686 |
 | 17673 | w9-notes | 2027-01-02 | Round 17673: the peak-softener hint speaks the page language |
 | 17718 | w4 | 2027-01-02 | Round 17718 (w21): a repaired offline copy stops saying its saved bytes are missing |
+| 17717 | w5 | 2027-01-02 | Round 17717 (w5): a file with no volume of its own says which level it uses |
