@@ -4358,7 +4358,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
          setting is raised (measured: 30 stored at a cap of 20 shows 20, and 30 again at a cap of 200). The queue and
          Watch later have no such setting, so the cut is named, in the words their own add paths use. */
       if (Array.isArray(savedLib.queue)) { var qKept9429 = keepRows9418(savedLib.queue, "queue"); overQ9429 = Math.max(0, qKept9429.length - QUEUE_CAP); lib.queue = qKept9429.slice(0, QUEUE_CAP); }
-      if (Array.isArray(savedLib.later)) { var lKept9429 = keepRows9418(savedLib.later, "later"); overL9429 = Math.max(0, lKept9429.length - LATER_CAP); lib.later = lKept9429.slice(0, LATER_CAP); }
+      if (Array.isArray(savedLib.later)) { var lKept9429 = keepRows9418(savedLib.later, "later"); overL9429 = Math.max(0, lKept9429.length - LATER_CAP); /* round-17686 */ lib.later = lKept9429; }
       // Round 150: restore the queue's place - qcur holds the video id of the row that
       // was current when the app was last open, so the ▶ marker, Next, Previous and
       // auto-next continue from there instead of jumping back to the first video.
@@ -4367,7 +4367,7 @@ TR_MSG["This link asks for {n}x. Your speed ceiling keeps it at {m}x."] = ["य�
     }
   } catch (e) {}
   if (refused9418.length) saveRefused9418();
-  try { window.__vpBadRowsLoad9418 = badLoad9418; window.__vpOverLoad9429 = { queue: overQ9429, later: overL9429 }; } catch (eBad9418) {}
+  try { window.__vpBadRowsLoad9418 = badLoad9418; window.__vpOverLoad9429 = { queue: overQ9429, later: overL9429 }; /* round-17686 */ try { if (overL9429 > 0) { var tries17686 = 0; var say17686 = function () { var m = document.getElementById("libListMsg"); if (!m) { if (++tries17686 < 40) setTimeout(say17686, 100); return; } if (!m.textContent) m.textContent = T("Watch later keeps 50 videos at a time") + " - " + overL9429 + " " + T("saved videos are over that cap and are still kept here and in your backup. Remove rows to make room."); }; setTimeout(say17686, 0); } } catch (e17686) {} /* round-17686 */ try { Object.assign(TR_MSG, {"Watch later keeps 50 videos at a time": ["बाद में देखें एक बार में 50 वीडियो रखता है", "પછી જુઓ એક વખતે 50 વીડિયો રાખે છે"], "saved videos are over that cap and are still kept here and in your backup. Remove rows to make room.": ["सेव किए वीडियो उस सीमा से ऊपर हैं और यहां तथा तुम्हारे बैकअप में अभी भी रखे हैं. जगह बनाने के लिए पंक्तियां हटाएं.", "સેવ કરેલા વીડિયો એ મર્યાદાથી વધુ છે અને અહીં તથા તમારા બ્યુકઅપમાં હજી રાખેલા છે. જગ્યા કરવા પન્ક્તિઓ કાઢો."]}); } catch (e17686tr) {} } catch (eBad9418) {}
   // Round 7472: two tabs each write the whole library object, and the storage listener further down used to
   // adopt the other tab's lists wholesale once its event arrived - two saves in the same instant still
   // clobbered one side (probed: 5 of 5 rounds lost a queued row). saveLib() now merges this tab's own
@@ -4600,7 +4600,7 @@ function saveLibInner() {
         var merged7472 = {
           queue: (queueStoreSame16318 ? lib.queue.slice() : libMergeList7472(stored7472.queue, libBase7472.queue, lib.queue, clearedSince7472("queue"), "queue", !!(libForceOrder7472 && libForceOrder7472.queue))).slice(0, QUEUE_CAP),
           favs: libMergeList7472(stored7472.favs, libBase7472.favs, lib.favs, clearedSince7472("favs"), "favs", !!(libForceOrder7472 && libForceOrder7472.favs)),
-          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later, clearedSince7472("later"), "later", !!(libForceOrder7472 && libForceOrder7472.later)).slice(0, LATER_CAP),
+          later: libMergeList7472(stored7472.later, libBase7472.later, lib.later, clearedSince7472("later"), "later", !!(libForceOrder7472 && libForceOrder7472.later))/* round-17686 */,
           hist: libMergeList7472(stored7472.hist, libBase7472.hist, lib.hist, clearedSince7472("hist"), "hist", !!(libForceOrder7472 && libForceOrder7472.hist)),
           qcur: lib.qcur
         };
@@ -44118,7 +44118,7 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       var merged7472 = {
         queue: libMergeList7472(o.queue, base7472.queue, lib.queue, null, "queue", !!(libForceOrder7472 && libForceOrder7472.queue)).slice(0, QUEUE_CAP),
         favs: libMergeList7472(o.favs, base7472.favs, lib.favs, null, "favs", !!(libForceOrder7472 && libForceOrder7472.favs)),
-        later: libMergeList7472(o.later, base7472.later, lib.later, null, "later", !!(libForceOrder7472 && libForceOrder7472.later)).slice(0, LATER_CAP),
+        later: libMergeList7472(o.later, base7472.later, lib.later, null, "later", !!(libForceOrder7472 && libForceOrder7472.later))/* round-17686 */,
         hist: libMergeList7472(o.hist, base7472.hist, lib.hist, null, "hist", !!(libForceOrder7472 && libForceOrder7472.hist))
       };
       lib.queue = merged7472.queue; lib.favs = merged7472.favs; lib.later = merged7472.later; lib.hist = merged7472.hist;
