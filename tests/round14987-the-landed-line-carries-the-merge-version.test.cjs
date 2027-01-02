@@ -25,25 +25,30 @@ try {
   const mod = path.join(dir, 'mod.py'), prep = path.join(dir, 'prep.sh');
   fs.writeFileSync(prep, ['#!/bin/sh', 'set -e',
     'BASE="${VP_BASE:-$(git rev-parse HEAD)}"', 'git reset --hard -q "$BASE"',
-    'printf "window.LANDED_VERSION = 1;\\n" > assets/probe-landed.js',
-    'printf "console.log(1);\\n" > tests/probe-landed.test.cjs',
-    'python3 scripts/mkpatch.py ' + mod + ' "$BASE" assets/probe-landed.js tests/probe-landed.test.cjs',
+    'printf "window.LANDED_VERSION = 1;\\n" > assets/zq7carryversion.js',
+    'printf "console.log(1);\\n" > tests/zq7carryversion.cjs',
+    'python3 scripts/mkpatch.py ' + mod + ' "$BASE" assets/zq7carryversion.js tests/zq7carryversion.cjs',
     'printf "base %s\\n" "$BASE"',
-    'printf "files assets/probe-landed.js\\n"',
-    'printf "files tests/probe-landed.test.cjs\\n"',
+    'printf "files assets/zq7carryversion.js\\n"',
+    'printf "files tests/zq7carryversion.cjs\\n"',
     'printf "patch %s\\n" ' + mod, ''].join('\n'));
   fs.chmodSync(prep, 0o755);
   const out = fx.run(['--branch', 'w13/99576-landed', '--base', fx.head, '--lane', 'w13',
     '--message-file', msg, '--title-file', title, '--body-file', body,
-    '--files', 'assets/probe-landed.js', 'tests/probe-landed.test.cjs', '--prep', 'sh ' + prep,
-    '--test', 'tests/probe-landed.test.cjs', '--guards-subset'],
+    '--files', 'assets/zq7carryversion.js', 'tests/zq7carryversion.cjs', '--prep', 'sh ' + prep,
+    '--test', 'tests/zq7carryversion.cjs', '--guards-subset'],
     { env: { ...fx.env, VP_GATE_CMD: gate, VP_GUARDS_PER_ROUND: '1', VP_BROWSER_SAMPLE: '0' }, timeout: 110000 });
   const said = String(out.stdout || '') + String(out.stderr || '');
   fs.writeFileSync(path.join(os.tmpdir(), 'r-landedversion-said.txt'), said);
   const m = /LANDED commit=(\S+) merge=(\S+) version=(\S+)/.exec(said);
   assert.ok(m, 'the LANDED line a lane copies must carry the version the merge carries: ' + said.slice(-1200));
-  assert.equal(m[3], '44.5.0',
-    'and it must be the MERGE\'s version, read from the merge - the stand-in says the merge carries 44.5.0: ' + m[0]);
+  // Round 17628 (w29): the fixture reads its package.json and hands the landing the version the merge will carry
+  // (round 16451), so 44.5.0 stopped being the number this stand-in answers. The guard asks the fixture what it handed
+  // over instead of naming a version that moves with the repo.
+  const want = String(fx.env.VP_LAND_API_STUB_MERGE_VERSION || '');
+  assert.ok(want, 'the fixture hands the landing the merge version it will report');
+  assert.equal(String(m[3]).replace(/,$/, ''), want,
+    'and it must be the MERGE\'s version, read from the merge - the stand-in says the merge carries ' + want + ': ' + m[0]);
 } finally {
   try { fx.cleanup(); } catch (e) { /* already gone */ }
 }
