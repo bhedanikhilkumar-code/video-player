@@ -2718,7 +2718,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       }
     } catch (e) {}
   }
-  function placeToast3391(refresh) {
+  function placeToast3391(refresh, settled17749) {
     if (!toastEl) return;
     var tools = document.querySelector("#playerDock.is-mini.mini-lg304 #miniTools");
     var fsEl = noteFsEl12528();
@@ -2730,7 +2730,19 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
       toastEl.removeAttribute("popover");
       if (host === tools) host.prepend(toastEl); else host.appendChild(toastEl);
     } else {
-      host.appendChild(toastEl);
+      /* round-17749: the note joins the tab order right after the control that raised it. It paints as a popover, so its
+         place in the DOM does not move it on screen - but the tab order follows the DOM, and at the end of the body the
+         Undo chip sat behind the whole page. One Tab from the control now reaches the note. */
+      var after17749 = document.activeElement;
+      if (after17749 && after17749 !== toastEl && after17749 !== document.body && after17749.parentNode
+          && !toastEl.contains(after17749) && document.body.contains(after17749)) {
+        after17749.parentNode.insertBefore(toastEl, after17749.nextSibling);
+      } else {
+        host.appendChild(toastEl);
+      }
+      /* A row control raises its note before its own list repaints and moves the focus, so the note is placed once more
+         after that work has settled - the deferred call passes settled17749 so it never schedules itself again. */
+      if (!settled17749) { try { setTimeout(function () { try { placeToast3391(true, true); } catch (e17749b) {} }, 0); } catch (e17749a) {} }
       if (typeof toastEl.showPopover === "function") {
         try { toastEl.setAttribute("popover", "manual"); toastEl.showPopover(); }
         catch (e) { toastEl.removeAttribute("popover"); }
@@ -3461,7 +3473,10 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     lastUndo14220 = { msg: msg, at: Date.now() };
     b._undoOffer14265 = { msg: msg, undoFn: undoFn, doneMsg: doneMsg, spent: false };
     toastEl._undo = b;
-    toastEl.appendChild(b);
+    /* round-17749: the undo is what the note is for, so it is the note's first focusable - ahead of the Dismiss button
+       that was built with the note. One Tab from the control that raised the note lands here. */
+    if (toastClose && toastClose.parentNode === toastEl) toastEl.insertBefore(b, toastClose);
+    else toastEl.appendChild(b);
     toastHasUndo9263 = true;
     // The Undo button joins after toast() has already sized the note.
     fitNote3392();
