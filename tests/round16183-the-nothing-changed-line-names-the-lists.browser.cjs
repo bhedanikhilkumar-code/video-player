@@ -1,6 +1,6 @@
 // Guard: the "nothing changed" line names its scope - the lists a restore point holds - so a person who just
 // cleared their history is not told that nothing changed anywhere.
-// Round <N> (w3-storage): the Save chip answered "Nothing changed since the last restore point." over a cleared
+// Round 16183 (w3-storage): the Save chip answered "Nothing changed since the last restore point." over a cleared
 // history, because a point compares only queue, favourites, Watch later and playlists. The sentence was true about
 // the lists and read as a claim about everything.
 const assert = require('node:assert/strict');

@@ -1,4 +1,4 @@
-// Round <N> (w31): one file is one row on the Recommended shelf, whatever shape an older build keyed its place and history
+// Round 17547 (w31): one file is one row on the Recommended shelf, whatever shape an older build keyed its place and history
 // row under. Round 12992 closed this for the identity key ("<name>|<size>|<modified>" against "file:<name>|<size>|<modified>")
 // and both passes mark that pair. A place an older build wrote carries no "file:" prefix, so neither mark matched the bare
 // history row and the same file was drawn twice: once as Continue, once as Opened (measured: two rows for one file).

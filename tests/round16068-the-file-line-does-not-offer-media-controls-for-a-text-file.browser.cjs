@@ -1,6 +1,6 @@
 // Run with: node tests/round<N>-the-file-line-does-not-offer-media-controls-for-a-text-file.browser.cjs
 //
-// Round <N> (w3-storage): the line under the player promised "Media controls available where your browser allows them"
+// Round 16068 (w3-storage): the line under the player promised "Media controls available where your browser allows them"
 // over a file whose own type says it is not media at all. Measured on a fresh page with notes.txt (text/plain), the line
 // read "File 1 of 1: notes.txt. Media controls available where your browser allows them." and the sentence about the file
 // never appeared. The type the browser names at pick time decides: text keeps the not-media sentence, media keeps the line

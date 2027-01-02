@@ -19,7 +19,7 @@
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
   let started = 0;
-  // Round <N> (w29): the card's route comes from tests/fixtures/dl-route.cjs - it answers the downloader's /health
+  // Round 10300 (w29): the card's route comes from tests/fixtures/dl-route.cjs - it answers the downloader's /health
   // probe too.
   await require('./fixtures/dl-route.cjs').install(p, async (route) => {
     const u = new URL(route.request().url()).pathname;

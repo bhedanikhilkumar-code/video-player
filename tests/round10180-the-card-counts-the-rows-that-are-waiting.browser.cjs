@@ -17,7 +17,7 @@
    that was wrong - a row joining a running queue - and reads the two lines a person would see. */
 const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({ p, errors }) => {
-  // Round <N> (w29): the card's route comes from tests/fixtures/dl-route.cjs - it answers the downloader's /health probe too.
+  // Round 10180 (w29): the card's route comes from tests/fixtures/dl-route.cjs - it answers the downloader's /health probe too.
   const held = {};
   await require('./fixtures/dl-route.cjs').install(p, async (route) => {
     const u = new URL(route.request().url()).pathname;
@@ -48,7 +48,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   const early = await read();
   assert.equal(early.list.length >= 4, true, 'both rows are in the list: ' + JSON.stringify(early.list));
   assert.equal(early.list.indexOf('Waiting') >= 0, true, 'the second row waits its turn: ' + JSON.stringify(early.list));
-  // Round <N> (w29): while the first row is waking the card says so - a count of rows that are not downloading reads
+  // Round 10180 (w29): while the first row is waking the card says so - a count of rows that are not downloading reads
   // as if one were (round 14610 made the running row's waking sentence take the line).
   assert.match(early.status, /up to a minute/, 'while the first row is waking the card says so, got: ' + early.status);
   assert.ok(!/Downloading 1 \/ 2/.test(early.status), 'and it does not count rows that are not downloading, got: ' + early.status);

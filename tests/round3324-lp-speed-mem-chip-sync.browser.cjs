@@ -9,7 +9,7 @@ harness(async ({ p }) => {
     active: [...document.querySelectorAll("#lpSpeeds .chip")].filter(c => c.classList.contains("active")).map(c => c.textContent.trim()),
     pressed: [...document.querySelectorAll("#lpSpeeds .chip")].filter(c => c.getAttribute("aria-pressed") === "true").map(c => c.textContent.trim())
   }));
-  /* Round <N> (w31, test-only repair): pick() pressed the chip through .find(...).click() with nothing checking the chip was
+  /* Round 3324 (w31, test-only repair): pick() pressed the chip through .find(...).click() with nothing checking the chip was
      there - a speed row that had not painted threw a TypeError out of the evaluate and the guard died on its own error. It
      says what it found now, and every call asserts the press. */
   const pick = (t) => p.evaluate((label) => {
@@ -22,7 +22,7 @@ harness(async ({ p }) => {
     const r = await pick(t);
     assert.strictEqual(r, "pressed", "the " + t + " speed chip is on the page and was pressed: " + r);
   };
-  /* Round <N> (w31, test-only repair): the two file switches pressed `#lpQueue button[1]` and `[0]` by raw index, but that
+  /* Round 3324 (w31, test-only repair): the two file switches pressed `#lpQueue button[1]` and `[0]` by raw index, but that
      list holds each row's button AND its Remove chip: [row a, Remove a, row b, Remove b]. Index 1 was the Remove chip of
      the first file, so the guard deleted the file it meant to come back to and then re-pressed b's own row - it never
      returned to a, so the restore it pins was never exercised (measured on the tip 51d779b2: that alone made the guard

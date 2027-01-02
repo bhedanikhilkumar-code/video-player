@@ -4528,3 +4528,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17675 | w27 | 2027-01-02 | Round 17675 (w27): the saved row's star guard presses where the chip is, and reads the line it waits for |
 | 17699 | w3-storage | 2027-01-02 | Round 17699 (w3-storage, test-only): a row's note outlives the row |
 | 17694 | w4 | 2027-01-02 | Round 17694 (w4): the ledger audit reads a landing that took two commits |
+| 17656 | w15 | 2027-01-02 | Round 17656 (w15): the 30 placeholder guard headers get their own round number |

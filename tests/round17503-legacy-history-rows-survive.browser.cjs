@@ -1,4 +1,4 @@
-// Round <N> (w31): a history row an older build wrote keeps its place on the Recommended shelf. The store's reader called
+// Round 17503 (w31): a history row an older build wrote keeps its place on the Recommended shelf. The store's reader called
 // every key that is not "file:<name>|<size>|<modified>" junk, deleted it and wrote the cleaned map back once - so the first
 // boot on a new build wiped a person's whole Recommended history, silently, while round 13391's own promise in the same
 // bundle ("A row written before this round keeps its bare name") and the shelf's own reader (hist["file:" + k] || hist[k])

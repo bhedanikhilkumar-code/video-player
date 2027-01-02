@@ -1,5 +1,5 @@
 // GUARD-BUDGET: 75 s - one boot, the card's own download and one queue row of the same link, started in that order.
-// Round <N> (downloader): a row that was given another download says so.
+// Round 16070 (downloader): a row that was given another download says so.
 //
 // Measured on the live free server 2026-12-29: a second identical download request is not a second task - the server answers
 // the first task's id with "reused": true (POST the same body twice while the first runs and both answers name one id). The

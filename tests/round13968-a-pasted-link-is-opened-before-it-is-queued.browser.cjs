@@ -9,7 +9,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   const downloads = [];
   const SLOW = 900;
   let n = 0;
-  // Round <N> (w29): the card's route comes from tests/fixtures/dl-route.cjs - it answers the downloader's /health
+  // Round 13968 (w29): the card's route comes from tests/fixtures/dl-route.cjs - it answers the downloader's /health
   // probe too, which a **/tasks**-only route left to a network the test box does not have.
   await require('./fixtures/dl-route.cjs').install(p, async (route) => {
     const u = new URL(route.request().url()).pathname;
@@ -62,7 +62,7 @@ require('./round538-harness.cjs')(async ({ p, errors }) => {
   await p.locator('#dlUrl').fill('https://fixture.example/broken');
   await p.locator('#dlQAllBtn').click();
   await until(async () => (await p.evaluate(() => document.querySelectorAll('#dlQ .dl-q-item').length)) >= 7, 20000, 'the row for the link that could not be opened');
-  // Round <N> (w4): the row is drawn before its status line is written, so counting rows and reading the last one in the same breath
+  // Round 13968 (w4): the row is drawn before its status line is written, so counting rows and reading the last one in the same breath
   // read an empty row - the guard went red on a tree where the sentence is there. The wait is for the row's own text now, and the
   // assertion below still fails when the app never says it.
   await until(async () => { const r = (await rows()).slice(-1)[0] || ''; return /items could not be checked/.test(r); }, 20000,
