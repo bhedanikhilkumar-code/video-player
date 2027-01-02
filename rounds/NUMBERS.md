@@ -4576,3 +4576,7 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17721 | w2 | 2027-01-02 | Round 17721: eight more guards stop exiting before the harness can see a page error |
 | 17769 | w6 | 2027-01-02 | Round 17769 (w6): the forget chip says the true thing about a device file |
 | 17778 | w3-storage | 2027-01-02 | Round 17778 (w13): the lock screen's Stop control answers |
+| 17783 | w3-storage | 2027-01-02 | Round 17783 (w13): the Download again guard holds the finished row itself |
+| 17785 | w3-storage | 2027-01-02 | Round 17785 (w3-storage): the lane notes record the quota and two-tab seams measured today |
+| 17788 | w6 | 2027-01-02 | Round 17788 (w6, test-only): the round 16333 guard's control row no longer describes the sheet |
+| 17766 | w16 | 2027-01-02 | Round 17766 (w16, test-only): the landscape mini dock keeps its video |
