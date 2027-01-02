@@ -60513,6 +60513,11 @@ toast(T("Auto-dim: {n}").replace("{n}", T(d[1]))); var kept = null; Array.protot
     "Play or pause": ["\u091a\u0932\u093e\u090f\u0902 \u092f\u093e \u0930\u094b\u0915\u0947\u0902", "\u0a9a\u0ab2\u0abe\u0ab5\u0acb \u0a85\u0aa5\u0ab5\u0abe \u0ab0\u0acb\u0a95\u0acb"],
     "Volume": ["वॉल्यूम", "વોલ્યુમ"]
   });
+  /* Round 17771 (w13): the floating window named four of its five buttons with English words typed into the
+     markup, so a Hindi or Gujarati page still read "Previous", "Back 10 seconds", "Forward 10 seconds" and "Next"
+     beside a translated play button. The words below are the ones the app already carries: "पिछला" from the
+     previous-queue chip's own row, "પાછલું" from "Previous page"; the other three keys existed already. */
+  Object.assign(TR_MSG, { "Previous": ["पिछला", "પાછલું"] });
   (function () {
     var btn = $("pipFloatBtn286");
     if (!btn) return;
@@ -60564,7 +60569,7 @@ toast(T("Auto-dim: {n}").replace("{n}", T(d[1]))); var kept = null; Array.protot
           + ".vol{max-width:110px}";
         w.document.head.appendChild(st);
         var box = w.document.createElement("div");
-        box.innerHTML = '<div class="t"></div><div class="q" hidden></div><div class="r"><button type="button" class="prev" aria-label="Previous">\u23ee</button><button type="button" class="back" aria-label="Back 10 seconds">\u221210</button><button type="button" class="play" aria-label="' + T("Play or pause") + '">\u25b6</button><button type="button" class="fwd" aria-label="Forward 10 seconds">+10</button><button type="button" class="next" aria-label="Next">\u23ed</button></div><input type="range" class="seek" min="0" max="1" step="0.5" value="0" aria-label="Seek"><div class="tm">0:00 / 0:00</div><div class="r"><span style="font-size:0.75rem;opacity:.8">\ud83d\udd0a</span><input type="range" class="vol" min="0" max="100" step="1" value="80" aria-label="' + T("Volume") + '"></div>';
+        box.innerHTML = '<div class="t"></div><div class="q" hidden></div><div class="r"><button type="button" class="prev" aria-label="' + T("Previous") + '">\u23ee</button><button type="button" class="back" aria-label="' + T("Back 10 seconds") + '">\u221210</button><button type="button" class="play" aria-label="' + T("Play or pause") + '">\u25b6</button><button type="button" class="fwd" aria-label="' + T("Forward 10 seconds") + '">+10</button><button type="button" class="next" aria-label="' + T("Next") + '">\u23ed</button></div><input type="range" class="seek" min="0" max="1" step="0.5" value="0" aria-label="Seek"><div class="tm">0:00 / 0:00</div><div class="r"><span style="font-size:0.75rem;opacity:.8">\ud83d\udd0a</span><input type="range" class="vol" min="0" max="100" step="1" value="80" aria-label="' + T("Volume") + '"></div>';
         w.document.body.appendChild(box);
         pe = { title: box.querySelector(".t"), q: box.querySelector(".q"), play: box.querySelector(".play"), time: box.querySelector(".tm"), seek: box.querySelector(".seek"), vol: box.querySelector(".vol"), scrubbing: false };
         pe.play.addEventListener("click", function () {
@@ -60601,7 +60606,17 @@ toast(T("Auto-dim: {n}").replace("{n}", T(d[1]))); var kept = null; Array.protot
       btn.title = pipWin ? T("Floating - tap to bring the controls back here") : T("Float on top");
     }
     btn.addEventListener("click", function () { if (pipWin) { try { pipWin.close(); } catch (e) {} closePip(); } else openPip(); });
-    (window.__relang = window.__relang || []).push(function () { paintBtn(); if (pipWin) paintState(); });
+    /* Round 17771 (w13): the window's names were typed once when it opened, so switching the language with the
+       window open left the five controls in the old one. The same hook that repaints the button names them
+       again in the language the page is in now. */
+    (window.__relang = window.__relang || []).push(function () {
+      paintBtn();
+      if (pipWin) {
+        var said17771 = { prev: T("Previous"), back: T("Back 10 seconds"), play: T("Play or pause"), fwd: T("Forward 10 seconds"), next: T("Next") };
+        Object.keys(said17771).forEach(function (k17771) { var b17771 = pipWin.document.querySelector(".r button." + k17771); if (b17771) b17771.setAttribute("aria-label", said17771[k17771]); });
+      }
+      if (pipWin) paintState();
+    });
     paintBtn();
   })();
   WNEW.unshift(["Float on top", "#pipFloatBtn286"]); WNEW.length = Math.min(10, WNEW.length); wnewRender();
