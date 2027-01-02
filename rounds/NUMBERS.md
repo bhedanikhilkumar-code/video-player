@@ -4516,3 +4516,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17674 | w3-storage | 2027-01-02 | Round 17674 (w3-storage, test-only): a full device says so and still exports |
 | 17676 | w3-storage | 2027-01-02 | Round 17676 (w3-storage, test-only): a changed rating keeps one story |
 | 17665 | w12 | 2027-01-02 | Round 17665 (w12): the up-next countdown's next-video claim gets its own assertion, and a reload takes the countdown wit |
+| 17690 | w3-storage | 2027-01-02 | Round 17690 (w3-storage, test-only): the rated filter follows a rating change |
