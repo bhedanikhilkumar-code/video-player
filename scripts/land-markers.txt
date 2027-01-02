@@ -1,0 +1,9 @@
+# Round 8739: one marker per lane's most recent landing, each a string only that round introduced.
+# A landing refuses when one of these is missing from the tree, because that means the patch was written on a copy
+# taken before that round merged - which is how round 9388 took round 8738 out of the tree with every gate green.
+# Bundles are named by glob because the file name changes on every relink; the marker has to outlive that.
+app-1.*.js __vpLateLang8737
+app-1.*.js Round 9384
+index.html Round 8459
+app-3.*.js Round 9182
+app-1.*.js Round 9211 (worker 8)
