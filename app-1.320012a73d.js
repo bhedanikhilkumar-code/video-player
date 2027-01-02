@@ -58615,6 +58615,8 @@ function msPaint273() {
   // what you chose on purpose (favourite, Watch later, queue and playlist spots, star
   // rating, watch stats), and one Undo puts every store back byte for byte.
   Object.assign(TR_MSG, {
+    /* Round 17769 (w6): the chip needs a library video and said "Load a video first." over a file playing from the device - measured with a device file open and its note in the store: the chip is enabled, the file plays, and the toast said no video was loaded. It says what it really is now. */
+    "This forgets a video from your library. A file on this device keeps its note and its place.": ["यह लाइब्रेरी के वीडियो को भुलाता है. इस डिवाइस की फ़़ाइल अपना नोट और जगह रखती है.", "આ લાઇબ્રેરીના વિડિયોને ભૂલાવે છે. આ ડિવાઇસની ફાઇલ પોતાની નોંધ અને જગ્યા રાખે છે."],
     "Forget the playing video": ["चल रहा वीडियो भुलाएं", "ચાલતો વીડિયો ભૂલાવો"],
     "Forget this video completely?": ["यह वीडियो पूरी तरह भुलाएं?", "આ વીડિયો સંપૂર્ણ ભૂલી જાવ?"],
     "Forgot everything about this video.": ["इस वीडियो का सब कुछ भुला दिया.", "આ વીડિયો વિશે બધું ભૂલાઈ ગયું."],
@@ -58643,7 +58645,7 @@ function msPaint273() {
       catch (e) { try { if (window.__vpUndoWriteRefused8851) window.__vpUndoWriteRefused8851(true); } catch (x) {} return false; }
     }
     async function onForget() {
-      if (!curId) { window.toastFail9064(T("Load a video first.")); return; }
+      if (!curId) { var fileOn281 = (typeof window.__vpNoteKey10490 === "function") ? window.__vpNoteKey10490() : null; window.toastFail9064(T(fileOn281 ? "This forgets a video from your library. A file on this device keeps its note and its place." : "Load a video first.")); return; }
       if (!(await vpConfirm(T("Forget this video completely?") + " " + T("Its saved moments, note, resume position, per-video memories and history rows go. Favourite, Watch later, queue and playlist spots, the star rating and watch stats stay."), T("Forget everything")))) return;
       var id = curId;
       var snap = {};
