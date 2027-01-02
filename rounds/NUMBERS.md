@@ -4506,3 +4506,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17654 | w21 | 2027-01-02 | Round 17654: the finished-row store keeps the request that made the file |
 | 17658 | w9-notes | 2027-01-02 | Round 17658: the marker list also holds the round that keeps a dash line in a note |
 | 17660 | w3-storage | 2027-01-02 | Round 17660 (w3-storage): a no-op import offers no undo it cannot do |
+| 17584 | w2 | 2027-01-02 | Round 17584: the Large dock timer-sheet guard splits by language, landing English and Gujarati |
