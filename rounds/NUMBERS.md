@@ -4546,3 +4546,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17713 | w4 | 2027-01-02 | Round 17713 (w4): a bundle rebuild starts from the live tip, or it does not start |
 | 17670 | w29 | 2027-01-02 | Round 17670 (w29): the landed-version guard does not run itself inside its own fixture |
 | 17657 | w15 | 2027-01-02 | Round 17657 (w15): thirty guards print the suite's PASS line instead of ok |
+| 17585 | w3-storage | 2027-01-02 | Round 17585 (w17): a refused saved-searches write is said out loud, and the import guard reads a whole block |
