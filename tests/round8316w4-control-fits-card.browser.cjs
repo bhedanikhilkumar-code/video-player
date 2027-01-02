@@ -66,5 +66,4 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   }
 
   console.log('PASS round8316: ' + seen.length + ' card controls fit their card and their label at a 160px viewport, plus ' + (dl ? 'dlInfoBtn ' + dl.w + 'px' : 'no dlInfoBtn on screen') + ' | ' + table.join(' | '));
-  process.exit(0);
 }).catch((e) => { console.error(e); process.exit(1); });

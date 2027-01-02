@@ -49,5 +49,4 @@ require('./round538-harness.cjs')(async ({ p, origin }) => {
   }
 
   console.log('PASS round8317: downloader actions fit their card and their labels at 160px and 320px | ' + table.join(' | '));
-  process.exit(0);
 }).catch((e) => { console.error(e); process.exit(1); });

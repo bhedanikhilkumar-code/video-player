@@ -50,5 +50,4 @@ require(R + 'round538-harness.cjs')(async ({ p, boot }) => {
     process.exit(1);
   }
   console.log('PASS the two saved searches survive a load, with no copy and no damage notice');
-  process.exit(0);
 }).catch((e) => { console.error('Round 14597: FAIL - ' + (e && e.message || e)); process.exit(1); });
