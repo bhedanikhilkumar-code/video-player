@@ -56,17 +56,22 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.equal(a.rows.length, 4, 'four rows are drawn: ' + JSON.stringify(a.rows.length));
   assert.equal(a.boxes, 4, 'every row carries a tick box: ' + JSON.stringify({ boxes: a.boxes, rows: a.rows.length }));
 
-  // B: a search narrows the rows, and Select all still ticks the four.
+  // B: a search narrows the rows. Round 16371 (lane w27) moved what Select all takes while a search is on - the chip
+  // names the shown row and takes only that one, so the panel counts one and one box is ticked. This round repins the
+  // sentence this guard used to assert (four), which 16371 deliberately changed; what this guard is named for - the
+  // count and the ticks describing the same set - is asserted in every state below, search on and off.
   await type('alpha');
   const b0 = await screen();
   console.log('B the search: ' + JSON.stringify(b0));
   assert.equal(b0.rows.length, 1, 'the search draws one row: ' + JSON.stringify(b0.rows));
+  const chipB = await p.evaluate(() => (document.getElementById('selAll') || {}).textContent || '');
+  assert.match(chipB, /\(1 shown\)/i, 'the chip says what it will take while a search is on: ' + JSON.stringify(chipB));
   await p.evaluate(() => { const b = document.getElementById('selAll'); if (b) b.click(); });
   await p.waitForTimeout(700);
   const b = await screen();
   console.log('B Select all: ' + JSON.stringify(b));
-  assert.equal(b.said, 4, 'the panel counts four: ' + JSON.stringify(b.info));
-  assert.equal(b.ticked, b.said, 'and four boxes are ticked: ' + JSON.stringify({ said: b.said, ticked: b.ticked }));
+  assert.equal(b.said, 1, 'the panel counts the one row the search shows: ' + JSON.stringify(b.info));
+  assert.equal(b.ticked, b.said, 'and exactly that many boxes are ticked: ' + JSON.stringify({ said: b.said, ticked: b.ticked }));
 
   // C: clearing the search draws the rows again - and the ticks have to come with them.
   await type('');
@@ -85,5 +90,5 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
     try { const l = JSON.parse(localStorage.getItem('vp-library.v1') || '{}'); return (l.favs || []).map((x) => x.title); } catch (e) { return 'ERR'; }
   });
   console.log('D after Remove: ' + JSON.stringify(left));
-  assert.equal(left.length, 0, 'the four the panel counted are the four that went: ' + JSON.stringify(left));
+  assert.equal(left.length, 3, 'exactly the row the panel counted went, and the three it did not count stayed: ' + JSON.stringify(left));
 });

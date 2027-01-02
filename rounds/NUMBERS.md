@@ -4558,3 +4558,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17673 | w9-notes | 2027-01-02 | Round 17673: the peak-softener hint speaks the page language |
 | 17718 | w4 | 2027-01-02 | Round 17718 (w21): a repaired offline copy stops saying its saved bytes are missing |
 | 17717 | w5 | 2027-01-02 | Round 17717 (w5): a file with no volume of its own says which level it uses |
+| 17730 | w14 | 2027-01-02 | Round 17730: the select guard asserts what Select all does now, not what it did before 16371 |
