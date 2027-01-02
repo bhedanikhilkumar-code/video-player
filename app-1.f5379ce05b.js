@@ -41030,6 +41030,9 @@ $("plPasteAdd").addEventListener("click", function () {
          the words on screen and the count, so the pass finds them already there and leaves it alone. */
       var plvNameW6 = T("Videos") + " (" + pl.items.length + "): " + (isOpen ? T("Hide the videos in this playlist") : T("Show the videos in this playlist")) + ": " + pl.name;
       chip.setAttribute("aria-label", plvNameW6);
+      /* round-17748: the chip is painted in its finished form - the icon, not the emoji - so a repaint cannot show
+         the raw glyph for a frame, and a device without an emoji font never shows the missing-glyph box. */
+      try { if (window.__vpSweep17748) window.__vpSweep17748(chip); } catch (e17748) {}
       if (!isOpen) return;
       var box = document.createElement("div");
       box.className = "plv-box";
@@ -90302,6 +90305,10 @@ document.addEventListener("vp-local-video-ready", function () { window.__vpSourc
       if (node.parentNode) node.parentNode.replaceChild(frag, node);
     }
   }
+  /* round-17748: the playlist row's Videos chip paints the film emoji and this sweep turns it into an icon - but
+     every repaint wrote the emoji back and waited for the next pass, so the row showed the glyph again for a
+     moment. The sweep is reachable by name so a chip that paints itself can finish in the same breath. */
+  window.__vpSweep17748 = sweep;
   var queued = false, pendingRoots = [];
   /* Round NNNN (w5): this swept the whole document on every mutation batch - measured on a 200-row library, six search keystrokes
      took 1463 ms with the sweep and 680 ms with it stubbed out, about 130 ms a keystroke walking 6941 text nodes to find the few
