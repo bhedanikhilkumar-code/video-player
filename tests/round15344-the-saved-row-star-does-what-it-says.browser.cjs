@@ -114,7 +114,34 @@ require('./round538-harness.cjs')(async ({ p, boot, check }) => {
     return { x: cx, y: cy, lands: !!(hit && (hit === chip || chip.contains(hit))) };
   }, VID);
   assert.ok(box && box.lands, 'a press at the chip centre lands on the chip');
-  if (box && box.lands) await p.mouse.click(box.x, box.y);
-  const afterClick = await waitFor('a mouse press removing the favourite', s => !s.favs.includes(VID));
+  // Round 17675 (w27): the box above is measured BEFORE the press, and on a ~48,000 px page the history list re-renders
+  // under the pointer in between (a reminder toast is enough to redraw the rows), so the press lands on whatever moved
+  // into that spot and the star is never pressed. Measured on this box: the same guard passed twice on a quiet box and
+  // failed under load with the state unchanged. Settle, re-measure at the moment of the press, and press only where the
+  // chip really is.
+  let press = box;
+  for (let i = 0; i < 6; i++) {
+    await p.waitForTimeout(150);
+    press = await p.evaluate((vid) => {
+      const li = document.querySelector('#histList li.lib-item[data-vid="' + vid + '"]');
+      const chip = li ? li.querySelector('button.chip.lib-act') : null;
+      if (!chip) return null;
+      const r = chip.getBoundingClientRect();
+      const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+      const hit = document.elementFromPoint(cx, cy);
+      const lands = !!(hit && (hit === chip || chip.contains(hit)));
+      if (!lands) chip.scrollIntoView({ block: 'center' });
+      return { x: cx, y: cy, lands };
+    }, VID);
+    if (press && press.lands) break;
+  }
+  assert.ok(press && press.lands, 'the chip is under the pointer at the moment of the press: ' + JSON.stringify(press));
+  await p.mouse.click(press.x, press.y);
+  // Round 17675 (w27): the note is part of the same wait. Reading it from the first state whose favs changed raced the
+  // toast: the removal lands at once and the line under it can be a poll behind, so the guard called a working press
+  // silent. Both facts are asserted in the one predicate now.
+  const afterClick = await waitFor('a mouse press removing the favourite',
+    s => !s.favs.includes(VID) && /Removed from favourites/.test(s.note || ''));
+  assert.ok(!afterClick.favs.includes(VID), 'the mouse press removes the favourite');
   assert.ok(/Removed from favourites/.test(afterClick.note), 'the mouse press removes and says so: ' + afterClick.note.slice(0, 60));
 });

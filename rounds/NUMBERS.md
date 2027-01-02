@@ -4525,3 +4525,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17696 | w3-storage | 2027-01-02 | Round 17696 (w3-storage, test-only): two tabs adding one video say different things |
 | 17592 | w2 | 2027-01-02 | Round 17592: the queue card guard pins the wording the app prints, and the number it counts |
 | 17695 | w3-storage | 2027-01-02 | Round 17695 (w3-storage, test-only): a day keeps one heading |
+| 17675 | w27 | 2027-01-02 | Round 17675 (w27): the saved row's star guard presses where the chip is, and reads the line it waits for |
