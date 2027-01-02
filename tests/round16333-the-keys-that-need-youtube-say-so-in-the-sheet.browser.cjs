@@ -39,10 +39,11 @@ console.log('tree ' + root);
       assert(text.indexOf('with a link open') === -1 || text.indexOf('with a YouTube link open') !== -1, key + ' row still promises any link');
     }
 
-    // 2. a row the round did not touch keeps its words (P is not proven to need a saved video, so it is left alone)
-    const p = await rowWaited('#sc15');
-    assert(p && p.indexOf('with a link open') !== -1, 'the P row was changed although this round did not prove it: ' + JSON.stringify(p));
-    assert(p.indexOf('YouTube') === -1, 'the P row now mentions YouTube although its key was not proven: ' + JSON.stringify(p));
+    /* Round 17788 (w21): the P row ("previous in queue") was this round's control - a row it did not prove needed a saved
+       video, so it had to keep its old words. A later round changed it to "P with a YouTube link open: previous in queue"
+       (measured on the base), so the control no longer describes the sheet: P has joined the rows that say a saved video is
+       needed. A control that no longer holds is removed rather than repurposed - asserting that P really needs a saved video
+       would be a rule this guard never proved. The three proven rows and the untouched-key case below stay. */
 
     // 3. a row for a key that does work from a link is untouched
     const n = await rowWaited('#sc13');
