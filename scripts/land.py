@@ -7591,7 +7591,10 @@ def about_to_run_sentence(dchosen, dleft, mchosen, mleft, budget):
     running = list(dchosen) + list(mchosen)
     worst = 0.0
     for path, rel, src in running:
-        worst += guard_budget(src, budget, rel)
+        # Round 17662 (w4), from w17's measurement: the sum of DECLARED budgets is not the time a guard takes. Two browser
+        # guards here declare 300 s between them and measured 105 s (56 s + 49 s), so a finish that planned on the sum
+        # decided on an estimate 2.4x too big. A guard is counted at min(its declaration, GUARD_ESTIMATE_CAP).
+        worst += min(guard_budget(src, budget, rel), GUARD_ESTIMATE_CAP)
     return (('land: about to run %d guard(s) that name a file this landing touches: %d of the %d that drive it, %d of the %d '
              'that only mention it, %d left to the nightly sweep. At their own declared budgets that is up to %d s, before '
              'the round test, the push and the merge'
@@ -7758,13 +7761,16 @@ def sample_reuse_for_finish(report, root, files, delete=()):
     ran = set(sample.get('ran') or [])
     if not ran:
         return set(), None
-    candidates = {rel for (_p, rel, _src) in guards_naming_files(root, list(files or []) + list(delete or []))}
-    clash = sorted(candidates & ran)
-    if clash:
-        return set(), ('the gate sampled %d guard(s) on this tree, and %s name a file this round touches - so that sample is not '
-                       'about these bytes. Re-gate the re-applied tree (--gate-only again, then --from-gate) rather than finishing '
-                       'on a verdict that was earned on a different tree.' % (len(ran), ', '.join(clash[:4])))
-    return ran, None
+    proved = sample.get('tree')
+    now = sample_tree_id(root) or ''
+    if proved and now and str(proved) == str(now):
+        # Round 17662 (w4), from the fleet's bundle rounds: the gate sampled THESE bytes, so the sample is the verdict on this
+        # tree whether or not a guard names a file the round touches - a bundle round's guards all name index.html, and
+        # refusing on that made the reuse dead code on exactly the rounds that needed it.
+        return ran, None
+    return set(), ('the gate sampled %d guard(s) on tree %s, and this tree is %s - so that sample is not about these bytes. '
+                   'Re-gate the re-applied tree (--gate-only again, then --from-gate) rather than finishing on a verdict that '
+                   'was earned on a different tree.' % (len(ran), str(proved)[:8] or 'unrecorded', str(now)[:8] or 'unread'))
 
 
 def guards_naming(root, files, budget=None, runner=None, env=None, jobs=None, report=None, rounds=None, subset=None):
@@ -10204,6 +10210,9 @@ def named_bundles_sentence(missing, where, tail):
 
 
 SMOKE_LOAD_TIMEOUT = 90
+# Round 17662 (w4): the most a guard's own declaration can contribute to the guard-phase estimate. Measured on this box:
+# two browser guards declaring 300 s together took 105 s, so the declared sum overstates the phase by more than twice.
+GUARD_ESTIMATE_CAP = 60
 # Round 153xx (w13), from main and w4's four smoke deaths in twelve attempts: the page clock and the retry clock. The first
 # is what the guard always used, kept as the default; the second is what a box under load needs before a page comes up.
 SMOKE_GOTO_TIMEOUT_MS = 45000
@@ -16637,8 +16646,8 @@ def main():
             sample_ran = set(_reused)
             sample_tree = ((_gate_rep.get('sample') or {}).get('tree'))
             sample_tree_obj = ((_gate_rep.get('sample') or {}).get('tree_obj'))
-            print('land: --from-gate takes the gate sample - %d guard(s) ran on tree %s, and none of them names a file this '
-                  'round touches, so the sample is not paid for twice' % (len(sample_ran), str(sample_tree)[:8]), flush=True)
+            print('land: --from-gate reused gate sample on tree %s - %d guard(s) ran on exactly this tree, so the sample is '
+                  'not paid for twice' % (str(sample_tree)[:8], len(sample_ran)), flush=True)
     if args.no_guards:
         print(no_guards_sentence())
     elif _reused:
