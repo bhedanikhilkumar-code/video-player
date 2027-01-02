@@ -3740,6 +3740,13 @@ label:has(> input[type="checkbox"]), label:has(> input[type="radio"]) { min-heig
    that is measured below. A native checkbox cannot: Chrome ignores padding on it (computed padding stays
    0 px), so the checkboxes are left for their own round. */
 select { box-sizing: content-box !important; padding: 2px 0 !important; margin: -2px 0 !important; background-clip: padding-box !important; }
+/* Round 17664 (w11): a select that sits in a label field keeps its padding inside its track. The rule above holds every
+   select at content-box on purpose - a select draws its own padding and keeps its native look - but a field row puts the
+   select in a grid or flex track and gives it width:100%, so the padding landed outside the track. Measured at 390px on
+   the search builder's three dropdowns: a 294px row holding 340px selects whose right edge sat 46px past the row, at the
+   viewport edge, until fit() (round 423) fitted them when the card was opened. A select directly inside a label is a field
+   control in a track, never a control that owns its row, so its padding belongs inside its width from the first paint. */
+label > select { box-sizing: border-box !important; }
 #toTop { box-sizing: content-box !important; padding: 2.5px !important; margin: -2.5px !important; }
 /* The smart form's select sat 11 px above its checkbox; the padding closed that gap, so the row gets it back. */
 .smart-form262 { row-gap: 15px !important; }
