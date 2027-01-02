@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('fs');
 require('./round445-harness.cjs')(async({p,pick,bytes})=>{
  await pick();await p.locator('#lpVideo').evaluate(v=>v.pause());await p.locator('#playbackCues509 > summary').click();
  await p.locator('#pcName509').fill('Slow the solo');await p.locator('#pcTime509').fill('5');await p.locator('#pcAdd509').click();await p.locator('#pcExchange509 summary').click();
- const download=p.waitForEvent('download');await p.locator('#pcExport509').click();const d=await download;const sheet=JSON.parse(fs.readFileSync(await d.path(),'utf8'));
+ const download=p.waitForEvent('download');await p.locator('#pcExport509').click();const d=await download;const t509x='/tmp/r509x-'+Date.now()+'.json';await d.saveAs(t509x);const sheet=JSON.parse(fs.readFileSync(t509x,'utf8'));
  assert.equal(sheet.app,'hd-video-player-cues');assert.equal(sheet.file.name,'Opening.mp4');assert.equal(sheet.cues.length,1);assert.equal(sheet.cues[0].time,5);
  const upload=async(data)=>{await p.locator('#pcFile509').setInputFiles({name:'cues.json',mimeType:'application/json',buffer:Buffer.from(typeof data==='string'?data:JSON.stringify(data))});};
  sheet.cues[0].name='<b>Imported literal title</b>';sheet.cues[0].value=.5;await upload(sheet);await p.waitForFunction(()=>!document.querySelector('#pcReview509').hidden);
