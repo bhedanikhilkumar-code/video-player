@@ -1,7 +1,7 @@
 // GUARD-BUDGET: 60 s
 // Round 15550 (w4): 15472's ledger row and the w30 note say the same thing, and it is what that round did.
 // The defect: 15472 landed the volume-control kit, but its rounds/NUMBERS.md row carried the playlist round's title and
-// the kit's note shipped the literal heading "### Round <N> (w30)" with a second <N> in the guard path it names.
+// the kit's note shipped the literal heading "### Round 15550 (w30)" with a second <N> in the guard path it names.
 const fs = require('fs');
 const path = require('path');
 const root = path.join(__dirname, '..');

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 require('./round445-harness.cjs')(async({p,boot})=>{
  // seed: one unfinished file (position saved), one played-3-times file, one opened once
- /* Round <N> (w31, test-only repair): the seed was written before the first boot, so it landed on whatever page the harness
+ /* Round 505 (w31, test-only repair): the seed was written before the first boot, so it landed on whatever page the harness
     starts with and the shelf opened with a single row (measured: rows.length 1, expected 3, and the base guard was red for
     that alone). Boot first, seed on the app's own origin, boot again - the shape the shelf's other guards use. The place is
     keyed the way this build writes it (round 12992, "file:<name>|<size>|<modified>"): with a bare-name place and a bare-name
@@ -41,7 +41,7 @@ require('./round445-harness.cjs')(async({p,boot})=>{
  assert.ok((await p.evaluate(()=>document.querySelector('#lpRecs505 .rec-sub').textContent)).startsWith('અહીંથી ચાલુ: 1:34'));
  await p.screenshot({path:'/downloads/r505-recs-gu.png'});
  // hide removes the row and its saved position
- /* Round <N> (w31, test-only repair): the hide press was an unguarded find().querySelector().click() chain - a missing row
+ /* Round 505 (w31, test-only repair): the hide press was an unguarded find().querySelector().click() chain - a missing row
     threw a TypeError out of the evaluate and the guard died on its own error. It says what it found now, and the press is
     asserted. */
  const hidePress=await p.evaluate(()=>{const li=[...document.querySelectorAll('#lpRecs505 .pl-item')].find(x=>{const n=x.querySelector('.pl-name');return n&&n.textContent==='New clip.mp4';});if(!li)return 'no row for New clip.mp4';const del=li.querySelector('.pl-del');if(!del)return 'the row has no hide chip';del.click();return 'pressed';});
@@ -53,7 +53,7 @@ require('./round445-harness.cjs')(async({p,boot})=>{
  // history hook: picking a real file records an open
  await p.evaluate(()=>{const v=document.querySelector('#lpVideo');v.dataset.fileName276='Hook test.mp4';window.__vpLpHistNote505('Hook test.mp4',42);});
  const h=await p.evaluate(()=>JSON.parse(localStorage.getItem('vp-lphist.v1')));
- /* Round <N> (w31, test-only repair): the row is keyed by the file's identity ("file:<name>|<size>|<modified>", round
+ /* Round 505 (w31, test-only repair): the row is keyed by the file's identity ("file:<name>|<size>|<modified>", round
     13391), so a lookup under the bare name read undefined and threw a TypeError out of the guard. The row for this name is
     found by either shape, and a missing row is named instead of crashing. */
  const hk505=Object.keys(h||{}).find(k=>k.indexOf('file:Hook test.mp4|')===0||k==='Hook test.mp4');

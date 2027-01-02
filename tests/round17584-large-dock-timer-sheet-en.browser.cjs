@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 require('./round538-harness.cjs')(async ({p,c}) => {
   const cdp=await c.newCDPSession(p);
   const seconds=()=>p.evaluate(()=>document.getElementById('miniSleepBtn304').textContent.match(/\d+(?::\d\d){1,2}/)?.[0].split(':').reduce((s,n)=>s*60+Number(n),0));
-  /* Round <N> (w31, test-only repair): boundingBox() answers null while an element is between layouts - the sheet's buttons
+  /* Round 17584 (w31, test-only repair): boundingBox() answers null while an element is between layouts - the sheet's buttons
      are mid-transition right after it opens, and on a loaded box that window is wide. This read .x off the null and the guard
      died on its own TypeError (HARNESS-FAIL "Cannot read properties of null (reading 'x')"), which is no verdict about the
      page. It waits for the control, waits for its rect to hold still, and says so plainly when the control never arrives. */
@@ -48,7 +48,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
     }
     await p.waitForFunction(lang=>document.documentElement.lang===lang,lang,{timeout:10000});
     for(const paused of [false,true]){
-      /* Round <N> (w31, test-only repair): both presses were unguarded reads - a missing switch or chip threw a
+      /* Round 17584 (w31, test-only repair): both presses were unguarded reads - a missing switch or chip threw a
          TypeError out of the evaluate and the guard died on its own error instead of naming the page. Asserted now. */
       const sleepPress = await p.evaluate(paused=>{
         const opt=document.getElementById('sleepPlayOnly'); if(!opt) return 'no play-only switch'; if(opt.checked!==paused) opt.click();
@@ -60,7 +60,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
       await p.waitForFunction(()=>document.getElementById('miniSleepBtn304').getAttribute('aria-haspopup')==='dialog',null,{timeout:2500});
       // Round 3391: a confirmation note now owns the dock row while it shows, so the
       // countdown chip is hidden for those seconds. Measure the chip once the note has gone.
-      /* Round <N> (w31, test-only repair): Playwright's "visible" is a non-empty box, not a chip on the row - while the
+      /* Round 17584 (w31, test-only repair): Playwright's "visible" is a non-empty box, not a chip on the row - while the
          dock's confirmation note owns the row the chip is moved off-screen (measured on another lane's box: chip y -75
          against a dock at y 80), and a reading taken then called a working control broken. The wait is for the chip to be
          inside the dock's own box, and a chip that never arrives there is named with both rects. In portrait the app leaves
@@ -92,7 +92,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
       assert.ok(geomNow.ok,'chip row se bahar - the countdown chip never came inside the dock row (a chip outside the row is the defect, not a slow note): '+JSON.stringify(geomNow));
       const large=await p.locator('#playerDock').boundingBox(), t=await chip.boundingBox();
       assert.equal(large.width, fullLandscape, 'the active timer does not shrink Large');
-      /* Round <N> (w31, test-only repair): this pinned "at least 60px wider", a margin measured when Standard was 440
+      /* Round 17584 (w31, test-only repair): this pinned "at least 60px wider", a margin measured when Standard was 440
          at this viewport. Standard is 520 now and both sizes are capped by the viewport (standard 520 = 100vw - 48,
          large 536 = 100vw - 32 at 568 wide - measured on tip 30ddc5ef), so the 60px margin was a stale premise rather
          than a broken promise. What the chip promises is that Large is wider than Standard; that is what is pinned now,

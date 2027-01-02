@@ -62,7 +62,7 @@ function seedLib(withResume) {
     assert.match(withResume.shown, /jog your memory/, 'the resume line is still spoken: ' + JSON.stringify(withResume));
     assert.equal(withResume.undo, true, 'and its Undo is still offered: ' + JSON.stringify(withResume));
 
-    /* Round <N> (w31, test-only repair): the undo note names the way to undo that fits the pointer - "press Alt+Z to
+    /* Round 16907 (w31, test-only repair): the undo note names the way to undo that fits the pointer - "press Alt+Z to
        undo" on a mouse, "tap Undo to put it back" on a finger (round 16530, measured on a coarse-pointer phone). Pinning
        the keyboard wording alone failed the 320 coarse pass over a sentence the app means to change there. */
     assert.match(withResume.shown, /(Alt\+Z to undo|tap Undo to put it back)/, 'and the note still names the way to undo for this pointer: ' + JSON.stringify(withResume));

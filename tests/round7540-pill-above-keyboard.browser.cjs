@@ -14,7 +14,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   }, h);
   const box = () => p.evaluate(() => {
     const pl = document.getElementById('sleepPill'), r = pl.getBoundingClientRect();
-    /* Round <N> (w31, test-only repair): the dismiss button carries an icon (span.vp-ic > svg > path) and a hit test at its
+    /* Round 7540 (w31, test-only repair): the dismiss button carries an icon (span.vp-ic > svg > path) and a hit test at its
        centre lands on that path, which has no id - so this read "path" and called a reachable control unreachable. Measured
        on the tip with the keyboard open: the path's closest('#sleepPillOff') is the button, and the pill's bottom is 416
        above the keyboard top at 424. The nearest ancestor with an id is the control the person actually presses. */
@@ -28,7 +28,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await p.waitForFunction(() => playerDock.classList.contains('is-mini'));
   await p.addStyleTag({ content: '#playerDock.is-mini{animation:none!important}' });
   await p.waitForTimeout(400);
-  /* Round <N> (w31, test-only repair): the sleep-chip press was an unguarded find().click() - a missing chip threw a
+  /* Round 7540 (w31, test-only repair): the sleep-chip press was an unguarded find().click() - a missing chip threw a
      TypeError out of the evaluate and the guard died on its own error. Asserted now. */
   const sleepPress = await p.evaluate(() => { const b = [...document.querySelectorAll('#sleepChips button')].find(b => /10/.test(b.textContent)); if (!b) return 'no 10-minute sleep chip'; b.click(); return 'pressed'; });
   assert.equal(sleepPress, 'pressed', 'the 10-minute sleep chip was pressed: ' + sleepPress);

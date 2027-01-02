@@ -5,7 +5,7 @@
 // task ids those rows were given stop working fifteen minutes after their task, so re-attaching to them would put
 // a row on screen that cannot do what it says.
 //
-// Round <N> (w31, test-only repair) - the pins below followed a fixture that started nothing, and this fixture
+// Round 922 (w31, test-only repair) - the pins below followed a fixture that started nothing, and this fixture
 // starts one: "Queue all" begins the first row, so startsBefore is 1, and the reload finds a download already
 // running. The app says so ("Finishing the download you started before the page reloaded... 10%"), which is the
 // truth about what it found; the old sentence ("2 queued downloads came back and are waiting") belongs to a reload
@@ -49,7 +49,7 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const before = await rows();
   assert.equal(before.length, 2, 'two items are queued (' + before.join(' | ') + ')');
   const startedBefore = starts;
-  /* Round <N> (w31, test-only repair): "Queue all" starts the first row, so this fixture has one download running when
+  /* Round 922 (w31, test-only repair): "Queue all" starts the first row, so this fixture has one download running when
      the reload comes - startsBefore is 1, not 0. The app then says what it found ("Finishing the download you started
      before the page reloaded... 10%"), and that is the truth; the old pin ("2 queued downloads came back and are
      waiting") belonged to a reload with nothing in flight. What this guard is about - the rows survive and nothing new

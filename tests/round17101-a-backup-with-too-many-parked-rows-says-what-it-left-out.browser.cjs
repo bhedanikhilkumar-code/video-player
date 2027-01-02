@@ -26,7 +26,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
       input.dispatchEvent(new Event('change', { bubbles: true }));
     }, JSON.stringify(file));
     await p.waitForTimeout(800);
-    /* Round <N> (w3): the press was never checked, so a confirm that had not painted yet left the guard measuring an
+    /* Round 17101 (w3): the press was never checked, so a confirm that had not painted yet left the guard measuring an
        import that never happened and blaming the app for it. The press reports whether it landed. */
     const pressed = await p.evaluate(() => {
       const bg = document.getElementById('vpAskBg');

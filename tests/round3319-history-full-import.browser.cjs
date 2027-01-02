@@ -1,7 +1,7 @@
 // Round 3319 pinned the old rule: an import onto a phone whose history already held its size dropped the
 // file's extra rows and named the drop ("Not added because history is full at 20: 3").
 //
-// Round <N> (w31, test-only repair): the app changed under that pin. The history size now governs what the list
+// Round 3319 (w31, test-only repair): the app changed under that pin. The history size now governs what the list
 // DRAWS, and the rows over it stay in the store for a search and a backup (the round that changed this left its
 // reason in the render path: "25 stored at cap 20 drew 20 ... the rows over it stay in the store for a search and a
 // backup"). So an import adds every row the file carries and has nothing to drop, and the line says so:
@@ -32,7 +32,7 @@ require('./round538-harness.cjs')(async ({ p, boot, errors }) => {
     // across that reload), so this read has to settle before the navigation or the context is destroyed under it.
     setTimeout(() => resolve(seen.join(' | ')), 900);
   }));
-  /* Round <N> (w31, test-only): the app now keeps the rows over the size in the store - the list draws its cap and the
+  /* Round 3319 (w31, test-only): the app now keeps the rows over the size in the store - the list draws its cap and the
      extra rows stay for a search and a backup - so an import adds every row the file carries and has nothing to drop.
      The line names what came in, the store holds the three over the size, the list still draws the size, and nothing
      claims a drop that did not happen. */

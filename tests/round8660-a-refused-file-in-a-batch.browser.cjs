@@ -36,7 +36,7 @@ const pick=async(list,clicks)=>{
   await p.setInputFiles('#lpFile',[]);await p.waitForTimeout(220);
   await p.setInputFiles('#lpFile',list);await p.waitForTimeout(1800);
   for(const id of clicks){await p.evaluate(x=>document.getElementById(x).click(),id);
-    /* Round <N> (w31, test-only repair): a fixed 1.6 s after the press was the whole wait for the sniff's answer, and
+    /* Round 8660 (w31, test-only repair): a fixed 1.6 s after the press was the whole wait for the sniff's answer, and
        the answer now lands later than that on a busy run - measured on tip 229e057a: the Hindi state still read the
        pick-time line "...मीडिया कंट्रोल वहां मिलेंगे..." when the assertion ran, and the same guard had passed on
        1d980f08. The guard waits for the line to settle instead of guessing a number: stable on two samples, at least
@@ -49,12 +49,12 @@ const pick=async(list,clicks)=>{
   }
   return st();
 };
-/* Round <N> (w31, test-only repair): both surfaces may add one truthful clause after the refusal sentence - "The file
+/* Round 8660 (w31, test-only repair): both surfaces may add one truthful clause after the refusal sentence - "The file
    that was playing was replaced - press Alt+Z to bring it back." - when the refused pick displaced a file that was
    playing (measured on the tip: the first empty-file pick comes right after a playing file, so the clause is there and
    true). The pin is the sentence itself, on both surfaces, so the clause is stripped before the comparison instead of
    the whole line being refused. */
-/* Round <N> (w31, test-only repair, second clause): round 16941 landed after this pin and gave the player line a
+/* Round 8660 (w31, test-only repair, second clause): round 16941 landed after this pin and gave the player line a
    truthful batch prefix - "File 1 of 2: junk.mp4 - " before the refusal - so the line carries two truthful
    additions and the sentence is what stays pinned. The prefix is stripped from the player line only; the recovery
    card carries the sentence alone and is still compared as it is. */

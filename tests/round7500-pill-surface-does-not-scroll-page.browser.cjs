@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 // w31 test-only repair (press asserted): w31SleepPress7500TODAY
 require('./round538-harness.cjs')(async ({p,c}) => {
   const cdp=await c.newCDPSession(p);
-  /* Round <N> (w31, test-only repair): both readings were taken on a fixed clock - 300 ms after scrollTo and 350 ms after
+  /* Round 7500 (w31, test-only repair): both readings were taken on a fixed clock - 300 ms after scrollTo and 350 ms after
      the swipe - while the page scrolls smoothly. A reading taken mid-animation is not a reading of where the swipe left the
      page: measured on the gate, one pass read "300 -> 365" from a drag the product did not scroll, and three passes on the
      same page each read 300 -> 300. The scroll position is settled first now: two equal readings 100 ms apart, or the last
@@ -28,7 +28,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await p.waitForFunction(()=>playerDock.classList.contains('is-mini'));
   await p.addStyleTag({content:'#playerDock.is-mini{animation:none!important}'});
   await p.waitForTimeout(500);
-  /* Round <N> (w31, test-only repair): the sleep-chip press was an unguarded find().click() - a missing chip threw a
+  /* Round 7500 (w31, test-only repair): the sleep-chip press was an unguarded find().click() - a missing chip threw a
      TypeError out of the evaluate and the guard died on its own error. The press is asserted and the pill is polled for
      instead of a fixed 900 ms sleep. */
   const sleepPress=await p.evaluate(()=>{const b=[...document.querySelectorAll('#sleepChips button')].find(b=>/10/.test(b.textContent));if(!b)return 'no 10-minute sleep chip';b.click();return 'pressed';});
@@ -37,7 +37,7 @@ require('./round538-harness.cjs')(async ({p,c}) => {
   await p.waitForTimeout(300);
   await p.evaluate(()=>window.scrollTo(0,300));
   await settle();
-  /* Round <N> (w31, test-only repair): the drag point was measured once, long before the swipe, and the swipe then trusted it.
+  /* Round 7500 (w31, test-only repair): the drag point was measured once, long before the swipe, and the swipe then trusted it.
      On a loaded box the touch landed on the page instead - the page scrolled by exactly the drag distance (65 px, "300 -> 365")
      and the guard read that as the pill letting the page through. The point is re-measured right before the drag, asserted to
      be on the pill, and the pill itself proves it took the touch: a touchstart listener armed for this one drag. A touch that
