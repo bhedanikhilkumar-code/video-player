@@ -5992,6 +5992,45 @@ def hold_over_cap(held, cap=None):
     return 1 if (cap and held > cap) else 0
 
 
+def _carried_tag_commit(tok, tag):
+    """The commit a published tag points at, or None."""
+    try:
+        ref = api('GET', '/repos/%s/git/ref/tags/%s' % (REPO, tag), tok=tok, quiet=True) or {}
+        obj = (ref.get('object') or {})
+        if obj.get('type') == 'tag':
+            tagobj = api('GET', '/repos/%s/git/tags/%s' % (REPO, obj.get('sha')), tok=tok, quiet=True) or {}
+            return (tagobj.get('object') or {}).get('sha')
+        return obj.get('sha')
+    except Exception:
+        return None
+
+
+def round_named_by(root, sha):
+    """The round a merge's subject names, or None - used to say who published a version first."""
+    try:
+        out = subprocess.run(['git', 'log', '-1', '--format=%s', sha], cwd=root, capture_output=True, text=True,
+                             timeout=GIT_TIMEOUT)
+    except (subprocess.SubprocessError, OSError):
+        return None
+    return round_number_in((out.stdout or '').strip()) if out.returncode == 0 else None
+
+
+def duplicate_version_sentence(version, tag, merge_sha, published_round=None):
+    """The sentence for a landing whose commit carries a version another merge already published, or None.
+
+    Round 17743 (w4), from 17338: it was given v666.8 and merged carrying 665.4.0, which round 17326 had already published as
+    v665.4. Main then carried a second commit with a version another merge owns, no tag could be cut for it, and the row the
+    landing wrote reads like a missing tag. This is the class, stopped where the fact is: the version the commit carries.
+    """
+    if not version or not tag:
+        return None
+    return ('this landing\'s commit carries %s, and %s is already published%s - so the merge would put a second commit on '
+            'main carrying a version another merge owns, and no tag could be cut for it. Nothing was merged. The version this '
+            'landing was given has to reach the commit (package.json is a declared file of the round), or the round takes a '
+            'version of its own.'
+            % (version, tag, (' by round %s' % published_round) if published_round else ''))
+
+
 def hold_cap_refusal(held, cap=None):
     """The sentence for a landing that has held the lock past the cap, or None when it has not.
 
@@ -17693,6 +17732,18 @@ def main():
             _named_gone = missing_named_bundles(named_bundles(root), lambda n: n in carried)
             if _named_gone:
                 stop(2, named_bundles_sentence(_named_gone, 'the commit %s' % new_sha, 'Nothing was merged.'))
+        # Round 17743 (w4), from 17338's duplicate version: the version the COMMIT carries is the fact, not the one the call was
+        # given. If that version's tag is already on origin at another merge, this landing stops before the merge rather than
+        # putting a second commit on main under a version another merge owns.
+        # Only a landing that publishes a version can own a duplicate: a tooling round takes no version, so its commit
+        # carries the base's on purpose and the base's tag is expected to exist. Measured on this round's own first landing:
+        # it refused itself with "carries 826.9.0, and v826.9 is already published by round 17723", which is what every
+        # tooling round would have hit.
+        _carried_ver = version_in_commit(tok, new_sha) if declares_version(args.files) else None
+        _carried_tag = tag_name_for(_carried_ver) if _carried_ver else None
+        if _carried_tag and tag_points_at_this_merge(tok, _carried_ver, new_sha) is False:
+            _owner = round_named_by(root, _carried_tag_commit(tok, _carried_tag) or '')
+            stop(4, duplicate_version_sentence(_carried_ver, _carried_tag, new_sha, _owner))
         ver = commit_info['commit']['verification']
         base_tree = api('GET', '/repos/%s/commits/%s' % (REPO, args.base), tok=tok)['commit']['tree']['sha']
         if trees_equal(base_tree, commit_info['commit']['tree']['sha']):
