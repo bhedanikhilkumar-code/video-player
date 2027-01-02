@@ -80,13 +80,18 @@ process.chdir(path.join(__dirname, '..'));
     // guard slower than the landing call that has to run it, and the shape is the same one the other two prove.
     for (const secs of [3, 5]) {
       const r = await caseOf(secs, Math.round((secs * 1000 + 2500) / 150));
-      assert.ok(r.firstBar, secs + 's: the bar appears when the video ends (' + JSON.stringify(r.labels.slice(0, 3)) + ')');
-      assert.ok(String(r.firstBar.label).startsWith('Next in ' + secs + 's: '), secs + 's: and it starts at the number the setting names (' + r.firstBar.label + ')');
-      assert.ok(r.lastSecond, secs + 's: the countdown prints its own last second (' + JSON.stringify(r.labels) + ')');
+      assert.ok(r.firstBar, 'the bar appears when the video ends (' + secs + 's: ' + JSON.stringify(r.labels.slice(0, 3)) + ')');
+      assert.ok(String(r.firstBar.label).startsWith('Next in ' + secs + 's: '), 'the countdown starts at the number the setting names (' + secs + 's: ' + r.firstBar.label + ')');
+      assert.ok(r.lastSecond, 'the countdown prints its own last second (' + secs + 's: ' + JSON.stringify(r.labels) + ')');
+      // Round 17665 (w12): this read used to be the guard's only word on whether the next video starts, and it read
+      // .ms straight off a trace entry that is undefined when nothing starts - so a countdown that ended and played
+      // nothing left the guard as HARNESS-FAIL ("Cannot read properties of undefined"), which the fleet reads as
+      // "not measured". The claim gets its own assertion first, so a broken control is a named red.
+      assert.ok(r.advance, 'the next video starts when the countdown reaches zero (' + secs + 's: ' + JSON.stringify(r.labels) + ')');
       const waited = r.advance.ms - r.lastSecond.ms;
       assert.ok(waited >= 600 && waited <= 1400,
-        secs + 's: the next video starts about one second after the app says "Next in 1s", not more and not less (' + waited + ' ms)');
-      assert.ok(r.labels.length >= 2 && r.labels[r.labels.length - 1].startsWith('Next in 1s: '), secs + 's: and the countdown runs all the way down (' + JSON.stringify(r.labels) + ')');
+        'the next video starts about one second after the app says "Next in 1s", not more and not less (' + secs + 's: ' + waited + ' ms)');
+      assert.ok(r.labels.length >= 2 && r.labels[r.labels.length - 1].startsWith('Next in 1s: '), 'and the countdown runs all the way down (' + secs + 's: ' + JSON.stringify(r.labels) + ')');
     }
 
     const ten = await caseOf(10, 22);
@@ -99,6 +104,50 @@ process.chdir(path.join(__dirname, '..'));
     assert.equal(off.firstBar, undefined, 'Off: no bar is ever shown (' + JSON.stringify(off.labels) + ')');
     assert.ok(off.advance && off.advance.ms < 2000, 'Off: and the next video starts at once (' + (off.advance && off.advance.ms) + ' ms)');
 
-    console.log('PASS the up-next countdown keeps its own time at 3, 5 and 10 seconds, and Off shows nothing and advances at once');
+    // Round 17665 (w12): the countdown is a page timer, so a reload has to take it with it. A countdown that survived a
+    // reload would replace a video the person never chose, at a moment they were not watching the bar.
+    const reloadCase = async () => {
+      await p.evaluate(() => {
+        const pr = JSON.parse(localStorage.getItem('vp-prefs.v1') || '{}');
+        pr.upnextSecs = 5; pr.autoCont = true;
+        localStorage.setItem('vp-prefs.v1', JSON.stringify(pr));
+        localStorage.setItem('vp-library.v1', JSON.stringify({
+          queue: [{ id: 'dQw4w9WgXcQ', title: 'First one' }, { id: 'aqz-KE-bpKQ', title: 'Second one' }],
+          favs: [], hist: [], later: [],
+        }));
+      });
+      await p.reload({ waitUntil: 'domcontentloaded' });
+      await p.clock.runFor(2500);
+      await fake.install(p);
+      await p.evaluate(() => {
+        const inp = document.querySelector('#url, #linkInput, input[type="url"]');
+        inp.value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await p.locator('#loadBtn, #load, button:has-text("Load video")').first().click();
+      await p.clock.runFor(1500);
+      const f = fake.playerFrame(p);
+      await f.evaluate(() => { try { window.parent.postMessage(JSON.stringify({ event: 'onStateChange', info: 0 }), '*'); } catch (e) {} });
+      await p.clock.runFor(1200);
+      const read = () => p.evaluate(() => {
+        const bar = document.getElementById('upnextBar');
+        const fr = [...document.querySelectorAll('iframe')].map((x) => x.src).filter((x) => /youtube/.test(x)).pop() || '';
+        return { bar: !!(bar && !bar.hidden), link: fr };
+      });
+      const before = await read();
+      await p.reload({ waitUntil: 'domcontentloaded' });
+      await p.clock.runFor(2500);
+      const after = await read();
+      await p.clock.runFor(6000);
+      const later = await read();
+      return { before, after, later };
+    };
+    const rl = await reloadCase();
+    assert.equal(rl.before.bar, true, 'the countdown is running before the reload (' + JSON.stringify(rl.before) + ')');
+    assert.equal(rl.after.bar, false, 'a reload takes the countdown with it (' + JSON.stringify(rl.after) + ')');
+    assert.equal(rl.later.bar, false, 'and it does not come back on its own (' + JSON.stringify(rl.later) + ')');
+    assert.ok(!/aqz-KE/.test(rl.later.link), 'and nothing jumps to the queued video at the moment the countdown would have fired (' + rl.later.link + ')');
+
+    console.log('PASS the up-next countdown keeps its own time at 3, 5 and 10 seconds, and Off shows nothing and advances at once; a reload takes the countdown with it and nothing jumps');
   });
 })().catch((e) => { console.error('FAIL ' + String(e.message || e).split('\n')[0]); process.exit(1); });

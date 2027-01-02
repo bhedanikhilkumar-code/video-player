@@ -2227,3 +2227,19 @@ on its own, and the bound is 2000. Clean: 20 s, 264 asks over 6729 text nodes.
 Red-first: with the pass's order reverted (closest asked before the cheap string test) the guard is RED at 8440 asks over 6729
 text nodes. The old counting shape also reds on that mutation, so this repair is about the number being stable, not about new
 coverage - round 17611 carries that.
+
+## The up-next countdown's only word on "the next video starts" was a property read
+
+`round9868-the-up-next-countdown-keeps-its-own-time` proves the countdown keeps its own time at 3, 5 and 10 seconds and that
+Off advances at once. The one claim it makes about the countdown *reaching zero* - that the next video then plays - was read
+straight off a trace entry (`r.advance.ms - r.lastSecond.ms`), and that entry is `undefined` when nothing starts. So the
+mutation that matters (the countdown ends and `tryNext()` is never called) did not red the guard: it crashed it with
+"Cannot read properties of undefined (reading 'ms')", which the fleet reads as HARNESS-FAIL, i.e. not measured. Measured
+2027-01-02: the old guard on that mutation exits 1 with that TypeError and names no claim; the repaired guard on the same
+mutation exits 1 with "3s: the next video starts when the countdown reaches zero (Next in 3s/2s/1s)". Clean: PASS, both
+passes, ~100 s including the new reload case.
+
+Round 17665 also adds the reload case: the countdown is a page timer, so a reload takes it with it and nothing jumps to the
+queued video at the moment it would have fired. Measured on the tip: the bar is showing before the reload, absent after it,
+still absent six fake seconds later, and the queued video never starts. That side is a must-not-break: no current code path
+re-arms a countdown across a reload, so no mutation short of inventing the feature can red it.
