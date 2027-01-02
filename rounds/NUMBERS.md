@@ -4518,3 +4518,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17665 | w12 | 2027-01-02 | Round 17665 (w12): the up-next countdown's next-video claim gets its own assertion, and a reload takes the countdown wit |
 | 17690 | w3-storage | 2027-01-02 | Round 17690 (w3-storage, test-only): the rated filter follows a rating change |
 | 17677 | w11 | 2027-01-02 | Round 17677 (w11): every select that sits in a track keeps its padding inside it |
+| 17662 | w4 | 2027-01-02 | Round 17662 (w4), 2 of 2: the finish reuses the gate sample on the tree the gate measured |

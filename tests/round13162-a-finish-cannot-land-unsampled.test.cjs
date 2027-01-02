@@ -33,7 +33,10 @@ fs.writeFileSync(title, 'Round ' + NUMBER + ' (w4): a probe landing for the samp
 fs.writeFileSync(body, 'probe\n');
 
 function prepared() {
-  const fx = fixtureRepo();
+  // Round 17662 (w4): the shared fixture helper now lands with the guard sample off, because a guard that drives a
+// landing should not sample itself. This guard is the exception - what it measures IS the sample - so it asks for
+// the sample explicitly.
+const fx = fixtureRepo({ env: { VP_GUARDS_PER_ROUND: '8', VP_GUARD_SAMPLE: '8' } });
   // Round 13892 (worker 5): the gate's static check imports acorn, an ESM import that NODE_PATH cannot satisfy, and a fixture
   // worktree carries no devDependencies - so inside a landing this fixture's gate refused with "the stripper needs the acorn
   // parser" while the same guard passed standalone, where NODE_PATH happened to point at the lane's node_modules. The lane's
@@ -50,11 +53,16 @@ function prepared() {
   // landing samples the guards that name the files it touches, and this guard names the paths it used to touch - so the
   // fixture was sampling the guard that was running it. Measured: 200 of this guard's 210 seconds were 13162 inside 13162,
   // cut at its own budget. The ledger path is built the same way, for the same reason.
-  const probe = path.join('docs', 'probe-' + process.pid + '-' + Date.now().toString(36) + '.js');
+  // Round 17662 (w4): a probe under docs/ names nothing - guard_match_ignores() drops docs/ and rounds/ paths, so the
+  // sample's record came back {"named":0,"ran":[]} and this guard was red on main. The probe sits at the root, which
+  // is a key the selection does look at.
+  const probe = 'probe-' + process.pid + '-' + Date.now().toString(36) + '.js';
   fs.writeFileSync(path.join(fx.dir, probe), 'window.PROBE = 1;\n');
   // A guard that NAMES the touched file, so the sample has a candidate and the record has something in it.
+  // Round 17662 (w4): the selection reads a guard's CODE, not its comments - guards_naming_files runs strip_comments before
+  // it looks for the touched path, so a guard that named the file in a comment named nothing. The path goes in a const.
   fs.writeFileSync(path.join(fx.dir, 'tests', 'round99-probe-marker.test.cjs'),
-    '// names ' + probe + '\nconsole.log("probe ok");\n');
+    'const PROBE = ' + JSON.stringify(probe) + ';\nconsole.log("probe ok");\n');
   execFileSync('python3', ['scripts/mkpatch.py', mod, fx.head, probe, LEDGER], { cwd: fx.dir });
   fx.probe = probe;
   return fx;
