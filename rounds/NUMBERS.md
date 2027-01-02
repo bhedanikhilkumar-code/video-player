@@ -4570,3 +4570,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17764 | w6 | 2027-01-02 | Round 17764 (w6): a blank note does not claim a save |
 | 17756 | w3-storage | 2027-01-02 | Round 17756 (w13): the position on the media card speaks the page language |
 | 17720 | w11 | 2027-01-02 | Round 17720: a copy that is not there cannot go into an offline session |
+| 17728 | w11 | 2027-01-02 | Round 17728 (test-only): two guards poll for the note they assert instead of sleeping |
+| 17758 | w11 | 2027-01-02 | Round 17758 (test-only): the round 16168 guard's cases run before the one that loads a video |
