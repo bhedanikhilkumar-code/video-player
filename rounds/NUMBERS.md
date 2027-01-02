@@ -4572,3 +4572,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17720 | w11 | 2027-01-02 | Round 17720: a copy that is not there cannot go into an offline session |
 | 17728 | w11 | 2027-01-02 | Round 17728 (test-only): two guards poll for the note they assert instead of sleeping |
 | 17758 | w11 | 2027-01-02 | Round 17758 (test-only): the round 16168 guard's cases run before the one that loads a video |
+| 17743 | w4 | 2027-01-02 | Round 17743 (w4): a duplicate version stops before the merge |
+| 17769 | w6 | 2027-01-02 | Round 17769 (w6): the forget chip says the true thing about a device file |
