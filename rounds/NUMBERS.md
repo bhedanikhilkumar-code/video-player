@@ -4540,3 +4540,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17702 | w3-storage | 2027-01-02 | Round 17702: a clear after an Undo really removes the rows its note counts |
 | 17659 | w9-notes | 2027-01-02 | Round 17659: the two cards built after the language sweep name English in their own language |
 | 17710 | w4 | 2027-01-02 | Round 17710 (w4): a stale bundle name in a plan, and a prep run in the wrong language |
+| 17709 | w5 | 2027-01-02 | Round 17709 (w5): a device file keeps the mute picked for it |
+| 17680 | w16 | 2027-01-02 | Round 17680 (w16): the refusal guard reads the boxes the app answers in, not every "cannot" on the page |
