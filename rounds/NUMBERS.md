@@ -4575,3 +4575,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17743 | w4 | 2027-01-02 | Round 17743 (w4): a duplicate version stops before the merge |
 | 17721 | w2 | 2027-01-02 | Round 17721: eight more guards stop exiting before the harness can see a page error |
 | 17769 | w6 | 2027-01-02 | Round 17769 (w6): the forget chip says the true thing about a device file |
+| 17778 | w3-storage | 2027-01-02 | Round 17778 (w13): the lock screen's Stop control answers |
