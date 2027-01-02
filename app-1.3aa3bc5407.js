@@ -3104,6 +3104,15 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
   // Round 9062 (w7): the note a pick cut, put back once the answer has had the line. It comes back only
   // when nothing else has taken the line or is waiting for it, so a restore never jumps a queue.
   function toastRestore9062(nodes, words9062) {
+    /* Round 17608 (w6): this is the one place a set-aside note comes back. A note that has already held the line
+       long enough to read must not come back: measured on a phone profile, the theme chip answered, its sentence held the
+       line about a second, Q answered "The queue is empty." - and a few seconds later the line read the theme sentence
+       again, as if the theme had just changed. A note first shown more than 800 ms before it was cut is not put back;
+       a note cut before anyone could read it still is, so round 8406 keeps its promise. */
+    try {
+      var seenW6 = (window.__vpToastSeenAt || {})[String(words9062 || "")];
+      if (typeof seenW6 === "number" && seenW6 > 0 && (performance.now() - seenW6) >= 800) return;
+    } catch (eSeenW6) {}
     if (!toastEl || !nodes || !nodes.length) return;
     // Round 8725: this used to drop the cut note whenever another note had taken the line or was waiting for it -
     // and a refusal can raise two warnings in a row, so the second one silently ate the note the first had set
@@ -3141,6 +3150,7 @@ function pickCountN(n) { return n === 1 ? T("1 picked") : n + " " + T("picked");
     toastTimer = setTimeout(hideToast3449, backMs9062);
   }
   function toastPaint9263(msg, ms, keep, kind) {
+    try { window.__vpToastSeenAt = window.__vpToastSeenAt || {}; if (!window.__vpToastSeenAt[String(msg)]) window.__vpToastSeenAt[String(msg)] = performance.now(); } catch (eSeenAtW6) {}
 
     if (!msg) return;
     toastKind9263 = kind || "";
