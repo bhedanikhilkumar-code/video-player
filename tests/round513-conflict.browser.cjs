@@ -7,7 +7,7 @@ require('./round445-harness.cjs')(async({p,pick})=>{
  // Speed and volume may still coexist with the transport action.
  await add('rate');assert.equal((await p.evaluate(()=>window.__vpCues509.snapshot())).cues.length,2);
  const exported=await Promise.all([p.waitForEvent('download'),p.locator('#pcExchange509 > summary').click().then(()=>p.locator('#pcExport509').click())]);
- const fs=require('fs');const doc=JSON.parse(fs.readFileSync(await exported[0].path(),'utf8'));doc.cues.push({time:2,name:'Conflicting jump',action:'seek',value:8});
+ const fs=require('fs');const t513c='/tmp/r513c-'+Date.now()+'.json';await exported[0].saveAs(t513c);const doc=JSON.parse(fs.readFileSync(t513c,'utf8'));doc.cues.push({time:2,name:'Conflicting jump',action:'seek',value:8});
  await p.locator('#pcFile509').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(doc))});assert.equal(await p.locator('#pcReview509').isVisible(),false,'conflicting import refused');assert.equal((await p.evaluate(()=>window.__vpCues509.snapshot())).cues.length,2);
  console.log('PASS transport conflict validation: add and import reject, speed can coexist');
 }).catch(e=>{console.error(e);process.exitCode=1;});

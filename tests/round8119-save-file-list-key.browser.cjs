@@ -21,11 +21,11 @@ require('./round445-harness.cjs')(async ({ p, pick, files, origin }) => {
   const got = await new Promise((resolve) => {
     p.once('download', (d) => resolve(d));
     setTimeout(() => resolve(null), 5000);
-    p.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); });
+    p.evaluate(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); }).catch(() => {});
     p.keyboard.press('$').catch(() => {});
   });
   assert.ok(got, 'the $ key produced a file');
-  const text = require('node:fs').readFileSync(await got.path(), 'utf8');
+  const tmp8119 = '/tmp/r8119-' + Date.now() + '.txt'; await got.saveAs(tmp8119); const text = require('node:fs').readFileSync(tmp8119, 'utf8');
   ['Opening.mp4', 'Middle.mp4', 'Finale.mp4'].forEach((name) => {
     assert.ok(text.includes(name), 'the saved list names ' + name + ': ' + JSON.stringify(text.slice(0, 120)));
   });
