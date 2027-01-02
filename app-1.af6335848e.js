@@ -28338,6 +28338,54 @@ if ($("backupLaterBtn")) $("backupLaterBtn").addEventListener("click", function 
   // the boundary by a day.
   window.__vpWindowCut8543 = function () { return dayKey(dayAgo(99)); };
   window.__vpInWindow8543 = function (k) { return !!k && k >= window.__vpWindowCut8543(); };
+  /* Round 17792 (w3-storage): vp-stats.v1.videos kept a play count for every video ever played, and nothing ever removed
+     one - pruneDays() trims the day rows to the last 100 days, this map had no trim at all. A row emptied out of the bin is
+     in no list, so nothing on the page can reach its count again, and the map grew with every video the person ever added.
+     The bin's Empty forgets the counts of the rows it drops, and its Undo puts them back, because "Bin restored" is a claim
+     about the whole state. Measured on the base: remove a favourite, Empty bin, and its count is still in the store.
+
+     The write is the store's own bytes read and written once, not a save through saveStats(): that writer merges the stored
+     copy with this tab's delta, and a deletion is not a delta - the id came straight back. Measured on the first draft. */
+  function statsSync17792(obj) {
+    try {
+      var s17792 = JSON.stringify(obj);
+      stats = obj;
+      statsSigLast9992 = statsSig9992(s17792);
+      statsBase9902 = JSON.parse(s17792);
+      statsBaseStr10060 = s17792;
+    } catch (eSync17792) {}
+  }
+  window.__vpStatsForget17792 = function (ids) {
+    var gone = {};
+    if (!ids || !ids.length) return gone;
+    var cur = null;
+    try { cur = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); } catch (e) { return gone; }
+    if (!cur || typeof cur !== "object" || !cur.videos || typeof cur.videos !== "object") return gone;
+    ids.forEach(function (id) {
+      if (!id || !Object.prototype.hasOwnProperty.call(cur.videos, id)) return;
+      gone[id] = cur.videos[id];
+      delete cur.videos[id];
+    });
+    if (!Object.keys(gone).length) return gone;
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(cur)); } catch (eW17792) { return {}; }
+    statsSync17792(cur);
+    return gone;
+  };
+  window.__vpStatsRestore17792 = function (gone) {
+    if (!gone) return 0;
+    var ids = Object.keys(gone);
+    if (!ids.length) return 0;
+    var cur = null;
+    try { cur = JSON.parse(localStorage.getItem(STATS_KEY) || "null"); } catch (e) { cur = null; }
+    if (!cur || typeof cur !== "object") cur = { total: 0, plays: 0, videos: {} };
+    if (!cur.videos || typeof cur.videos !== "object") cur.videos = {};
+    var n = 0;
+    ids.forEach(function (id) { if (!Object.prototype.hasOwnProperty.call(cur.videos, id)) { cur.videos[id] = gone[id]; n++; } });
+    if (!n) return 0;
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(cur)); } catch (eWr17792) { return 0; }
+    statsSync17792(cur);
+    return n;
+  };
   function pruneDays() {
     // Round 8510 fix: the kept window was the cut day plus the 100 days after it - 101 calendar days -
     // while every line that names it says "the last 100 days". A long history read "101 days with
@@ -44759,8 +44807,11 @@ var repl1241413 = vpAddedSincePEND(snapSh412);
       var gone9315 = false;
       try { var left9315 = JSON.parse(localStorage.getItem(BIN_KEY) || "[]"); gone9315 = Array.isArray(left9315) && left9315.length === 0; } catch (e9315) { gone9315 = false; }
       if (!gone9315) { try { if (typeof storageWarn === "function") storageWarn(); } catch (eW9315) {} return; }
+      var statsGone17792 = null;
+      try { if (typeof window.__vpStatsForget17792 === "function") statsGone17792 = window.__vpStatsForget17792(snapB7359.map(function (r) { return r && r.item && r.item.id; })); } catch (eSt17792) { statsGone17792 = null; }
       toastUndo(T("Bin emptied"), function () {
         binItems = snapB7359; binSave(); paint();
+        try { if (statsGone17792 && typeof window.__vpStatsRestore17792 === "function") window.__vpStatsRestore17792(statsGone17792); } catch (eSr17792) {}
         var back9315 = false;
         try { var now9315 = JSON.parse(localStorage.getItem(BIN_KEY) || "[]"); back9315 = Array.isArray(now9315) && now9315.length === snapB7359.length; } catch (eB9315) { back9315 = false; }
         if (typeof window.__vpUndoWriteRefused8851 === "function") window.__vpUndoWriteRefused8851(!back9315);
