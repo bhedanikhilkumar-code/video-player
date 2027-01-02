@@ -73,15 +73,6 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   assert.match(said(a), /2 watched videos removed/, 'A: the chip names how many it removed: ' + said(a));
   assert.doesNotMatch(said(a), /No watched videos/, 'A: and does not say there were none: ' + said(a));
 
-  // B. the playing row is real (a queue of five, the third loaded), the history says nothing: the two above it go.
-  await seed(5, []);
-  await load(row(3).id);
-  const b = await press('#clearPlayedBtn');
-  const qb = await queueNow();
-  assert.equal(qb.length, 3, 'B: the two rows above the playing one leave: ' + JSON.stringify(qb));
-  assert.ok(qb.indexOf(row(3).id) >= 0, 'B: the playing row stays: ' + JSON.stringify(qb));
-  assert.match(said(b), /2 watched videos removed/, 'B: and the chip names how many: ' + said(b));
-
   // C. nothing watched anywhere: the chip says so and the queue is untouched.
   await seed(3, [], 'cx');
   const c = await press('#clearPlayedBtn');
@@ -95,6 +86,20 @@ require('./round538-harness.cjs')(async ({ p, boot }) => {
   const qd = await queueNow();
   assert.equal(qd.length, 4, 'D: Clear upcoming leaves a queue with nothing playing alone: ' + JSON.stringify(qd));
   assert.doesNotMatch(said(d), /removed|cleared/i, 'D: and does not say it removed anything: ' + said(d));
+
+  /* Round 17758 (w21): the cases that mean "nothing is playing" now run before the one case that loads a video. The app
+     restores the last video it played from vp-resume.v1 and appends it to the queue, so once case B had loaded a row every
+     later case carried a current row from it - measured: after case C's seed the queue was cx1, cx2, cx3 and
+     cw000000003, and Clear watched then removed the three rows above cw3 by the rule case B itself asserts. Case B is
+     last now, so no case after it needs a playing row it did not create. */
+  // B. the playing row is real (a queue of five, the third loaded), the history says nothing: the two above it go.
+  await seed(5, []);
+  await load(row(3).id);
+  const b = await press('#clearPlayedBtn');
+  const qb = await queueNow();
+  assert.equal(qb.length, 3, 'B: the two rows above the playing one leave: ' + JSON.stringify(qb));
+  assert.ok(qb.indexOf(row(3).id) >= 0, 'B: the playing row stays: ' + JSON.stringify(qb));
+  assert.match(said(b), /2 watched videos removed/, 'B: and the chip names how many: ' + said(b));
 
   console.log('PASS a finished video is watched wherever it sits in the queue, and the chip names how many it removed');
 });
