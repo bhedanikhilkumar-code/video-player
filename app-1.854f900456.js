@@ -9531,7 +9531,8 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
   Object.assign(TR_MSG, {
     "Only pinned videos before this one - pinned rows stay.": ["इससे पहले सिर्फ़ पिन किए वीडियो हैं - पिन पंक्तियाँ रहती हैं.", "આ પહેલાં ફક્ત પિન કરેલા વીડિયો - પિન પંક્તિઓ રહે છે."]
   });
-  /* round-17650 */ function vpQueueWatched17650(it) { try { if (!it) return false; if (typeof vpWatchedRow17645 === "function") return vpWatchedRow17645(it); if (it.done === true) return true; var hi = findIn(lib.hist, it.id); /* round-17704 */ var h = hi >= 0 ? lib.hist[hi] : null; if (!h && typeof histHeld395 !== "undefined") { for (var kHeld17704 = 0; kHeld17704 < histHeld395.length; kHeld17704++) { if (histHeld395[kHeld17704] && histHeld395[kHeld17704].id === it.id) { h = histHeld395[kHeld17704]; break; } } } if (!h) return false; if (h.done === true) return true; var dur = Number(h.dur) || 0, tt = Number(h.t) || 0; if (dur > 0) { var fin = (typeof window.vpFinishAt === "function") ? window.vpFinishAt(dur) : dur - 5; if (tt >= fin) return true; } } catch (eQ17650) {} return false; } var clearPlayedBtn = $("clearPlayedBtn");
+  /* round-17650 */ function vpQueueWatched17650(it) { try { if (!it) return false; if (typeof vpWatchedRow17645 === "function") return vpWatchedRow17645(it); if (it.done === true) return true; var hi = findIn(lib.hist, it.id); /* round-17704 */ var h = hi >= 0 ? lib.hist[hi] : null; if (!h && typeof histHeld395 !== "undefined") { for (var kHeld17704 = 0; kHeld17704 < histHeld395.length; kHeld17704++) { if (histHeld395[kHeld17704] && histHeld395[kHeld17704].id === it.id) { h = histHeld395[kHeld17704]; break; } } } if (!h) return false; if (h.done === true) return true; var dur = Number(h.dur) || 0, tt = Number(h.t) || 0; if (dur > 0) { var fin = (typeof window.vpFinishAt === "function") ? window.vpFinishAt(dur) : dur - 5; if (tt >= fin) return true; } } catch (eQ17650) {} return false; } Object.assign(TR_MSG, {"Nothing in the queue to clear.": ["कतार में साफ़़ करने को कुछ नहीं है.", "કતારમાં સાફ કરવા જેવું કંઈ નથી."]}); // round 17741
+  var clearPlayedBtn = $("clearPlayedBtn");
   if (clearPlayedBtn) clearPlayedBtn.addEventListener("click", function () {
     // Watched = everything before the queue position of the video playing now.
     // Round 406 fix 2: adopt the playing row first, or qPos = -1 wrongly answers
@@ -9562,7 +9563,14 @@ $("resumeBox").hidden = !resKeptNEXT; var okLib7433_4 = saveLib(); renderLib();
     // count came out 0 and the chip answered "No watched videos before the current one." over the rows it had just kept -
     // the same sentence, word for word, that the queue gives when there is nothing there at all. The card's other clean-up
     // chips name the lock when pins are all that is left (Clear upcoming, Keep next 10); this was the last one that did not.
-    if (n <= 0) { if (keptPin.length) { showLibErr(T("Only pinned videos before this one - pinned rows stay.")); return; } if (pinsWatched16219 > 0) { showLibErr(T("Only pinned watched videos - pinned rows stay.")); return; } showLibErr(T("No watched videos before the current one.")); return; }
+    if (n <= 0) {
+      /* Round 17741 (w29): the queue's Clear watched read the queue position and nothing else, so with the queue emptied
+         (Clear queue, then the rows that played live on in history) it answered "No watched videos before the current
+         one." - a sentence about a playing row that was not there - while the chip sat enabled. Measured through the UI:
+         three watched rows in history, queue 0, chip pressed, store untouched and that line beside it. An empty queue is
+         now answered as an empty queue; the not-watched-above branch and a real clear keep their own lines word for word. */
+      if (!lib.queue.length) { showLibErr(T("Nothing in the queue to clear.")); return; }
+      if (keptPin.length) { showLibErr(T("Only pinned videos before this one - pinned rows stay.")); return; } if (pinsWatched16219 > 0) { showLibErr(T("Only pinned watched videos - pinned rows stay.")); return; } showLibErr(T("No watched videos before the current one.")); return; }
     var kept16168 = [];
     for (var k16168 = 0; k16168 < lib.queue.length; k16168++) { if (!gone11210.some(function (g16168) { return g16168.at === k16168; })) kept16168.push(lib.queue[k16168]); }
     lib.queue = kept16168; qPos = playing11210 ? kept16168.indexOf(playing11210) : -1;
