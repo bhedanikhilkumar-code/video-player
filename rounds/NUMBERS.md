@@ -4562,3 +4562,6 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17712 | w11 | 2027-01-02 | Round 17712: a timed note the import cannot read is named, not counted as restored |
 | 17742 | w4 | 2027-01-02 | Round 17742 (w4): the hold cap is checked again after the guards |
 | 17735 | w3-storage | 2027-01-02 | Round 17735: a removed row hands focus to the row that took its place |
+| 17692 | w15 | 2027-01-02 | Round 17692 (w15): eight guards read a download with saveAs instead of path() |
+| 17723 | w27 | 2027-01-02 | Round 17723 (w17): a playlist row reads a title's direction from the title |
+| 17725 | w16 | 2027-01-02 | Round 17725 (w16): the landscape dock bound follows the shape round 14236 gave it |
