@@ -65765,6 +65765,45 @@ toast(T("Tempo trainer: {n}").replace("{n}", T(p[1]))); var kept297 = null; Arra
       var v = Number(r); if (!isFinite(v) || v <= 0) return;
       delete mem[nm]; mem[nm] = v; memSave();
     };
+    /* Round 17709 (w5): mute was the one audio setting with no per-file memory, so it travelled in one
+       direction only - a file opened muted carried the mute to the next file, and the file you came back to
+       was unmuted with nothing said. It is kept per file now, the way the volume is (round 17649): written
+       from the element's own state when a person changes it, put back on the file's own metadata. A file with
+       no record of its own starts at the global Start sound setting, which is the default the app already
+       documents - "Remember keeps the last level" - rather than at whatever the file before it left behind. */
+    var LP_MUTE_KEY = "vp-lpmute.v1", lpMuteActNm = "", lpMuteActT = 0;
+    function lpMuteMemRead() {
+      try { var raw = JSON.parse(localStorage.getItem(LP_MUTE_KEY) || "null"); return (raw && typeof raw === "object" && !Array.isArray(raw)) ? raw : {}; } catch (e) { return {}; }
+    }
+    /* A mute belongs to the file that was open when the person acted: an open carries the element's last state,
+       so a change the open itself makes is not a mute this file was ever given (measured: with the mute pressed
+       and the next file opened inside two seconds, that file was recorded as muted too). */
+    ["pointerdown", "mousedown", "touchstart", "keydown", "input", "click"].forEach(function (t) {
+      document.addEventListener(t, function () { lpMuteActNm = fname(); lpMuteActT = Date.now(); }, true);
+    });
+    function lpMuteRecord() {
+      if (!prefs.pvVol) return;
+      if (Date.now() - lpMuteActT > 2000) return;
+      var nm = fname(); if (!nm || nm !== lpMuteActNm) return;
+      var m = lpMuteMemRead();
+      if (m[nm] === vid.muted) return;
+      m[nm] = vid.muted;
+      try { localStorage.setItem(LP_MUTE_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+    function lpMuteRestore() {
+      if (!prefs.pvVol) return;
+      var nm = fname();
+      if (!nm) { try { (window.__muteLog = window.__muteLog || []).push('res no-name'); } catch (e) {} return; }
+      var m = lpMuteMemRead();
+      var want = (typeof m[nm] === "boolean") ? m[nm] : (prefs.startSound === "muted");
+      try { (window.__muteLog = window.__muteLog || []).push('res ' + nm.slice(0, 12) + ' rec=' + m[nm] + ' want=' + want + ' was=' + vid.muted); } catch (e) {}
+      lpVolActT = 0;
+      vid.muted = want;
+    }
+    vid.addEventListener("volumechange", lpMuteRecord);
+    /* After the volume restore that shares this moment: that one raises the sound for a file it opens, and a
+       file that was left muted would be unmuted by it a moment after this line had muted it. */
+    vid.addEventListener("loadedmetadata", function () { setTimeout(lpMuteRestore, 0); });
     function paint299s() {
       btn.textContent = "🎚 " + T(prefs.lpSpdMem299 ? "Remember speed per file: on" : "Remember speed per file: off");
       btn.setAttribute("aria-pressed", String(prefs.lpSpdMem299 === true));
