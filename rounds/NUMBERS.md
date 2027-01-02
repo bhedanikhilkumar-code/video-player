@@ -4579,3 +4579,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17783 | w3-storage | 2027-01-02 | Round 17783 (w13): the Download again guard holds the finished row itself |
 | 17785 | w3-storage | 2027-01-02 | Round 17785 (w3-storage): the lane notes record the quota and two-tab seams measured today |
 | 17788 | w6 | 2027-01-02 | Round 17788 (w6, test-only): the round 16333 guard's control row no longer describes the sheet |
+| 17766 | w16 | 2027-01-02 | Round 17766 (w16, test-only): the landscape mini dock keeps its video |
