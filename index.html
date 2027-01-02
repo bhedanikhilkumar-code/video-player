@@ -5525,7 +5525,7 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
 <!-- Round 16219 (lane w27): the pinned row that is watched is named, not called unwatched -->
 <!-- Round 16301 (lane w27): a handoff link names the videos it leaves behind -->
 <!-- Round 16318 (lane w27): a playlist queued next keeps the order it was given -->
-<script src="app-1.6678a18466.js"></script>
+<script src="app-1.25c25e94cd.js"></script>
 <script id="round8322-attr-guard">
 /* Round 8322 (worker 4): the page's remaining idle churn is dozens of paint functions writing ARIA state onto
    controls that are hidden inside collapsed sections - every one of them setting the attribute unconditionally, on a
@@ -15834,9 +15834,13 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
          translating it; and a whole English sentence was wrapped in #backgroundHelp, which says the page handled a
          string that still needs translating. So: if the app has a translation for the run, leave it alone; if the
          node is a whole sentence (more than four words) and carries no page script, leave it alone too. eW16overwrap17119 */
-      var runT = t.trim();
-      if (runT.length >= 3 && typeof window.T === "function") { try { var trT = window.T(runT); if (trT && trT !== runT) return; } catch (eT) {} }
-      if (!HI.test(t) && !GU.test(t) && runT.split(/\s+/).length > 4) return;
+      /* Round 17659 (w9-notes): in a card that teaches English names, the examples stay English even when the app has a
+         translation row for the word - "(Lyrics)" is a tag the card removes, not a word to translate. */
+      if (KEEPEN.indexOf(root.id) < 0) {
+        var runT = t.trim();
+        if (runT.length >= 3 && typeof window.T === "function") { try { var trT = window.T(runT); if (trT && trT !== runT) return; } catch (eT) {} }
+        if (!HI.test(t) && !GU.test(t) && runT.split(/\s+/).length > 4) return;
+      }
       LATIN.lastIndex = 0;
       var m, parts = [], last = 0, changed = false;
       while ((m = LATIN.exec(t))) {
@@ -15857,7 +15861,17 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     });
     return made;
   }
+  /* Round 17659 (w9-notes): #titleTidyCard shows English names as examples - "(Lyrics)" is a tag the card removes,
+     not a word the app should translate - so the runs this hook marks stay marked in it, and an English page takes
+     the marking off again. */
+  var KEEPEN = ["titleTidyCard"];
   function unwrapTranslatable(root) {
+    if (pageLang() === "en") {
+      var ss = root.querySelectorAll('span[lang="en"]');
+      for (var si = 0; si < ss.length; si++) { var sn = document.createTextNode(ss[si].textContent); ss[si].parentNode.replaceChild(sn, ss[si]); }
+      return 0;
+    }
+    if (root && KEEPEN.indexOf(root.id) >= 0) return 0;
     if (typeof window.T !== "function") return 0;
     var made = 0, spans = root.querySelectorAll('span[lang="en"]');
     for (var i = 0; i < spans.length; i++) {
@@ -15869,8 +15883,8 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
     }
     return made;
   }
-  function sweep() {
-    hosts().forEach(function (root) {
+  function sweep(only) {
+    (Array.isArray(only) ? only : hosts()).forEach(function (root) {
       if (!root) return;
       var obs = root.__vpLangParts;
       if (obs) obs.disconnect();
@@ -15890,6 +15904,21 @@ button,select,input,textarea,[role=button]{max-width:100%;box-sizing:border-box}
   }
   window.addEventListener("vp-lang-done441", function () { setTimeout(sweep, 0); });
   document.addEventListener("vp-lang-done441", function () { setTimeout(sweep, 0); });
+  /* Round 17659 (w9-notes): #titleTidyCard is built after the first sweep ran, so nothing ever wrapped its English
+     runs - measured in Hindi and in Gujarati: "Lyrics" stayed bare. A host that appears later is swept when it appears. */
+  function sweepLate() {
+    var late = HOSTS.filter(function (id) { var el = document.getElementById(id); return el && !el.__vpLangParts; });
+    if (!late.length) return;
+    sweep(late.map(function (id) { return document.getElementById(id); }));
+  }
+  if (window.MutationObserver && document.body) {
+    var lateKick = false;
+    new MutationObserver(function () {
+      if (lateKick) return;
+      lateKick = true;
+      setTimeout(function () { lateKick = false; sweepLate(); }, 150);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", sweep); else sweep();
   setTimeout(sweep, 600);
 })();

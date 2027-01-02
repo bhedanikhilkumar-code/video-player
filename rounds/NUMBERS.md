@@ -4537,3 +4537,5 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17697 | w4 | 2027-01-02 | Round 17697 (w4): a bundle landing takes the landing lock before its gate |
 | 17707 | w27 | 2027-01-02 | Round 17707 (w27): the queue's Retry failed chip is pinned to every failed row it shows |
 | 17608 | w6 | 2027-01-02 | Round 17608 (w6): a toast that has been read does not come back after an answer |
+| 17702 | w3-storage | 2027-01-02 | Round 17702: a clear after an Undo really removes the rows its note counts |
+| 17659 | w9-notes | 2027-01-02 | Round 17659: the two cards built after the language sweep name English in their own language |
