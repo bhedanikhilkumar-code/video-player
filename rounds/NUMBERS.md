@@ -4532,3 +4532,4 @@ deliberately with `--break-claim N --why`, never swept away by a machine.
 | 17627 | w16 | 2027-01-02 | Round 17627 (w16): a note row draws its name and its note in their own directions |
 | 17703 | w6 | 2027-01-02 | Round 17703 (w6): the first-open language card takes the mouse, like it already takes the keys |
 | 17691 | w5 | 2027-01-02 | Round 17691 (w5): a mixed list says what it skipped |
+| 17706 | w3-storage | 2027-01-02 | Round 17706 (w3-storage): a long note is kept whole |
