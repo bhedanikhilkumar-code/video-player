@@ -558,6 +558,25 @@ identical results on the merged page and on the pre-rule copy. Say afterwards
 which of those behaviours a test now pins. This sits with paint-is-the-measurement:
 it is how that rule stays practical across a change.
 
+## An observer in a browser guard watches the app's answer box, not the document
+
+Four things went wrong inside one guard (w16, round 17680), and each of them alone was enough to make it red on a correct app.
+
+**Do not run a refusal pattern over the whole document.** A guard that asked the whole document for `/cannot/` also matched
+the app's own standing hints (`#spList` carries "Skip parts are for YouTube videos - this file cannot have any.") and its
+help text ("Find triples that cannot all remain unmatched..."). The app had done nothing wrong; the pattern was too wide.
+
+**Scope the observer to the boxes the app answers in** - `#libBackupMsg` (`role=status`) and `#libError` (`role=alert`) -
+empty the list immediately before the action, and then assert that the answer you drove was actually caught. A list nothing
+ever wrote to proves nothing either way.
+
+**A module-level regex or constant is invisible inside `page.evaluate`.** The page is a different realm, so the observer threw
+`ReferenceError` on every evaluation, every answer read as "gone", and the guard went red (or green) on an empty list without
+saying why. Write the pattern as a literal inside the evaluate function.
+
+**A guard that fails on "nothing arrived" polls first** - 200 ms for the first 3 s - and checks which element it is reading
+before it calls the answer missing.
+
 ## Known red on main
 
 Tests found red on unpatched main by a lane that did not write them. A lane's own

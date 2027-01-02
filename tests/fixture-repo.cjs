@@ -171,6 +171,12 @@ function fixtureRepo(options = {}) {
       path.join(process.env.HOME || '/root', 'node_modules'),
     ].filter((p) => { try { return p && fs.existsSync(path.join(p, 'playwright')); } catch (e) { return false; } })
       .filter((p, i, all) => all.indexOf(p) === i).join(path.delimiter) || undefined,
+    // Round 17662 (w4), from w24's measurement: a landing driven inside a guard must not sample guards of its own - the sha1
+    // sample can pick the very guard that is running it, which cost 283 s and then the guard's own timeout. The fixture
+    // lands with the sample off, so the guard measures the round and not itself.
+    VP_GUARDS_PER_ROUND: '0',
+    VP_GUARD_SAMPLE: '0',
+    VP_BROWSER_SAMPLE: '0',
     // the identity the gate reads, so a landing here commits as the owner on any box
     GIT_AUTHOR_NAME: ownerName,
     GIT_AUTHOR_EMAIL: ownerEmail,
