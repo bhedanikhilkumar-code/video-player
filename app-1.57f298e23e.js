@@ -35160,7 +35160,7 @@ $("plPasteAdd").addEventListener("click", function () {
       })(sec);
     }
   }
-  function noteCounter() { var b = $("noteBox"), c = $("noteCount"); if (b && c) c.textContent = b.value.length + " / 600"; }
+  function noteCounter() { var b = $("noteBox"), c = $("noteCount"); if (b && c) c.textContent = b.value.length + " / " + (b.maxLength > 0 ? b.maxLength : 600); }
   function noteFlush() {
     if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
     var b = $("noteBox"), st = $("noteStatus");
@@ -35214,7 +35214,11 @@ $("plPasteAdd").addEventListener("click", function () {
        (the browser refuses an insertion into a box already over maxlength), and the first Backspace saved 3,999
        characters under "Note saved" - a store holding more than every later path (the notes import, a restored
        backup) will keep. Nothing is cut while the note is only being read; the line says what an edit will do. */
-    if (b.value.length > 600 && $("noteStatus")) $("noteStatus").textContent = T("This note is longer than the 600-character limit. It stays as it is until you change it, and is cut to 600 when you do.");
+    /* round-17706 (w3-storage): a note longer than the box was kept whole but the box cut it to 600 on the first edit, so a
+   restored 10,000-character note lost 9,400 characters the person never chose to lose. The box grows to hold the note it
+   was given, and the limit then only stops it growing past that length - the note stays exactly as it is. */
+    if (b.value.length > 600) { b.maxLength = b.value.length; if ($("noteStatus")) $("noteStatus").textContent = T("This note is longer than the 600-character limit. It is kept exactly as it is - the limit only stops it growing."); }
+    else { b.maxLength = 600; }
     if ($("noteTimeBtn")) $("noteTimeBtn").disabled = !key;
     noteCounter(); renderNoteTimes();
   }
@@ -35233,7 +35237,7 @@ $("plPasteAdd").addEventListener("click", function () {
       noteDirty1017 = true;
       /* Round 13671 (w9-notes): the first edit of a note longer than the limit is where it is cut - with a sentence
          naming the cut, instead of a save line over a store that lost characters the person never chose to lose. */
-      if (b.value.length > 600) { var cutN13671 = b.value.length; b.value = b.value.slice(0, 600); try { b.setSelectionRange(600, 600); } catch (xCut13671) {} window.__vpNoteCut13671 = cutN13671; }
+      /* round-17706 (w3-storage): the box no longer cuts a longer note on the first edit - it holds it whole. */
       noteCounter(); renderNoteTimes();
       var has = !!b.value.trim();
       $("noteCopyBtn").disabled = !has; $("noteClearBtn").disabled = !has;
@@ -35403,6 +35407,7 @@ $("plPasteAdd").addEventListener("click", function () {
   // videos that have none, never overwrites a note you already wrote, cuts each to 600 characters
   // and offers one Undo.
   Object.assign(TR_MSG, {
+    "This note is longer than the 600-character limit. It is kept exactly as it is - the limit only stops it growing.": ["यह नोट 600 अक्षर की सीमा से लंबा है। यह जैसा है वैसा ही रखा गया है - सीमा सिर्फ इसे और बढ़ने से रोकती है।", "આ નોંધ 600 અક્ષરની મર્યાદા કરતાં લાંબી છે. તે જેવી છે તેવી જ રાખવામાં આવી છે - મર્યાદા ફક્ત તેને વધુ વધતાં રોકે છે."],
     "This note is longer than the 600-character limit. It stays as it is until you change it, and is cut to 600 when you do.": ["यह नोट 600 अक्षर की सीमा से बड़ा है। जब तक आप इसे बदलते नहीं, यह जैसा है वैसा रहता है, और बदलते ही 600 पर काट दिया जाता है।", "આ નોંધ 600 અક્ષરની મર્યાદા કરતાં મોટી છે. જ્યાં સુધી તમે તેને બદલતા નથી ત્યાં સુધી એ જેમ છે તેમ રહે છે, અને બદલતાં જ 600 પર કાપવામાં આવે છે."],
     "Note cut to 600 characters - it was longer than the limit.": ["नोट 600 अक्षरों पर काट दिया गया - यह सीमा से बड़ा था।", "નોંધ 600 અક્ષરો પર કાપવામાં આવી - તે મર્યાદા કરતાં મોટી હતી."],
     "📂 Import notes from file": ["📂 फ़ाइल से नोट्स लाएं", "📂 ફાઇલમાંથી નોંધો લાવો"],
