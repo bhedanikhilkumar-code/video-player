@@ -3746,7 +3746,12 @@ select { box-sizing: content-box !important; padding: 2px 0 !important; margin: 
    the search builder's three dropdowns: a 294px row holding 340px selects whose right edge sat 46px past the row, at the
    viewport edge, until fit() (round 423) fitted them when the card was opened. A select directly inside a label is a field
    control in a track, never a control that owns its row, so its padding belongs inside its width from the first paint. */
-label > select { box-sizing: border-box !important; }
+/* Round 17677 (w11): the same defect one container over, where the select's field is the card itself rather than a label -
+   measured at 390px on the base, five selects hung 45 to 46px past their parent's content box: csLine263 and csOp263 in the
+   r239 card, mediaExportSource349 and mediaExportFormat349 in the export card, mediaCollectionSource349 in its form. A
+   select whose parent is a label, a form or a details card is a field control in that track, never a control that owns its
+   own row, so the same border-box rule covers all of them. */
+label > select, form > select, details > select { box-sizing: border-box !important; }
 #toTop { box-sizing: content-box !important; padding: 2.5px !important; margin: -2.5px !important; }
 /* The smart form's select sat 11 px above its checkbox; the padding closed that gap, so the row gets it back. */
 .smart-form262 { row-gap: 15px !important; }
